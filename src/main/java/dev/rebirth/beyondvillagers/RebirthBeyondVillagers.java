@@ -14,6 +14,7 @@ public final class RebirthBeyondVillagers {
 
     public RebirthBeyondVillagers() {
         MinecraftForge.EVENT_BUS.addListener(this::started);
+        MinecraftForge.EVENT_BUS.addListener(WorldClock::advance);
         MinecraftForge.EVENT_BUS.addListener(this::stopped);
     }
 

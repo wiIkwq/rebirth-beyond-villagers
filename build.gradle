@@ -43,6 +43,23 @@ jar {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+// R-02: domain compiles with the JDK alone. A single mod jar contains both outputs.
+sourceSets {
+    domain
+    main {
+        compileClasspath += domain.output
+        runtimeClasspath += domain.output
+    }
+    test {
+        compileClasspath += domain.output
+        runtimeClasspath += domain.output
+    }
+}
+jar { from sourceSets.domain.output }
+minecraft.runs.configureEach {
+    mods."${mod_id}".source sourceSets.domain
+}
+
 // Only explicit smoke runs terminate after the server or client is ready.
 sourceSets {
     smoke {
@@ -73,22 +90,6 @@ test {
     }
 }
 
-// R-02: domain compiles with the JDK alone. A single mod jar contains both outputs.
-sourceSets {
-    domain
-    main {
-        compileClasspath += domain.output
-        runtimeClasspath += domain.output
-    }
-    test {
-        compileClasspath += domain.output
-        runtimeClasspath += domain.output
-    }
-}
-jar { from sourceSets.domain.output }
-minecraft.runs.configureEach {
-    mods."${mod_id}".source sourceSets.domain
-}
 tasks.register('checkBoundaries') {
     dependsOn 'compileDomainJava'
     doLast {
