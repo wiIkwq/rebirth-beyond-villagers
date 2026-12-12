@@ -84,4 +84,12 @@ public final class ProbeMob extends PathfinderMob {
         for (var item : bag) if (!item.isEmpty()) spawnAtLocation(item);
         bag.clear();
     }
+
+    boolean inTransit;
+    @Override public Entity changeDimension(ServerLevel dest,net.minecraftforge.common.util.ITeleporter portal) {
+        if (inTransit || executing || !isAlive()) return null;
+        inTransit=true;
+        try { return super.changeDimension(dest,portal); }
+        finally { inTransit=false; }
+    }
 }

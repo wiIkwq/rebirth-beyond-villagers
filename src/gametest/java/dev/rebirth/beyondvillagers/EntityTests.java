@@ -86,4 +86,30 @@ public class EntityTests {
             h.succeed();
         });
     }
+
+    @GameTest(template="lab")
+    public static void duplicateAndDeath(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,4);
+        var data=mob.saveWithoutId(new CompoundTag());
+        var duplicate=ProbeMob.type.create(h.getLevel());
+        duplicate.load(data);
+        duplicate.setUUID(UUID.randomUUID());
+        h.assertTrue(!h.getLevel().addFreshEntity(duplicate),"second identity");
+        mob.hurt(h.getLevel().damageSources().generic(),1000);
+        mob.discard();
+        var resurrected=ProbeMob.type.create(h.getLevel());
+        resurrected.load(data);
+        h.assertTrue(!h.getLevel().addFreshEntity(resurrected),"historical resurrection");
+        h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void temporaryPlayerExperience(GameTestHelper h) {
+        var profile=new GameProfile(UUID.randomUUID(),"probe");
+        var first=new FakePlayer(h.getLevel(),profile);
+        first.giveExperiencePoints(5);
+        var next=new FakePlayer(h.getLevel(),profile);
+        h.assertTrue(first.totalExperience==5 && next.totalExperience==0,"XP scope changed");
+        h.succeed();
+    }
 }

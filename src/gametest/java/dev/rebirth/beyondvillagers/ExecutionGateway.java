@@ -41,7 +41,7 @@ final class ExecutionGateway {
     private boolean valid() {
         return world.getServer().isSameThread() && actor.isAlive() && !actor.isRemoved()
                 && actor.level()==world && world.getEntity(actor.getUUID())==actor
-                && !actor.executing && !actor.quarantined && actor.getActiveEffects().isEmpty()
+                && !actor.inTransit && !actor.executing && !actor.quarantined && actor.getActiveEffects().isEmpty()
                 && hand.gameMode.getGameModeForPlayer()==GameType.SURVIVAL
                 && !hand.getAbilities().instabuild && !hand.getAbilities().flying
                 && !hand.hasPermissions(1) && !hand.isSpectator();

@@ -40,12 +40,13 @@ public final class Lab {
         var server=e.getServer();
         var level=server.overworld();
         int t=server.getTickCount();
-        if (t>700) throw new IllegalStateException("lab timeout");
+        if (t>3000) throw new IllegalStateException("lab timeout");
         if (t==1) {
             require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith("run/lab")
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             level.setChunkForced(100,100,true);
         }
+        if (mode.equals("load")) { LoadTrial.tick(level); return; }
         if (t<25 || !level.hasChunkAt(BASE)) {
             if (released!=0 && mob.isRemoved()) level.setChunkForced(100,100,true);
             return;

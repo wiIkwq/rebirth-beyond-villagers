@@ -1,0 +1,31 @@
+"""Set up empty local test directories. Do not accept a licence or install a server."""
+from pathlib import Path
+import json
+
+layers=[{"block":"minecraft:"+block,"height":n} for block,n in
+        [("bedrock",1),("dirt",2),("grass_block",1)]]
+properties="""server-ip=127.0.0.1
+server-port=0
+level-type=minecraft:flat
+level-seed=23456
+generate-structures=false
+view-distance=3
+simulation-distance=3
+spawn-protection=0
+sync-chunk-writes=true
+difficulty=peaceful
+max-players=1
+"""
+for name in ("lab","vanilla","control","forge","server"):
+    base=Path("run")/name
+    if base.exists():
+        print("Preserved existing",base)
+        continue
+    base.mkdir(parents=True)
+    (base/"defaultconfigs").mkdir()
+    (base/"defaultconfigs"/"forge-server.toml").write_text("[server]\nadvertiseDedicatedServerToLan = false\n")
+    settings=json.dumps(dict(biome="minecraft:plains",layers=layers))
+    (base/"server.properties").write_text(properties+"generator-settings="+settings+
+        "\nenable-jmx-monitoring="+str(name not in ("server","lab")).lower()+"\n")
+    if name=="lab":
+        (base/".disposable").touch()
