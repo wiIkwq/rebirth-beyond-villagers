@@ -1,0 +1,81 @@
+package dev.rebirth.beyondvillagers;
+
+import com.google.gson.stream.*;
+import dev.rebirth.beyondvillagers.foundation.Rcm.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.*;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/** Server pack supplies static definitions. It cannot grant executable capabilities. */
+final class Fundamentals extends SimplePreparableReloadListener<List<Ref>> {
+    private static final ResourceLocation FILE = ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"fkb/catalog.json");
+    record Catalog(long revision, Map<Ref,Integer> stackLimits) {
+        Catalog { stackLimits = Map.copyOf(stackLimits); }
+        Evidence definition(Ref id) {
+            return stackLimits.containsKey(id) ? Evidence.OBSERVED : Evidence.UNSUPPORTED;
+        }
+    }
+    // A failed pack reload must never replace the catalog of the still-active manager.
+    private final Map<ResourceManager,Catalog> versions=new WeakHashMap<>();
+    private long revision;
+
+    synchronized Catalog forResources(ResourceManager active) {
+        var catalog=versions.get(active);
+        if (catalog==null) throw new IllegalStateException("Catalog unavailable for active resource manager");
+        return catalog;
+    }
+
+    static List<Ref> parse(InputStream input) throws IOException {
+        byte[] bytes=input.readNBytes(16385);
+        if (bytes.length>16384) throw new IOException("FKB size bound");
+        var items=new LinkedHashSet<Ref>();
+        var fields=new HashSet<String>();
+        try (var r=new JsonReader(new StringReader(new String(bytes,StandardCharsets.UTF_8)))) {
+            r.beginObject();
+            while (r.hasNext()) {
+                var field=r.nextName();
+                if (!fields.add(field)) throw new IOException("Duplicate field");
+                switch(field) {
+                    case "version" -> {
+                        if (r.peek()!=JsonToken.NUMBER || r.nextInt()!=1) throw new IOException("FKB version");
+                    }
+                    case "items" -> {
+                        r.beginArray();
+                        while (r.hasNext()) {
+                            if (r.peek()!=JsonToken.STRING || items.size()>=256 ||
+                                    !items.add(new Ref(Kind.ITEM,r.nextString()))) throw new IOException("FKB item");
+                        }
+                        r.endArray();
+                    }
+                    default -> throw new IOException("Unknown FKB field");
+                }
+            }
+            r.endObject();
+            if (fields.size()!=2 || r.peek()!=JsonToken.END_DOCUMENT) throw new IOException("FKB schema");
+            return List.copyOf(items);
+        }
+    }
+
+    @Override protected List<Ref> prepare(ResourceManager resources,ProfilerFiller profiler) {
+        try (var stream=resources.open(FILE)) { return parse(stream); }
+        catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    @Override protected synchronized void apply(List<Ref> ids,ResourceManager resources,ProfilerFiller profiler) {
+        var limits=new HashMap<Ref,Integer>();
+        for (var id:ids) {
+            id.require(Kind.ITEM);
+            var key=ResourceLocation.tryParse(id.key());
+            if (key==null || !ForgeRegistries.ITEMS.containsKey(key)) throw new IllegalArgumentException("Missing "+id);
+            var item=Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(key));
+            if (limits.put(id,item.getMaxStackSize())!=null) throw new IllegalArgumentException("Duplicate "+id);
+        }
+        var next=new Catalog(Math.incrementExact(revision),limits);
+        versions.put(resources,next);
+        revision=next.revision();
+    }
+}
