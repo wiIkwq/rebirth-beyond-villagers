@@ -1,0 +1,113 @@
+package dev.rebirth.beyondvillagers;
+
+import dev.rebirth.beyondvillagers.foundation.AgentView.Cell;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
+import dev.rebirth.beyondvillagers.perception.Directions;
+import dev.rebirth.beyondvillagers.perception.Directions.Ray;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.gametest.*;
+
+@GameTestHolder(RebirthBeyondVillagers.ID)
+@PrefixGameTestTemplate(false)
+public class PerceptionTests {
+    private static final List<Ray> SOUTH=List.of(new Ray(0,0,1));
+
+    private static Cell cell(BlockPos p) { return new Cell(p.getX(),p.getY(),p.getZ()); }
+    private static VoxelSensor.Scan scan(ProbeMob mob) {
+        return VoxelSensor.scan(mob,mob.identity(),SOUTH,5,16);
+    }
+
+    @GameTest(template="lab")
+    public static void wallAndGlass(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,2);
+        var wall=BlockPos.containing(mob.getEyePosition()).south(2);
+        var goal=wall.south(2);
+        var level=h.getLevel();
+        level.setBlockAndUpdate(wall,Blocks.STONE.defaultBlockState());
+        var a=scan(mob);
+        level.setBlockAndUpdate(goal,Blocks.GOLD_BLOCK.defaultBlockState());
+        var b=scan(mob);
+        h.assertTrue(a.equals(b) && b.view().occupied(cell(wall))==Truth.TRUE,"wall leak");
+        h.assertTrue(b.view().occupied(cell(goal))==Truth.UNKNOWN,"hidden block");
+        level.setBlockAndUpdate(wall,Blocks.GLASS.defaultBlockState());
+        var c=scan(mob);
+        h.assertTrue(c.view().occupied(cell(wall))==Truth.TRUE && c.view().occupied(cell(goal))==Truth.TRUE,
+                "glass should be visible and transmit light");
+        level.setBlockAndUpdate(wall,Blocks.TINTED_GLASS.defaultBlockState());
+        h.assertTrue(scan(mob).view().occupied(cell(goal))==Truth.UNKNOWN,"tinted glass policy");
+        level.removeBlock(wall,false);
+        h.assertTrue(scan(mob).view().occupied(cell(wall))==Truth.FALSE,"opening");
+        h.assertTrue(a.view().occupied(cell(wall))==Truth.TRUE,"past changed");
+        h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void partialShape(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,2);
+        var slab=BlockPos.containing(mob.getEyePosition()).south(2);
+        var goal=slab.south();
+        var level=h.getLevel();
+        level.setBlockAndUpdate(goal,Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(slab,Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.BOTTOM));
+        var opening=scan(mob);
+        h.assertTrue(opening.view().occupied(cell(slab))==Truth.UNKNOWN,"gap inferred air");
+        h.assertTrue(opening.view().occupied(cell(goal))==Truth.TRUE,"gap occluded");
+        level.setBlockAndUpdate(slab,Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP));
+        h.assertTrue(scan(mob).view().occupied(cell(goal))==Truth.UNKNOWN,"slab leak");
+        h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void budgetAndSleep(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,2);
+        var partial=VoxelSensor.scan(mob,mob.identity(),Directions.sphere(128,0),5,1);
+        h.assertTrue(partial.visits()==1 && partial.truncated() && partial.view().samples().isEmpty(),"budget");
+        mob.startSleeping(mob.blockPosition());
+        var asleep=scan(mob);
+        h.assertTrue(asleep.visits()==0 && asleep.view().samples().isEmpty(),"sleep");
+        h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void coverage(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,4);
+        var center=BlockPos.containing(mob.getEyePosition());
+        var targets=new ArrayList<Cell>();
+        var aimed=new ArrayList<Ray>();
+        for (int x=-3;x<=3;x+=3) for (int z=-3;z<=3;z+=3) {
+            if (x==0 && z==0) continue;
+            var point=center.offset(x,0,z);
+            targets.add(cell(point));
+            h.getLevel().setBlockAndUpdate(point,Blocks.STONE.defaultBlockState());
+            Vec3 v=Vec3.atCenterOf(point).subtract(mob.getEyePosition());
+            aimed.add(new Ray(v.x,v.y,v.z));
+        }
+        // Ground truth is available to the scorer and the explicitly targeted control only.
+        for (int trial=0;trial<3;trial++) {
+            int n=trial;
+            for (int i=0;i<4;i++) {
+                int count=new int[]{128,512,1024,8}[i];
+                var rays=count==8?List.copyOf(aimed):Directions.sphere(count,trial*0.31);
+                h.runAfterDelay(4+trial*4+i,()->{
+                    long start=System.nanoTime();
+                    var result=VoxelSensor.scan(mob,mob.identity(),rays,5,32768);
+                    long elapsed=System.nanoTime()-start;
+                    long hits=targets.stream().filter(p -> result.view().occupied(p)==Truth.TRUE).count();
+                    long invented=targets.stream().filter(p -> result.view().occupied(p)==Truth.FALSE).count();
+                    h.assertTrue(invented==0 && !result.truncated(),"false free or truncated");
+                    h.assertTrue(count!=8 || hits==8,"targeted control");
+                    h.assertTrue(result.raysStarted()==count,"unscanned rays");
+                    System.out.printf("RPE_SAMPLE %d %d %d %d %d %d %d%n",n+1,count,hits,invented,
+                            result.visits(),result.view().samples().size(),elapsed);
+                });
+            }
+        }
+        h.runAfterDelay(18,h::succeed);
+    }
+}
