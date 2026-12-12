@@ -13,7 +13,7 @@ class JobsTest {
     final AgentId agent=new AgentId(UUID.randomUUID(),UUID.randomUUID());
 
     AgentView view(long version) {
-        return new AgentView(agent,new Space(agent.world(),"minecraft:overworld"),new SimulationTick(1),version,
+        return new AgentView(agent,new Space(agent.world(),"minecraft:overworld"),new SimulationTick(1),version,new Pose(0,1,0,0,0),
                 List.of(new Observation(new Cell(1,2,3),Truth.FALSE),new Observation(new Cell(1,2,4),Truth.TRUE)));
     }
 

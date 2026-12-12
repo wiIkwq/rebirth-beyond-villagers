@@ -7,7 +7,13 @@ import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
 
 /** Only this immutable projection crosses into pure computation. No server revision or handle. */
 public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
-                        long visibleRevision, List<Observation> samples) {
+                        long visibleRevision, Pose pose, List<Observation> samples) {
+    public record Pose(double eyeX, double eyeY, double eyeZ, float yaw, float pitch) {
+        public Pose {
+            if (!Double.isFinite(eyeX) || !Double.isFinite(eyeY) || !Double.isFinite(eyeZ)
+                    || !Float.isFinite(yaw) || !Float.isFinite(pitch)) throw new IllegalArgumentException("pose");
+        }
+    }
     public record Cell(int x, int y, int z) {}
     public record Observation(Cell cell, Truth occupied) {
         public Observation { Objects.requireNonNull(cell); Objects.requireNonNull(occupied); }
@@ -16,6 +22,7 @@ public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
     public AgentView {
         if (!owner.world().equals(space.world()) || visibleRevision < 0) throw new IllegalArgumentException();
         Objects.requireNonNull(observedAt);
+        Objects.requireNonNull(pose);
         samples = List.copyOf(samples);
         Set<Cell> unique = new HashSet<>();
         for (var sample : samples)

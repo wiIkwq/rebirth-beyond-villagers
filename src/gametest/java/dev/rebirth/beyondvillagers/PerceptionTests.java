@@ -110,4 +110,50 @@ public class PerceptionTests {
         }
         h.runAfterDelay(18,h::succeed);
     }
+
+    @GameTest(template="lab")
+    public static void darkRoom(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,4);
+        var level=h.getLevel();
+        var center=BlockPos.containing(mob.getEyePosition());
+        for (int x=-2;x<=2;x++) for (int z=-2;z<=2;z++) for (int y=-2;y<=2;y++) {
+            if (Math.max(Math.max(Math.abs(x),Math.abs(y)),Math.abs(z))==2)
+                level.setBlockAndUpdate(center.offset(x,y,z),Blocks.STONE.defaultBlockState());
+        }
+        h.runAfterDelay(10,() -> {
+            h.assertTrue(level.getMaxLocalRawBrightness(center)==0,"room not dark");
+            h.assertTrue(scan(mob).view().samples().isEmpty(),"blind vision");
+            level.setBlockAndUpdate(center.above(2),Blocks.GLOWSTONE.defaultBlockState());
+        });
+        h.runAfterDelay(22,() -> {
+            var visible=scan(mob);
+            h.assertTrue(visible.view().occupied(cell(center.south(2)))==Truth.TRUE,"light ignored");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab")
+    public static void viewUpdate(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,2);
+        var level=h.getLevel();
+        var front=BlockPos.containing(mob.getEyePosition()).south();
+        level.setBlockAndUpdate(front,Blocks.STONE.defaultBlockState());
+        var original=scan(mob);
+        h.assertTrue(original.view().occupied(cell(front))==Truth.TRUE,"initial wall");
+        h.runAfterDelay(3,() -> {
+            level.removeBlock(front,false);
+            var immediate=scan(mob);
+            h.assertTrue(immediate.view().occupied(cell(front))!=Truth.TRUE,"removed wall still detected");
+        });
+        // Light propagation after removing an opaque block can lag behind the block update.
+        h.runAfterDelay(12,() -> {
+            h.assertTrue(level.getMaxLocalRawBrightness(front)>0,"test lighting not settled");
+            var next=scan(mob);
+            h.assertTrue(next.view().observedAt().value()==original.view().observedAt().value()+12,"timestamp");
+            h.assertTrue(original.view().occupied(cell(front))==Truth.TRUE,"corrupted snapshot");
+            h.assertTrue(next.view().occupied(cell(front))==Truth.FALSE,"stale observation");
+            h.assertTrue(!next.view().reusableFor(original.view()),"cache collision");
+            h.succeed();
+        });
+    }
 }

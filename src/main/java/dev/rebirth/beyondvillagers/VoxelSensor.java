@@ -56,7 +56,9 @@ final class VoxelSensor {
         }
         var observations=new ArrayList<Observation>(sensor.samples.size());
         sensor.samples.forEach((key,value) -> observations.add(new Observation(key,value)));
-        var view=new AgentView(owner,space,clock.tick(),clock.tick().value(),observations);
+        var eye=sensor.eye;
+        var pose=new Pose(eye.x,eye.y,eye.z,body.getYRot(),body.getXRot());
+        var view=new AgentView(owner,space,clock.tick(),clock.tick().value(),pose,observations);
         return new Scan(view,started,sensor.visits,sensor.truncated);
     }
 

@@ -28,6 +28,8 @@ final class PerceptionGateway {
             samples.add(new Observation(new Cell(pos.getX(),pos.getY(),pos.getZ()), value));
             if (value == Truth.TRUE) break;
         }
-        return new AgentView(id, space, clock.tick(), revision, samples);
+        var eye=actor.getEyePosition();
+        var pose=new Pose(eye.x,eye.y,eye.z,actor.getYRot(),actor.getXRot());
+        return new AgentView(id, space, clock.tick(), revision, pose, samples);
     }
 }
