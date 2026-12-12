@@ -72,3 +72,33 @@ test {
         if (!desc.parent && !result.testCount) throw new GradleException("No tests")
     }
 }
+
+// R-02: domain compiles with the JDK alone. A single mod jar contains both outputs.
+sourceSets {
+    domain
+    main {
+        compileClasspath += domain.output
+        runtimeClasspath += domain.output
+    }
+    test {
+        compileClasspath += domain.output
+        runtimeClasspath += domain.output
+    }
+}
+jar { from sourceSets.domain.output }
+minecraft.runs.configureEach {
+    mods."${mod_id}".source sourceSets.domain
+}
+tasks.register('checkBoundaries') {
+    dependsOn 'compileDomainJava'
+    doLast {
+        if (!sourceSets.domain.compileClasspath.empty) {
+            throw new GradleException('Foundation must compile without dependencies')
+        }
+        fileTree('src/main/java').matching { include '**/*.java' }.each {
+            if (it.text =~ /net\.minecraft\.client\.|\.brain[.;]/)
+                throw new GradleException("Client access or misplaced Brain in $it")
+        }
+    }
+}
+check.dependsOn checkBoundaries
