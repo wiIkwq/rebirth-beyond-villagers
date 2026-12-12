@@ -1,0 +1,8 @@
+LAB_RESULT unload elapsed=6 last=5 resumed=5
+LAB_FAULT_READY before
+LAB_RESULT NEEDS_RECONCILIATION retry=false placed=false hand=2
+LAB_FAULT_READY after
+LAB_RESULT NEEDS_RECONCILIATION retry=false placed=false hand=2
+LAB_FAULT_READY saved
+LAB_RESULT NEEDS_RECONCILIATION retry=false placed=true hand=1
+[23:04:37] [Server thread/ERROR] [de.re.be.WorldClock/]: Rebirth clock disabled: unreadable ./world/./data/rebirth_beyond_villagers_clock.dat

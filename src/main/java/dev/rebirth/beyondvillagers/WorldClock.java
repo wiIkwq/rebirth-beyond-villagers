@@ -2,6 +2,8 @@ package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.foundation.Clocks.SimulationTick;
 import java.util.UUID;
+import java.nio.file.Files;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
@@ -22,14 +24,26 @@ public final class WorldClock extends SavedData {
     public SimulationTick tick() { return tick; }
 
     public static WorldClock of(MinecraftServer server) {
+        var clock=lookup(server);
+        if (clock.world==null) throw new IllegalStateException("Clock quarantined");
+        return clock;
+    }
+
+    private static WorldClock lookup(MinecraftServer server) {
         if (!server.isSameThread()) throw new IllegalStateException("server thread required");
-        return server.overworld().getDataStorage().computeIfAbsent(WorldClock::read,
-                () -> new WorldClock(UUID.randomUUID(), 0), KEY);
+        // DimensionDataStorage can report a failed read as absent. Never overwrite that file.
+        return server.overworld().getDataStorage().computeIfAbsent(WorldClock::read, () -> {
+            var path=server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(KEY+".dat");
+            if (Files.notExists(path)) return new WorldClock(UUID.randomUUID(),0);
+            com.mojang.logging.LogUtils.getLogger().error("Rebirth clock disabled: unreadable {}",path);
+            return new WorldClock(null,0);
+        }, KEY);
     }
 
     static void advance(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
-        var data = of(event.getServer());
+        var data = lookup(event.getServer());
+        if (data.world==null) return;
         data.tick = data.tick.next();
         data.setDirty();
     }
@@ -41,6 +55,7 @@ public final class WorldClock extends SavedData {
     }
 
     @Override public CompoundTag save(CompoundTag tag) {
+        if (world==null) throw new IllegalStateException("Clock quarantined");
         tag.putInt("schema", 1);
         tag.putUUID("world", world);
         tag.putLong("tick", tick.value());

@@ -1,0 +1,41 @@
+"""Dedicated Forge probes. Only operate in a marked disposable workspace on loopback."""
+import subprocess, sys, time
+from pathlib import Path
+
+root=Path("run/lab")
+
+def run(mode, label):
+    log=root/(label+".log")
+    with log.open("w") as out:
+        result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
+                              stdout=out, stderr=subprocess.STDOUT,timeout=240)
+    text=log.read_text()
+    if mode in ("before","after","saved"):
+        assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
+    else:
+        assert result.returncode==0 and "LAB_RESULT" in text, log
+    for line in text.splitlines():
+        if line.startswith(("LAB_","SAMPLE ")): print(line,flush=True)
+    return text
+
+def archive(label):
+    folder=root/"archive"/(label+"-"+str(time.time_ns()))
+    folder.mkdir(parents=True)
+    for p in [root/"world",root/"operation.intent",*root.glob(".inject-*")]:
+        if p.exists(): p.rename(folder/p.name)
+
+if __name__=="__main__":
+    assert (root/".disposable").is_file() and not root.is_symlink()
+    assert "server-ip=127.0.0.1" in (root/"server.properties").read_text().splitlines()
+    for mode in sys.argv[1:]:
+        assert mode in {"before","after","saved","unload","load"}
+        archive(mode)
+        if mode in ("unload","load"):
+            run(mode,mode)
+            continue
+        (root/(".inject-"+mode)).touch()
+        run(mode,mode)
+        recovery=run("recover","check-"+mode)
+        assert "NEEDS_RECONCILIATION retry=false" in recovery
+        if mode=="saved": assert "placed=true hand=1" in recovery
+        if mode=="before": assert "placed=false hand=2" in recovery
