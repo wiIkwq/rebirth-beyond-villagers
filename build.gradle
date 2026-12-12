@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+version = mod_version
+group = 'dev.rebirth.beyondvillagers'
+base.archivesName = mod_id
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        configureEach {
+            workingDirectory project.file("run/${name}")
+            property 'forge.logging.console.level', 'info'
+            mods {
+                "${mod_id}" { source sourceSets.main }
+            }
+        }
+        client {}
+        server { args '--nogui' }
+        gameTestServer { property 'forge.enabledGameTestNamespaces', mod_id }
+    }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.28'
+}
+
+processResources {
+    inputs.properties(mod_id: mod_id, mod_version: mod_version)
+    filesMatching('META-INF/mods.toml') {
+        expand(mod_id: mod_id, mod_version: mod_version)
+    }
+}
+jar {
+    finalizedBy 'reobfJar'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Only explicit smoke runs terminate after the server or client is ready.
+sourceSets {
+    smoke {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+if (project.hasProperty('smoke')) {
+    minecraft.runs.client.mods."${mod_id}".source sourceSets.smoke
+    minecraft.runs.server.mods."${mod_id}".source sourceSets.smoke
+}
