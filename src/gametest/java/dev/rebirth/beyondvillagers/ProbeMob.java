@@ -26,6 +26,7 @@ public final class ProbeMob extends PathfinderMob {
     // Equipment supplies the selected hotbar slot, offhand and armor. 27 + 8 other slots.
     final NonNullList<ItemStack> bag = NonNullList.withSize(35,ItemStack.EMPTY);
     private AgentId identity;
+    boolean executing, quarantined;
     private AgentTime time = new AgentTime(0,new SimulationTick(0));
 
     public ProbeMob(EntityType<? extends PathfinderMob> type, Level level) {
@@ -37,7 +38,7 @@ public final class ProbeMob extends PathfinderMob {
     }
 
     @SubscribeEvent public static void register(RegisterEvent event) {
-        var id = new ResourceLocation(KEY,"probe");
+        var id = ResourceLocation.tryBuild(KEY,"probe");
         event.register(Registries.ENTITY_TYPE,id,() -> type = EntityType.Builder
                 .<ProbeMob>of(ProbeMob::new, MobCategory.CREATURE).sized(0.6f,1.95f).build(id.toString()));
     }
