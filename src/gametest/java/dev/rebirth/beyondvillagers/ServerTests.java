@@ -29,4 +29,26 @@ public class ServerTests {
             h.succeed();
         });
     }
+
+    @GameTest(template="lab")
+    public static void hiddenChange(GameTestHelper h) {
+        var level = h.getLevel();
+        var id = new dev.rebirth.beyondvillagers.foundation.Identity.AgentId(
+                WorldClock.of(level.getServer()).world(),java.util.UUID.randomUUID());
+        var mob = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.VILLAGER,4,2,2);
+        mob.setYRot(0);
+        var wall = net.minecraft.core.BlockPos.containing(mob.getEyePosition()).south(2);
+        level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        var a = PerceptionGateway.corridor(mob,id,1);
+        h.assertTrue(a.samples().size()==2, "must actually see the wall");
+        level.setBlockAndUpdate(wall.south(), Blocks.CHEST.defaultBlockState());
+        var b = PerceptionGateway.corridor(mob,id,1);
+        h.assertTrue(a.reusableFor(b), "hidden geometry leaked");
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity)level.getBlockEntity(wall.south());
+        chest.setItem(0,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND));
+        h.assertTrue(a.equals(PerceptionGateway.corridor(mob,id,1)), "hidden inventory leaked");
+        level.removeBlock(wall,false);
+        h.assertTrue(!a.equals(PerceptionGateway.corridor(mob,id,1)), "visible change ignored");
+        h.succeed();
+    }
 }

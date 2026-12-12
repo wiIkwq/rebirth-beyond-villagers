@@ -1,0 +1,32 @@
+package dev.rebirth.beyondvillagers.foundation;
+
+import java.util.*;
+import dev.rebirth.beyondvillagers.foundation.Identity.*;
+import dev.rebirth.beyondvillagers.foundation.Clocks.SimulationTick;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
+
+/** Only this immutable projection crosses into pure computation. No server revision or handle. */
+public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
+                        long visibleRevision, List<Observation> samples) {
+    public record Cell(int x, int y, int z) {}
+    public record Observation(Cell cell, Truth occupied) {
+        public Observation { Objects.requireNonNull(cell); Objects.requireNonNull(occupied); }
+    }
+
+    public AgentView {
+        if (!owner.world().equals(space.world()) || visibleRevision < 0) throw new IllegalArgumentException();
+        Objects.requireNonNull(observedAt);
+        samples = List.copyOf(samples);
+        Set<Cell> unique = new HashSet<>();
+        for (var sample : samples)
+            if (!unique.add(sample.cell)) throw new IllegalArgumentException("conflicting sample");
+    }
+
+    public Truth occupied(Cell cell) {
+        for (var sample : samples) if (sample.cell.equals(cell)) return sample.occupied;
+        return Truth.UNKNOWN;
+    }
+
+    /** A complete input comparison avoids hash-only matches and negative query dependencies. */
+    public boolean reusableFor(AgentView next) { return equals(next); }
+}
