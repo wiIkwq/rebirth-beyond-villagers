@@ -54,3 +54,21 @@ if (project.hasProperty('smoke')) {
     minecraft.runs.client.mods."${mod_id}".source sourceSets.smoke
     minecraft.runs.server.mods."${mod_id}".source sourceSets.smoke
 }
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+minecraft.runs.gameTestServer.mods."${mod_id}".source sourceSets.gametest
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test {
+    useJUnitPlatform()
+    afterSuite { desc, result ->
+        if (!desc.parent && !result.testCount) throw new GradleException("No tests")
+    }
+}
