@@ -46,6 +46,7 @@ public final class Lab {
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             level.setChunkForced(100,100,true);
         }
+        if (mode.equals("rpe")) { RpeTrial.tick(level,t); return; }
         if (mode.equals("vision")) { VisionTrial.tick(level,t); return; }
         if (mode.equals("load")) { LoadTrial.tick(level); return; }
         if (t<25 || !level.hasChunkAt(BASE)) {

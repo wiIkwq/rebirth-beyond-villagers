@@ -28,9 +28,9 @@ if __name__=="__main__":
     assert (root/".disposable").is_file() and not root.is_symlink()
     assert "server-ip=127.0.0.1" in (root/"server.properties").read_text().splitlines()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load","vision"}
+        assert mode in {"before","after","saved","unload","load","vision","rpe"}
         archive(mode)
-        if mode in ("unload","load","vision"):
+        if mode in ("unload","load","vision","rpe"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()
