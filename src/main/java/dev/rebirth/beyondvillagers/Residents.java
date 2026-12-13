@@ -90,7 +90,7 @@ public final class Residents {
             if(served>=5) { backlog++; continue; }
             offset=index+1;
             try {
-                a.perception.update(a,tick,false);
+                a.perception.update(a,tick,Observer.tracing(a));
                 served++;
             } catch(RuntimeException failure) {
                 a.disable();

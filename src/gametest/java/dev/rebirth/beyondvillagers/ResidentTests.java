@@ -60,6 +60,19 @@ public class ResidentTests {
             h.assertTrue(f!=null && f.scan().raysStarted()==512 && f.scan().ends().isEmpty(),"sleeping pipeline");
             h.assertTrue(f.levels().containsKey(VoxelSensor.cell(p)) && f.focus().isPresent(),"no focus");
             h.assertTrue(f.geometry().space().solid().fragments().membership().containsKey(VoxelSensor.cell(p)),"graph");
+            var packet=DebugFrame.project(a);
+            var buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            try {
+                DebugFrame.encode(packet,buf);
+                h.assertTrue(buf.readableBytes()<65536,"frame too large");
+                var decoded=DebugFrame.decode(buf);
+                h.assertTrue(decoded.marks().size()==packet.marks().size() && decoded.hud().equals(packet.hud()),"codec");
+                h.assertTrue(f==a.perception.frame,"observer mutation");
+            } finally { buf.release(); }
+            var player=new net.minecraftforge.common.util.FakePlayer(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"guest"));
+            player.setPos(v.position());
+            h.assertTrue(!Observer.allowed(player,v),"unauthorized");
             h.getLevel().removeBlock(p,false);
         });
         h.runAfterDelay(26,()->{
