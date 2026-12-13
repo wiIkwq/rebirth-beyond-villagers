@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+[[mods]]
+modId="rebirth_local_driver"
+version="1"
+displayName="Rebirth disposable world test driver"

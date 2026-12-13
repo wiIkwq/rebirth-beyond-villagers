@@ -37,6 +37,7 @@ processResources {
     }
 }
 jar {
+    manifest.attributes('Implementation-Title': mod_id, 'Implementation-Version': project.version)
     finalizedBy 'reobfJar'
     preserveFileTimestamps = false
     reproducibleFileOrder = true
@@ -97,7 +98,7 @@ tasks.register('checkBoundaries') {
             throw new GradleException('Foundation must compile without dependencies')
         }
         fileTree('src/main/java').matching { include '**/*.java' }.each {
-            if (!it.path.contains('/beyondvillagers/client/') && it.text =~ /net\.minecraft\.client\.|beyondvillagers\.client\.|\.brain[.;]/)
+            if (!it.toPath().startsWith(file('src/main/java/dev/rebirth/beyondvillagers/client').toPath()) && it.text =~ /net\.minecraft\.client\.|beyondvillagers\.client\.|\.brain[.;]/)
                 throw new GradleException("Client access or misplaced Brain in $it")
         }
     }
@@ -121,3 +122,17 @@ sourceSets.test.runtimeClasspath += sourceSets.gametest.output
 if (project.hasProperty('smoke') && project.hasProperty('villagePort')) {
     minecraft.runs.client.property 'rebirth.localTestPort', project.property('villagePort')
 }
+
+// Built only on request. Never add this separate UI driver to a player instance.
+sourceSets {
+    launcherTest {
+        compileClasspath += main.compileClasspath + main.output
+    }
+}
+tasks.register('launcherTestJar', Jar) {
+    archiveBaseName = 'rebirth-local-driver'
+    destinationDirectory = layout.buildDirectory.dir('driver')
+    from sourceSets.launcherTest.output
+    finalizedBy 'reobfLauncherTestJar'
+}
+reobf { launcherTestJar {} }

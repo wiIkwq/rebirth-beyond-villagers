@@ -3,3 +3,9 @@
 *.nbt binary
 gradlew text eol=lf
 gradlew.bat text eol=crlf
+*.png binary
+*.java text eol=lf
+*.py text eol=lf
+*.gradle text eol=lf
+*.yml text eol=lf
+tools/check text eol=lf

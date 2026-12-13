@@ -3,7 +3,7 @@ set -euo pipefail
 mkdir -p build
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
-if ! ./gradlew --console plain "$@" build gametestClasses runGameTestServer >"$log" 2>&1; then
+if ! ./gradlew --console plain "$@" build gametestClasses launcherTestClasses smokeClasses runGameTestServer >"$log" 2>&1; then
   tail -50 "$log"
   cp "$log" build/check.log
   exit 1
@@ -14,11 +14,10 @@ grep -Eq '[1-9][0-9]* required tests passed|[1-9][0-9]* tests passed' "$log"
 python3 - <<'PY'
 from pathlib import Path
 import xml.etree.ElementTree as ET
-import zipfile
 suites = [ET.parse(p).getroot() for p in Path('build/test-results/test').glob('TEST-*.xml')]
 count = sum(int(s.attrib['tests'])-int(s.attrib['skipped']) for s in suites)
 assert count > 0 and not any(int(s.attrib['failures'])+int(s.attrib['errors']) for s in suites)
 print(f'{count} JUnit passed')
-with zipfile.ZipFile(next(Path('build/libs').glob('*.jar'))) as z:
-    assert not any(s.endswith(('Tests.class','Smoke.class','lab.nbt')) for s in z.namelist())
 PY
+test "$(jdeps --print-module-deps build/classes/java/domain)" = "java.base"
+python3 tools/audit_jar.py
