@@ -17,10 +17,12 @@ public final class RebirthBeyondVillagers {
     private static final Logger LOG = LogUtils.getLogger();
 
     static final Fundamentals FKB = new Fundamentals();
+    static ForgeConfigSpec.IntValue hearingRange;
     private final ForgeConfigSpec.BooleanValue diagnostics;
 
     public RebirthBeyondVillagers(FMLJavaModLoadingContext context) {
         var config = new ForgeConfigSpec.Builder();
+        hearingRange=config.defineInRange("hearingRange",32,1,32);
         diagnostics = config.comment("Log the size of the active server knowledge catalog at startup.")
                 .define("logCatalog", false);
         context.registerConfig(ModConfig.Type.SERVER,config.build());

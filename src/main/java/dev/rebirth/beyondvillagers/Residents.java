@@ -20,6 +20,7 @@ public final class Residents {
     final Villager body;
     final AgentId id;
     boolean ticking;
+    final Hearing hearing=new Hearing();
 
     private Residents(Villager v) {
         body=v;
