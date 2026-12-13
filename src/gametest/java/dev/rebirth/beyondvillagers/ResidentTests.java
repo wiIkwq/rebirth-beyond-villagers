@@ -22,7 +22,7 @@ public class ResidentTests {
         var a=Residents.enable(v);
         h.assertTrue(a!=null && Residents.enable(v)==null,"duplicate");
         h.runAfterDelay(5,()->{
-            h.assertTrue(a.ticking && v.getUUID().equals(a.id.id()),"inactive");
+            h.assertTrue(a.perception.cycles>0 && v.getUUID().equals(a.id.id()),"inactive");
             a.disable();
             var now=v.saveWithoutId(new CompoundTag());
             for (String key:new String[]{"Inventory","Offers","VillagerData","Xp","UUID"})
@@ -47,5 +47,26 @@ public class ResidentTests {
         h.assertTrue(!output.contains("VillagerData") && !output.contains("Inventory"),"recheck adapter need");
         h.assertTrue(!copy.isAddedToWorld() && h.getLevel().getEntity(v.getUUID())==v,"source changed");
         h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void fullCycle(GameTestHelper h) {
+        var v=h.spawn(EntityType.VILLAGER,3,2,3);
+        var a=Residents.enable(v);
+        var p=net.minecraft.core.BlockPos.containing(v.getEyePosition()).south(2);
+        h.getLevel().setBlockAndUpdate(p,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        h.runAfterDelay(6,()->{
+            var f=a.perception.frame;
+            h.assertTrue(f!=null && f.scan().raysStarted()==512 && f.scan().ends().isEmpty(),"sleeping pipeline");
+            h.assertTrue(f.levels().containsKey(VoxelSensor.cell(p)) && f.focus().isPresent(),"no focus");
+            h.assertTrue(f.geometry().space().solid().fragments().membership().containsKey(VoxelSensor.cell(p)),"graph");
+            h.getLevel().removeBlock(p,false);
+        });
+        h.runAfterDelay(26,()->{
+            h.assertTrue(a.perception.cycles>=2 && !a.perception.frame.levels().containsKey(VoxelSensor.cell(p)),"delta");
+            v.discard();
+            h.assertTrue(!Residents.active.containsKey(v.getUUID()),"leaked resident");
+            h.succeed();
+        });
     }
 }

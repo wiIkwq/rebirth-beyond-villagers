@@ -20,6 +20,10 @@ public final class Residents {
     final Villager body;
     final AgentId id;
     boolean ticking;
+    final Perception perception=new Perception();
+    static int offset,backlog,served;
+    static long elapsed;
+
     final Hearing hearing=new Hearing();
 
     private Residents(Villager v) {
@@ -67,6 +71,35 @@ public final class Residents {
         for (var a:active.values()) if (a.ticking && a.body.level()==e.level) release(a.body);
     }
 
+    @SubscribeEvent(priority=EventPriority.HIGH)
+    public static void cycle(TickEvent.ServerTickEvent e) {
+        if(e.phase!=TickEvent.Phase.END) return;
+        backlog=served=0;
+        elapsed=0;
+        if(active.isEmpty()) return;
+        long start=System.nanoTime();
+        long tick=WorldClock.of(e.getServer()).tick().value();
+        var all=List.copyOf(active.values());
+        int n=all.size(),first=offset%n;
+        for(int i=0;i<n;i++) {
+            int index=(first+i)%n;
+            var a=all.get(index);
+            boolean ready=a.ticking && a.body.isAlive() && !a.body.isRemoved();
+            a.ticking=false;
+            if(!ready || tick<a.perception.due) continue;
+            if(served>=5) { backlog++; continue; }
+            offset=index+1;
+            try {
+                a.perception.update(a,tick,false);
+                served++;
+            } catch(RuntimeException failure) {
+                a.disable();
+                com.mojang.logging.LogUtils.getLogger().error("Rebirth stopped a debug session",failure);
+            }
+        }
+        elapsed=System.nanoTime()-start;
+    }
+
     @SubscribeEvent public static void join(EntityJoinLevelEvent e) {
         if (e.getLevel() instanceof ServerLevel && e.getEntity() instanceof Villager v) release(v);
     }
@@ -78,5 +111,7 @@ public final class Residents {
     }
     @SubscribeEvent public static void stop(ServerStoppingEvent e) {
         List.copyOf(active.values()).forEach(Residents::disable);
+        Perception.cache.clear();
+        offset=0;
     }
 }
