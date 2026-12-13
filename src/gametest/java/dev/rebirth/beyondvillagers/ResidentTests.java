@@ -82,4 +82,22 @@ public class ResidentTests {
             h.succeed();
         });
     }
+
+    @GameTest(template="lab")
+    public static void brainAndAutosave(GameTestHelper h) {
+        var v=h.spawn(EntityType.VILLAGER,3,2,3);
+        var key=net.minecraft.world.entity.ai.memory.MemoryModuleType.HEARD_BELL_TIME;
+        v.getBrain().setMemoryWithExpiry(key,0L,100L);
+        var a=Residents.enable(v);
+        h.runAfterDelay(6,()->{
+            h.assertTrue(v.getBrain().getTimeUntilExpiry(key)==100,"vanilla brain ran");
+            var saved=v.saveWithoutId(new CompoundTag());
+            h.assertTrue(!saved.getBoolean("NoAI"),"paused in ordinary save");
+            a.disable();
+        });
+        h.runAfterDelay(12,()->{
+            h.assertTrue(v.getBrain().getTimeUntilExpiry(key)<100,"vanilla brain did not resume");
+            h.succeed();
+        });
+    }
 }

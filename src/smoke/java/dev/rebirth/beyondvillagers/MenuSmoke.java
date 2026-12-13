@@ -15,6 +15,7 @@ public final class MenuSmoke {
     private static boolean opened;
     private static int waiting;
     private static int joined;
+    private static final int PORT=Integer.getInteger("rebirth.localTestPort",0);
 
     @SubscribeEvent
     public static void check(TickEvent.ClientTickEvent event) {
@@ -26,12 +27,37 @@ public final class MenuSmoke {
         }
         if (!opened && client.screen instanceof TitleScreen && client.getOverlay() == null) {
             System.out.println("REBIRTH_MENU_READY");
+            if (PORT>0 && PORT<65536) {
+                opened=true;
+                var address="127.0.0.1:"+PORT;
+                net.minecraft.client.gui.screens.ConnectScreen.startConnecting(client.screen,client,
+                        net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address),
+                        new net.minecraft.client.multiplayer.ServerData("Rebirth lab",address,false),false);
+                return;
+            }
             if (!Files.isRegularFile(Path.of("saves", WORLD, ".disposable"))) {
                 client.stop();
                 return;
             }
             opened = true;
             client.createWorldOpenFlows().loadLevel(client.screen, WORLD);
+        }
+        if(PORT>0 && opened && client.level!=null && client.player!=null) {
+            joined++;
+            if(joined==60 || joined==110 && DebugFrame.received.entity()<0)
+                client.player.connection.sendCommand("rebirth on @e[type=minecraft:villager,sort=nearest,limit=1,distance=..12]");
+            if(joined==410) {
+                var f=DebugFrame.received;
+                if(f.entity()<0 || f.marks().isEmpty()) throw new IllegalStateException("no dedicated frame");
+                System.out.println("REBIRTH_VILLAGE "+f.entity()+" "+f.marks().size()+" "+f.hud());
+                shot(client,"village.png");
+            }
+            if(joined==490) {
+                if(DebugFrame.received.entity()>=0) throw new IllegalStateException("access not revoked");
+                System.out.println("REBIRTH_REVOKED");
+                client.stop();
+            }
+            return;
         }
         if (!opened || client.getSingleplayerServer()==null || client.level==null || client.player==null) return;
         joined++;

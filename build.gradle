@@ -116,3 +116,8 @@ if (project.hasProperty('lab')) {
 }
 sourceSets.test.compileClasspath += sourceSets.gametest.output
 sourceSets.test.runtimeClasspath += sourceSets.gametest.output
+
+// Optional operator-run smoke on a disposable loopback server.
+if (project.hasProperty('smoke') && project.hasProperty('villagePort')) {
+    minecraft.runs.client.property 'rebirth.localTestPort', project.property('villagePort')
+}
