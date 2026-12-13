@@ -27,4 +27,17 @@ public class SenseTests {
         a.disable();
         h.succeed();
     }
+
+    @GameTest(template="lab")
+    public static void self(GameTestHelper h) {
+        var v=h.spawn(EntityType.VILLAGER,2,2,3);
+        var first=SelfSensor.read(v);
+        v.setHealth(7);
+        v.getInventory().setItem(3,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD,2));
+        var second=SelfSensor.read(v);
+        v.getInventory().clearContent();
+        h.assertTrue(first.health()!=second.health() && second.health()==7 && first.contents().isEmpty(),"state");
+        h.assertTrue(second.contents().get(0).quantity()==2 && SelfSensor.read(v).contents().isEmpty(),"alias");
+        h.succeed();
+    }
 }
