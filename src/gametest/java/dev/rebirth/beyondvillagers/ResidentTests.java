@@ -100,4 +100,27 @@ public class ResidentTests {
             h.succeed();
         });
     }
+
+    @GameTest(template="lab")
+    public static void malformedFrames(GameTestHelper h) {
+        var buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try {
+            DebugFrame.encode(DebugFrame.CLEAR,buf);
+            h.assertTrue(DebugFrame.CLEAR.equals(DebugFrame.decode(buf)),"reset");
+            for(int i=0;i<5;i++) {
+                buf.clear();
+                DebugFrame.encode(DebugFrame.CLEAR,buf);
+                switch(i) {
+                    case 0 -> buf.writeByte(0);
+                    case 1 -> buf.setDouble(13,Double.NaN);
+                    case 2 -> buf.setInt(0,1);
+                    case 3 -> { buf.setByte(37,1); buf.setByte(38,255); }
+                    case 4 -> { buf.setByte(37,1); buf.writeInt(0).writeFloat(Float.POSITIVE_INFINITY); }
+                }
+                try { DebugFrame.decode(buf); h.fail("invalid payload "+i); }
+                catch(IllegalArgumentException expected) { /* rejected by codec */ }
+            }
+        } finally { buf.release(); }
+        h.succeed();
+    }
 }

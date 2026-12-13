@@ -37,8 +37,8 @@ public final class Residents {
                 || !v.isAlive() || v.isRemoved() || !v.isAddedToWorld() || v.isTrading()
                 || v.isSleeping() || v.isNoAi() || active.containsKey(v.getUUID()) || active.size()>=512) return null;
         var agent=new Residents(v);
-        active.put(v.getUUID(),agent);
         v.getNavigation().stop();
+        active.put(v.getUUID(),agent);
         return agent;
     }
 
@@ -110,8 +110,16 @@ public final class Residents {
         }
     }
     @SubscribeEvent public static void stop(ServerStoppingEvent e) {
+        reset();
+    }
+    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) {
+        // The exceptional server shutdown path can skip ServerStoppingEvent.
+        reset();
+    }
+    private static void reset() {
         List.copyOf(active.values()).forEach(Residents::disable);
         Perception.cache.clear();
-        offset=0;
+        elapsed=0;
+        offset=backlog=served=0;
     }
 }

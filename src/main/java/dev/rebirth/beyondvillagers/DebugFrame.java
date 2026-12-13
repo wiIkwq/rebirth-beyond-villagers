@@ -118,14 +118,20 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         long tick=in.readLong();
         String dim=in.readUtf(256);
         var eye=new Vec3(in.readDouble(),in.readDouble(),in.readDouble());
+        if(!Double.isFinite(eye.x) || !Double.isFinite(eye.y) || !Double.isFinite(eye.z)
+                || tick<0 || id < -1) throw new IllegalArgumentException("invalid frame header");
         var marks=new ArrayList<Mark>();
         int n=in.readVarInt();
         if(n<0 || n>LIMIT) throw new IllegalArgumentException("mark count");
         var layers=Layer.values();
         for(int i=0;i<n;i++) {
-            var layer=layers[in.readUnsignedByte()];
+            int ordinal=in.readUnsignedByte();
+            if(ordinal>=layers.length) throw new IllegalArgumentException("unknown layer");
+            var layer=layers[ordinal];
             int rgb=in.readInt();
             float size=in.readFloat();
+            if(!Float.isFinite(size) || (size<0 && size!=-1) || size>2)
+                throw new IllegalArgumentException("invalid size");
             var a=point(in,eye);
             marks.add(new Mark(layer,a,size<=0?point(in,eye):a,size,rgb));
         }
@@ -133,6 +139,10 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         if(count<0 || count>20) throw new IllegalArgumentException("line count");
         var hud=new ArrayList<String>();
         for(int i=0;i<count;i++) hud.add(in.readUtf(256));
-        return new DebugFrame(id,tick,dim,eye,List.copyOf(marks),List.copyOf(hud));
+        if(in.isReadable()) throw new IllegalArgumentException("trailing frame bytes");
+        var decoded=new DebugFrame(id,tick,dim,eye,List.copyOf(marks),List.copyOf(hud));
+        if(id==-1 && !decoded.equals(CLEAR)) throw new IllegalArgumentException("invalid reset");
+        if(id!=-1 && (count<13 || dim.isBlank())) throw new IllegalArgumentException("incomplete HUD");
+        return decoded;
     }
 }

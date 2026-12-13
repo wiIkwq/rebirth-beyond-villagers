@@ -85,20 +85,27 @@ public final class Observer {
         var s=sessions.get(p.getUUID());
         if(s==null) return message(p,"Нет выбранного жителя.",0);
         if(mode.equals("off")) { close(p); return message(p,"Режим Rebirth выключен.",1); }
+        if(s.visible==mode.equals("show")) return 1;
         s.visible=mode.equals("show");
         s.sent=-1;
-        if(!s.visible) send(p,DebugFrame.CLEAR);
+        if(!s.visible) clear(p);
         return message(p,s.visible?"Observer включён.":"Observer скрыт. Восприятие продолжается.",1);
     }
     private static void close(ServerPlayer p) {
         var s=sessions.remove(p.getUUID());
         if(s!=null) {
             s.resident.disable();
-            send(p,DebugFrame.CLEAR);
+            clear(p);
         }
     }
     private static void send(ServerPlayer p,DebugFrame f) {
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),f);
+    }
+    private static void clear(ServerPlayer p) {
+        try { send(p,DebugFrame.CLEAR); }
+        catch(RuntimeException ex) {
+            com.mojang.logging.LogUtils.getLogger().warn("Observer reset was not delivered",ex);
+        }
     }
     static boolean tracing(Residents a) {
         for(var s:sessions.values()) if(s.resident==a && s.visible) return true;
@@ -117,12 +124,19 @@ public final class Observer {
             if(!allowed(p,a.body) || Residents.active.get(a.id.id())!=a) {
                 it.remove();
                 a.disable();
-                if(p!=null) send(p,DebugFrame.CLEAR);
+                if(p!=null) clear(p);
                 continue;
             }
             if(s.visible && a.perception.frame!=null && s.sent!=a.perception.cycles) {
-                send(p,DebugFrame.project(a));
-                s.sent=a.perception.cycles;
+                try {
+                    send(p,DebugFrame.project(a));
+                    s.sent=a.perception.cycles;
+                } catch(RuntimeException ex) {
+                    // A diagnostic failure must not change the villager's cognition.
+                    s.visible=false;
+                    clear(p);
+                    com.mojang.logging.LogUtils.getLogger().error("Observer suspended after frame failure",ex);
+                }
             }
         }
     }
@@ -133,4 +147,5 @@ public final class Observer {
         }
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { sessions.clear(); }
+    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) { sessions.clear(); }
 }
