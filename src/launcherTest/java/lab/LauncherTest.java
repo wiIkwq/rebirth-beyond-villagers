@@ -1,45 +1,140 @@
 package lab;
 
+import dev.rebirth.beyondvillagers.DebugFrame;
 import java.nio.file.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
 
+/** Separate automation mod. Only drives the ordinary game UI and player commands. */
 @Mod("rebirth_local_driver")
 public final class LauncherTest {
-    private int stage,elapsed,wait;
+    private final String scenario=System.getProperty("rebirth.scenario","sequence");
+    private final boolean remote=scenario.startsWith("network");
+    private final String[] worlds=scenario.equals("sequence")?
+            new String[]{"RebirthA","RebirthA","RebirthB","RebirthA"}:new String[]{"RebirthA"};
+    private int stage,elapsed,wait,index,age,firstId;
     public LauncherTest() {
         if (!Files.isRegularFile(Path.of(".disposable")) || !"true".equals(System.getProperty("rebirth.test"))) {
             throw new IllegalStateException("Only use in an isolated test directory");
         }
         MinecraftForge.EVENT_BUS.addListener(this::tick);
     }
+    private static void require(boolean ok,String reason) {
+        if(!ok) throw new IllegalStateException("Driver failed: "+reason);
+    }
     private void tick(TickEvent.ClientTickEvent event) {
         if (event.phase!=TickEvent.Phase.END) return;
         var mc=Minecraft.getInstance();
-        if(elapsed%100==0) System.out.println("DRIVER_SCREEN "+mc.screen+" "+mc.getOverlay());
-        if(++elapsed>2400) throw new IllegalStateException("Timeout at "+stage+" "+mc.screen);
+        if(++elapsed>2600) throw new IllegalStateException("Timeout at "+stage+" "+mc.screen);
         if(wait-->0 || mc.getOverlay()!=null) return;
         if(stage==0 && mc.screen instanceof TitleScreen title) {
-            System.out.println("DRIVER_MENU");
-            stage++;
-            CreateWorldScreen.openFresh(mc,title);
+            System.out.println("DRIVER_MENU "+index);
+            if(index==worlds.length) {
+                System.out.println("DRIVER_OK "+scenario);
+                stage=3;
+                mc.stop();
+                return;
+            }
+            require(DebugFrame.received.entity()==-1,"stale frame on menu");
+            age=0;
+            if(remote) {
+                int port=Integer.parseInt(scenario.substring(7));
+                var address="127.0.0.1:"+port;
+                stage=2;
+                ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
+                        new ServerData("Loopback",address,false),false);
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create")) {
+                require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
+                stage=1;
+                CreateWorldScreen.openFresh(mc,title);
+            } else {
+                require(Files.isRegularFile(Path.of("saves",worlds[index],".driver-world")),"not a fixture");
+                stage=2;
+                mc.createWorldOpenFlows().loadLevel(title,worlds[index]);
+            }
         } else if(stage==1 && mc.screen instanceof CreateWorldScreen create) {
             var ui=create.getUiState();
-            ui.setName("RebirthA");
+            ui.setName(worlds[index]);
             ui.setAllowCheats(true);
-            ui.setSeed("23456");
+            ui.setSeed(index==0?"23456":"41122");
             ui.setWorldType(ui.getNormalPresetList().stream().filter(t->t.preset().is(WorldPresets.FLAT)).findFirst().orElseThrow());
             System.out.println("DRIVER_NEW "+ui.getTargetFolder());
-            stage++;
+            stage=2;
             create.keyPressed(257,0,0);
         } else if(stage==2 && mc.player!=null && mc.level!=null) {
-            System.out.println("DRIVER_JOIN");
-            mc.stop();
+            if(++age==1) {
+                System.out.println("DRIVER_JOIN "+index);
+                if(!remote) {
+                    var dir=Path.of("saves",worlds[index]);
+                    require(mc.getSingleplayerServer()!=null && Files.isDirectory(dir),"not a test world");
+                    try { Files.writeString(dir.resolve(".driver-world"),"fixture"); }
+                    catch(java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+                }
+            }
+            if(age==10 && !remote) mc.player.connection.sendCommand("reload");
+            boolean play=index==0 && !scenario.equals("create");
+            if(play) exercise(mc);
+            if(age==(play?212:55)) {
+                require(DebugFrame.received.entity()==-1,"frame after off");
+                mc.level.disconnect();
+                mc.clearLevel(new TitleScreen());
+                mc.setScreen(new TitleScreen());
+                stage=0;
+                wait=15;
+                index++;
+            }
+        }
+    }
+    private void exercise(Minecraft mc) {
+        var link=mc.player.connection;
+        if(age==32) {
+            link.sendCommand("time set day");
+            link.sendCommand("tp @s 0.5 -60 0.5 0 0");
+            link.sendCommand("summon minecraft:villager 0.5 -60 4.5 {Tags:[\"rpe_a\"]}");
+            link.sendCommand("summon minecraft:villager 2.5 -60 4.5 {Tags:[\"rpe_b\"]}");
+            link.sendCommand("rebirth on @e[type=villager,tag=rpe_a,limit=1,sort=nearest]");
+        }
+        if(age==70) {
+            var f=DebugFrame.received;
+            require(f.entity()>=0 && !f.marks().isEmpty(),"no projection");
+            firstId=f.entity();
+            net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(79));
+        }
+        if(age==80) {
+            require(mc.screen!=null && mc.screen.children().size()==16,"menu");
+            for(int i=0;i<14;i++) {
+                var b=(net.minecraft.client.gui.components.Button)mc.screen.children().get(i);
+                if(!b.getMessage().getString().contains("✓")) b.onPress();
+                require(b.getMessage().getString().contains("✓"),"toggle "+i);
+            }
+            mc.setScreen(null);
+            System.out.println("DRIVER_LAYERS 14");
+        }
+        if(age==95) link.sendCommand("rebirth on @e[type=villager,tag=rpe_b,limit=1,sort=nearest]");
+        if(age==122) {
+            require(DebugFrame.received.entity()>=0 && DebugFrame.received.entity()!=firstId,"switch");
+            link.sendCommand("rebirth hide");
+        }
+        if(age==140) {
+            require(DebugFrame.received.entity()==-1,"hide");
+            link.sendCommand("rebirth show");
+        }
+        if(age==170) {
+            require(DebugFrame.received.entity()>=0,"show");
+            System.out.println("DRIVER_SWITCH_HIDE_SHOW");
+            if(!remote) link.sendCommand("rebirth off");
+        }
+        if(age==204) {
+            require(DebugFrame.received.entity()==-1,"observer still active");
+            System.out.println(remote?"DRIVER_PERMISSION_REVOKED":"DRIVER_OFF");
         }
     }
 }

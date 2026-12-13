@@ -28,6 +28,7 @@ public final class RebirthBeyondVillagers {
         context.registerConfig(ModConfig.Type.SERVER,config.build());
         MinecraftForge.EVENT_BUS.addListener(FKB::register);
         MinecraftForge.EVENT_BUS.addListener(this::started);
+        MinecraftForge.EVENT_BUS.addListener(this::synced);
         MinecraftForge.EVENT_BUS.addListener(WorldClock::advance);
         MinecraftForge.EVENT_BUS.addListener(this::stopped);
     }
@@ -36,6 +37,13 @@ public final class RebirthBeyondVillagers {
         var catalog = FKB.active(event.getServer());
         if (diagnostics.get()) LOG.info("FKB revision {} with {} definitions",catalog.revision(),catalog.stackLimits().size());
         LOG.info("{} started on logical server", ID);
+    }
+
+    private void synced(net.minecraftforge.event.OnDatapackSyncEvent event) {
+        if (!diagnostics.get()) return;
+        var catalog=FKB.active(event.getPlayerList().getServer());
+        LOG.info("FKB {} revision {} with {} definitions",event.getPlayer()==null?"reload":"join",
+                catalog.revision(),catalog.stackLimits().size());
     }
 
     private void stopped(ServerStoppedEvent event) {
