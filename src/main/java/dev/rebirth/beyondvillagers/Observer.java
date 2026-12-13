@@ -75,7 +75,7 @@ public final class Observer {
         if(a==null) return message(p,"Житель занят, спит или уже под контролем.",0);
         if(last!=null) close(p);
         sessions.put(p.getUUID(),new Session(a));
-        return message(p,"Rebirth включён. O — слои. /rebirth off — вернуть обычный AI.",1);
+        return message(p,"Rebirth включён. Меню слоёв — в управлении.",1);
     }
     private static int message(ServerPlayer p,String text,int code) {
         p.sendSystemMessage(Component.literal(text));

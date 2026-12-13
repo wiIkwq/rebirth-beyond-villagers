@@ -71,8 +71,8 @@ final class VoxelSensor {
                 sensor.range=radius;
                 var end=sensor.eye.add(ray.x()*radius,ray.y()*radius,ray.z()*radius);
                 sensor.stop=sensor.eye;
-                BlockGetter.traverseBlocks(sensor.eye,end,sensor,(s,pos)->s.visit(pos,end),s->Boolean.FALSE);
-                if (trace) ends.add(sensor.stop);
+                boolean blocked=BlockGetter.traverseBlocks(sensor.eye,end,sensor,(s,pos)->s.visit(pos,end),s->Boolean.FALSE);
+                if (trace) ends.add(blocked?sensor.stop:end);
                 if (sensor.truncated) break;
             }
         }

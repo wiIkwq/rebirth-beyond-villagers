@@ -97,7 +97,7 @@ tasks.register('checkBoundaries') {
             throw new GradleException('Foundation must compile without dependencies')
         }
         fileTree('src/main/java').matching { include '**/*.java' }.each {
-            if (it.text =~ /net\.minecraft\.client\.|\.brain[.;]/)
+            if (!it.path.contains('/beyondvillagers/client/') && it.text =~ /net\.minecraft\.client\.|beyondvillagers\.client\.|\.brain[.;]/)
                 throw new GradleException("Client access or misplaced Brain in $it")
         }
     }

@@ -53,8 +53,8 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         for(var c:p.delta.past().keySet()) if(center(c).distanceToSqr(eye)<144) plot.box(Layer.MEMORY,c,.3f,0xd990ff);
         for(var part:graph.solid().fragments().parts()) {
             var a=part.anchor();
-            plot.box(Layer.SOLID,a,.5f,0xffc34d);
-            for(var c:part.cells()) plot.box(Layer.AVS,c,.93f,color(a));
+            plot.box(Layer.SOLID,a,1.05f,0xffc34d);
+            for(var c:part.cells()) plot.box(Layer.AVS,c,1.025f,color(a));
             if(part.cells().size()>1) {
                 var n=graph.solid().nodes().get(a);
                 plot.marks.add(new Mark(Layer.STRUCTURE,center(n.min()),center(n.max()),-1,0xffa761));
@@ -64,24 +64,32 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         for(var region:graph.air().nodes()) plot.box(Layer.VOID,region.anchor(),.36f,0x2efcea);
         for(var edge:graph.air().portals()) plot.line(Layer.VOID,edge.from(),edge.to(),0x2efcea);
         for(var b:graph.links()) plot.line(Layer.UNIFIED,b.fragment(),b.region(),0xafaaff);
-        for(var c:f.meanings().keySet()) plot.box(Layer.MEANING,c,.76f,0xff85ab);
+        for(var c:f.meanings().keySet()) plot.box(Layer.MEANING,c,1.045f,0xff85ab);
         f.focus().ifPresent(focus->plot.box(Layer.FOCUS,focus.cell(),1.07f,0xffe24c));
-        f.levels().forEach((c,n)->plot.box(Layer.LOD,c,.25f+n*.14f,new int[]{0x777777,0x5097ff,0x79ea98,0xffcd36}[n]));
+        f.levels().forEach((c,n)->plot.box(Layer.LOD,c,1.015f+n*.012f,new int[]{0x777777,0x5097ff,0x79ea98,0xffcd36}[n]));
         for(var end:f.scan().ends()) plot.marks.add(new Mark(Layer.RAYS,eye,end,0,0x4bb5dc));
         var hud=new ArrayList<String>();
         hud.add("RPE   #"+resident.body.getId()+"   T "+view.observedAt().value()+"   Δ "+f.change().dirty().size());
-        hud.add("Rays "+f.scan().raysStarted()+"   Cells "+known.size()+"   Seen "+view.sightings().size()+"   Sounds "+f.echoes().size());
-        hud.add("Solid "+graph.solid().nodes().size()+"   Void "+graph.air().nodes().size()+"   Links "+graph.links().size()+"   Stand? "+f.options().size());
-        hud.add(f.focus().map(a->"Focus   "+a.reason()+"   "+xyz(a.cell())+"   LOD "+f.levels().get(a.cell())).orElse("Focus   —"));
+        hud.add("Лучи "+f.scan().raysStarted()+"   Ячейки "+known.size()+"   Силуэты "+view.sightings().size()+"   Звуки "+f.echoes().size());
+        hud.add("Solid "+graph.solid().nodes().size()+"   Void "+graph.air().nodes().size()+"   Links "+graph.links().size()+"   Опоры? "+f.options().size());
+        hud.add(f.focus().map(a->"Фокус   "+a.reason()+"   "+xyz(a.cell())+"   LOD "+f.levels().get(a.cell())).orElse("Фокус   —"));
         var labels=new ArrayList<String>();
         f.meanings().entrySet().stream().sorted(Map.Entry.comparingByKey(dev.rebirth.beyondvillagers.perception.Avs.ORDER))
-            .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+h.concept()+" ? "+Math.round(h.support()*100)+"%")));
-        hud.add("Hypotheses   "+labels.size());
+            .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? "+Math.round(h.support()*100)+"%")));
+        hud.add("Гипотезы   "+labels.size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
         hud.add("Elapsed "+p.total/1000+" us   Wait "+Residents.backlog+"   Gap "+p.age+" t");
         for(int i=0;i<p.ns.length;i+=2) hud.add(Perception.STAGES[i]+" "+p.ns[i]/1000+"   "+Perception.STAGES[i+1]+" "+p.ns[i+1]/1000+" us");
         return new DebugFrame(resident.body.getId(),view.observedAt().value(),view.space().dimension(),eye,
                 List.copyOf(plot.marks.subList(0,Math.min(plot.marks.size(),LIMIT))),List.copyOf(hud));
+    }
+    private static String concept(dev.rebirth.beyondvillagers.perception.Semantics.Concept c) {
+        return switch(c) {
+            case PLANE -> "плоскость";
+            case VERTICAL_BOUNDARY -> "вертикальная граница";
+            case OVERHANG -> "навес";
+            case UPRIGHT -> "стойка";
+        };
     }
     static String xyz(Cell c) { return c.x()+","+c.y()+","+c.z(); }
 
