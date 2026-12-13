@@ -8,6 +8,6 @@ import net.minecraftforge.fml.common.Mod;
 public final class Smoke {
     @SubscribeEvent
     public static void stop(ServerStartedEvent event) {
-        event.getServer().halt(false);
+        if (event.getServer().isDedicatedServer()) event.getServer().halt(false);
     }
 }
