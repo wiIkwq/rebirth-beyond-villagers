@@ -1,21 +1,33 @@
-JUnit 5 · 15/15
+JUnit 5 · 27/27
+AttentionTest.focus()
+AvsTest.visibleOnly()
 ClockTest.pauseUnloadAndDimensionTransfer()
 ClockTest.overflowStops()
+DeltaTest.splitAndRejoin()
+DeltaTest.visibility()
+DetailTest.stable()
 DirectionTest.rejectUnboundedOrInvalidInput()
 DirectionTest.sphereIsDeterministicAndNormalized()
+FingerprintTest.partial()
+GeometryCacheTest.completeInput()
 IntentTest.corruptedOrUnavailable(Path)
 JobsTest.queueBudgetAndStaleness()
 LeaseTest.noPartialAcquisitionAndRevocation()
 LeaseTest.lateResultAndReboot()
 LeaseTest.staleSlot()
 MetadataTest.forgeIdMatchesEntryPoint()
+PossibilityTest.enoughSpace()
 RcmTest.noInventedNegative()
 RcmTest.incompleteQuantifiers()
 RcmTest.logic()
 RcmTest.dimensionalSafety()
+SemanticsTest.competing()
+SolidTest.contact()
+SpatialTest.links()
 ViewTest.newCandidateInvalidatesAbsence()
+VoidGraphTest.clearance()
 
-Forge GameTest · 24/24
+Forge GameTest · 34/34
 ActionTests.movement
 ActionTests.delayedMining
 ActionTests.permissionAndPlacement
@@ -37,11 +49,34 @@ PerceptionTests.budgetAndSleep
 PerceptionTests.coverage
 PerceptionTests.darkRoom
 PerceptionTests.viewUpdate
+PerceptionTests.attenuation
+PerceptionTests.sightings
+ResidentTests.session
+ResidentTests.dryRunReplacement
+ResidentTests.fullCycle
+ResidentTests.brainAndAutosave
+SenseTests.hears
+SenseTests.self
 ServerTests.serverThread
 ServerTests.oneClockAcrossDimensions
 ServerTests.hiddenChange
+VisibilityTests.hiddenAndCached
+VisibilityTests.silhouetteCoverage
+
+Контрольные строки из запусков по порядку. Сборка, одиночный мир, два подключения к выделенному серверу.
+
+[16:21:09] [Server thread/INFO] [minecraft/GameTestServer]: All 34 required tests passed :)
+27 JUnit passed
 
 REBIRTH_MENU_READY
 REBIRTH_INTEGRATED_JOINED
-FKB revision 1 with 3 definitions
-All 24 required tests passed
+REBIRTH_FRAME 5 1325 [RPE   #5   T 330   Δ 39, Лучи 512   Ячейки 496   Силуэты 2   Звуки 2, Solid 2   Void 10   Links 3   Опоры? 55, Фокус   sound   1,-61,2   LOD 3, Гипотезы   2, 1,-61,1   плоскость ? 46%, 3,-60,4   вертикальная граница ? 63%, Elapsed 8154 us   Wait 0   Gap 20 t, voxel 2029   hearing 9 us, self 12   avs 141 us, solid 262   void 3878 us, unified 127   ahf 137 us, semantic 530   possibility 58 us, delta 338   attention 97 us, lod 90   cache 438 us]
+REBIRTH_OBSERVER_OK
+
+REBIRTH_MENU_READY
+REBIRTH_VILLAGE 114 1338 [RPE   #114   T 1269   Δ 51, Лучи 512   Ячейки 515   Силуэты 0   Звуки 0, Solid 16   Void 7   Links 17   Опоры? 17, Фокус   shape   166,124,42   LOD 3, Гипотезы   2, 167,122,37   плоскость ? 32%, 167,123,38   навес ? 67%, Elapsed 2805 us   Wait 0   Gap 20 t, voxel 883   hearing 8 us, self 34   avs 76 us, solid 104   void 798 us, unified 234   ahf 74 us, semantic 37   possibility 104 us, delta 194   attention 56 us, lod 52   cache 143 us]
+REBIRTH_REVOKED
+
+REBIRTH_MENU_READY
+REBIRTH_VILLAGE 67 1344 [RPE   #67   T 3099   Δ 38, Лучи 512   Ячейки 302   Силуэты 0   Звуки 1, Solid 19   Void 4   Links 20   Опоры? 5, Фокус   shape   172,145,-10   LOD 3, Гипотезы   4, 170,149,-5   плоскость ? 50%, 170,149,-5   навес ? 50%, 175,146,-7   вертикальная граница ? 40%, Elapsed 4418 us   Wait 0   Gap 20 t, voxel 1597   hearing 13 us, self 29   avs 260 us, solid 268   void 978 us, unified 191   ahf 163 us, semantic 127   possibility 40 us, delta 344   attention 60 us, lod 86   cache 253 us]
+REBIRTH_REVOKED

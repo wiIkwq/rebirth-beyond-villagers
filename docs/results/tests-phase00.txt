@@ -1,0 +1,47 @@
+JUnit 5 · 15/15
+ClockTest.pauseUnloadAndDimensionTransfer()
+ClockTest.overflowStops()
+DirectionTest.rejectUnboundedOrInvalidInput()
+DirectionTest.sphereIsDeterministicAndNormalized()
+IntentTest.corruptedOrUnavailable(Path)
+JobsTest.queueBudgetAndStaleness()
+LeaseTest.noPartialAcquisitionAndRevocation()
+LeaseTest.lateResultAndReboot()
+LeaseTest.staleSlot()
+MetadataTest.forgeIdMatchesEntryPoint()
+RcmTest.noInventedNegative()
+RcmTest.incompleteQuantifiers()
+RcmTest.logic()
+RcmTest.dimensionalSafety()
+ViewTest.newCandidateInvalidatesAbsence()
+
+Forge GameTest · 24/24
+ActionTests.movement
+ActionTests.delayedMining
+ActionTests.permissionAndPlacement
+ActionTests.contestedPickup
+ActionTests.physicalTransfer
+ActionTests.changedBlockAndReach
+CatalogTests.catalog
+CatalogTests.invalidKnowledge
+EntityTests.compareBodies
+EntityTests.reloadIdentity
+EntityTests.conversionRequiresExplicitIdentityTransfer
+EntityTests.deathDrops
+EntityTests.dimensionTransfer
+EntityTests.duplicateAndDeath
+EntityTests.temporaryPlayerExperience
+PerceptionTests.wallAndGlass
+PerceptionTests.partialShape
+PerceptionTests.budgetAndSleep
+PerceptionTests.coverage
+PerceptionTests.darkRoom
+PerceptionTests.viewUpdate
+ServerTests.serverThread
+ServerTests.oneClockAcrossDimensions
+ServerTests.hiddenChange
+
+REBIRTH_MENU_READY
+REBIRTH_INTEGRATED_JOINED
+FKB revision 1 with 3 definitions
+All 24 required tests passed
