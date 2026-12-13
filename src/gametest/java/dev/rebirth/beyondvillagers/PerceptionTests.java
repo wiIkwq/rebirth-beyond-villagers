@@ -18,6 +18,11 @@ import net.minecraftforge.gametest.*;
 public class PerceptionTests {
     private static final List<Ray> SOUTH=List.of(new Ray(0,0,1));
 
+    // Isolate shape/occlusion from asynchronous relighting. darkRoom and viewUpdate use natural vision.
+    static void geometryOnly(net.minecraft.world.entity.LivingEntity actor) {
+        actor.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,80));
+    }
+
     private static Cell cell(BlockPos p) { return new Cell(p.getX(),p.getY(),p.getZ()); }
     private static VoxelSensor.Scan scan(ProbeMob mob) {
         return VoxelSensor.scan(mob,mob.identity(),SOUTH,5,16);
@@ -26,6 +31,7 @@ public class PerceptionTests {
     @GameTest(template="lab")
     public static void wallAndGlass(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,2);
+        geometryOnly(mob);
         var wall=BlockPos.containing(mob.getEyePosition()).south(2);
         var goal=wall.south(2);
         var level=h.getLevel();
@@ -38,7 +44,7 @@ public class PerceptionTests {
         level.setBlockAndUpdate(wall,Blocks.GLASS.defaultBlockState());
         var c=scan(mob);
         h.assertTrue(c.view().occupied(cell(wall))==Truth.TRUE && c.view().occupied(cell(goal))==Truth.TRUE,
-                "glass should be visible and transmit light");
+                "glass should reveal the target behind it");
         level.setBlockAndUpdate(wall,Blocks.TINTED_GLASS.defaultBlockState());
         h.assertTrue(scan(mob).view().occupied(cell(goal))==Truth.UNKNOWN,"tinted glass policy");
         level.removeBlock(wall,false);
@@ -50,6 +56,7 @@ public class PerceptionTests {
     @GameTest(template="lab")
     public static void partialShape(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,2);
+        geometryOnly(mob);
         var slab=BlockPos.containing(mob.getEyePosition()).south(2);
         var goal=slab.south();
         var level=h.getLevel();
@@ -77,6 +84,7 @@ public class PerceptionTests {
     @GameTest(template="lab")
     public static void coverage(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,4);
+        geometryOnly(mob);
         var center=BlockPos.containing(mob.getEyePosition());
         var targets=new ArrayList<Cell>();
         var aimed=new ArrayList<Ray>();
@@ -111,7 +119,7 @@ public class PerceptionTests {
         h.runAfterDelay(18,h::succeed);
     }
 
-    @GameTest(template="lab")
+    @GameTest(template="lab",timeoutTicks=300)
     public static void darkRoom(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,4);
         var level=h.getLevel();
@@ -120,46 +128,50 @@ public class PerceptionTests {
             if (Math.max(Math.max(Math.abs(x),Math.abs(y)),Math.abs(z))==2)
                 level.setBlockAndUpdate(center.offset(x,y,z),Blocks.STONE.defaultBlockState());
         }
-        h.runAfterDelay(10,() -> {
-            h.assertTrue(level.getMaxLocalRawBrightness(center)==0,"room not dark");
+        h.startSequence().thenIdle(10).thenWaitUntil(() ->
+            h.assertTrue(level.getMaxLocalRawBrightness(center)==0,"room not dark")
+        ).thenExecute(() -> {
             h.assertTrue(scan(mob).view().samples().isEmpty(),"blind vision");
             level.setBlockAndUpdate(center.above(2),Blocks.GLOWSTONE.defaultBlockState());
-        });
-        h.runAfterDelay(22,() -> {
-            var visible=scan(mob);
-            h.assertTrue(visible.view().occupied(cell(center.south(2)))==Truth.TRUE,"light ignored");
-            h.succeed();
-        });
+        }).thenWaitUntil(() -> {
+            for (var pos:List.of(center,center.south()))
+                h.assertTrue(level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,pos)>0,"lamp not propagated");
+        }).thenExecute(() -> {
+            h.assertTrue(scan(mob).view().occupied(cell(center.south(2)))==Truth.TRUE,"light ignored");
+        }).thenSucceed();
     }
 
-    @GameTest(template="lab")
+    @GameTest(template="lab",timeoutTicks=300)
     public static void viewUpdate(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,2);
         var level=h.getLevel();
         var front=BlockPos.containing(mob.getEyePosition()).south();
         level.setBlockAndUpdate(front,Blocks.STONE.defaultBlockState());
-        var original=scan(mob);
-        h.assertTrue(original.view().occupied(cell(front))==Truth.TRUE,"initial wall");
-        h.runAfterDelay(3,() -> {
+        h.startSequence().thenWaitUntil(() ->
+            h.assertTrue(level.getMaxLocalRawBrightness(front.north())>0,"origin still dark")
+        ).thenExecute(() -> {
+            var original=scan(mob);
+            h.assertTrue(original.view().occupied(cell(front))==Truth.TRUE,"initial wall");
             level.removeBlock(front,false);
             var immediate=scan(mob);
             h.assertTrue(immediate.view().occupied(cell(front))!=Truth.TRUE,"removed wall still detected");
-        });
-        // Light propagation after removing an opaque block can lag behind the block update.
-        h.runAfterDelay(12,() -> {
-            h.assertTrue(level.getMaxLocalRawBrightness(front)>0,"test lighting not settled");
-            var next=scan(mob);
-            h.assertTrue(next.view().observedAt().value()==original.view().observedAt().value()+12,"timestamp");
-            h.assertTrue(original.view().occupied(cell(front))==Truth.TRUE,"corrupted snapshot");
-            h.assertTrue(next.view().occupied(cell(front))==Truth.FALSE,"stale observation");
-            h.assertTrue(!next.view().reusableFor(original.view()),"cache collision");
-            h.succeed();
+            h.startSequence().thenIdle(1).thenWaitUntil(() ->
+                h.assertTrue(level.getMaxLocalRawBrightness(front)>0,"test lighting not settled")
+            ).thenExecute(() -> {
+                var next=scan(mob);
+                h.assertTrue(next.view().observedAt().value()>original.view().observedAt().value()
+                        && next.view().observedAt().equals(WorldClock.of(level.getServer()).tick()),"timestamp");
+                h.assertTrue(original.view().occupied(cell(front))==Truth.TRUE,"corrupted snapshot");
+                h.assertTrue(next.view().occupied(cell(front))==Truth.FALSE,"stale observation");
+                h.assertTrue(!next.view().reusableFor(original.view()),"cache collision");
+            }).thenSucceed();
         });
     }
 
     @GameTest(template="lab")
     public static void attenuation(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,2);
+        geometryOnly(mob);
         var p=BlockPos.containing(mob.getEyePosition()).south();
         var l=h.getLevel();
         l.setBlockAndUpdate(p.south(3),Blocks.GOLD_BLOCK.defaultBlockState());
@@ -176,6 +188,7 @@ public class PerceptionTests {
     @GameTest(template="lab")
     public static void sightings(GameTestHelper h) {
         var mob=h.spawn(ProbeMob.type,4,2,2);
+        geometryOnly(mob);
         var p=BlockPos.containing(mob.getEyePosition()).south(2);
         var l=h.getLevel();
         var v=h.spawn(net.minecraft.world.entity.EntityType.VILLAGER,4,2,5);

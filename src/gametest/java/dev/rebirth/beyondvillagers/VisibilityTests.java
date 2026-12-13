@@ -17,6 +17,7 @@ public class VisibilityTests {
     public static void hiddenAndCached(GameTestHelper h) {
         var l=h.getLevel();
         var v=h.spawn(ProbeMob.type,4,2,2);
+        PerceptionTests.geometryOnly(v);
         var pos=BlockPos.containing(v.getEyePosition()).south(3);
         l.setBlockAndUpdate(pos,Blocks.CHEST.defaultBlockState());
         var chest=(ChestBlockEntity)l.getBlockEntity(pos);
@@ -42,6 +43,7 @@ public class VisibilityTests {
     public static void silhouetteCoverage(GameTestHelper h) {
         var l=h.getLevel();
         var v=h.spawn(ProbeMob.type,4,2,2);
+        PerceptionTests.geometryOnly(v);
         var subject=h.spawnWithNoFreeWill(EntityType.CREEPER,4,2,6);
         var middle=BlockPos.containing(v.getEyePosition()).south(2);
         for(int n:new int[]{128,512,1024,2048}) {
@@ -49,8 +51,6 @@ public class VisibilityTests {
             for(int i=0;i<12;i++) {
                 var rays=Directions.sphere(n,i*.11);
                 for(int j=-2;j<=1;j++) l.removeBlock(middle.offset(0,j,0),false);
-                // Live changes propagate lighting asynchronously. Night vision isolates geometric coverage.
-                v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,60));
                 var open=VoxelSensor.scan(v,v.identity(),rays,5,65536);
                 if(!open.view().sightings().isEmpty()) found++;
                 for(int j=-2;j<=1;j++) l.setBlockAndUpdate(middle.offset(0,j,0),Blocks.STONE.defaultBlockState());

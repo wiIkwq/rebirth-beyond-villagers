@@ -16,7 +16,7 @@ sync-chunk-writes=true
 difficulty=peaceful
 max-players=1
 """
-for name in ("lab","vanilla","control","forge","server"):
+for name in ("lab","vanilla","control","forge","server","gameTestServer"):
     base=Path("run")/name
     if base.exists():
         print("Preserved existing",base)
@@ -26,6 +26,6 @@ for name in ("lab","vanilla","control","forge","server"):
     (base/"defaultconfigs"/"forge-server.toml").write_text("[server]\nadvertiseDedicatedServerToLan = false\n")
     settings=json.dumps(dict(biome="minecraft:plains",layers=layers))
     (base/"server.properties").write_text(properties+"generator-settings="+settings+
-        "\nenable-jmx-monitoring="+str(name not in ("server","lab")).lower()+"\n")
+        "\nenable-jmx-monitoring="+str(name not in ("server","lab","gameTestServer")).lower()+"\n")
     if name=="lab":
         (base/".disposable").touch()

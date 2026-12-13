@@ -52,6 +52,7 @@ public class ResidentTests {
     @GameTest(template="lab")
     public static void fullCycle(GameTestHelper h) {
         var v=h.spawn(EntityType.VILLAGER,3,2,3);
+        PerceptionTests.geometryOnly(v);
         var a=Residents.enable(v);
         var p=net.minecraft.core.BlockPos.containing(v.getEyePosition()).south(2);
         h.getLevel().setBlockAndUpdate(p,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
