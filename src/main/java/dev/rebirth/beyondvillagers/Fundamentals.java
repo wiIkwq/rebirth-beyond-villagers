@@ -7,11 +7,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.*;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ReloadableServerResources;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Server pack supplies static definitions. It cannot grant executable capabilities. */
-final class Fundamentals extends SimplePreparableReloadListener<List<Ref>> {
+final class Fundamentals {
     private static final ResourceLocation FILE = ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"fkb/catalog.json");
     record Catalog(long revision, Map<Ref,Integer> stackLimits) {
         Catalog { stackLimits = Map.copyOf(stackLimits); }
@@ -19,13 +22,35 @@ final class Fundamentals extends SimplePreparableReloadListener<List<Ref>> {
             return stackLimits.containsKey(id) ? Evidence.OBSERVED : Evidence.UNSUPPORTED;
         }
     }
-    // A failed pack reload must never replace the catalog of the still-active manager.
-    private final Map<ResourceManager,Catalog> versions=new WeakHashMap<>();
+    // Creating a world replaces the file reader but retains the loaded server data.
+    // Values never reference keys. Abandoned previews and failed reloads can be collected.
+    private final Map<ReloadableServerResources,Catalog> versions=new WeakHashMap<>();
     private long revision;
 
-    synchronized Catalog forResources(ResourceManager active) {
+    void register(AddReloadListenerEvent event) {
+        var owner=event.getServerResources();
+        event.addListener(new SimplePreparableReloadListener<List<Ref>>() {
+            @Override protected List<Ref> prepare(ResourceManager files,ProfilerFiller profiler) {
+                try (var stream=files.open(FILE)) { return parse(stream); }
+                catch (IOException e) { throw new UncheckedIOException("Unable to load "+FILE,e); }
+            }
+            @Override protected void apply(List<Ref> ids,ResourceManager files,ProfilerFiller profiler) {
+                publish(owner,ids);
+            }
+        });
+    }
+
+    Catalog active(MinecraftServer server) {
+        return forResources(server.getServerResources().managers());
+    }
+
+    synchronized void stopped(MinecraftServer server) {
+        versions.remove(server.getServerResources().managers());
+    }
+
+    synchronized Catalog forResources(ReloadableServerResources active) {
         var catalog=versions.get(active);
-        if (catalog==null) throw new IllegalStateException("Catalog unavailable for active resource manager");
+        if (catalog==null) throw new IllegalStateException("Missing validated FKB for active server data: "+FILE);
         return catalog;
     }
 
@@ -60,12 +85,9 @@ final class Fundamentals extends SimplePreparableReloadListener<List<Ref>> {
         }
     }
 
-    @Override protected List<Ref> prepare(ResourceManager resources,ProfilerFiller profiler) {
-        try (var stream=resources.open(FILE)) { return parse(stream); }
-        catch (IOException e) { throw new UncheckedIOException(e); }
-    }
-
-    @Override protected synchronized void apply(List<Ref> ids,ResourceManager resources,ProfilerFiller profiler) {
+    synchronized void publish(ReloadableServerResources owner,List<Ref> ids) {
+        Objects.requireNonNull(owner);
+        if(ids.isEmpty()) throw new IllegalArgumentException("Required FKB has no definitions");
         var limits=new HashMap<Ref,Integer>();
         for (var id:ids) {
             id.require(Kind.ITEM);
@@ -75,7 +97,7 @@ final class Fundamentals extends SimplePreparableReloadListener<List<Ref>> {
             if (limits.put(id,item.getMaxStackSize())!=null) throw new IllegalArgumentException("Duplicate "+id);
         }
         var next=new Catalog(Math.incrementExact(revision),limits);
-        versions.put(resources,next);
+        versions.put(owner,next);
         revision=next.revision();
     }
 }

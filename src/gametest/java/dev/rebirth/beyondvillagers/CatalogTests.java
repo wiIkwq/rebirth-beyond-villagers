@@ -10,22 +10,24 @@ import java.util.*;
 public class CatalogTests {
     @GameTest(template="lab")
     public static void catalog(GameTestHelper h) {
-        var manager=h.getLevel().getServer().getResourceManager();
+        var manager=h.getLevel().getServer().getServerResources().managers();
         var active=RebirthBeyondVillagers.FKB.forResources(manager);
         var pick=new Ref(Kind.ITEM,"minecraft:iron_pickaxe");
         var absent=new Ref(Kind.ITEM,"rebirth_beyond_villagers:missing");
         h.assertTrue(active.stackLimits().get(pick)==1,"registry import");
         h.assertTrue(active.definition(absent)==Evidence.UNSUPPORTED,"unsupported");
         var copy=new Fundamentals();
-        copy.apply(List.of(pick),manager,null);
+        copy.publish(manager,List.of(pick));
         var before=copy.forResources(manager);
         try {
-            copy.apply(List.of(new Ref(Kind.ITEM,"minecraft:apple"),absent),manager,null);
+            copy.publish(manager,List.of(new Ref(Kind.ITEM,"minecraft:apple"),absent));
             h.fail("bad catalog accepted");
         } catch (IllegalArgumentException expected) {
             h.assertTrue(before==copy.forResources(manager),"mixed revisions");
         }
-        copy.apply(List.of(),manager,null);
+        try { copy.publish(manager,List.of()); h.fail("empty FKB"); }
+        catch(IllegalArgumentException expected) { h.assertTrue(copy.forResources(manager)==before,"empty replaced valid"); }
+        copy.publish(manager,List.of(new Ref(Kind.ITEM,"minecraft:apple")));
         h.assertTrue(copy.forResources(manager).revision()==2 && before.stackLimits().size()==1,"old snapshot");
         h.succeed();
     }
@@ -42,6 +44,26 @@ public class CatalogTests {
                 // rejected before publication
             }
         }
+        h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void dataOwner(GameTestHelper h) {
+        var server=h.getLevel().getServer();
+        var owner=server.getServerResources().managers();
+        var other=new net.minecraft.server.ReloadableServerResources(server.registryAccess(),
+                h.getLevel().enabledFeatures(),net.minecraft.commands.Commands.CommandSelection.INTEGRATED,2);
+        var fkb=new Fundamentals();
+        var apple=new Ref(Kind.ITEM,"minecraft:apple");
+        fkb.publish(owner,List.of(apple));
+        var previous=fkb.active(server);
+        try { fkb.forResources(other); h.fail("borrowed a catalog"); }
+        catch(IllegalStateException expected) { /* no implicit fallback */ }
+        fkb.publish(other,List.of(new Ref(Kind.ITEM,"minecraft:stone")));
+        h.assertTrue(fkb.active(server)==previous && !fkb.forResources(other).stackLimits().containsKey(apple),"crossed owners");
+        fkb.stopped(server);
+        try { fkb.active(server); h.fail("retained stopped world"); }
+        catch(IllegalStateException expected) { h.assertTrue(fkb.forResources(other).revision()==2,"removed another world"); }
         h.succeed();
     }
 }
