@@ -7,7 +7,13 @@ import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
 
 /** Only this immutable projection crosses into pure computation. No server revision or handle. */
 public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
-                        long visibleRevision, Pose pose, List<Observation> samples) {
+                        long visibleRevision, Pose pose, List<Observation> samples, List<Sighting> sightings) {
+    public AgentView(AgentId owner,Space space,SimulationTick at,long version,Pose pose,List<Observation> samples) {
+        this(owner,space,at,version,pose,samples,List.of());
+    }
+    public enum Surface { AIR, OPAQUE, TRANSLUCENT, FOLIAGE, WATER, PARTIAL, UNSPECIFIED }
+    public enum Appearance { PERSON, CREATURE, ITEM }
+    public record Sighting(Cell cell, Appearance kind, int heightBand, int dx, int dy, int dz) {}
     public record Pose(double eyeX, double eyeY, double eyeZ, float yaw, float pitch) {
         public Pose {
             if (!Double.isFinite(eyeX) || !Double.isFinite(eyeY) || !Double.isFinite(eyeZ)
@@ -15,7 +21,8 @@ public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
         }
     }
     public record Cell(int x, int y, int z) {}
-    public record Observation(Cell cell, Truth occupied) {
+    public record Observation(Cell cell, Truth occupied, Surface surface, int light) {
+        public Observation(Cell cell,Truth occupied) { this(cell,occupied,Surface.UNSPECIFIED,-1); }
         public Observation { Objects.requireNonNull(cell); Objects.requireNonNull(occupied); }
     }
 
@@ -24,6 +31,7 @@ public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
         Objects.requireNonNull(observedAt);
         Objects.requireNonNull(pose);
         samples = List.copyOf(samples);
+        sightings=List.copyOf(sightings);
         Set<Cell> unique = new HashSet<>();
         for (var sample : samples)
             if (!unique.add(sample.cell)) throw new IllegalArgumentException("conflicting sample");

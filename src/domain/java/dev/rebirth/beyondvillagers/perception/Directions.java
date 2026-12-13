@@ -2,6 +2,8 @@ package dev.rebirth.beyondvillagers.perception;
 
 import java.util.ArrayList;
 import java.util.List;
+import dev.rebirth.beyondvillagers.foundation.AgentView.*;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
 
 /** Experimental deterministic Fibonacci sphere. All vectors start at the eye, in world axes. */
 public final class Directions {
@@ -30,5 +32,21 @@ public final class Directions {
             directions.add(new Ray(Math.cos(angle)*r, y, Math.sin(angle)*r));
         }
         return List.copyOf(directions);
+    }
+
+    // Reserve one quarter for jittered boundary rays, using only previously visible surfaces.
+    public static List<Ray> refine(List<Ray> base, Pose pose, List<Observation> previous, int phase) {
+        var targets=previous.stream().filter(o->o.occupied()==Truth.TRUE).map(Observation::cell).toList();
+        if (targets.isEmpty()) return base;
+        var result=new ArrayList<>(base);
+        for (int i=3;i<base.size();i+=4) {
+            var c=targets.get(Math.floorMod(i/4+phase,targets.size()));
+            var d=base.get(i);
+            double x=c.x()+.5-pose.eyeX()+.72*d.x();
+            double y=c.y()+.5-pose.eyeY()+.72*d.y();
+            double z=c.z()+.5-pose.eyeZ()+.72*d.z();
+            if (x*x+y*y+z*z>.01) result.set(i,new Ray(x,y,z));
+        }
+        return List.copyOf(result);
     }
 }

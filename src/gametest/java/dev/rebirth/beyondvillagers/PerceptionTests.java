@@ -156,4 +156,38 @@ public class PerceptionTests {
             h.succeed();
         });
     }
+
+    @GameTest(template="lab")
+    public static void attenuation(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,2);
+        var p=BlockPos.containing(mob.getEyePosition()).south();
+        var l=h.getLevel();
+        l.setBlockAndUpdate(p.south(3),Blocks.GOLD_BLOCK.defaultBlockState());
+        for (var b:List.of(Blocks.WATER,Blocks.OAK_LEAVES)) {
+            l.setBlockAndUpdate(p,b.defaultBlockState());
+            var v=scan(mob).view();
+            h.assertTrue(v.occupied(cell(p))==Truth.TRUE && v.occupied(cell(p.south(3)))==Truth.UNKNOWN,"attenuation "+b);
+        }
+        l.setBlockAndUpdate(p,Blocks.OAK_FENCE.defaultBlockState());
+        h.assertTrue(scan(mob).view().occupied(cell(p.south(3)))==Truth.UNKNOWN,"fence post");
+        h.succeed();
+    }
+
+    @GameTest(template="lab")
+    public static void sightings(GameTestHelper h) {
+        var mob=h.spawn(ProbeMob.type,4,2,2);
+        var p=BlockPos.containing(mob.getEyePosition()).south(2);
+        var l=h.getLevel();
+        var v=h.spawn(net.minecraft.world.entity.EntityType.VILLAGER,4,2,5);
+        var rays=Directions.sphere(512,0);
+        var open=VoxelSensor.scan(mob,mob.identity(),rays,5,12000);
+        h.assertTrue(!open.view().sightings().isEmpty(),"missing resident");
+        h.assertTrue(open.view().equals(VoxelSensor.scan(mob,mob.identity(),rays,5,12000,true).view()),"trace changed view");
+        for (int i=-1;i<=1;i++) for(int j=-2;j<=2;j++)
+            l.setBlockAndUpdate(p.offset(i,j,0),Blocks.STONE.defaultBlockState());
+        var closed=VoxelSensor.scan(mob,mob.identity(),rays,5,12000);
+        v.discard();
+        h.assertTrue(closed.view().sightings().isEmpty() && closed.equals(VoxelSensor.scan(mob,mob.identity(),rays,5,12000)),"hidden entity");
+        h.succeed();
+    }
 }

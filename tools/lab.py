@@ -15,7 +15,7 @@ def run(mode, label):
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
     for line in text.splitlines():
-        if line.startswith(("LAB_","SAMPLE ")): print(line,flush=True)
+        if line.startswith(("LAB_","SAMPLE ","VISION,","RPE,")): print(line,flush=True)
     return text
 
 def archive(label):
@@ -28,9 +28,9 @@ if __name__=="__main__":
     assert (root/".disposable").is_file() and not root.is_symlink()
     assert "server-ip=127.0.0.1" in (root/"server.properties").read_text().splitlines()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load"}
+        assert mode in {"before","after","saved","unload","load","vision"}
         archive(mode)
-        if mode in ("unload","load"):
+        if mode in ("unload","load","vision"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()
