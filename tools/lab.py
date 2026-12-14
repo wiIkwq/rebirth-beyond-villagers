@@ -10,7 +10,7 @@ def run(mode, label):
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
                               stdout=out, stderr=subprocess.STDOUT,timeout=240)
     text=log.read_text()
-    if mode in ("before","after","saved"):
+    if mode in ("before","after","saved") or mode.startswith("guard") and mode!="guardCheck":
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
@@ -34,14 +34,14 @@ if __name__=="__main__":
         run("terrain","terrain")
         sys.exit()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion"}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","guardBefore","guardAfter","guardSaved","guardPublished"}
         archive(mode)
         if mode in ("unload","load","vision","rpe","motion"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()
         run(mode,mode)
-        recovery=run("recover","check-"+mode)
+        recovery=run("guardCheck" if mode.startswith("guard") else "recover","check-"+mode)
         assert "NEEDS_RECONCILIATION retry=false" in recovery
         if mode=="saved": assert "placed=true hand=1" in recovery
         if mode=="before": assert "placed=false hand=2" in recovery

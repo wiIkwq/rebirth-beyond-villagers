@@ -46,6 +46,7 @@ public final class Lab {
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             if(!mode.equals("terrain")) level.setChunkForced(100,100,true);
         }
+        if(mode.startsWith("guard")) { GuardTrial.tick(level,t,BASE); return; }
         if (mode.equals("terrain")) { TerrainTrial.tick(level,t); return; }
         if (mode.equals("rpe") || mode.equals("motion")) { RpeTrial.tick(level,t); return; }
         if (mode.equals("vision")) { VisionTrial.tick(level,t); return; }

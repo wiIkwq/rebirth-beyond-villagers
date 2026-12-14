@@ -1,0 +1,8 @@
+LAB_FAULT_READY guardBefore
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt}
+LAB_FAULT_READY guardAfter
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt}
+LAB_FAULT_READY guardSaved
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air}
+LAB_FAULT_READY guardPublished
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air}

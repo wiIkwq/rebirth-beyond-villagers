@@ -75,4 +75,138 @@ public class AwakeTests {
                 h.fail(m.phase+" "+m.reason+" "+a.body.position()+" "+m.history);
         });
     }
+    static final Ref DIRT=new Ref(Kind.ITEM,"minecraft:dirt");
+    @GameTest(template="lab",timeoutTicks=400)
+    public static void alternatives(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition();
+        var level=h.getLevel();
+        for(var pos:java.util.List.of(p.south(2),p.south(4),p.east(3)))
+            level.setBlockAndUpdate(pos,Blocks.DIRT.defaultBlockState());
+        a.body.getInventory().setItem(0,new ItemStack(Items.DIRT,1));
+        var m=a.mind=new Awakening(a,zone(a),DIRT,3);
+        h.onEachTick(()->{
+            if(m.current!=null && m.current.step.action()==BREAK_BLOCK && m.current.age==4 && m.failures==0)
+                level.setBlockAndUpdate(m.current.target,Blocks.GLASS.defaultBlockState());
+            if(m.phase==Awakening.Phase.COMPLETED) {
+                h.assertTrue(m.count()==3 && m.failures>0 && m.history.getFirst().alternatives()>=2,"alternative");
+                h.assertTrue(m.feedback.stream().filter(f->f.delta()>0).count()==2,"two gains");
+                a.disable();
+                h.succeed();
+            } else if(m.phase==Awakening.Phase.SUSPENDED || h.getTick()>370) h.fail(m.reason+" "+m.feedback);
+        });
+    }
+
+    @GameTest(template="lab")
+    public static void constrainedTransfer(GameTestHelper h) {
+        var a=start(h);
+        var b=Residents.enable(BoundaryTests.spawn(h.getLevel(),a.body.blockPosition().east()));
+        PerceptionTests.geometryOnly(b.body);
+        var bag=a.body.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++) bag.setItem(i,new ItemStack(Items.DIRT,64));
+        h.runAfterDelay(4,()->{
+            var v=a.body;
+            var item=new ItemEntity(h.getLevel(),v.getX()+.4,v.getY()+.1,v.getZ(),new ItemStack(Items.DIRT,5));
+            h.getLevel().addFreshEntity(item);
+            var step=new Step(PICKUP_ITEM,VoxelSensor.cell(item.blockPosition()),DIRT);
+            h.assertTrue(new BodyAction(a,zone(a),step,item).tick(1)==State.FAILED,"full");
+            bag.getItem(0).shrink(2);
+            var transfer=new BodyAction(a,zone(a),step,item);
+            h.assertTrue(transfer.tick(2)==State.COMPLETED && transfer.gained==2 && item.getItem().getCount()==3,"partial "+transfer.state+" "+transfer.gained+" "+item.getItem()+" "+v.onGround()+" "+v.getDeltaMovement());
+            h.assertTrue(new BodyAction(b,zone(b),step,item).tick(3)==State.COMPLETED && item.isRemoved(),"compete");
+            h.assertTrue(b.body.getInventory().countItem(Items.DIRT)==3 && transfer.tick(4)==State.COMPLETED,"repeat");
+            h.assertTrue(new BodyAction(a,zone(a),step,item).tick(5)==State.FAILED,"vanished");
+            a.disable();
+            b.disable();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=200)
+    public static void revoke(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south();
+        h.getLevel().setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
+        boolean[] allow={true};
+        var area=new BodyAction.Area(h.getLevel(),a.body.blockPosition(),5,()->allow[0]);
+        var m=a.mind=new Awakening(a,area,LOG,1);
+        h.onEachTick(()->{
+            if(m.current!=null && m.current.step.action()==BREAK_BLOCK && m.current.age>=3) allow[0]=false;
+            if(m.phase==Awakening.Phase.ABANDONED) {
+                h.assertTrue(!allow[0] && !h.getLevel().isEmptyBlock(p) && m.count()==0,"permission");
+                var v=a.body;
+                a.disable();
+                var again=Residents.enable(v);
+                h.assertTrue(again!=null && again.mind==null && !v.isNoAi(),"inactive restore");
+                again.disable();
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=220)
+    public static void tool(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south(2);
+        h.getLevel().setBlockAndUpdate(p,Blocks.STONE.defaultBlockState());
+        a.body.getInventory().setItem(0,new ItemStack(Items.IRON_PICKAXE));
+        var m=a.mind=new Awakening(a,zone(a),new Ref(Kind.ITEM,"minecraft:cobblestone"),1);
+        h.onEachTick(()->{
+            if(m.phase==Awakening.Phase.COMPLETED) {
+                h.assertTrue(a.body.getMainHandItem().getDamageValue()==1 && m.count()==1,"tool wear");
+                a.disable();
+                h.succeed();
+            } else if(m.phase==Awakening.Phase.SUSPENDED) h.fail(m.reason+" "+m.feedback);
+        });
+    }
+    @GameTest(template="lab",timeoutTicks=100)
+    public static void denied(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south(2);
+        h.getLevel().setBlockAndUpdate(p,Blocks.DIRT.defaultBlockState());
+        var op=new BodyAction(a,zone(a),new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,DIRT.key())),null);
+        class Deny {
+            boolean invoked;
+            @net.minecraftforge.eventbus.api.SubscribeEvent
+            public void deny(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
+                if(e.getPos().equals(p)) {
+                    invoked=true;
+                    e.setCanceled(true);
+                    h.assertTrue(op.tick(h.getTick()+1)==State.EXECUTING,"reentry");
+                }
+            }
+        }
+        var deny=new Deny();
+        h.onEachTick(()->{
+            if(h.getTick()<5) return;
+            a.body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,net.minecraft.world.phys.Vec3.atCenterOf(p));
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(deny);
+            try {
+                var state=op.tick(h.getTick());
+                if(state==State.EXECUTING) return;
+                h.assertTrue(state==State.FAILED && deny.invoked && h.getLevel().getBlockState(p).is(Blocks.DIRT),"Forge denial "+state);
+                a.disable();
+                h.succeed();
+            } finally { net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(deny); }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=190)
+    public static void cancelDuringWork(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south(3);
+        h.getLevel().setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
+        var m=a.mind=new Awakening(a,zone(a),LOG,1);
+        h.onEachTick(()->{
+            if(m.phase==Awakening.Phase.ABANDONED) return;
+            if(m.pending!=null) {
+                m.stop(Awakening.Phase.ABANDONED,"operator");
+                h.runAfterDelay(20,()->{
+                    h.assertTrue(m.history.isEmpty() && m.actions==0 && m.count()==0,"late result");
+                    a.disable();
+                    h.succeed();
+                });
+            }
+        });
+    }
 }

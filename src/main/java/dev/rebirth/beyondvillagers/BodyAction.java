@@ -78,6 +78,8 @@ final class BodyAction {
             hand.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         }
         if(hand!=null) {
+            if(!body.onGround() && !area.level.noCollision(body,body.getBoundingBox().move(0,-.001,0)))
+                body.move(MoverType.SELF,new Vec3(0,-.001,0));
             hand.moveTo(body.getX(),body.getY(),body.getZ(),body.getYRot(),body.getXRot());
             hand.setOnGround(body.onGround());
             if(!body.onGround() || body.getDeltaMovement().horizontalDistance()>.06 ||
@@ -119,7 +121,7 @@ final class BodyAction {
         var heading=new Vec3(d.x,0,d.z).normalize();
         body.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
         double speed=Math.min(.14,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*.35);
-        var velocity=body.getDeltaMovement();
+
         body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
         return EXECUTING;
     }
@@ -134,11 +136,16 @@ final class BodyAction {
         var hit=hit();
         return facing() && (hit.getType()==HitResult.Type.MISS || hit.getBlockPos().equals(target));
     }
+    OperationGuard guard;
+    private boolean commit() {
+        return state==EXECUTING && valid() && (guard==null || guard.consume(owner.id,WorldClock.of(body.getServer()).tick()));
+    }
     private State equip() {
         var bag=body.getInventory();
         for(int i=0;i<bag.getContainerSize();i++) {
             var s=bag.getItem(i);
             if(s.is(Items.IRON_PICKAXE) && matches(s,step.object())) {
+                if(!commit()) return FAILED;
                 var old=body.getMainHandItem();
                 body.setItemSlot(EquipmentSlot.MAINHAND,bag.removeItemNoUpdate(i));
                 bag.setItem(i,old);
@@ -174,7 +181,7 @@ final class BodyAction {
             }
             progress+=b.getDestroyProgress(hand,l,target);
             if(progress<1) return EXECUTING;
-            if(!valid() || state!=EXECUTING || l.getBlockState(target)!=b) return FAILED;
+            if(l.getBlockState(target)!=b || !commit()) return FAILED;
             boolean ok=hand.gameMode.destroyBlock(target);
             if(ok && l.isEmptyBlock(target)) return COMPLETED;
             return !ok && l.getBlockState(target)==b?FAILED:OUTCOME_UNCERTAIN;
@@ -200,6 +207,7 @@ final class BodyAction {
                 space+=stack.getMaxStackSize()-slot.getCount();
         }
         if(space<=0 || count>stack.getMaxStackSize()) return FAILED;
+        if(!commit()) return FAILED;
         loose.playerTouch(hand);
         gained=bag.countItem(type)-before;
         int removed=count-(loose.isRemoved()?0:loose.getItem().getCount());

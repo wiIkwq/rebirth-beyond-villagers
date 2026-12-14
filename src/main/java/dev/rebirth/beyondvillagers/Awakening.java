@@ -24,6 +24,13 @@ final class Awakening {
     String reason="ready";
     long rules,next,started,workerNs;
     int attempts,failures,stock,index,nodes,paths;
+    record Attempt(UUID goal,int number,long revision,long job,long generation) {}
+    record Feedback(UUID goal,int plan,UUID operation,Step step,int ticks,State execution,
+                    String effect,int delta,boolean achieved,long tick) {}
+    final Deque<Feedback> feedback=new ArrayDeque<>();
+    final Deque<Scene> memory=new ArrayDeque<>();
+    int actions,planNumber;
+    Attempt attempt;
     Job<Plan> pending;
     WorkSight sight;
     Plan plan;
@@ -36,15 +43,47 @@ final class Awakening {
         goal=new Goal(new Ref(Kind.GOAL,"rebirth:stock"),new HasAtLeast(item,new Quantity(count,Unit.ITEMS)));
         started=owner.clock.active();
     }
+    static final String KEY=RebirthBeyondVillagers.ID+"_awakening";
+    void persist(UUID operation,String result) {
+        var data=owner.body.getPersistentData();
+        var tag=data.getCompound(KEY);
+        tag.putInt("schema",1);
+        tag.putUUID("world",owner.id.world());
+        tag.putUUID("agent",owner.id.id());
+        tag.putLong("generation",owner.perception.generation);
+        tag.putUUID("goal",goalId);
+        tag.putString("item",goal.desired().item().key());
+        tag.putLong("target",goal.desired().minimum().value());
+        tag.putLong("catalog",rules);
+        tag.putString("phase",phase.name());
+        tag.putInt("observed",count());
+        if(operation!=null) {
+            tag.putUUID("operation",operation);
+            tag.putString("outcome",result);
+        }
+        data.put(KEY,tag);
+    }
+    boolean compatible() {
+        var data=owner.body.getPersistentData();
+        if(!data.contains(KEY)) return true;
+        var tag=data.getCompound(KEY);
+        return tag.getInt("schema")==1 && tag.hasUUID("world") && owner.id.world().equals(tag.getUUID("world"))
+                && tag.hasUUID("agent") && owner.id.id().equals(tag.getUUID("agent"))
+                && !tag.getString("outcome").equals("OUTCOME_UNCERTAIN");
+    }
     void stop(Phase end,String why) {
         if(pending!=null) Residents.jobs.cancel(owner.id);
-        if(current!=null) current.cancel();
+        if(current!=null) {
+            current.cancel();
+            if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
+        }
         current=null;
         pending=null;
         plan=null;
         sight=null;
         phase=end;
         reason=why;
+        if(compatible()) persist(null,why);
     }
     private void retry(String why,long tick) {
         stop(++failures>=5?Phase.SUSPENDED:Phase.ACTIVE,why);
@@ -68,6 +107,10 @@ final class Awakening {
         if(!area.permits(v,v.blockPosition()) || v.isSleeping()) {
             stop(Phase.ABANDONED,"authority"); return false;
         }
+        if(phase==Phase.COMMITTED) {
+            if(!compatible()) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
+            persist(null,"begin");
+        }
         if(satisfied()) { stop(Phase.COMPLETED,"verified stock"); return false; }
         phase=Phase.ACTIVE;
         var catalog=RebirthBeyondVillagers.FKB.active(v.getServer());
@@ -85,13 +128,34 @@ final class Awakening {
         }
         if(plan!=null) {
             var step=plan.steps().get(index);
-            if(current==null) current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
+            if(current==null) {
+                current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
+                if(step.action().material()) {
+                    current.guard=OperationGuard.begin(current,now,rules,goalId);
+                    if(current.guard==null) { retry("resource busy",t); return false; }
+                }
+            }
+            if(current.guard!=null) {
+                if(current.guard.waiting()) return false;
+                if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
+            }
+            var running=current;
             var state=current.tick(t);
-            if(state==State.EXECUTING) return false;
+            if(running!=current || state==State.EXECUTING) return false;
+            actions++;
+            if(feedback.size()==24) feedback.removeFirst();
+            var effect=state==State.OUTCOME_UNCERTAIN?"Unresolved":state!=State.COMPLETED?"Rejected":
+                    step.action()==Definition.BREAK_BLOCK?"Partial":"Confirmed";
+            feedback.addLast(new Feedback(goalId,planNumber,current.operation,step,current.age,state,
+                    effect,current.gained,satisfied(),t));
+            if(current.guard!=null) {
+                persist(current.operation,state.name());
+                current.guard.finish(state==State.OUTCOME_UNCERTAIN);
+            }
             reason=step.action()+" "+state;
             if(state==State.OUTCOME_UNCERTAIN) { stop(Phase.SUSPENDED,reason); return false; }
             if(state!=State.COMPLETED) {
-                if(plan.source()!=null) avoid.add(plan.source());
+                if(plan.source()!=null && step.action()!=Definition.MOVE_TO) avoid.add(plan.source());
                 retry(reason,t); return false;
             }
             current=null;
@@ -109,13 +173,20 @@ final class Awakening {
             var capture=WorkSight.read(owner,area,catalog,item);
             var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512);
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,243,2,false),
-                    Priority.P1,input.budget(),new SimulationTick(t+20));
+                    Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.solve(view,input));
             if(pending==null) return false;
             attempts++;
+            attempt=new Attempt(goalId,attempts,rules,pending.id,req.generation());
+            if(memory.size()==8) memory.removeFirst();
+            memory.addLast(capture.scene());
             sight=capture;
             reason="planning";
             return true;
+        }
+        if(!attempt.goal().equals(goalId) || attempt.job()!=pending.id || attempt.generation()!=owner.perception.generation
+                || attempt.revision()!=rules || attempt.number()!=attempts) {
+            retry("STALE job",t); return false;
         }
         var result=Residents.jobs.take(pending,pending.request,now);
         if(result.isEmpty()) return true;
@@ -129,6 +200,7 @@ final class Awakening {
         }
         sight=latest;
         plan=answer.value();
+        planNumber++;
         paths+=plan.paths();
         nodes+=plan.expanded();
         if(history.size()==12) history.removeFirst();
