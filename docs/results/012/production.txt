@@ -1,0 +1,38 @@
+Forge 47.4.28 Minecraft 1.20.1 d199feeb7e1f5c2396c80b831585cb6ecd3b82bfff4ec26ea7690817bd939cd5
+QUANTITY_HUD 100 [◆ Agent AGENT ACTIVE, ◆ Сумка [], ◆ Operator minecraft:oak_log 0/1 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈83t  Варианты 8, ◆ [BREAK_BLOCK], ◆ -1,-60,6 → LOOSE? EXECUTING 14t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 48 RAP 24 / 512   4933 µs (RAP 518) FKB 2]
+STOCK_CONFIRMED,quantities,177,1
+QUANTITY_HUD 200 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×1], ◆ Operator minecraft:oak_log 1/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 7, ◆ [BREAK_BLOCK], ◆ 1,-60,6 → LOOSE? EXECUTING 14t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 28 RAP 7 / 512   1066 µs (RAP 29) FKB 2]
+QUANTITY_HUD 300 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×2], ◆ Operator minecraft:oak_log 2/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 3/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 6, ◆ [BREAK_BLOCK], ◆ -1,-59,6 → LOOSE? EXECUTING 34t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 78 RAP 20 / 1536   2554 µs (RAP 61) FKB 2]
+QUANTITY_HUD 400 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×3], ◆ Operator minecraft:oak_log 3/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 5/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈73t  Варианты 4, ◆ [BREAK_BLOCK], ◆ -1,-58,6 → LOOSE? EXECUTING 23t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 127 RAP 45 / 2560   4421 µs (RAP 307) FKB 2]
+QUANTITY_HUD 500 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×3], ◆ Operator minecraft:oak_log 3/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 6/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 4, ◆ [BREAK_BLOCK], ◆ -1,-57,6 → LOOSE? EXECUTING 47t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 149 RAP 109 / 3072   5433 µs (RAP 559) FKB 2]
+STOCK_CONFIRMED,quantities,542,4
+QUANTITY_HUD 600 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×5], ◆ Operator minecraft:oak_log 5/8 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈93t  Варианты 2, ◆ [BREAK_BLOCK], ◆ 1,-59,6 → LOOSE? EXECUTING 14t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 41 RAP 41 / 1024   2551 µs (RAP 244) FKB 2]
+QUANTITY_HUD 700 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×6], ◆ Operator minecraft:oak_log 6/8 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 4/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈73t  Варианты 2, ◆ [BREAK_BLOCK], ◆ 1,-58,6 → LOOSE? EXECUTING 19t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 62 RAP 49 / 2048   4933 µs (RAP 332) FKB 2]
+QUANTITY_HUD 800 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×7], ◆ Operator minecraft:oak_log 7/8 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 7/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ 1,-57,6 → LOOSE? EXECUTING 33t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 72 RAP 52 / 3584   8538 µs (RAP 349) FKB 2]
+QUANTITY_HUD 900 [◆ Agent AGENT SUSPENDED, ◆ Сумка [0 minecraft:oak_log ×7], ◆ Operator minecraft:oak_log 7/8 SUSPENDED, ◆ physical safety  Попытки 8/32   Сбои 1 (пауза 5, предел 8), ◆ Жду снижения скорости до безопасной для работы, ◆ Область 6 от 0, -60, 4  Работа 339/1600 т, ◆ MOVE_TO CANCELLED CANCELLED +0 CANCELLED, ◆ GOAP 72 RAP 122 / 4096   15864 µs (RAP 716) FKB 2]
+QUANTITY_HUD 1000 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×7], ◆ Operator minecraft:oak_log 7/8 ACTIVE, ◆ MOVE_TO COMPLETED  Попытки 9/32   Сбои 1 (пауза 5, предел 8), ◆ FOUND ≈51t  Варианты 1, ◆ [MOVE_TO, MOVE_TO, PICKUP_ITEM], ◆ 0,-60,5 → AT? EXECUTING 6t, ◆ MOVE_TO COMPLETED CONFIRMED +0 OK, ◆ GOAP 79 RAP 132 / 4608   16757 µs (RAP 774) FKB 2]
+STOCK_CONFIRMED,quantities,1012,8
+DRIVER_OK quantities
+Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+QUANTITY_HUD 100 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×8], ◆ Operator minecraft:oak_log 8/9 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 2/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ 1,-60,7 → LOOSE? EXECUTING 16t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 9 RAP 3 / 1024   13746 µs (RAP 1242) FKB 2]
+STOCK_CONFIRMED,resume,169,9
+DRIVER_OK resume
+same_agent=true
+Forge 47.4.29 Minecraft 1.20.1 d199feeb7e1f5c2396c80b831585cb6ecd3b82bfff4ec26ea7690817bd939cd5
+QUANTITY_HUD 100 [◆ Agent AGENT ACTIVE, ◆ Сумка [], ◆ Operator minecraft:oak_log 0/1 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈83t  Варианты 8, ◆ [BREAK_BLOCK], ◆ -1,-60,6 → LOOSE? EXECUTING 13t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 48 RAP 24 / 512   12400 µs (RAP 1074) FKB 2]
+STOCK_CONFIRMED,quantities,161,1
+QUANTITY_HUD 200 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×1], ◆ Operator minecraft:oak_log 1/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 7, ◆ [BREAK_BLOCK], ◆ -1,-59,6 → LOOSE? EXECUTING 29t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 36 RAP 15 / 512   1968 µs (RAP 140) FKB 2]
+QUANTITY_HUD 300 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×2], ◆ Operator minecraft:oak_log 2/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 3/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 6, ◆ [BREAK_BLOCK], ◆ -1,-58,6 → LOOSE? EXECUTING 49t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 102 RAP 52 / 1536   5483 µs (RAP 458) FKB 2]
+QUANTITY_HUD 400 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×3], ◆ Operator minecraft:oak_log 3/4 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 6/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 5, ◆ [BREAK_BLOCK], ◆ 1,-60,6 → LOOSE? EXECUTING 47t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 154 RAP 78 / 3072   10209 µs (RAP 622) FKB 2]
+STOCK_CONFIRMED,quantities,436,4
+QUANTITY_HUD 500 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×4], ◆ Operator minecraft:oak_log 4/8 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈73t  Варианты 4, ◆ [BREAK_BLOCK], ◆ 1,-59,6 → LOOSE? EXECUTING 47t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 20 RAP 8 / 512   1146 µs (RAP 46) FKB 2]
+QUANTITY_HUD 600 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×5], ◆ Operator minecraft:oak_log 5/8 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 3/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈73t  Варианты 2, ◆ [BREAK_BLOCK], ◆ 1,-58,6 → LOOSE? EXECUTING 37t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 47 RAP 20 / 1536   3539 µs (RAP 123) FKB 2]
+QUANTITY_HUD 700 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×5], ◆ Operator minecraft:oak_log 5/8 ACTIVE, ◆ BREAK_BLOCK COMPLETED  Попытки 4/32   Сбои 0 (пауза 5, предел 8), ◆ BREAK_BLOCK COMPLETED PARTIAL +0 OK, ◆ GOAP 57 RAP 90 / 2048   5620 µs (RAP 675) FKB 2]
+QUANTITY_HUD 800 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×7], ◆ Operator minecraft:oak_log 7/8 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 7/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ -1,-57,6 → LOOSE? EXECUTING 45t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 81 RAP 169 / 3584   11279 µs (RAP 1305) FKB 2]
+STOCK_CONFIRMED,quantities,847,8
+DRIVER_OK quantities
+Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+QUANTITY_HUD 100 [◆ Agent AGENT ACTIVE, ◆ Сумка [0 minecraft:oak_log ×8], ◆ Operator minecraft:oak_log 8/9 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 2/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL ≈63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ -1,-60,8 → LOOSE? EXECUTING 27t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 9 RAP 3 / 1024   25738 µs (RAP 560) FKB 2]
+STOCK_CONFIRMED,resume,167,9
+DRIVER_OK resume
+same_agent=true

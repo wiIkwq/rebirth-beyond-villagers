@@ -1,0 +1,660 @@
+WINDOW,3,1,200,1,1,0,20.009
+CASE,3,1,200,0,COMPLETED,verified stock,removed,1,1,2,0,0,6,108,0,0
+WINDOW,3,1,400,1,1,0,20.005
+CASE,3,1,400,0,COMPLETED,verified stock,removed,1,1,2,0,0,6,108,0,0
+WINDOW,3,10,200,8,10,3,20.000
+CASE,3,10,200,0,COMPLETED,verified stock,removed,1,1,2,0,0,6,115,0,0
+CASE,3,10,200,1,COMPLETED,verified stock,removed,1,1,2,0,0,6,112,0,0
+CASE,3,10,200,2,COMPLETED,verified stock,removed,1,1,2,0,0,6,112,0,0
+CASE,3,10,200,3,COMPLETED,verified stock,removed,0,1,2,0,0,5,104,0,0
+CASE,3,10,200,4,COMPLETED,verified stock,removed,1,1,2,0,0,6,109,0,0
+CASE,3,10,200,5,COMPLETED,verified stock,removed,1,1,2,0,0,6,110,0,0
+CASE,3,10,200,6,COMPLETED,verified stock,removed,2,1,2,0,0,5,105,0,0
+CASE,3,10,200,7,COMPLETED,verified stock,removed,1,1,2,0,0,6,114,0,0
+CASE,3,10,200,8,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,10,200,9,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+WINDOW,3,10,400,8,10,3,20.000
+CASE,3,10,400,0,COMPLETED,verified stock,removed,1,1,2,0,0,6,115,0,0
+CASE,3,10,400,1,COMPLETED,verified stock,removed,1,1,2,0,0,6,112,0,0
+CASE,3,10,400,2,COMPLETED,verified stock,removed,1,1,2,0,0,6,112,0,0
+CASE,3,10,400,3,COMPLETED,verified stock,removed,0,1,2,0,0,5,104,0,0
+CASE,3,10,400,4,COMPLETED,verified stock,removed,1,1,2,0,0,6,109,0,0
+CASE,3,10,400,5,COMPLETED,verified stock,removed,1,1,2,0,0,6,110,0,0
+CASE,3,10,400,6,COMPLETED,verified stock,removed,2,1,2,0,0,5,105,0,0
+CASE,3,10,400,7,COMPLETED,verified stock,removed,1,1,2,0,0,6,114,0,0
+CASE,3,10,400,8,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,10,400,9,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+WINDOW,3,50,200,40,32,21,19.999
+CASE,3,50,200,0,SUSPENDED,NEEDS_INFORMATION,removed,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,1,COMPLETED,verified stock,removed,0,1,2,0,0,5,152,0,0
+CASE,3,50,200,2,COMPLETED,verified stock,removed,1,1,2,0,0,6,161,0,0
+CASE,3,50,200,3,COMPLETED,verified stock,removed,0,1,2,0,0,5,153,0,0
+CASE,3,50,200,4,COMPLETED,verified stock,removed,1,1,2,0,0,6,162,0,0
+CASE,3,50,200,5,COMPLETED,verified stock,removed,1,1,2,0,0,6,162,0,0
+CASE,3,50,200,6,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,7,COMPLETED,verified stock,removed,2,1,2,0,0,5,155,0,0
+CASE,3,50,200,8,COMPLETED,verified stock,removed,1,1,2,0,0,6,163,0,0
+CASE,3,50,200,9,COMPLETED,verified stock,removed,0,1,2,0,0,5,156,0,0
+CASE,3,50,200,10,COMPLETED,verified stock,removed,2,1,2,0,0,8,180,0,0
+CASE,3,50,200,11,SUSPENDED,physical safety,outside,2,0,2,0,0,6,0,0,0
+CASE,3,50,200,12,COMPLETED,verified stock,removed,1,1,2,0,0,6,165,0,0
+CASE,3,50,200,13,COMPLETED,verified stock,removed,1,1,2,0,0,4,149,0,0
+CASE,3,50,200,14,COMPLETED,verified stock,removed,2,1,2,0,0,5,157,0,0
+CASE,3,50,200,15,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,16,COMPLETED,verified stock,removed,1,1,2,0,0,6,166,0,0
+CASE,3,50,200,17,COMPLETED,verified stock,removed,1,1,2,0,0,6,167,0,0
+CASE,3,50,200,18,COMPLETED,verified stock,removed,2,1,2,0,0,5,106,0,0
+CASE,3,50,200,19,COMPLETED,verified stock,removed,1,1,2,0,0,6,116,0,0
+CASE,3,50,200,20,COMPLETED,verified stock,outside,2,1,3,1,0,10,159,0,0
+CASE,3,50,200,21,COMPLETED,verified stock,removed,1,1,2,0,0,6,118,0,0
+CASE,3,50,200,22,COMPLETED,verified stock,removed,2,1,2,0,0,5,113,0,0
+CASE,3,50,200,23,COMPLETED,verified stock,removed,0,1,2,0,0,5,113,0,0
+CASE,3,50,200,24,COMPLETED,verified stock,removed,1,1,2,0,0,5,113,0,0
+CASE,3,50,200,25,COMPLETED,verified stock,removed,2,1,4,2,2,5,176,0,0
+CASE,3,50,200,26,COMPLETED,verified stock,removed,1,1,2,0,0,6,125,0,0
+CASE,3,50,200,27,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,8,0,0,0
+CASE,3,50,200,28,COMPLETED,verified stock,removed,1,1,2,0,0,6,132,0,0
+CASE,3,50,200,29,COMPLETED,verified stock,removed,1,1,2,0,0,6,125,0,0
+CASE,3,50,200,30,COMPLETED,verified stock,removed,2,1,2,0,0,5,125,0,0
+CASE,3,50,200,31,SUSPENDED,NEEDS_INFORMATION,removed,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,32,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,33,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,1,3,0,0,0
+CASE,3,50,200,34,COMPLETED,verified stock,removed,1,1,2,0,0,6,137,0,0
+CASE,3,50,200,35,COMPLETED,verified stock,removed,2,1,2,0,0,5,130,0,0
+CASE,3,50,200,36,COMPLETED,verified stock,removed,2,1,3,1,1,5,180,0,0
+CASE,3,50,200,37,COMPLETED,verified stock,removed,0,1,2,0,0,5,132,0,0
+CASE,3,50,200,38,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,39,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,200,40,COMPLETED,verified stock,removed,1,1,2,0,0,4,127,0,0
+CASE,3,50,200,41,COMPLETED,verified stock,outside,2,1,2,0,0,8,160,0,0
+CASE,3,50,200,42,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,3,50,200,43,COMPLETED,verified stock,removed,0,1,2,0,0,5,149,0,0
+CASE,3,50,200,44,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,3,50,200,45,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,3,50,200,46,COMPLETED,verified stock,removed,0,1,2,0,0,5,150,0,0
+CASE,3,50,200,47,COMPLETED,verified stock,removed,0,1,3,1,1,5,184,0,0
+CASE,3,50,200,48,COMPLETED,verified stock,removed,1,1,2,0,0,6,159,0,0
+CASE,3,50,200,49,COMPLETED,verified stock,removed,1,1,2,0,0,6,159,0,0
+WINDOW,3,50,400,40,32,21,19.998
+CASE,3,50,400,0,SUSPENDED,NEEDS_INFORMATION,removed,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,1,COMPLETED,verified stock,removed,0,1,2,0,0,5,152,0,0
+CASE,3,50,400,2,COMPLETED,verified stock,removed,1,1,2,0,0,6,161,0,0
+CASE,3,50,400,3,COMPLETED,verified stock,removed,0,1,2,0,0,5,153,0,0
+CASE,3,50,400,4,COMPLETED,verified stock,removed,1,1,2,0,0,6,162,0,0
+CASE,3,50,400,5,COMPLETED,verified stock,removed,1,1,2,0,0,6,162,0,0
+CASE,3,50,400,6,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,7,COMPLETED,verified stock,removed,2,1,2,0,0,5,155,0,0
+CASE,3,50,400,8,COMPLETED,verified stock,removed,1,1,2,0,0,6,163,0,0
+CASE,3,50,400,9,COMPLETED,verified stock,removed,0,1,2,0,0,5,156,0,0
+CASE,3,50,400,10,COMPLETED,verified stock,removed,2,1,2,0,0,8,180,0,0
+CASE,3,50,400,11,SUSPENDED,physical safety,outside,2,0,2,0,0,6,0,0,0
+CASE,3,50,400,12,COMPLETED,verified stock,removed,1,1,2,0,0,6,165,0,0
+CASE,3,50,400,13,COMPLETED,verified stock,removed,1,1,2,0,0,4,149,0,0
+CASE,3,50,400,14,COMPLETED,verified stock,removed,2,1,2,0,0,5,157,0,0
+CASE,3,50,400,15,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,16,COMPLETED,verified stock,removed,1,1,2,0,0,6,166,0,0
+CASE,3,50,400,17,COMPLETED,verified stock,removed,1,1,2,0,0,6,167,0,0
+CASE,3,50,400,18,COMPLETED,verified stock,removed,2,1,2,0,0,5,106,0,0
+CASE,3,50,400,19,COMPLETED,verified stock,removed,1,1,2,0,0,6,116,0,0
+CASE,3,50,400,20,COMPLETED,verified stock,outside,2,1,3,1,0,10,159,0,0
+CASE,3,50,400,21,COMPLETED,verified stock,removed,1,1,2,0,0,6,118,0,0
+CASE,3,50,400,22,COMPLETED,verified stock,removed,2,1,2,0,0,5,113,0,0
+CASE,3,50,400,23,COMPLETED,verified stock,removed,0,1,2,0,0,5,113,0,0
+CASE,3,50,400,24,COMPLETED,verified stock,removed,1,1,2,0,0,5,113,0,0
+CASE,3,50,400,25,COMPLETED,verified stock,removed,2,1,4,2,2,5,176,0,0
+CASE,3,50,400,26,COMPLETED,verified stock,removed,1,1,2,0,0,6,125,0,0
+CASE,3,50,400,27,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,8,0,0,0
+CASE,3,50,400,28,COMPLETED,verified stock,removed,1,1,2,0,0,6,132,0,0
+CASE,3,50,400,29,COMPLETED,verified stock,removed,1,1,2,0,0,6,125,0,0
+CASE,3,50,400,30,COMPLETED,verified stock,removed,2,1,2,0,0,5,125,0,0
+CASE,3,50,400,31,SUSPENDED,NEEDS_INFORMATION,removed,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,32,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,33,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,1,3,0,0,0
+CASE,3,50,400,34,COMPLETED,verified stock,removed,1,1,2,0,0,6,137,0,0
+CASE,3,50,400,35,COMPLETED,verified stock,removed,2,1,2,0,0,5,130,0,0
+CASE,3,50,400,36,COMPLETED,verified stock,removed,2,1,3,1,1,5,180,0,0
+CASE,3,50,400,37,COMPLETED,verified stock,removed,0,1,2,0,0,5,132,0,0
+CASE,3,50,400,38,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,39,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,50,400,40,COMPLETED,verified stock,removed,1,1,2,0,0,4,127,0,0
+CASE,3,50,400,41,COMPLETED,verified stock,outside,2,1,2,0,0,8,160,0,0
+CASE,3,50,400,42,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,3,50,400,43,COMPLETED,verified stock,removed,0,1,2,0,0,5,149,0,0
+CASE,3,50,400,44,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,3,50,400,45,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,3,50,400,46,COMPLETED,verified stock,removed,0,1,2,0,0,5,150,0,0
+CASE,3,50,400,47,COMPLETED,verified stock,removed,0,1,3,1,1,5,184,0,0
+CASE,3,50,400,48,COMPLETED,verified stock,removed,1,1,2,0,0,6,159,0,0
+CASE,3,50,400,49,COMPLETED,verified stock,removed,1,1,2,0,0,6,159,0,0
+WINDOW,3,100,200,49,32,21,20.012
+CASE,3,100,200,0,ACTIVE,planning,outside,2,0,3,1,0,4,0,0,0
+CASE,3,100,200,1,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,2,ACTIVE,planning,visible,0,0,3,1,0,4,0,0,0
+CASE,3,100,200,3,ACTIVE,planning,outside,2,0,3,1,0,4,0,0,0
+CASE,3,100,200,4,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,5,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,6,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,7,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,8,ACTIVE,planning,visible,0,0,3,1,0,4,0,0,0
+CASE,3,100,200,9,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,10,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,11,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,12,ACTIVE,planning,visible,2,0,3,1,0,4,0,0,0
+CASE,3,100,200,13,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,14,ACTIVE,BREAK_BLOCK COMPLETED,visible,0,0,2,1,0,4,0,0,0
+CASE,3,100,200,15,ACTIVE,BREAK_BLOCK COMPLETED,visible,2,0,2,1,0,4,0,0,0
+CASE,3,100,200,16,ACTIVE,BREAK_BLOCK COMPLETED,visible,0,0,2,1,0,4,0,0,0
+CASE,3,100,200,17,ACTIVE,BREAK_BLOCK COMPLETED,visible,1,0,2,1,0,4,0,0,0
+CASE,3,100,200,18,ACTIVE,BREAK_BLOCK COMPLETED,visible,2,0,2,1,0,4,0,0,0
+CASE,3,100,200,19,ACTIVE,BREAK_BLOCK COMPLETED,visible,1,0,2,1,0,4,0,0,0
+CASE,3,100,200,20,ACTIVE,BREAK_BLOCK COMPLETED,visible,2,0,2,1,0,4,0,0,0
+CASE,3,100,200,21,ACTIVE,BREAK_BLOCK COMPLETED,visible,0,0,2,1,0,4,0,0,0
+CASE,3,100,200,22,ACTIVE,BREAK_BLOCK COMPLETED,visible,1,0,2,1,0,4,0,0,0
+CASE,3,100,200,23,ACTIVE,BREAK_BLOCK COMPLETED,visible,0,0,2,1,1,3,0,0,0
+CASE,3,100,200,24,ACTIVE,BREAK_BLOCK COMPLETED,visible,0,0,2,1,1,3,0,0,0
+CASE,3,100,200,25,ACTIVE,BREAK_BLOCK COMPLETED,visible,0,0,2,1,1,3,0,0,0
+CASE,3,100,200,26,ACTIVE,BREAK_BLOCK COMPLETED,visible,1,0,2,1,1,3,0,0,0
+CASE,3,100,200,27,COMPLETED,verified stock,removed,1,1,2,0,0,6,144,0,0
+CASE,3,100,200,28,COMPLETED,verified stock,removed,0,1,2,0,0,5,136,0,0
+CASE,3,100,200,29,COMPLETED,verified stock,removed,0,1,2,0,0,5,137,0,0
+CASE,3,100,200,30,COMPLETED,verified stock,removed,2,1,2,0,0,5,137,0,0
+CASE,3,100,200,31,ACTIVE,STALE deadline,outside,2,0,3,2,1,7,0,0,0
+CASE,3,100,200,32,COMPLETED,verified stock,removed,2,1,2,0,0,5,138,0,0
+CASE,3,100,200,33,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,3,100,200,34,ACTIVE,STALE deadline,outside,2,0,3,2,1,7,0,0,0
+CASE,3,100,200,35,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,3,100,200,36,COMPLETED,verified stock,removed,2,1,2,0,0,5,140,0,0
+CASE,3,100,200,37,ACTIVE,incomplete observation,removed,2,0,3,2,0,3,0,0,0
+CASE,3,100,200,38,SUSPENDED,physical safety,removed,2,0,2,0,0,6,0,0,0
+CASE,3,100,200,39,COMPLETED,verified stock,removed,0,1,2,0,0,5,141,0,0
+CASE,3,100,200,40,ACTIVE,incomplete observation,outside,2,0,3,2,0,3,0,0,0
+CASE,3,100,200,41,COMPLETED,verified stock,removed,1,1,2,0,0,6,149,0,0
+CASE,3,100,200,42,COMPLETED,verified stock,removed,2,1,2,0,0,5,142,0,0
+CASE,3,100,200,43,COMPLETED,verified stock,removed,1,1,2,0,0,6,150,0,0
+CASE,3,100,200,44,COMPLETED,verified stock,removed,1,1,2,0,0,6,150,0,0
+CASE,3,100,200,45,ACTIVE,incomplete observation,outside,2,0,3,2,0,3,0,0,0
+CASE,3,100,200,46,COMPLETED,verified stock,removed,1,1,2,0,0,6,151,0,0
+CASE,3,100,200,47,COMPLETED,verified stock,outside,2,1,2,0,0,8,167,0,0
+CASE,3,100,200,48,COMPLETED,verified stock,outside,2,1,2,0,0,8,168,0,0
+CASE,3,100,200,49,COMPLETED,verified stock,removed,1,1,2,0,0,6,152,0,0
+CASE,3,100,200,50,COMPLETED,verified stock,removed,1,1,2,0,0,4,137,0,0
+CASE,3,100,200,51,COMPLETED,verified stock,removed,0,1,2,0,0,5,145,0,0
+CASE,3,100,200,52,COMPLETED,verified stock,removed,2,1,2,0,0,5,145,0,0
+CASE,3,100,200,53,COMPLETED,verified stock,removed,1,1,2,0,0,6,154,0,0
+CASE,3,100,200,54,COMPLETED,verified stock,removed,1,1,2,0,0,6,154,0,0
+CASE,3,100,200,55,COMPLETED,verified stock,removed,1,1,2,0,0,6,166,0,0
+CASE,3,100,200,56,COMPLETED,verified stock,removed,1,1,2,0,0,6,166,0,0
+CASE,3,100,200,57,COMPLETED,verified stock,removed,0,1,2,0,0,5,159,0,0
+CASE,3,100,200,58,COMPLETED,verified stock,removed,0,1,2,0,0,5,159,0,0
+CASE,3,100,200,59,SUSPENDED,physical safety,removed,2,0,2,0,0,5,0,0,0
+CASE,3,100,200,60,COMPLETED,verified stock,removed,1,1,2,0,0,6,168,0,0
+CASE,3,100,200,61,COMPLETED,verified stock,removed,1,1,3,1,1,4,198,0,0
+CASE,3,100,200,62,ACTIVE,incomplete observation,removed,2,0,3,2,0,3,0,0,0
+CASE,3,100,200,63,SUSPENDED,physical safety,outside,2,0,2,0,0,5,0,0,0
+CASE,3,100,200,64,COMPLETED,verified stock,removed,1,1,2,0,0,6,169,0,0
+CASE,3,100,200,65,COMPLETED,verified stock,removed,1,1,2,0,0,6,169,0,0
+CASE,3,100,200,66,COMPLETED,verified stock,removed,1,1,2,0,0,6,170,0,0
+CASE,3,100,200,67,COMPLETED,verified stock,removed,0,1,2,0,0,5,162,0,0
+CASE,3,100,200,68,COMPLETED,verified stock,removed,2,1,2,0,0,5,162,0,0
+CASE,3,100,200,69,COMPLETED,verified stock,removed,2,1,2,0,0,8,187,0,0
+CASE,3,100,200,70,COMPLETED,verified stock,removed,1,1,2,0,0,4,155,0,0
+CASE,3,100,200,71,COMPLETED,verified stock,removed,2,1,2,0,0,5,163,0,0
+CASE,3,100,200,72,COMPLETED,verified stock,outside,2,1,2,0,0,8,188,0,0
+CASE,3,100,200,73,COMPLETED,verified stock,removed,0,1,2,0,0,5,164,0,0
+CASE,3,100,200,74,COMPLETED,verified stock,removed,1,1,2,0,0,6,172,0,0
+CASE,3,100,200,75,COMPLETED,verified stock,removed,2,1,2,0,0,5,165,0,0
+CASE,3,100,200,76,COMPLETED,verified stock,removed,0,1,2,0,0,5,165,0,0
+CASE,3,100,200,77,COMPLETED,verified stock,removed,2,1,2,0,0,5,165,0,0
+CASE,3,100,200,78,COMPLETED,verified stock,removed,1,1,2,0,0,6,174,0,0
+CASE,3,100,200,79,COMPLETED,verified stock,outside,2,1,2,0,0,8,190,0,0
+CASE,3,100,200,80,COMPLETED,verified stock,removed,1,1,2,0,0,4,158,0,0
+CASE,3,100,200,81,ACTIVE,incomplete observation,outside,2,0,3,2,0,3,0,0,0
+CASE,3,100,200,82,COMPLETED,verified stock,removed,1,1,2,0,0,6,175,0,0
+CASE,3,100,200,83,SUSPENDED,physical safety,outside,2,0,2,0,0,6,0,0,0
+CASE,3,100,200,84,COMPLETED,verified stock,removed,1,1,2,0,0,6,176,0,0
+CASE,3,100,200,85,COMPLETED,verified stock,removed,1,1,2,0,0,6,176,0,0
+CASE,3,100,200,86,COMPLETED,verified stock,removed,1,1,2,0,0,6,176,0,0
+CASE,3,100,200,87,ACTIVE,STALE deadline,visible,1,0,2,1,1,3,0,0,0
+CASE,3,100,200,88,ACTIVE,planning,visible,1,0,3,1,1,3,0,0,0
+CASE,3,100,200,89,ACTIVE,planning,visible,0,0,3,1,1,3,0,0,0
+CASE,3,100,200,90,ACTIVE,STALE deadline,visible,0,0,2,1,1,3,0,0,0
+CASE,3,100,200,91,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,92,ACTIVE,planning,visible,0,0,3,1,0,4,0,0,0
+CASE,3,100,200,93,ACTIVE,planning,visible,0,0,3,1,0,4,0,0,0
+CASE,3,100,200,94,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,95,ACTIVE,planning,visible,0,0,3,1,0,4,0,0,0
+CASE,3,100,200,96,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,97,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,98,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+CASE,3,100,200,99,ACTIVE,planning,visible,1,0,3,1,0,4,0,0,0
+WINDOW,3,100,400,85,32,21,19.999
+CASE,3,100,400,0,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,4,0,0,0
+CASE,3,100,400,1,COMPLETED,verified stock,removed,1,1,3,1,0,7,224,0,0
+CASE,3,100,400,2,COMPLETED,verified stock,removed,0,1,3,1,0,6,217,0,0
+CASE,3,100,400,3,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,4,0,0,0
+CASE,3,100,400,4,COMPLETED,verified stock,removed,1,1,3,1,0,5,209,0,0
+CASE,3,100,400,5,COMPLETED,verified stock,removed,1,1,3,1,0,5,210,0,0
+CASE,3,100,400,6,COMPLETED,verified stock,removed,1,1,3,1,0,7,226,0,0
+CASE,3,100,400,7,COMPLETED,verified stock,removed,1,1,3,1,0,7,226,0,0
+CASE,3,100,400,8,COMPLETED,verified stock,removed,0,1,3,1,0,6,219,0,0
+CASE,3,100,400,9,COMPLETED,verified stock,removed,1,1,3,1,0,7,227,0,0
+CASE,3,100,400,10,COMPLETED,verified stock,removed,1,1,3,1,0,7,227,0,0
+CASE,3,100,400,11,COMPLETED,verified stock,removed,1,1,3,1,0,7,228,0,0
+CASE,3,100,400,12,COMPLETED,verified stock,removed,2,1,3,1,0,6,220,0,0
+CASE,3,100,400,13,COMPLETED,verified stock,removed,1,1,3,1,0,7,228,0,0
+CASE,3,100,400,14,COMPLETED,verified stock,removed,0,1,3,1,0,6,238,0,0
+CASE,3,100,400,15,COMPLETED,verified stock,removed,2,1,3,1,0,6,239,0,0
+CASE,3,100,400,16,COMPLETED,verified stock,removed,0,1,3,1,0,6,239,0,0
+CASE,3,100,400,17,COMPLETED,verified stock,removed,1,1,4,2,1,5,260,0,0
+CASE,3,100,400,18,COMPLETED,verified stock,removed,2,1,4,2,1,6,268,0,0
+CASE,3,100,400,19,COMPLETED,verified stock,removed,1,1,3,1,0,5,231,0,0
+CASE,3,100,400,20,COMPLETED,verified stock,removed,2,1,4,2,1,6,268,0,0
+CASE,3,100,400,21,SUSPENDED,physical safety,visible,0,0,3,1,0,4,0,0,0
+CASE,3,100,400,22,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,4,0,0,0
+CASE,3,100,400,23,COMPLETED,verified stock,removed,1,1,3,1,1,6,248,0,0
+CASE,3,100,400,24,SUSPENDED,physical safety,removed,1,0,3,1,1,4,0,0,0
+CASE,3,100,400,25,COMPLETED,verified stock,removed,0,1,3,1,1,5,241,0,0
+CASE,3,100,400,26,COMPLETED,verified stock,removed,2,1,3,1,1,5,241,0,0
+CASE,3,100,400,27,COMPLETED,verified stock,removed,1,1,2,0,0,6,144,0,0
+CASE,3,100,400,28,COMPLETED,verified stock,removed,0,1,2,0,0,5,136,0,0
+CASE,3,100,400,29,COMPLETED,verified stock,removed,0,1,2,0,0,5,137,0,0
+CASE,3,100,400,30,COMPLETED,verified stock,removed,2,1,2,0,0,5,137,0,0
+CASE,3,100,400,31,SUSPENDED,physical safety,outside,2,0,4,2,1,7,0,0,0
+CASE,3,100,400,32,COMPLETED,verified stock,removed,2,1,2,0,0,5,138,0,0
+CASE,3,100,400,33,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,3,100,400,34,COMPLETED,verified stock,outside,2,1,4,2,1,8,233,0,0
+CASE,3,100,400,35,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,3,100,400,36,COMPLETED,verified stock,removed,2,1,2,0,0,5,140,0,0
+CASE,3,100,400,37,SUSPENDED,NEEDS_INFORMATION,removed,2,0,4,2,0,3,0,0,0
+CASE,3,100,400,38,SUSPENDED,physical safety,removed,2,0,2,0,0,6,0,0,0
+CASE,3,100,400,39,COMPLETED,verified stock,removed,0,1,2,0,0,5,141,0,0
+CASE,3,100,400,40,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,100,400,41,COMPLETED,verified stock,removed,1,1,2,0,0,6,149,0,0
+CASE,3,100,400,42,COMPLETED,verified stock,removed,2,1,2,0,0,5,142,0,0
+CASE,3,100,400,43,COMPLETED,verified stock,removed,1,1,2,0,0,6,150,0,0
+CASE,3,100,400,44,COMPLETED,verified stock,removed,1,1,2,0,0,6,150,0,0
+CASE,3,100,400,45,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,100,400,46,COMPLETED,verified stock,removed,1,1,2,0,0,6,151,0,0
+CASE,3,100,400,47,COMPLETED,verified stock,outside,2,1,2,0,0,8,167,0,0
+CASE,3,100,400,48,COMPLETED,verified stock,outside,2,1,2,0,0,8,168,0,0
+CASE,3,100,400,49,COMPLETED,verified stock,removed,1,1,2,0,0,6,152,0,0
+CASE,3,100,400,50,COMPLETED,verified stock,removed,1,1,2,0,0,4,137,0,0
+CASE,3,100,400,51,COMPLETED,verified stock,removed,0,1,2,0,0,5,145,0,0
+CASE,3,100,400,52,COMPLETED,verified stock,removed,2,1,2,0,0,5,145,0,0
+CASE,3,100,400,53,COMPLETED,verified stock,removed,1,1,2,0,0,6,154,0,0
+CASE,3,100,400,54,COMPLETED,verified stock,removed,1,1,2,0,0,6,154,0,0
+CASE,3,100,400,55,COMPLETED,verified stock,removed,1,1,2,0,0,6,166,0,0
+CASE,3,100,400,56,COMPLETED,verified stock,removed,1,1,2,0,0,6,166,0,0
+CASE,3,100,400,57,COMPLETED,verified stock,removed,0,1,2,0,0,5,159,0,0
+CASE,3,100,400,58,COMPLETED,verified stock,removed,0,1,2,0,0,5,159,0,0
+CASE,3,100,400,59,SUSPENDED,physical safety,removed,2,0,2,0,0,5,0,0,0
+CASE,3,100,400,60,COMPLETED,verified stock,removed,1,1,2,0,0,6,168,0,0
+CASE,3,100,400,61,COMPLETED,verified stock,removed,1,1,3,1,1,4,198,0,0
+CASE,3,100,400,62,SUSPENDED,NEEDS_INFORMATION,removed,2,0,4,2,0,3,0,0,0
+CASE,3,100,400,63,SUSPENDED,physical safety,outside,2,0,2,0,0,5,0,0,0
+CASE,3,100,400,64,COMPLETED,verified stock,removed,1,1,2,0,0,6,169,0,0
+CASE,3,100,400,65,COMPLETED,verified stock,removed,1,1,2,0,0,6,169,0,0
+CASE,3,100,400,66,COMPLETED,verified stock,removed,1,1,2,0,0,6,170,0,0
+CASE,3,100,400,67,COMPLETED,verified stock,removed,0,1,2,0,0,5,162,0,0
+CASE,3,100,400,68,COMPLETED,verified stock,removed,2,1,2,0,0,5,162,0,0
+CASE,3,100,400,69,COMPLETED,verified stock,removed,2,1,2,0,0,8,187,0,0
+CASE,3,100,400,70,COMPLETED,verified stock,removed,1,1,2,0,0,4,155,0,0
+CASE,3,100,400,71,COMPLETED,verified stock,removed,2,1,2,0,0,5,163,0,0
+CASE,3,100,400,72,COMPLETED,verified stock,outside,2,1,2,0,0,8,188,0,0
+CASE,3,100,400,73,COMPLETED,verified stock,removed,0,1,2,0,0,5,164,0,0
+CASE,3,100,400,74,COMPLETED,verified stock,removed,1,1,2,0,0,6,172,0,0
+CASE,3,100,400,75,COMPLETED,verified stock,removed,2,1,2,0,0,5,165,0,0
+CASE,3,100,400,76,COMPLETED,verified stock,removed,0,1,2,0,0,5,165,0,0
+CASE,3,100,400,77,COMPLETED,verified stock,removed,2,1,2,0,0,5,165,0,0
+CASE,3,100,400,78,COMPLETED,verified stock,removed,1,1,2,0,0,6,174,0,0
+CASE,3,100,400,79,COMPLETED,verified stock,outside,2,1,2,0,0,8,190,0,0
+CASE,3,100,400,80,COMPLETED,verified stock,removed,1,1,2,0,0,4,158,0,0
+CASE,3,100,400,81,SUSPENDED,NEEDS_INFORMATION,outside,2,0,4,2,0,3,0,0,0
+CASE,3,100,400,82,COMPLETED,verified stock,removed,1,1,2,0,0,6,175,0,0
+CASE,3,100,400,83,SUSPENDED,physical safety,outside,2,0,2,0,0,6,0,0,0
+CASE,3,100,400,84,COMPLETED,verified stock,removed,1,1,2,0,0,6,176,0,0
+CASE,3,100,400,85,COMPLETED,verified stock,removed,1,1,2,0,0,6,176,0,0
+CASE,3,100,400,86,COMPLETED,verified stock,removed,1,1,2,0,0,6,176,0,0
+CASE,3,100,400,87,COMPLETED,verified stock,removed,1,1,4,2,2,6,253,0,0
+CASE,3,100,400,88,COMPLETED,verified stock,removed,1,1,3,1,1,6,220,0,0
+CASE,3,100,400,89,COMPLETED,verified stock,removed,0,1,3,1,1,5,212,0,0
+CASE,3,100,400,90,COMPLETED,verified stock,removed,0,1,4,2,2,5,264,0,0
+CASE,3,100,400,91,COMPLETED,verified stock,removed,1,1,3,1,0,7,221,0,0
+CASE,3,100,400,92,COMPLETED,verified stock,removed,0,1,3,1,0,6,213,0,0
+CASE,3,100,400,93,COMPLETED,verified stock,removed,0,1,3,1,0,6,214,0,0
+CASE,3,100,400,94,COMPLETED,verified stock,removed,1,1,3,1,0,7,222,0,0
+CASE,3,100,400,95,COMPLETED,verified stock,removed,0,1,3,1,0,6,214,0,0
+CASE,3,100,400,96,COMPLETED,verified stock,removed,1,1,3,1,0,7,223,0,0
+CASE,3,100,400,97,COMPLETED,verified stock,removed,1,1,3,1,0,7,223,0,0
+CASE,3,100,400,98,COMPLETED,verified stock,removed,1,1,3,1,0,5,207,0,0
+CASE,3,100,400,99,COMPLETED,verified stock,removed,1,1,3,1,0,7,224,0,0
+WINDOW,6,1,200,1,1,0,19.999
+CASE,6,1,200,0,COMPLETED,verified stock,removed,0,1,2,0,0,5,100,0,0
+WINDOW,6,1,400,1,1,0,20.000
+CASE,6,1,400,0,COMPLETED,verified stock,removed,0,1,2,0,0,5,100,0,0
+WINDOW,6,10,200,10,9,3,20.000
+CASE,6,10,200,0,COMPLETED,verified stock,removed,1,1,2,0,0,6,114,0,0
+CASE,6,10,200,1,COMPLETED,verified stock,removed,1,1,2,0,0,4,94,0,0
+CASE,6,10,200,2,COMPLETED,verified stock,removed,0,1,2,0,0,5,103,0,0
+CASE,6,10,200,3,COMPLETED,verified stock,removed,1,1,2,0,0,4,95,0,0
+CASE,6,10,200,4,COMPLETED,verified stock,removed,2,1,2,0,0,7,119,0,0
+CASE,6,10,200,5,COMPLETED,verified stock,removed,0,1,2,0,0,5,103,0,0
+CASE,6,10,200,6,COMPLETED,verified stock,removed,2,1,2,0,0,5,105,0,0
+CASE,6,10,200,7,COMPLETED,verified stock,removed,0,1,2,0,0,5,105,0,0
+CASE,6,10,200,8,COMPLETED,verified stock,removed,0,1,2,0,0,5,106,0,0
+CASE,6,10,200,9,COMPLETED,verified stock,removed,1,1,2,0,0,4,98,0,0
+WINDOW,6,10,400,10,9,3,20.000
+CASE,6,10,400,0,COMPLETED,verified stock,removed,1,1,2,0,0,6,114,0,0
+CASE,6,10,400,1,COMPLETED,verified stock,removed,1,1,2,0,0,4,94,0,0
+CASE,6,10,400,2,COMPLETED,verified stock,removed,0,1,2,0,0,5,103,0,0
+CASE,6,10,400,3,COMPLETED,verified stock,removed,1,1,2,0,0,4,95,0,0
+CASE,6,10,400,4,COMPLETED,verified stock,removed,2,1,2,0,0,7,119,0,0
+CASE,6,10,400,5,COMPLETED,verified stock,removed,0,1,2,0,0,5,103,0,0
+CASE,6,10,400,6,COMPLETED,verified stock,removed,2,1,2,0,0,5,105,0,0
+CASE,6,10,400,7,COMPLETED,verified stock,removed,0,1,2,0,0,5,105,0,0
+CASE,6,10,400,8,COMPLETED,verified stock,removed,0,1,2,0,0,5,106,0,0
+CASE,6,10,400,9,COMPLETED,verified stock,removed,1,1,2,0,0,4,98,0,0
+WINDOW,6,50,200,50,32,21,19.997
+CASE,6,50,200,0,COMPLETED,verified stock,removed,2,1,2,0,0,7,162,0,0
+CASE,6,50,200,1,COMPLETED,verified stock,removed,2,1,2,0,0,5,146,0,0
+CASE,6,50,200,2,COMPLETED,verified stock,removed,2,1,2,0,0,5,147,0,0
+CASE,6,50,200,3,COMPLETED,verified stock,removed,1,1,2,0,0,6,155,0,0
+CASE,6,50,200,4,COMPLETED,verified stock,removed,1,1,2,0,0,4,140,0,0
+CASE,6,50,200,5,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,50,200,6,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,50,200,7,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,6,50,200,8,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,50,200,9,COMPLETED,verified stock,removed,1,1,2,0,0,6,158,0,0
+CASE,6,50,200,10,COMPLETED,verified stock,removed,1,1,2,0,0,6,158,0,0
+CASE,6,50,200,11,COMPLETED,verified stock,removed,0,1,2,0,0,5,150,0,0
+CASE,6,50,200,12,COMPLETED,verified stock,removed,0,1,2,0,0,5,151,0,0
+CASE,6,50,200,13,COMPLETED,verified stock,removed,1,1,2,0,0,6,159,0,0
+CASE,6,50,200,14,COMPLETED,verified stock,removed,1,1,4,2,2,6,196,0,0
+CASE,6,50,200,15,COMPLETED,verified stock,removed,1,1,2,0,0,6,160,0,0
+CASE,6,50,200,16,COMPLETED,verified stock,removed,1,1,2,0,0,6,161,0,0
+CASE,6,50,200,17,COMPLETED,verified stock,removed,2,1,2,0,0,5,153,0,0
+CASE,6,50,200,18,COMPLETED,verified stock,removed,2,1,3,1,1,5,153,0,0
+CASE,6,50,200,19,COMPLETED,verified stock,removed,2,1,3,1,1,5,154,0,0
+CASE,6,50,200,20,COMPLETED,verified stock,removed,1,1,3,1,1,4,146,0,0
+CASE,6,50,200,21,COMPLETED,verified stock,removed,1,1,3,1,1,4,146,0,0
+CASE,6,50,200,22,COMPLETED,verified stock,removed,1,1,3,1,1,4,147,0,0
+CASE,6,50,200,23,COMPLETED,verified stock,removed,1,1,3,1,1,6,163,0,0
+CASE,6,50,200,24,COMPLETED,verified stock,removed,0,1,3,1,1,5,156,0,0
+CASE,6,50,200,25,COMPLETED,verified stock,removed,1,1,3,1,1,4,148,0,0
+CASE,6,50,200,26,COMPLETED,verified stock,removed,1,1,3,1,1,6,164,0,0
+CASE,6,50,200,27,COMPLETED,verified stock,removed,1,1,3,1,1,6,165,0,0
+CASE,6,50,200,28,COMPLETED,verified stock,removed,1,1,3,1,1,6,165,0,0
+CASE,6,50,200,29,COMPLETED,verified stock,removed,0,1,3,1,1,5,157,0,0
+CASE,6,50,200,30,COMPLETED,verified stock,removed,1,1,4,2,2,6,191,0,0
+CASE,6,50,200,31,COMPLETED,verified stock,removed,1,1,4,2,2,6,191,0,0
+CASE,6,50,200,32,COMPLETED,verified stock,removed,2,1,3,1,1,5,173,0,0
+CASE,6,50,200,33,COMPLETED,verified stock,removed,1,1,3,1,1,4,165,0,0
+CASE,6,50,200,34,COMPLETED,verified stock,removed,1,1,4,2,2,6,195,0,0
+CASE,6,50,200,35,COMPLETED,verified stock,removed,1,1,3,1,1,6,181,0,0
+CASE,6,50,200,36,COMPLETED,verified stock,removed,0,1,3,1,1,5,174,0,0
+CASE,6,50,200,37,COMPLETED,verified stock,removed,1,1,2,0,0,4,120,0,0
+CASE,6,50,200,38,COMPLETED,verified stock,removed,1,1,2,0,0,6,137,0,0
+CASE,6,50,200,39,COMPLETED,verified stock,removed,2,1,2,0,0,5,129,0,0
+CASE,6,50,200,40,COMPLETED,verified stock,removed,2,1,2,0,0,7,146,0,0
+CASE,6,50,200,41,COMPLETED,verified stock,removed,1,1,2,0,0,6,138,0,0
+CASE,6,50,200,42,COMPLETED,verified stock,removed,2,1,2,0,0,5,130,0,0
+CASE,6,50,200,43,COMPLETED,verified stock,removed,1,1,2,0,0,6,139,0,0
+CASE,6,50,200,44,COMPLETED,verified stock,removed,1,1,2,0,0,4,123,0,0
+CASE,6,50,200,45,COMPLETED,verified stock,removed,1,1,2,0,0,6,140,0,0
+CASE,6,50,200,46,COMPLETED,verified stock,removed,0,1,2,0,0,5,132,0,0
+CASE,6,50,200,47,COMPLETED,verified stock,removed,1,1,3,1,1,6,185,0,0
+CASE,6,50,200,48,COMPLETED,verified stock,removed,2,1,2,0,0,7,149,0,0
+CASE,6,50,200,49,COMPLETED,verified stock,removed,1,1,2,0,0,4,125,0,0
+WINDOW,6,50,400,50,32,21,19.998
+CASE,6,50,400,0,COMPLETED,verified stock,removed,2,1,2,0,0,7,162,0,0
+CASE,6,50,400,1,COMPLETED,verified stock,removed,2,1,2,0,0,5,146,0,0
+CASE,6,50,400,2,COMPLETED,verified stock,removed,2,1,2,0,0,5,147,0,0
+CASE,6,50,400,3,COMPLETED,verified stock,removed,1,1,2,0,0,6,155,0,0
+CASE,6,50,400,4,COMPLETED,verified stock,removed,1,1,2,0,0,4,140,0,0
+CASE,6,50,400,5,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,50,400,6,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,50,400,7,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,6,50,400,8,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,50,400,9,COMPLETED,verified stock,removed,1,1,2,0,0,6,158,0,0
+CASE,6,50,400,10,COMPLETED,verified stock,removed,1,1,2,0,0,6,158,0,0
+CASE,6,50,400,11,COMPLETED,verified stock,removed,0,1,2,0,0,5,150,0,0
+CASE,6,50,400,12,COMPLETED,verified stock,removed,0,1,2,0,0,5,151,0,0
+CASE,6,50,400,13,COMPLETED,verified stock,removed,1,1,2,0,0,6,159,0,0
+CASE,6,50,400,14,COMPLETED,verified stock,removed,1,1,4,2,2,6,196,0,0
+CASE,6,50,400,15,COMPLETED,verified stock,removed,1,1,2,0,0,6,160,0,0
+CASE,6,50,400,16,COMPLETED,verified stock,removed,1,1,2,0,0,6,161,0,0
+CASE,6,50,400,17,COMPLETED,verified stock,removed,2,1,2,0,0,5,153,0,0
+CASE,6,50,400,18,COMPLETED,verified stock,removed,2,1,3,1,1,5,153,0,0
+CASE,6,50,400,19,COMPLETED,verified stock,removed,2,1,3,1,1,5,154,0,0
+CASE,6,50,400,20,COMPLETED,verified stock,removed,1,1,3,1,1,4,146,0,0
+CASE,6,50,400,21,COMPLETED,verified stock,removed,1,1,3,1,1,4,146,0,0
+CASE,6,50,400,22,COMPLETED,verified stock,removed,1,1,3,1,1,4,147,0,0
+CASE,6,50,400,23,COMPLETED,verified stock,removed,1,1,3,1,1,6,163,0,0
+CASE,6,50,400,24,COMPLETED,verified stock,removed,0,1,3,1,1,5,156,0,0
+CASE,6,50,400,25,COMPLETED,verified stock,removed,1,1,3,1,1,4,148,0,0
+CASE,6,50,400,26,COMPLETED,verified stock,removed,1,1,3,1,1,6,164,0,0
+CASE,6,50,400,27,COMPLETED,verified stock,removed,1,1,3,1,1,6,165,0,0
+CASE,6,50,400,28,COMPLETED,verified stock,removed,1,1,3,1,1,6,165,0,0
+CASE,6,50,400,29,COMPLETED,verified stock,removed,0,1,3,1,1,5,157,0,0
+CASE,6,50,400,30,COMPLETED,verified stock,removed,1,1,4,2,2,6,191,0,0
+CASE,6,50,400,31,COMPLETED,verified stock,removed,1,1,4,2,2,6,191,0,0
+CASE,6,50,400,32,COMPLETED,verified stock,removed,2,1,3,1,1,5,173,0,0
+CASE,6,50,400,33,COMPLETED,verified stock,removed,1,1,3,1,1,4,165,0,0
+CASE,6,50,400,34,COMPLETED,verified stock,removed,1,1,4,2,2,6,195,0,0
+CASE,6,50,400,35,COMPLETED,verified stock,removed,1,1,3,1,1,6,181,0,0
+CASE,6,50,400,36,COMPLETED,verified stock,removed,0,1,3,1,1,5,174,0,0
+CASE,6,50,400,37,COMPLETED,verified stock,removed,1,1,2,0,0,4,120,0,0
+CASE,6,50,400,38,COMPLETED,verified stock,removed,1,1,2,0,0,6,137,0,0
+CASE,6,50,400,39,COMPLETED,verified stock,removed,2,1,2,0,0,5,129,0,0
+CASE,6,50,400,40,COMPLETED,verified stock,removed,2,1,2,0,0,7,146,0,0
+CASE,6,50,400,41,COMPLETED,verified stock,removed,1,1,2,0,0,6,138,0,0
+CASE,6,50,400,42,COMPLETED,verified stock,removed,2,1,2,0,0,5,130,0,0
+CASE,6,50,400,43,COMPLETED,verified stock,removed,1,1,2,0,0,6,139,0,0
+CASE,6,50,400,44,COMPLETED,verified stock,removed,1,1,2,0,0,4,123,0,0
+CASE,6,50,400,45,COMPLETED,verified stock,removed,1,1,2,0,0,6,140,0,0
+CASE,6,50,400,46,COMPLETED,verified stock,removed,0,1,2,0,0,5,132,0,0
+CASE,6,50,400,47,COMPLETED,verified stock,removed,1,1,3,1,1,6,185,0,0
+CASE,6,50,400,48,COMPLETED,verified stock,removed,2,1,2,0,0,7,149,0,0
+CASE,6,50,400,49,COMPLETED,verified stock,removed,1,1,2,0,0,4,125,0,0
+WINDOW,6,100,200,82,32,18,20.017
+CASE,6,100,200,0,ACTIVE,MOVE_TO COMPLETED,visible,2,0,3,1,0,6,0,0,0
+CASE,6,100,200,1,ACTIVE,MOVE_TO COMPLETED,visible,2,0,3,1,0,6,0,0,0
+CASE,6,100,200,2,ACTIVE,MOVE_TO COMPLETED,visible,1,0,3,1,0,6,0,0,0
+CASE,6,100,200,3,COMPLETED,verified stock,removed,0,1,3,1,0,6,195,0,0
+CASE,6,100,200,4,ACTIVE,LOOK_AT COMPLETED,unbroken,-1,0,4,3,2,3,0,0,0
+CASE,6,100,200,5,COMPLETED,verified stock,removed,0,1,3,1,0,6,195,0,0
+CASE,6,100,200,6,ACTIVE,FOUND,visible,2,0,3,1,0,4,0,0,0
+CASE,6,100,200,7,ACTIVE,FOUND,visible,1,0,3,1,0,4,0,0,0
+CASE,6,100,200,8,ACTIVE,FOUND,visible,1,0,3,1,0,4,0,0,0
+CASE,6,100,200,9,ACTIVE,FOUND,visible,2,0,3,1,0,4,0,0,0
+CASE,6,100,200,10,ACTIVE,MOVE_TO COMPLETED,visible,2,0,2,0,0,4,0,0,0
+CASE,6,100,200,11,COMPLETED,verified stock,removed,2,1,2,0,0,5,196,0,0
+CASE,6,100,200,12,COMPLETED,verified stock,removed,0,1,2,0,0,5,196,0,0
+CASE,6,100,200,13,COMPLETED,verified stock,removed,0,1,2,0,0,5,196,0,0
+CASE,6,100,200,14,COMPLETED,verified stock,removed,1,1,2,0,0,4,119,0,0
+CASE,6,100,200,15,COMPLETED,verified stock,removed,1,1,3,1,1,6,171,0,0
+CASE,6,100,200,16,COMPLETED,verified stock,removed,2,1,2,0,0,7,144,0,0
+CASE,6,100,200,17,COMPLETED,verified stock,removed,1,1,2,0,0,6,136,0,0
+CASE,6,100,200,18,COMPLETED,verified stock,removed,1,1,2,0,0,4,120,0,0
+CASE,6,100,200,19,COMPLETED,verified stock,removed,2,1,2,0,0,5,129,0,0
+CASE,6,100,200,20,COMPLETED,verified stock,removed,0,1,3,1,1,5,163,0,0
+CASE,6,100,200,21,COMPLETED,verified stock,removed,0,1,3,1,1,5,163,0,0
+CASE,6,100,200,22,COMPLETED,verified stock,removed,0,1,2,0,0,5,135,0,0
+CASE,6,100,200,23,COMPLETED,verified stock,removed,0,1,2,0,0,5,129,0,0
+CASE,6,100,200,24,COMPLETED,verified stock,removed,0,1,2,0,0,5,135,0,0
+CASE,6,100,200,25,COMPLETED,verified stock,removed,2,1,2,0,0,5,136,0,0
+CASE,6,100,200,26,COMPLETED,verified stock,removed,1,1,2,0,0,6,144,0,0
+CASE,6,100,200,27,COMPLETED,verified stock,removed,2,1,2,0,0,7,152,0,0
+CASE,6,100,200,28,COMPLETED,verified stock,removed,2,1,3,1,1,5,164,0,0
+CASE,6,100,200,29,COMPLETED,verified stock,removed,2,1,2,0,0,5,136,0,0
+CASE,6,100,200,30,COMPLETED,verified stock,removed,1,1,2,0,0,4,128,0,0
+CASE,6,100,200,31,COMPLETED,verified stock,removed,1,1,2,0,0,4,129,0,0
+CASE,6,100,200,32,COMPLETED,verified stock,removed,1,1,2,0,0,6,145,0,0
+CASE,6,100,200,33,COMPLETED,verified stock,removed,0,1,2,0,0,5,137,0,0
+CASE,6,100,200,34,COMPLETED,verified stock,removed,0,1,2,0,0,5,137,0,0
+CASE,6,100,200,35,COMPLETED,verified stock,removed,2,1,2,0,0,5,137,0,0
+CASE,6,100,200,36,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,200,37,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,200,38,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,200,39,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,200,40,COMPLETED,verified stock,removed,2,1,2,0,0,7,154,0,0
+CASE,6,100,200,41,COMPLETED,verified stock,removed,2,1,2,0,0,7,154,0,0
+CASE,6,100,200,42,COMPLETED,verified stock,removed,2,1,2,0,0,7,155,0,0
+CASE,6,100,200,43,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,6,100,200,44,COMPLETED,verified stock,removed,2,1,2,0,0,5,139,0,0
+CASE,6,100,200,45,COMPLETED,verified stock,removed,0,1,2,0,0,5,139,0,0
+CASE,6,100,200,46,SUSPENDED,physical safety,visible,2,0,2,0,0,5,0,0,0
+CASE,6,100,200,47,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,6,100,200,48,COMPLETED,verified stock,removed,0,1,2,0,0,5,140,0,0
+CASE,6,100,200,49,COMPLETED,verified stock,removed,0,1,2,0,0,5,140,0,0
+CASE,6,100,200,50,COMPLETED,verified stock,removed,0,1,2,0,0,5,145,0,0
+CASE,6,100,200,51,COMPLETED,verified stock,removed,0,1,2,0,0,5,145,0,0
+CASE,6,100,200,52,COMPLETED,verified stock,removed,2,1,2,0,0,7,162,0,0
+CASE,6,100,200,53,COMPLETED,verified stock,removed,1,1,2,0,0,6,154,0,0
+CASE,6,100,200,54,COMPLETED,verified stock,removed,2,1,2,0,0,5,146,0,0
+CASE,6,100,200,55,COMPLETED,verified stock,removed,0,1,2,0,0,5,146,0,0
+CASE,6,100,200,56,COMPLETED,verified stock,removed,0,1,2,0,0,5,146,0,0
+CASE,6,100,200,57,COMPLETED,verified stock,removed,0,1,2,0,0,5,146,0,0
+CASE,6,100,200,58,COMPLETED,verified stock,removed,0,1,2,0,0,5,147,0,0
+CASE,6,100,200,59,COMPLETED,verified stock,removed,1,1,2,0,0,4,139,0,0
+CASE,6,100,200,60,COMPLETED,verified stock,removed,2,1,2,0,0,5,147,0,0
+CASE,6,100,200,61,COMPLETED,verified stock,removed,1,1,2,0,0,6,155,0,0
+CASE,6,100,200,62,COMPLETED,verified stock,removed,2,1,2,0,0,5,147,0,0
+CASE,6,100,200,63,COMPLETED,verified stock,removed,1,1,2,0,0,6,155,0,0
+CASE,6,100,200,64,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,200,65,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,200,66,COMPLETED,verified stock,removed,0,1,2,0,0,5,148,0,0
+CASE,6,100,200,67,COMPLETED,verified stock,removed,2,1,2,0,0,7,164,0,0
+CASE,6,100,200,68,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,200,69,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,200,70,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,6,100,200,71,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,100,200,72,COMPLETED,verified stock,removed,2,1,2,0,0,7,165,0,0
+CASE,6,100,200,73,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,6,100,200,74,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,100,200,75,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,100,200,76,COMPLETED,verified stock,removed,0,1,2,0,0,5,150,0,0
+CASE,6,100,200,77,COMPLETED,verified stock,removed,1,1,2,0,0,6,158,0,0
+CASE,6,100,200,78,COMPLETED,verified stock,removed,1,1,3,1,0,7,184,0,0
+CASE,6,100,200,79,COMPLETED,verified stock,removed,2,1,3,1,0,6,177,0,0
+CASE,6,100,200,80,COMPLETED,verified stock,removed,1,1,3,1,0,7,185,0,0
+CASE,6,100,200,81,COMPLETED,verified stock,removed,1,1,3,1,0,7,185,0,0
+CASE,6,100,200,82,COMPLETED,verified stock,removed,2,1,3,1,0,6,177,0,0
+CASE,6,100,200,83,COMPLETED,verified stock,removed,2,1,3,1,0,8,194,0,0
+CASE,6,100,200,84,COMPLETED,verified stock,removed,1,1,3,1,0,5,170,0,0
+CASE,6,100,200,85,COMPLETED,verified stock,removed,1,1,3,1,0,7,186,0,0
+CASE,6,100,200,86,COMPLETED,verified stock,removed,2,1,3,1,0,8,194,0,0
+CASE,6,100,200,87,COMPLETED,verified stock,removed,0,1,3,1,0,6,179,0,0
+CASE,6,100,200,88,COMPLETED,verified stock,removed,0,1,3,1,0,6,179,0,0
+CASE,6,100,200,89,COMPLETED,verified stock,removed,2,1,3,1,0,6,179,0,0
+CASE,6,100,200,90,COMPLETED,verified stock,removed,0,1,3,1,0,6,179,0,0
+CASE,6,100,200,91,ACTIVE,PICKUP_ITEM COMPLETED,removed,1,1,3,1,0,7,0,0,0
+CASE,6,100,200,92,ACTIVE,STALE observations,visible,2,0,4,3,2,4,0,0,0
+CASE,6,100,200,93,ACTIVE,MOVE_TO COMPLETED,visible,1,0,3,1,0,6,0,0,0
+CASE,6,100,200,94,ACTIVE,FOUND,visible,1,0,4,2,1,4,0,0,0
+CASE,6,100,200,95,ACTIVE,MOVE_TO COMPLETED,visible,1,0,3,1,0,6,0,0,0
+CASE,6,100,200,96,COMPLETED,verified stock,removed,0,1,3,1,0,6,194,0,0
+CASE,6,100,200,97,ACTIVE,FOUND,visible,0,0,4,2,1,4,0,0,0
+CASE,6,100,200,98,ACTIVE,FOUND,visible,2,0,4,2,1,4,0,0,0
+CASE,6,100,200,99,ACTIVE,FOUND,visible,0,0,4,2,1,4,0,0,0
+WINDOW,6,100,400,99,32,18,20.007
+CASE,6,100,400,0,COMPLETED,verified stock,removed,2,1,3,1,0,8,211,0,0
+CASE,6,100,400,1,COMPLETED,verified stock,removed,2,1,3,1,0,8,211,0,0
+CASE,6,100,400,2,COMPLETED,verified stock,removed,1,1,3,1,0,7,203,0,0
+CASE,6,100,400,3,COMPLETED,verified stock,removed,0,1,3,1,0,6,195,0,0
+CASE,6,100,400,4,COMPLETED,verified stock,removed,1,1,5,3,2,6,238,0,0
+CASE,6,100,400,5,COMPLETED,verified stock,removed,0,1,3,1,0,6,195,0,0
+CASE,6,100,400,6,COMPLETED,verified stock,removed,2,1,3,1,0,6,209,0,0
+CASE,6,100,400,7,COMPLETED,verified stock,removed,1,1,3,1,0,7,217,0,0
+CASE,6,100,400,8,COMPLETED,verified stock,removed,1,1,3,1,0,7,217,0,0
+CASE,6,100,400,9,COMPLETED,verified stock,removed,2,1,3,1,0,8,225,0,0
+CASE,6,100,400,10,COMPLETED,verified stock,removed,2,1,2,0,0,7,212,0,0
+CASE,6,100,400,11,COMPLETED,verified stock,removed,2,1,2,0,0,5,196,0,0
+CASE,6,100,400,12,COMPLETED,verified stock,removed,0,1,2,0,0,5,196,0,0
+CASE,6,100,400,13,COMPLETED,verified stock,removed,0,1,2,0,0,5,196,0,0
+CASE,6,100,400,14,COMPLETED,verified stock,removed,1,1,2,0,0,4,119,0,0
+CASE,6,100,400,15,COMPLETED,verified stock,removed,1,1,3,1,1,6,171,0,0
+CASE,6,100,400,16,COMPLETED,verified stock,removed,2,1,2,0,0,7,144,0,0
+CASE,6,100,400,17,COMPLETED,verified stock,removed,1,1,2,0,0,6,136,0,0
+CASE,6,100,400,18,COMPLETED,verified stock,removed,1,1,2,0,0,4,120,0,0
+CASE,6,100,400,19,COMPLETED,verified stock,removed,2,1,2,0,0,5,129,0,0
+CASE,6,100,400,20,COMPLETED,verified stock,removed,0,1,3,1,1,5,163,0,0
+CASE,6,100,400,21,COMPLETED,verified stock,removed,0,1,3,1,1,5,163,0,0
+CASE,6,100,400,22,COMPLETED,verified stock,removed,0,1,2,0,0,5,135,0,0
+CASE,6,100,400,23,COMPLETED,verified stock,removed,0,1,2,0,0,5,129,0,0
+CASE,6,100,400,24,COMPLETED,verified stock,removed,0,1,2,0,0,5,135,0,0
+CASE,6,100,400,25,COMPLETED,verified stock,removed,2,1,2,0,0,5,136,0,0
+CASE,6,100,400,26,COMPLETED,verified stock,removed,1,1,2,0,0,6,144,0,0
+CASE,6,100,400,27,COMPLETED,verified stock,removed,2,1,2,0,0,7,152,0,0
+CASE,6,100,400,28,COMPLETED,verified stock,removed,2,1,3,1,1,5,164,0,0
+CASE,6,100,400,29,COMPLETED,verified stock,removed,2,1,2,0,0,5,136,0,0
+CASE,6,100,400,30,COMPLETED,verified stock,removed,1,1,2,0,0,4,128,0,0
+CASE,6,100,400,31,COMPLETED,verified stock,removed,1,1,2,0,0,4,129,0,0
+CASE,6,100,400,32,COMPLETED,verified stock,removed,1,1,2,0,0,6,145,0,0
+CASE,6,100,400,33,COMPLETED,verified stock,removed,0,1,2,0,0,5,137,0,0
+CASE,6,100,400,34,COMPLETED,verified stock,removed,0,1,2,0,0,5,137,0,0
+CASE,6,100,400,35,COMPLETED,verified stock,removed,2,1,2,0,0,5,137,0,0
+CASE,6,100,400,36,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,400,37,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,400,38,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,400,39,COMPLETED,verified stock,removed,1,1,2,0,0,6,146,0,0
+CASE,6,100,400,40,COMPLETED,verified stock,removed,2,1,2,0,0,7,154,0,0
+CASE,6,100,400,41,COMPLETED,verified stock,removed,2,1,2,0,0,7,154,0,0
+CASE,6,100,400,42,COMPLETED,verified stock,removed,2,1,2,0,0,7,155,0,0
+CASE,6,100,400,43,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,6,100,400,44,COMPLETED,verified stock,removed,2,1,2,0,0,5,139,0,0
+CASE,6,100,400,45,COMPLETED,verified stock,removed,0,1,2,0,0,5,139,0,0
+CASE,6,100,400,46,SUSPENDED,physical safety,visible,2,0,2,0,0,5,0,0,0
+CASE,6,100,400,47,COMPLETED,verified stock,removed,1,1,2,0,0,6,147,0,0
+CASE,6,100,400,48,COMPLETED,verified stock,removed,0,1,2,0,0,5,140,0,0
+CASE,6,100,400,49,COMPLETED,verified stock,removed,0,1,2,0,0,5,140,0,0
+CASE,6,100,400,50,COMPLETED,verified stock,removed,0,1,2,0,0,5,145,0,0
+CASE,6,100,400,51,COMPLETED,verified stock,removed,0,1,2,0,0,5,145,0,0
+CASE,6,100,400,52,COMPLETED,verified stock,removed,2,1,2,0,0,7,162,0,0
+CASE,6,100,400,53,COMPLETED,verified stock,removed,1,1,2,0,0,6,154,0,0
+CASE,6,100,400,54,COMPLETED,verified stock,removed,2,1,2,0,0,5,146,0,0
+CASE,6,100,400,55,COMPLETED,verified stock,removed,0,1,2,0,0,5,146,0,0
+CASE,6,100,400,56,COMPLETED,verified stock,removed,0,1,2,0,0,5,146,0,0
+CASE,6,100,400,57,COMPLETED,verified stock,removed,0,1,2,0,0,5,146,0,0
+CASE,6,100,400,58,COMPLETED,verified stock,removed,0,1,2,0,0,5,147,0,0
+CASE,6,100,400,59,COMPLETED,verified stock,removed,1,1,2,0,0,4,139,0,0
+CASE,6,100,400,60,COMPLETED,verified stock,removed,2,1,2,0,0,5,147,0,0
+CASE,6,100,400,61,COMPLETED,verified stock,removed,1,1,2,0,0,6,155,0,0
+CASE,6,100,400,62,COMPLETED,verified stock,removed,2,1,2,0,0,5,147,0,0
+CASE,6,100,400,63,COMPLETED,verified stock,removed,1,1,2,0,0,6,155,0,0
+CASE,6,100,400,64,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,400,65,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,400,66,COMPLETED,verified stock,removed,0,1,2,0,0,5,148,0,0
+CASE,6,100,400,67,COMPLETED,verified stock,removed,2,1,2,0,0,7,164,0,0
+CASE,6,100,400,68,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,400,69,COMPLETED,verified stock,removed,1,1,2,0,0,6,156,0,0
+CASE,6,100,400,70,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,6,100,400,71,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,100,400,72,COMPLETED,verified stock,removed,2,1,2,0,0,7,165,0,0
+CASE,6,100,400,73,COMPLETED,verified stock,removed,2,1,2,0,0,5,149,0,0
+CASE,6,100,400,74,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,100,400,75,COMPLETED,verified stock,removed,1,1,2,0,0,6,157,0,0
+CASE,6,100,400,76,COMPLETED,verified stock,removed,0,1,2,0,0,5,150,0,0
+CASE,6,100,400,77,COMPLETED,verified stock,removed,1,1,2,0,0,6,158,0,0
+CASE,6,100,400,78,COMPLETED,verified stock,removed,1,1,3,1,0,7,184,0,0
+CASE,6,100,400,79,COMPLETED,verified stock,removed,2,1,3,1,0,6,177,0,0
+CASE,6,100,400,80,COMPLETED,verified stock,removed,1,1,3,1,0,7,185,0,0
+CASE,6,100,400,81,COMPLETED,verified stock,removed,1,1,3,1,0,7,185,0,0
+CASE,6,100,400,82,COMPLETED,verified stock,removed,2,1,3,1,0,6,177,0,0
+CASE,6,100,400,83,COMPLETED,verified stock,removed,2,1,3,1,0,8,194,0,0
+CASE,6,100,400,84,COMPLETED,verified stock,removed,1,1,3,1,0,5,170,0,0
+CASE,6,100,400,85,COMPLETED,verified stock,removed,1,1,3,1,0,7,186,0,0
+CASE,6,100,400,86,COMPLETED,verified stock,removed,2,1,3,1,0,8,194,0,0
+CASE,6,100,400,87,COMPLETED,verified stock,removed,0,1,3,1,0,6,179,0,0
+CASE,6,100,400,88,COMPLETED,verified stock,removed,0,1,3,1,0,6,179,0,0
+CASE,6,100,400,89,COMPLETED,verified stock,removed,2,1,3,1,0,6,179,0,0
+CASE,6,100,400,90,COMPLETED,verified stock,removed,0,1,3,1,0,6,179,0,0
+CASE,6,100,400,91,COMPLETED,verified stock,removed,1,1,3,1,0,7,201,0,0
+CASE,6,100,400,92,COMPLETED,verified stock,removed,2,1,5,3,2,6,214,0,0
+CASE,6,100,400,93,COMPLETED,verified stock,removed,1,1,3,1,0,7,202,0,0
+CASE,6,100,400,94,COMPLETED,verified stock,removed,1,1,4,2,1,7,216,0,0
+CASE,6,100,400,95,COMPLETED,verified stock,removed,1,1,3,1,0,7,202,0,0
+CASE,6,100,400,96,COMPLETED,verified stock,removed,0,1,3,1,0,6,194,0,0
+CASE,6,100,400,97,COMPLETED,verified stock,removed,0,1,4,2,1,6,208,0,0
+CASE,6,100,400,98,COMPLETED,verified stock,removed,2,1,4,2,1,6,208,0,0
+CASE,6,100,400,99,COMPLETED,verified stock,removed,0,1,4,2,1,6,208,0,0
