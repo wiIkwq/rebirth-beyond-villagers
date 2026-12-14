@@ -8,14 +8,14 @@ def run(mode, label):
     log=root/(label+".log")
     with log.open("w") as out:
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
-                              stdout=out, stderr=subprocess.STDOUT,timeout=240)
+                              stdout=out, stderr=subprocess.STDOUT,timeout=320 if mode=="awake" else 240)
     text=log.read_text()
     if mode in ("before","after","saved") or mode.startswith("guard") and mode!="guardCheck":
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
     for line in text.splitlines():
-        if line.startswith(("LAB_","SAMPLE ","VISION,","RPE,")): print(line,flush=True)
+        if line.startswith(("LAB_","SAMPLE ","VISION,","RPE,","AWAKE,","SOAK,")): print(line,flush=True)
     return text
 
 def archive(label):
@@ -34,9 +34,9 @@ if __name__=="__main__":
         run("terrain","terrain")
         sys.exit()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","guardBefore","guardAfter","guardSaved","guardPublished"}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","guardBefore","guardAfter","guardSaved","guardPublished"}
         archive(mode)
-        if mode in ("unload","load","vision","rpe","motion"):
+        if mode in ("unload","load","vision","rpe","motion","soak","awake"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()

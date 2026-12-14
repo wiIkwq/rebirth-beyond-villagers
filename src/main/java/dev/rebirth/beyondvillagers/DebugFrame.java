@@ -112,6 +112,19 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
             .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));
         hud.add("Гипотезы   "+labels.size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
+        if(resident.mind!=null || resident.demand!=null) {
+            for(var line:Observer.diagnostics(resident)) hud.add("◆ "+line);
+            var mind=resident.mind;
+            if(mind!=null && mind.plan!=null) {
+                var from=VoxelSensor.cell(resident.body.blockPosition());
+                for(int i=mind.index;i<mind.plan.steps().size();i++) {
+                    var next=mind.plan.steps().get(i).target();
+                    plot.line(Layer.FOCUS,from,next,0x59ffe1);
+                    plot.box(Layer.FOCUS,next,.35f,0x59ffe1);
+                    from=next;
+                }
+            }
+        }
         hud.add("Pool "+Residents.jobs.size()+"  P2 "+Residents.served+"/"+Residents.limits.structural()+"  Ждут "+Residents.backlog+"  Gap "+p.age+"t");
         hud.add("Server "+p.total/1000+" us   Worker "+p.workerNs/1000+" us  L"+Residents.limits.pressure());
         for(int i=0;i<p.ns.length;i+=2) hud.add(Perception.STAGES[i]+" "+p.ns[i]/1000+"   "+Perception.STAGES[i+1]+" "+p.ns[i+1]/1000+" us");
@@ -171,7 +184,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
             marks.add(new Mark(layer,a,size<=0?point(in,eye):a,size,rgb));
         }
         int count=in.readVarInt();
-        if(count<0 || count>20) throw new IllegalArgumentException("line count");
+        if(count<0 || count>32) throw new IllegalArgumentException("line count");
         var hud=new ArrayList<String>();
         for(int i=0;i<count;i++) hud.add(in.readUtf(256));
         if(in.isReadable()) throw new IllegalArgumentException("trailing frame bytes");

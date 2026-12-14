@@ -22,16 +22,16 @@ final class Awakening {
     final Deque<Plan> history=new ArrayDeque<>();
     Phase phase=Phase.PROPOSED;
     String reason="ready";
-    long rules,next,started,workerNs;
+    long rules,next,started,workerNs,routeNs;
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
     record Feedback(UUID goal,int plan,UUID operation,Step step,int ticks,State execution,
                     String effect,int delta,boolean achieved,long tick) {}
     final Deque<Feedback> feedback=new ArrayDeque<>();
     final Deque<Scene> memory=new ArrayDeque<>();
-    int actions,planNumber;
+    int actions,planNumber,stale;
     Attempt attempt;
-    Job<Plan> pending;
+    Job<Computation> pending;
     WorkSight sight;
     Plan plan;
     BodyAction current;
@@ -41,9 +41,7 @@ final class Awakening {
         this.area=area;
         if(count<1 || count>64) throw new IllegalArgumentException();
         goal=new Goal(new Ref(Kind.GOAL,"rebirth:stock"),new HasAtLeast(item,new Quantity(count,Unit.ITEMS)));
-        phase=Phase.EVALUATED;
         started=owner.clock.active();
-        phase=Phase.COMMITTED;
     }
     static final String KEY=RebirthBeyondVillagers.ID+"_awakening";
     void persist(UUID operation,String result) {
@@ -105,13 +103,27 @@ final class Awakening {
     }
     boolean tick(SimulationTick now,boolean admission) {
         long t=now.value();
-        if(phase!=Phase.ACTIVE && phase!=Phase.COMMITTED) return false;
+        if(phase!=Phase.ACTIVE && phase!=Phase.COMMITTED && phase!=Phase.PROPOSED && phase!=Phase.EVALUATED) return false;
         var v=owner.body;
         if(!area.permits(v,v.blockPosition()) || v.isSleeping()) {
             stop(Phase.ABANDONED,"authority"); return false;
         }
         if(v.isOnFire() || v.getHealth()<=4 || v.isPassenger() || v.isBaby() || v.isInWater()) {
             stop(Phase.SUSPENDED,"physical safety"); return false;
+        }
+        if(phase==Phase.PROPOSED) {
+            var catalog=RebirthBeyondVillagers.FKB.active(v.getServer());
+            if(!catalog.stackLimits().containsKey(goal.desired().item())) {
+                stop(Phase.FAILED,"UNSUPPORTED");
+                return false;
+            }
+            stock=count();
+            phase=Phase.EVALUATED;
+            return false;
+        }
+        if(phase==Phase.EVALUATED) {
+            phase=Phase.COMMITTED;
+            return false;
         }
         if(phase==Phase.COMMITTED) {
             if(!compatible()) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
@@ -173,14 +185,20 @@ final class Awakening {
             }
             return false;
         }
+        if(pending!=null && t>pending.request.deadline().value()) {
+            stale++;
+            retry("STALE deadline",t);
+            return false;
+        }
         if(t<next || !admission || owner.perception.busy()) return pending!=null;
         var item=goal.desired().item();
         if(pending==null) {
+            if(Residents.jobs.size()>=32) return false;
             var capture=WorkSight.read(owner,area,catalog,item);
             var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512);
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,243,2,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
-            pending=Residents.jobs.offer(req,input.budget(),view->Planning.solve(view,input));
+            pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
             if(pending==null) return false;
             attempts++;
             attempt=new Attempt(goalId,attempts,rules,pending.id,req.generation());
@@ -202,18 +220,24 @@ final class Awakening {
         if(answer.state()!=Result.ACCEPTED) { retry(answer.state().name(),t); return false; }
         var latest=WorkSight.read(owner,area,catalog,item);
         if(!sight.scene().equals(latest.scene()) || !sight.view().samples().equals(latest.view().samples())) {
-            retry("STALE observations",t); return false;
+            stale++;
+            retry("STALE observations",t); return true;
         }
         sight=latest;
-        plan=answer.value();
+        routeNs+=answer.value().routeNs();
+        plan=answer.value().plan();
         planNumber++;
         paths+=plan.paths();
         nodes+=plan.expanded();
         if(history.size()==12) history.removeFirst();
         history.addLast(plan);
         reason=plan.status().name();
-        if(plan.steps().isEmpty()) { stop(Phase.SUSPENDED,reason); return false; }
+        if(plan.steps().isEmpty()) {
+            if(plan.status()==Status.NEEDS_INFORMATION && failures<2) retry("incomplete observation",t);
+            else stop(Phase.SUSPENDED,reason);
+            return true;
+        }
         index=0;
-        return false;
+        return true;
     }
 }

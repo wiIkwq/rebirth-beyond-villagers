@@ -48,6 +48,7 @@ public final class Planning {
     }
     private static final class Budget {
         int left,expanded,paths,alternatives;
+        long routeNs;
         Budget(int limit) { left=limit; }
         boolean spend(boolean route) {
             if(left==0) return false;
@@ -61,6 +62,11 @@ public final class Planning {
     }
     private record Node(Cell cell,int g,int f) {}
     private static List<Cell> route(Cell from,Cell to,Set<Cell> stand,Budget budget,boolean exact) {
+        long start=System.nanoTime();
+        try { return searchRoute(from,to,stand,budget,exact); }
+        finally { budget.routeNs+=System.nanoTime()-start; }
+    }
+    private static List<Cell> searchRoute(Cell from,Cell to,Set<Cell> stand,Budget budget,boolean exact) {
         var open=new PriorityQueue<Node>(Comparator.comparingInt(Node::f).thenComparing(Node::cell,Avs.ORDER));
         var cost=new HashMap<Cell,Integer>();
         var parent=new HashMap<Cell,Cell>();
@@ -149,13 +155,21 @@ public final class Planning {
         }
     }
 
+    public record Computation(Plan plan,long routeNs) {}
+    public static Computation measure(AgentView view,Input input) {
+        var budget=new Budget(input.budget);
+        var plan=solve(view,input,budget);
+        return new Computation(plan,budget.routeNs);
+    }
     public static Plan solve(AgentView view,Input input) {
+        return measure(view,input).plan;
+    }
+    private static Plan solve(AgentView view,Input input,Budget budget) {
         var s=input.scene;
         var desired=input.goal.desired();
         long deficit=Math.max(0,desired.minimum().value()-s.stock);
         if(deficit==0) return new Plan(Status.FOUND,List.of(),null,0,0,0,0,0);
         if(deficit>s.capacity) return new Plan(Status.INFEASIBLE_UNDER_MODEL,List.of(),null,deficit,0,0,0,0);
-        var budget=new Budget(input.budget);
         var solid=Avs.segment(view.samples()).membership();
         var air=VoidGraph.build(view.samples()).regions();
         var stand=new TreeSet<Cell>(Avs.ORDER);

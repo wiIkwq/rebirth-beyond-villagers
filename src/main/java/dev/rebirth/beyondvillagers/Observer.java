@@ -1,6 +1,9 @@
 package dev.rebirth.beyondvillagers;
 
 import java.util.*;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -21,10 +24,11 @@ import net.minecraftforge.network.simple.SimpleChannel;
 @Mod.EventBusSubscriber(modid=RebirthBeyondVillagers.ID)
 public final class Observer {
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
-            ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"observer"),()->"2","2"::equals,"2"::equals);
+            ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"observer"),()->"3","3"::equals,"3"::equals);
     private static final Map<UUID,Session> sessions=new HashMap<>();
     private static final class Session {
         final Residents resident;
+        BodyAction.Area area;
         boolean visible=true;
         long sent=-1,lastFast=-1,nextPacket;
         Session(Residents resident) { this.resident=resident; }
@@ -45,7 +49,90 @@ public final class Observer {
                         open(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
         for(String mode:List.of("hide","show","off")) root.then(Commands.literal(mode)
                 .executes(c->control(c.getSource().getPlayerOrException(),mode)));
+        root.then(Commands.literal("area").then(Commands.argument("radius",IntegerArgumentType.integer(1,12))
+                .executes(c->area(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"radius")))));
+        root.then(Commands.literal("goal").then(Commands.argument("item",ResourceLocationArgument.id())
+                .then(Commands.argument("target",IntegerArgumentType.integer(1,64)).executes(c->
+                        assign(c.getSource().getPlayerOrException(),ResourceLocationArgument.getId(c,"item"),0,
+                                IntegerArgumentType.getInteger(c,"target"))))));
+        root.then(Commands.literal("stock").then(Commands.argument("item",ResourceLocationArgument.id())
+                .then(Commands.argument("low",IntegerArgumentType.integer(1,64))
+                .then(Commands.argument("target",IntegerArgumentType.integer(1,64)).executes(c->
+                        assign(c.getSource().getPlayerOrException(),ResourceLocationArgument.getId(c,"item"),
+                                IntegerArgumentType.getInteger(c,"low"),IntegerArgumentType.getInteger(c,"target")))))));
+        for(String command:List.of("cancel","status")) root.then(Commands.literal(command)
+                .executes(c->inspect(c.getSource().getPlayerOrException(),command)));
         e.getDispatcher().register(root);
+    }
+
+    private static int inspect(ServerPlayer p,String mode) {
+        var session=sessions.get(p.getUUID());
+        if(session==null || !allowed(p,session.resident.body)) return message(p,"Нет доступного жителя.",0);
+        var a=session.resident;
+        if(mode.equals("cancel")) {
+            a.cancelGoal();
+            session.area=null;
+            return message(p,"Цель и политика отменены. Разрешение на область отозвано.",1);
+        }
+        return message(p,String.join("\n",diagnostics(a)),1);
+    }
+    private static int area(ServerPlayer p,int radius) {
+        var s=sessions.get(p.getUUID());
+        if(s==null || !allowed(p,s.resident.body)) return message(p,"Сначала выберите жителя.",0);
+        var a=s.resident;
+        a.cancelGoal();
+        s.area=new BodyAction.Area(p.serverLevel(),a.body.blockPosition(),radius,
+                ()->sessions.get(p.getUUID())==s && allowed(p,a.body));
+        return message(p,"Разрешены добыча и подбор в тестовой области. Центр "+s.area.center().toShortString()
+                +", сумма смещений по осям до "+radius+". /rebirth cancel отзывает разрешение.",1);
+    }
+    private static int assign(ServerPlayer p,ResourceLocation key,int low,int count) {
+        var s=sessions.get(p.getUUID());
+        if(s==null || s.area==null || !s.area.permits(s.resident.body,s.resident.body.blockPosition()))
+            return message(p,"Сначала разрешите тестовую область через /rebirth area <1..12>.",0);
+        var a=s.resident;
+        var ref=new Ref(Kind.ITEM,key.toString());
+        var catalog=RebirthBeyondVillagers.FKB.active(p.getServer());
+        if(low>count || !catalog.stackLimits().containsKey(ref) || a.body.isBaby() || a.body.isSleeping()
+                || catalog.harvest().values().stream().noneMatch(r->r.output().equals(ref)))
+            return message(p,"Нужен взрослый житель, поддерживаемый ресурс и порог не выше цели.",0);
+        a.cancelGoal();
+        if(low==0) a.mind=new Awakening(a,s.area,ref,count);
+        else a.demand=new Demand(s.area,ref,low,count);
+        return message(p,(low==0?"Цель ":"Запас "+low+" → ")+count+" "+key,1);
+    }
+    static List<String> diagnostics(Residents a) {
+        var lines=new ArrayList<String>();
+        var m=a.mind;
+        var d=a.demand;
+        lines.add("Agent "+a.id.id()+" "+(m==null?"IDLE":m.phase));
+        var bag=a.body.getInventory();
+        var slots=new ArrayList<String>();
+        for(int i=0;i<bag.getContainerSize();i++) {
+            var stack=bag.getItem(i);
+            if(!stack.isEmpty()) slots.add(i+" "+WorkSight.item(stack).key()+" ×"+stack.getCount());
+        }
+        lines.add("Сумка "+shorten(slots.toString()));
+        if(d!=null) lines.add("Maintenance "+d.item.key()+" "+d.low+" → "+d.target+"  #"+d.generated);
+        if(m==null) return lines;
+        var want=m.goal.desired();
+        lines.add((d==null?"Operator ":"Demand ")+want.item().key()+" "+m.count()+"/"+want.minimum().value()+" "+m.phase);
+        lines.add(m.reason+"  Попытки "+m.attempts+"/32   Сбои "+m.failures+"/5");
+        if(m.plan!=null) {
+            var plan=m.plan;
+            lines.add(plan.status()+" ≈"+plan.cost()+"t  Варианты "+plan.alternatives());
+            lines.add(shorten(plan.steps().stream().skip(m.index).map(step->step.action().name()).toList().toString()));
+            var step=plan.steps().get(m.index);
+            lines.add(DebugFrame.xyz(step.target())+" → "+step.action().effect+"? "+
+                    (m.current==null?"":m.current.state+" "+m.current.age+"t"));
+        }
+        var last=m.feedback.peekLast();
+        if(last!=null) lines.add(last.step().action()+" "+last.execution()+" "+last.effect()+" +"+last.delta());
+        lines.add("GOAP "+m.nodes+" RAP "+m.paths+" / "+m.attempts*512+"   "+m.workerNs/1000+" µs (RAP "+m.routeNs/1000+") FKB "+m.rules);
+        return lines;
+    }
+    private static String shorten(String text) {
+        return text.length()<=76?text:text.substring(0,75)+"…";
     }
 
     private static Entity aim(ServerPlayer p) {

@@ -243,4 +243,23 @@ public class AwakeTests {
             }
         });
     }
+
+    @GameTest(template="lab",timeoutTicks=95)
+    public static void halfStep(GameTestHelper h) {
+        var a=start(h);
+        var origin=a.body.blockPosition();
+        var p=origin.south();
+        h.getLevel().setBlockAndUpdate(p,Blocks.OAK_SLAB.defaultBlockState());
+        var up=new BodyAction(a,zone(a),new Step(MOVE_TO,VoxelSensor.cell(p),null),null);
+        var down=new BodyAction(a,zone(a),new Step(MOVE_TO,VoxelSensor.cell(p.south()),null),null);
+        h.onEachTick(()->{
+            if(h.getTick()<4) return;
+            if(up.tick(h.getTick())==State.EXECUTING) return;
+            h.assertTrue(up.state==State.COMPLETED,"step "+a.body.position());
+            if(down.tick(h.getTick())==State.EXECUTING) return;
+            h.assertTrue(down.state==State.COMPLETED && a.body.blockPosition().equals(p.south()),"descent "+a.body.position());
+            a.disable();
+            h.succeed();
+        });
+    }
 }

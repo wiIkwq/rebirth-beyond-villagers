@@ -158,11 +158,14 @@ public final class Residents {
             try {
                 if(p.busy()) p.poll(a,now,jobs);
                 if(a.demand!=null) a.demand.evaluate(a,tick);
-                if(a.mind!=null && a.mind.tick(now,submitted<limits.structural() &&
-                        (submitted==0 || System.nanoTime()-start<limits.nanos()))) {
-                    submitted++;
-                    offset=index+1;
-                    continue;
+                if(a.mind!=null) {
+                    boolean admit=submitted<limits.structural() && (submitted==0 || System.nanoTime()-start<limits.nanos());
+                    // Only work actually admitted can move the round-robin cursor.
+                    // Every owner still ticks its current physical action.
+                    if(a.mind.tick(now,admit)) {
+                        if(admit) { submitted++; offset=index+1; }
+                        continue;
+                    }
                 }
                 if(p.busy() || tick<p.due) continue;
                 if(p.due==0) p.due=tick;

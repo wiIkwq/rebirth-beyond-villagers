@@ -110,14 +110,18 @@ final class BodyAction {
     }
 
     private State walk() {
-        Vec3 d=Vec3.atBottomCenterOf(target).subtract(body.position());
+        var level=area.level;
+        var surface=level.getBlockState(target);
+        boolean slab=surface.getBlock() instanceof net.minecraft.world.level.block.SlabBlock &&
+                surface.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)==net.minecraft.world.level.block.state.properties.SlabType.BOTTOM
+                && surface.getFluidState().isEmpty();
+        Vec3 d=Vec3.atBottomCenterOf(target).add(0,slab?.5:0,0).subtract(body.position());
         double dist=d.horizontalDistance();
         if(dist>1.6 || Math.abs(d.y)>.55 || age>36) return FAILED;
         if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
-        var level=area.level;
         if(!level.getBlockState(target.below()).isFaceSturdy(level,target.below(),Direction.UP)
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
-        if(dist<.15) return COMPLETED;
+        if(dist<.15) return Math.abs(d.y)<.02?COMPLETED:FAILED;
         var heading=new Vec3(d.x,0,d.z).normalize();
         body.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
         double speed=Math.min(.14,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*.35);

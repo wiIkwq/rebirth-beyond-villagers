@@ -19,6 +19,11 @@ import net.minecraftforge.fml.common.Mod;
 /** Test-only lifecycle controlled by tools/lab.py. Never attached to a normal server. */
 @Mod.EventBusSubscriber(modid=RebirthBeyondVillagers.ID)
 public final class Lab {
+    static long tickStart;
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void timing(TickEvent.ServerTickEvent e) {
+        if(e.phase==TickEvent.Phase.START && mode.equals("awake")) tickStart=System.nanoTime();
+    }
     static final String mode=System.getProperty("rebirth.lab","");
     static final Reservations locks=new Reservations(16);
     private static final BlockPos BASE=new BlockPos(1608,-60,1608);
@@ -40,12 +45,14 @@ public final class Lab {
         var server=e.getServer();
         var level=server.overworld();
         int t=server.getTickCount();
-        if (t>3000) throw new IllegalStateException("lab timeout");
+        if (t>(mode.equals("awake")?4800:3000)) throw new IllegalStateException("lab timeout");
         if (t==1) {
             require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith(mode.equals("terrain")?"run/terrain":"run/lab")
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             if(!mode.equals("terrain")) level.setChunkForced(100,100,true);
         }
+        if(mode.equals("soak")) { Soak.tick(level,t,BASE); return; }
+        if(mode.equals("awake")) { AwakeLoad.tick(level,t); return; }
         if(mode.startsWith("guard")) { GuardTrial.tick(level,t,BASE); return; }
         if (mode.equals("terrain")) { TerrainTrial.tick(level,t); return; }
         if (mode.equals("rpe") || mode.equals("motion")) { RpeTrial.tick(level,t); return; }

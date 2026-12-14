@@ -33,7 +33,7 @@ public final class LauncherTest {
     private void tick(TickEvent.ClientTickEvent event) {
         if (event.phase!=TickEvent.Phase.END) return;
         var mc=Minecraft.getInstance();
-        if(++elapsed>2600) throw new IllegalStateException("Timeout at "+stage+" "+mc.screen);
+        if(++elapsed>3400) throw new IllegalStateException("Timeout at "+stage+" "+mc.screen);
         if(wait-->0 || mc.getOverlay()!=null) return;
         if(stage==0 && mc.screen instanceof TitleScreen title) {
             System.out.println("DRIVER_MENU "+index);
@@ -82,7 +82,7 @@ public final class LauncherTest {
             if(age==10 && !remote) mc.player.connection.sendCommand("reload");
             boolean play=index==0 && !scenario.equals("create");
             if(play) exercise(mc);
-            if(age==(play?212:55)) {
+            if(age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -98,9 +98,24 @@ public final class LauncherTest {
         if(age==32) {
             link.sendCommand("time set day");
             link.sendCommand("tp @s 0.5 -60 0.5 0 0");
+            link.sendCommand("tag @e[tag=rpe_a] remove rpe_a");
+            link.sendCommand("tag @e[tag=rpe_b] remove rpe_b");
+            link.sendCommand("setblock 0 -60 7 minecraft:oak_log");
             link.sendCommand("summon minecraft:villager 0.5 -60 4.5 {Tags:[\"rpe_a\"]}");
-            link.sendCommand("summon minecraft:villager 2.5 -60 4.5 {Tags:[\"rpe_b\"]}");
             link.sendCommand("rebirth on @e[type=villager,tag=rpe_a,limit=1,sort=nearest]");
+        }
+        if(age==48) {
+            link.sendCommand("rebirth area 6");
+            link.sendCommand("rebirth "+(remote?"stock minecraft:oak_log 1 1":"goal minecraft:oak_log 1"));
+        }
+        if(age==248) {
+            var hud=DebugFrame.received.hud();
+            require(hud.stream().anyMatch(row->row.contains("minecraft:oak_log 1/1 COMPLETED")),"goal "+hud);
+            net.minecraft.client.Screenshot.grab(mc.gameDirectory,"achievement.png",mc.getMainRenderTarget(),
+                    msg->System.out.println("DRIVER_CAPTURE "+msg.getString()));
+            System.out.println("DRIVER_GOAL "+hud);
+            link.sendCommand("rebirth status");
+            link.sendCommand("rebirth cancel");
         }
         if(age==65 || age==78 || age==91) {
             var f=DebugFrame.received;
@@ -131,21 +146,24 @@ public final class LauncherTest {
             mc.setScreen(null);
             System.out.println("DRIVER_LAYERS 14");
         }
-        if(age==95) link.sendCommand("rebirth on @e[type=villager,tag=rpe_b,limit=1,sort=nearest]");
-        if(age==122) {
+        if(age==275) {
+            link.sendCommand("summon minecraft:villager 2.5 -60 4.5 {Tags:[\"rpe_b\"]}");
+            link.sendCommand("rebirth on @e[type=villager,tag=rpe_b,limit=1,sort=nearest]");
+        }
+        if(age==302) {
             require(DebugFrame.received.entity()>=0 && DebugFrame.received.entity()!=firstId,"switch");
             link.sendCommand("rebirth hide");
         }
-        if(age==140) {
+        if(age==320) {
             require(DebugFrame.received.entity()==-1,"hide");
             link.sendCommand("rebirth show");
         }
-        if(age==170) {
+        if(age==350) {
             require(DebugFrame.received.entity()>=0,"show");
             System.out.println("DRIVER_SWITCH_HIDE_SHOW");
             if(!remote) link.sendCommand("rebirth off");
         }
-        if(age==204) {
+        if(age==384) {
             require(DebugFrame.received.entity()==-1,"observer still active");
             System.out.println(remote?"DRIVER_PERMISSION_REVOKED":"DRIVER_OFF");
         }
