@@ -108,9 +108,9 @@ check.dependsOn checkBoundaries
 // Optional isolated dedicated-server experiments. Never add probes to the mod jar.
 if (project.hasProperty('lab')) {
     def mode=project.property('lab')
-    if (!(mode in ['before','after','saved','recover','unload','load','vision','rpe'])) throw new GradleException('Unknown lab mode')
+    if (!(mode in ['before','after','saved','recover','unload','load','vision','rpe','motion','terrain'])) throw new GradleException('Unknown lab mode')
     minecraft.runs.server {
-        workingDirectory project.file('run/lab')
+        workingDirectory project.file(mode=='terrain'?'run/terrain':'run/lab')
         property 'rebirth.lab', mode
         mods."${mod_id}".source sourceSets.gametest
     }

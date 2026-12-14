@@ -1,6 +1,6 @@
 """Collect complete stand runs only. Keep earlier results independent."""
 from pathlib import Path
-import sys,csv,re
+import sys,csv
 out=Path('docs/results/003')
 out.mkdir(exist_ok=True)
 def collect(path,marker,header,rows,name):
@@ -22,6 +22,14 @@ if __name__=='__main__':
             collect(log,'VISION','radius,rays,rotation,strategy,first,total,slabs,wrong,visits,ns',360,'vision.csv')
             collect(log,'QUALITY','radius,rays,rotation,mode,intersections,observed,occupied,ns',360,'coverage.csv')
             collect(log,'CACHE','radius,rays,rotation,mode,hit,key_ns,lookup_ns,insert_ns,total_ns,resident_cells',240,'cache.csv')
+        elif mode=='terrain':
+            collect('run/terrain/terrain.log','TERRAIN','scene,time,x,y,z,radius,light,visits,observed,sightings',27,'terrain.csv')
+        elif mode=='detection':
+            log=Path('build/check.log').read_text().splitlines()
+            rows=[l.split(',',1)[1] for l in log if l.startswith('DETECTION,')]
+            assert any("required tests passed" in l for l in log)
+            assert len(rows)==148 and all(l.split(',')[2]==l.split(',')[3] for l in rows)
+            (out/'detection.csv').write_text('interval,tick,visible,detected\n'+'\n'.join(rows)+'\n')
         elif mode=='idle':
             values=[]
             for server in ['vanilla','control','idle002','idle003']:

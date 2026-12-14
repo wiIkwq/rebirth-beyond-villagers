@@ -42,10 +42,11 @@ public final class Lab {
         int t=server.getTickCount();
         if (t>3000) throw new IllegalStateException("lab timeout");
         if (t==1) {
-            require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith("run/lab")
+            require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith(mode.equals("terrain")?"run/terrain":"run/lab")
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
-            level.setChunkForced(100,100,true);
+            if(!mode.equals("terrain")) level.setChunkForced(100,100,true);
         }
+        if (mode.equals("terrain")) { TerrainTrial.tick(level,t); return; }
         if (mode.equals("rpe") || mode.equals("motion")) { RpeTrial.tick(level,t); return; }
         if (mode.equals("vision")) { VisionTrial.tick(level,t); return; }
         if (mode.equals("load")) { LoadTrial.tick(level); return; }

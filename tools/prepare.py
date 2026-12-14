@@ -16,7 +16,7 @@ sync-chunk-writes=true
 difficulty=peaceful
 max-players=1
 """
-for name in ("lab","vanilla","control","forge","server","gameTestServer"):
+for name in ("lab","vanilla","control","forge","server","gameTestServer","terrain"):
     base=Path("run")/name
     if base.exists():
         print("Preserved existing",base)
@@ -27,5 +27,7 @@ for name in ("lab","vanilla","control","forge","server","gameTestServer"):
     settings=json.dumps(dict(biome="minecraft:plains",layers=layers))
     (base/"server.properties").write_text(properties+"generator-settings="+settings+
         "\nenable-jmx-monitoring="+str(name not in ("server","lab","gameTestServer")).lower()+"\n")
-    if name=="lab":
+    if name=="terrain":
+        (base/"server.properties").write_text(properties.replace("minecraft:flat","minecraft:normal").replace("generate-structures=false","generate-structures=true"))
+    if name in ("lab","terrain"):
         (base/".disposable").touch()

@@ -25,8 +25,14 @@ def archive(label):
         if p.exists(): p.rename(folder/p.name)
 
 if __name__=="__main__":
+    if sys.argv[1:]==["terrain"]:
+        root=Path("run/terrain")
     assert (root/".disposable").is_file() and not root.is_symlink()
     assert "server-ip=127.0.0.1" in (root/"server.properties").read_text().splitlines()
+    if root.name=="terrain":
+        archive("terrain")
+        run("terrain","terrain")
+        sys.exit()
     for mode in sys.argv[1:]:
         assert mode in {"before","after","saved","unload","load","vision","rpe","motion"}
         archive(mode)
