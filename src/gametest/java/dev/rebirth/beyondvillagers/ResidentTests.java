@@ -58,7 +58,7 @@ public class ResidentTests {
         h.getLevel().setBlockAndUpdate(p,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         h.runAfterDelay(6,()->{
             var f=a.perception.frame;
-            h.assertTrue(f!=null && f.scan().raysStarted()==512 && f.scan().ends().isEmpty(),"sleeping pipeline");
+            h.assertTrue(f!=null && f.scan().raysStarted()>=64 && f.scan().raysStarted()<=256 && f.scan().ends().isEmpty(),"sleeping pipeline");
             h.assertTrue(f.levels().containsKey(VoxelSensor.cell(p)) && f.focus().isPresent(),"no focus");
             h.assertTrue(f.geometry().space().solid().fragments().membership().containsKey(VoxelSensor.cell(p)),"graph");
             var packet=DebugFrame.project(a);
@@ -123,5 +123,25 @@ public class ResidentTests {
             }
         } finally { buf.release(); }
         h.succeed();
+    }
+
+    @GameTest(template="lab",timeoutTicks=180)
+    public static void sessionFence(GameTestHelper h) {
+        var v=h.spawn(EntityType.VILLAGER,2,2,2);
+        PerceptionTests.geometryOnly(v);
+        var first=Residents.enable(v);
+        long initial=first.perception.generation;
+        h.startSequence().thenWaitUntil(()->h.assertTrue(first.perception.frame!=null,"no initial frame"))
+            .thenExecute(()->v.setPos(v.position().add(4,0,0)))
+            .thenWaitUntil(()->h.assertTrue(first.perception.generation!=initial && first.perception.frame!=null,"teleport"))
+            .thenExecute(()->{
+                var p=first.perception;
+                h.assertTrue(Math.abs(p.frame.self().pose().eyeX()-v.getX())<.1 && p.delta.past().isEmpty(),"mixed poses");
+                first.disable();
+                var next=Residents.enable(v);
+                h.assertTrue(next!=null && next.perception.generation!=p.generation && next.perception.frame==null,"old generation");
+                v.kill();
+            }).thenWaitUntil(()->h.assertTrue(!Residents.active.containsKey(v.getUUID()),"death did not release"))
+            .thenSucceed();
     }
 }

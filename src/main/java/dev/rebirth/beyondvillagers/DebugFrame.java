@@ -44,7 +44,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         }
         for(var e:view.sightings()) plot.box(Layer.BLOCKS,e.cell(),.6f,0xff7870);
         var origin=new Cell((int)Math.floor(eye.x),(int)Math.floor(eye.y),(int)Math.floor(eye.z));
-        int r=Perception.RADIUS;
+        int r=Math.min(5,f.radius());
         for(int x=-r;x<=r;x++) for(int y=-r;y<=r;y++) for(int z=-r;z<=r;z++) {
             if(x*x+y*y+z*z>r*r) continue;
             var c=new Cell(origin.x()+x,origin.y()+y,origin.z()+z);

@@ -69,4 +69,13 @@ class AdaptiveTest {
         assertTrue(index.records().size()<=128);
         assertTrue(index.evictions()>0);
     }
+
+    @Test void hysteresis() {
+        var b=new dev.rebirth.beyondvillagers.foundation.TickBudget();
+        var high=b.next(1,5,20,.2,.35,1000000,1,0,0,0,0);
+        var low=b.next(1,52,12,.95,.95,13000000,1,24,2,9,40);
+        assertTrue(low.rays()<high.rays() && low.structural()>=1);
+        for(int i=1;i<12;i++) assertEquals(1,b.next(1,4,20,.1,.1,100000,1,0,0,0,0).pressure());
+        assertEquals(0,b.next(1,4,20,.1,.1,100000,1,0,0,0,0).pressure());
+    }
 }

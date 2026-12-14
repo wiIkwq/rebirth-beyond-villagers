@@ -2,6 +2,8 @@ package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.foundation.Identity.AgentId;
 import java.util.*;
+import dev.rebirth.beyondvillagers.foundation.*;
+import dev.rebirth.beyondvillagers.foundation.Clocks.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
@@ -19,15 +21,19 @@ public final class Residents {
     private static final String GUARD=RebirthBeyondVillagers.ID+"_temporary_pause";
     final Villager body;
     final AgentId id;
-    boolean ticking;
-    final Perception perception=new Perception();
+    boolean ticking,sleeping;
+    private net.minecraft.world.phys.Vec3 position;
+    AgentTime clock;
+    Perception perception=new Perception();
     static int offset,backlog,served;
     static long elapsed;
 
-    final Hearing hearing=new Hearing();
+    Hearing hearing=new Hearing();
 
     private Residents(Villager v) {
         body=v;
+        clock=new AgentTime(0,WorldClock.of(v.getServer()).tick());
+        perception.generation=++serial;
         id=new AgentId(WorldClock.of(v.getServer()).world(),v.getUUID());
     }
 
@@ -50,6 +56,7 @@ public final class Residents {
     }
 
     void disable() {
+        cancel();
         release(body);
         active.remove(id.id(),this);
     }
@@ -71,33 +78,96 @@ public final class Residents {
         for (var a:active.values()) if (a.ticking && a.body.level()==e.level) release(a.body);
     }
 
+    static ObservationJobs jobs;
+    static TickBudget budget=new TickBudget();
+    static TickBudget.Limits limits;
+    static long lag,serial,lastStart,starved,cancelled;
+    static int fastCursor,fastCount;
+    private static double cpu,tps=20;
+
+    private static boolean eligible(Residents a) {
+        return a.ticking && a.body.isAlive() && !a.body.isRemoved() && active.get(a.id.id())==a;
+    }
+    private void fail(RuntimeException ex) {
+        disable();
+        com.mojang.logging.LogUtils.getLogger().error("Rebirth stopped a debug session",ex);
+    }
     @SubscribeEvent(priority=EventPriority.HIGH)
     public static void cycle(TickEvent.ServerTickEvent e) {
         if(e.phase!=TickEvent.Phase.END) return;
-        backlog=served=0;
-        elapsed=0;
-        if(active.isEmpty()) return;
+        if(jobs!=null) jobs.reapCancelled();
+        if(active.isEmpty()) { lastStart=elapsed=lag=backlog=served=0; return; }
         long start=System.nanoTime();
-        long tick=WorldClock.of(e.getServer()).tick().value();
+        if(jobs==null) jobs=new ObservationJobs(32,Math.min(2,Math.max(1,Runtime.getRuntime().availableProcessors()-1)));
+        var now=WorldClock.of(e.getServer()).tick();
+        long tick=now.value();
         var all=List.copyOf(active.values());
-        int n=all.size(),first=offset%n;
+        int n=all.size();
+        if(lastStart!=0) tps=.9*tps+.1*Math.min(20,1e9/Math.max(1,start-lastStart));
+        lastStart=start;
+        if(tick%40==0 && java.lang.management.ManagementFactory.getOperatingSystemMXBean()
+                instanceof com.sun.management.OperatingSystemMXBean os) cpu=os.getProcessCpuLoad();
+        var vm=Runtime.getRuntime();
+        limits=budget.next(n,e.getServer().getAverageTickTime(),tps,cpu,(vm.totalMemory()-vm.freeMemory())/(double)vm.maxMemory(),
+                elapsed,served,jobs.size(),jobs.busy(),jobs.oldest(tick),lag);
+        lag=backlog=served=fastCount=0;
+        // Detect discontinuities before publication, including a queued result after teleport.
+        for(var a:all) if(eligible(a)) {
+            var here=a.body.position();
+            if(a.position!=null && (here.distanceToSqr(a.position)>4 || a.body.isSleeping()!=a.sleeping)) {
+                a.cancel();
+                a.perception=new Perception();
+                a.perception.generation=++serial;
+                a.hearing=new Hearing();
+                Observer.resetFrame(a);
+            }
+            a.sleeping=a.body.isSleeping();
+            a.position=here;
+            a.clock=a.clock.step(now);
+        }
+        int first=fastCursor%n;
+        for(int i=0;i<n && fastCount<limits.critical();i++) {
+            if(fastCount>0 && System.nanoTime()-start>limits.nanos()*4/10) break;
+            int index=(first+i)%n;
+            var a=all.get(index);
+            if(!eligible(a)) continue;
+            fastCursor=index+1;
+            try {
+                a.perception.fast(a,tick,limits.radius());
+                fastCount++;
+            } catch(RuntimeException ex) { a.fail(ex); }
+        }
+        first=offset%n;
+        int submitted=0;
         for(int i=0;i<n;i++) {
             int index=(first+i)%n;
             var a=all.get(index);
-            boolean ready=a.ticking && a.body.isAlive() && !a.body.isRemoved();
+            boolean ready=eligible(a);
             a.ticking=false;
-            if(!ready || tick<a.perception.due) continue;
-            if(served>=5) { backlog++; continue; }
-            offset=index+1;
+            if(!ready) { a.cancel(); continue; }
+            var p=a.perception;
             try {
-                a.perception.update(a,tick,Observer.tracing(a));
-                served++;
-            } catch(RuntimeException failure) {
-                a.disable();
-                com.mojang.logging.LogUtils.getLogger().error("Rebirth stopped a debug session",failure);
-            }
+                if(p.busy()) p.poll(a,now,jobs);
+                if(p.busy() || tick<p.due) continue;
+                if(p.due==0) p.due=tick;
+                lag=Math.max(lag,tick-p.due);
+                if(tick-p.due>100) starved++;
+                if(submitted>=limits.structural() || jobs.size()>=32 ||
+                        (submitted>0 && System.nanoTime()-start>limits.nanos())) { backlog++; continue; }
+                offset=index+1;
+                submitted++;
+                if(p.submit(a,tick,limits,jobs)) served++; else backlog++;
+            } catch(RuntimeException ex) { a.fail(ex); }
         }
         elapsed=System.nanoTime()-start;
+    }
+
+    private void cancel() {
+        if(jobs!=null && perception.busy()) {
+            jobs.cancel(id);
+            perception.abandon();
+            cancelled++;
+        }
     }
 
     @SubscribeEvent public static void join(EntityJoinLevelEvent e) {
@@ -118,7 +188,12 @@ public final class Residents {
     }
     private static void reset() {
         List.copyOf(active.values()).forEach(Residents::disable);
-        Perception.cache.clear();
+        if(jobs!=null) jobs.close();
+        jobs=null;
+        budget=new TickBudget();
+        fastCursor=fastCount=0;
+        lag=starved=cancelled=lastStart=0;
+        tps=20; cpu=0;
         elapsed=0;
         offset=backlog=served=0;
     }

@@ -10,6 +10,15 @@ public final class Attention {
     private Cell last;
     private int repeats;
 
+    /** An observed moving silhouette nearby can preempt one structural focus. */
+    public Optional<Focus> urgent(List<Tracks.Track> tracks,long tick,Pose pose) {
+        var at=new Cell((int)Math.floor(pose.eyeX()),(int)Math.floor(pose.eyeY()),(int)Math.floor(pose.eyeZ()));
+        return tracks.stream().filter(t->t.tick()==tick && t.moved())
+                .map(t->t.last().cell()).filter(p->Tracks.distance(at,p)<=5)
+                .min(Comparator.<Cell>comparingInt(p->Tracks.distance(at,p)).thenComparing(Avs.ORDER))
+                .map(c->new Focus(c,1,"motion"));
+    }
+
     public Optional<Focus> choose(List<Observation> samples,Delta.Change change,
                         List<Possibility> options,List<Echo> sounds,Pose pose) {
         Set<Cell> supports=new HashSet<>();

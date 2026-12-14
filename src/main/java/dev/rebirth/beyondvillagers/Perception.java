@@ -1,85 +1,129 @@
 package dev.rebirth.beyondvillagers;
 
+import dev.rebirth.beyondvillagers.foundation.*;
 import dev.rebirth.beyondvillagers.foundation.AgentView.*;
+import dev.rebirth.beyondvillagers.foundation.Clocks.SimulationTick;
+import dev.rebirth.beyondvillagers.foundation.ObservationJobs.*;
 import dev.rebirth.beyondvillagers.perception.*;
 import java.util.*;
 
-/** Session-local perception on the logical server. No decisions or physical actions. */
+/** Fast observations and structural frames have independent pose, coverage and timestamp. */
 final class Perception {
-    static final int RADIUS=5, RAYS=512;
     static final String[] STAGES={"voxel","hearing","self","avs","solid","void","unified","ahf",
-            "semantic","possibility","delta","attention","lod","cache"};
-    static final GeometryCache cache=new GeometryCache(32768);
-    private static final List<List<Directions.Ray>> spheres=java.util.stream.IntStream.range(0,16)
-            .mapToObj(i->Directions.sphere(RAYS,i*.11)).toList();
+            "semantic","possibility","delta","attention","lod","admit"};
+    private static final List<Directions.Ray> NEAR=List.of(new Directions.Ray(1,0,0),new Directions.Ray(-1,0,0),
+            new Directions.Ray(0,0,1),new Directions.Ray(0,0,-1),new Directions.Ray(0,1,0),new Directions.Ray(0,-1,0));
+    private static final Map<Integer,List<List<Directions.Ray>>> spheres=new HashMap<>();
     final Delta delta=new Delta();
     final Detail detail=new Detail();
     final Attention attention=new Attention();
-    final Semantics semantics=new Semantics();
+    final Structures structures=new Structures();
+    final Tracks tracks=new Tracks();
     record Frame(VoxelSensor.Scan scan,Self self,List<Echo> echoes,GeometryCache.Geometry geometry,
                  Map<Cell,List<Semantics.Hypothesis>> meanings,List<Possibility> options,
-                 Delta.Change change,Optional<Attention.Focus> focus,Map<Cell,Integer> levels) {}
+                 Delta.Change change,Optional<Attention.Focus> focus,Map<Cell,Integer> levels,
+                 int radius,int passive,long revision) {}
+    private record Capture(VoxelSensor.Scan scan,Self self,List<Echo> echoes,Job<SpatialWork> job,int passive) {}
+    private Capture pending;
     Frame frame;
+    AgentView critical;
+    Self physical;
+    Optional<Attention.Focus> urgent=Optional.empty();
+    List<Echo> sounds=List.of();
+    long generation,criticalAt=-1,published=-1,total,cycles,due,age,workerNs,criticalGap;
+    int rejected,stale;
     final long[] ns=new long[14];
-    long total,cycles,due,age;
-    boolean reused;
-    private long mark;
-    private void lap(int index) {
-        long end=System.nanoTime();
-        ns[index]+=end-mark;
-        mark=end;
+    void abandon() { pending=null; }
+    boolean busy() { return pending!=null; }
+
+    void fast(Residents a,long tick,int radius) {
+        long sampleStart=System.nanoTime();
+        physical=SelfSensor.read(a.body);
+        long sensed=System.nanoTime();
+        ns[2]=sensed-sampleStart;
+        sounds=a.hearing.since(tick);
+        ns[1]=System.nanoTime()-sensed;
+        var scan=VoxelSensor.scan(a.body,a.id,NEAR,radius,256,false,true);
+        critical=scan.view();
+        tracks.observe(critical.sightings(),tick);
+        criticalGap=criticalAt<0?0:tick-criticalAt;
+        criticalAt=tick;
+        urgent=attention.urgent(tracks.recent(),tick,physical.pose());
+        if(physical.asleep()) return;
+        if(tracks.recent().stream().anyMatch(t->t.tick()==tick && t.moved())) due=Math.min(due,tick+2);
+        if(frame!=null && moved(physical.pose(),frame.self.pose(),.15)) due=Math.min(due,frame.self.tick().value()+5);
     }
 
-    void update(Residents a,long tick,boolean trace) {
-        Arrays.fill(ns,0);
-        long start=mark=System.nanoTime();
+    static boolean moved(Pose p,Pose q,double distance) {
+        double x=p.eyeX()-q.eyeX(),y=p.eyeY()-q.eyeY(),z=p.eyeZ()-q.eyeZ();
+        return x*x+y*y+z*z>distance*distance;
+    }
+    boolean submit(Residents a,long tick,TickBudget.Limits limit,ObservationJobs jobs) {
+        long start=System.nanoTime();
         var self=SelfSensor.read(a.body);
-        lap(2);
-        var echoes=a.hearing.since(tick);
-        lap(1);
+        if(self.asleep()) { due=tick+1; return false; }
         int phase=(int)(cycles%16);
-        var rays=spheres.get(phase);
-        if(frame!=null) rays=Directions.refine(rays,self.pose(),detail.refine(frame.scan.view().samples()),phase);
-        var scan=VoxelSensor.scan(a.body,a.id,rays,RADIUS,8192,trace);
+        var rays=spheres.computeIfAbsent(limit.rays(),n->java.util.stream.IntStream.range(0,16)
+                .mapToObj(i->Directions.sphere(n,i*.11)).toList()).get(phase);
+        var plan=frame==null?new Directions.Plan(rays,rays.size(),0,0,0):
+                Directions.adaptive(rays,self.pose(),frame.scan.view().samples(),frame.change,
+                        (criticalAt==tick?urgent:Optional.<Attention.Focus>empty()).or(()->frame.focus).map(Attention.Focus::cell).orElse(null),phase,limit.pressure()>0);
+        var scan=VoxelSensor.scan(a.body,a.id,plan.rays(),limit.radius(),8192,Observer.tracing(a),false);
         var view=scan.view();
-        var samples=view.samples();
-        lap(0);
-        var change=delta.update(tick,samples,view.sightings());
-        lap(10);
-        GeometryCache.Geometry geometry;
-        reused=frame!=null && change.dirty().isEmpty();
-        if(reused) geometry=frame.geometry;
-        else {
-            var key=new GeometryCache.Key(samples);
-            geometry=cache.get(key);
-            lap(13);
-            if(geometry==null) {
-                var avs=Avs.segment(key.cells());
-                lap(3);
-                var solids=Solid.build(avs,key.cells());
-                lap(4);
-                var free=VoidGraph.build(key.cells());
-                lap(5);
-                var graph=Spatial.join(solids,free);
-                lap(6);
-                geometry=new GeometryCache.Geometry(graph,Fingerprint.build(graph));
-                lap(7);
-                cache.put(key,geometry);
-            }
+        var scope=new Scope(limit.radius(),rays.size(),1,false);
+        var request=new Request(view,generation,scope,Priority.P2,4096,new SimulationTick(tick+10));
+        long collected=System.nanoTime();
+        var job=jobs.offer(request,view.samples().size(),SpatialWork::compute);
+        if(job==null) { rejected++; return false; }
+        pending=new Capture(scan,self,a.hearing.since(tick),job,plan.passive());
+        ns[0]=collected-start;
+        ns[13]=System.nanoTime()-collected;
+        return true;
+    }
+
+    void poll(Residents a,SimulationTick now,ObservationJobs jobs) {
+        if(pending==null) return;
+        var input=pending;
+        var view=input.scan.view();
+        var req=input.job.request;
+        // One structural observation in flight per owner. Critical snapshots are independent inputs.
+        var current=new Request(view,generation,req.scope(),Priority.P2,4096,req.deadline());
+        var answer=jobs.take(input.job,current,now);
+        if(answer.isEmpty()) return;
+        pending=null;
+        var done=answer.get();
+        if(done.state()!=Result.ACCEPTED || a.body.isSleeping() ||
+                !a.body.level().dimension().location().toString().equals(view.space().dimension()) ||
+                !a.id.equals(view.owner())) {
+            if(done.state()==Result.FAILED) throw new IllegalStateException("Spatial computation failed");
+            stale++;
+            return;
         }
-        lap(13);
-        var meanings=semantics.infer(geometry.prints());
-        lap(8);
-        var options=Possibility.find(geometry.space(),self.width(),self.height());
-        lap(9);
-        var focus=attention.choose(samples,change,options,echoes,view.pose());
-        lap(11);
-        var levels=detail.update(view.pose(),samples,focus);
-        lap(12);
+        long start=System.nanoTime();
+        var work=done.value();
+        workerNs=done.nanos();
+        for(int i=0;i<6;i++) ns[3+i]=work.stageNs().get(i);
+        long tick=view.observedAt().value();
+        var change=delta.update(tick,view.samples(),view.sightings());
+        structures.update(view,work.geometry());
+        long stamp=System.nanoTime();
+        ns[10]=stamp-start;
+        var options=Possibility.find(work.geometry().space(),input.self.width(),input.self.height());
+        long end=System.nanoTime();
+        ns[9]=end-stamp;
+        var focus=attention.choose(view.samples(),change,options,input.echoes,view.pose());
+        stamp=System.nanoTime();
+        ns[11]=stamp-end;
+        var levels=detail.update(view.pose(),view.samples(),focus);
+        delta.provenance(view.pose(),levels);
+        ns[12]=System.nanoTime()-stamp;
         age=frame==null?0:tick-frame.self.tick().value();
-        frame=new Frame(scan,self,echoes,geometry,meanings,options,change,focus,levels);
-        total=System.nanoTime()-start;
-        cycles++;
-        due=tick+(Math.hypot(self.vx(),self.vz())>.025?5:20);
+        boolean moving=frame!=null && moved(frame.self.pose(),view.pose(),.15);
+        frame=new Frame(input.scan,input.self,input.echoes,work.geometry(),work.meanings(),options,
+                change,focus,levels,req.scope().radius(),input.passive,++cycles);
+        total=ns[0]+ns[13]+System.nanoTime()-start;
+        published=now.value();
+        boolean refine=focus.isPresent() && focus.get().reason().equals("shape") && cycles%3!=0;
+        due=tick+(refine?2:moving || Math.hypot(input.self.vx(),input.self.vz())>.025?5:20);
     }
 }

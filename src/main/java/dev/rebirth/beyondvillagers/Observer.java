@@ -107,6 +107,15 @@ public final class Observer {
             com.mojang.logging.LogUtils.getLogger().warn("Observer reset was not delivered",ex);
         }
     }
+    static void resetFrame(Residents a) {
+        sessions.forEach((id,s)-> {
+            if(s.resident==a) {
+                s.sent=-1;
+                var p=a.body.getServer().getPlayerList().getPlayer(id);
+                if(p!=null) clear(p);
+            }
+        });
+    }
     static boolean tracing(Residents a) {
         for(var s:sessions.values()) if(s.resident==a && s.visible) return true;
         return false;
