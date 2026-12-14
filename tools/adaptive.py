@@ -1,7 +1,7 @@
 """Collect complete stand runs only. Keep earlier results independent."""
 from pathlib import Path
 import sys,csv
-out=Path('docs/results/003')
+out=Path('docs/results/004')
 out.mkdir(exist_ok=True)
 def collect(path,marker,header,rows,name):
     data=Path(path).read_text().splitlines()
