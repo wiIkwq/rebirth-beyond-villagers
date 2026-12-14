@@ -23,12 +23,13 @@ public final class Planning {
     }
     public record Source(Cell cell,Ref form) {}
     public record Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools,
-                        Cell center,int radius) {
+                        Cell center,int radius,Set<Cell> slabs) {
         public Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools) {
-            this(start,floor,sources,stock,capacity,hand,tools,start,6);
+            this(start,floor,sources,stock,capacity,hand,tools,start,6,Set.of());
         }
         public Scene {
             floor=Set.copyOf(floor);
+            slabs=Set.copyOf(slabs);
             sources=List.copyOf(sources);
             tools=Set.copyOf(tools);
             if(stock<0 || capacity<0 || sources.size()>32) throw new IllegalArgumentException();
@@ -65,13 +66,24 @@ public final class Planning {
         return Math.abs(a.x()-b.x())+Math.abs(a.z()-b.z())+Math.abs(a.y()-b.y());
     }
     private record Frontier(Cell stand,Cell face) {}
+    // Foot cells at y or y+1/2. A step requires clearance above both footprints.
+    private record Terrain(Set<Cell> stand,Set<Cell> slabs,Set<Cell> air) {
+        int height(Cell c) { return 2*c.y()+(slabs.contains(c)?1:0); }
+        boolean edge(Cell a,Cell b) {
+            if(!stand.contains(b)) return false;
+            int delta=height(b)-height(a);
+            if(delta==0) return true;
+            var lower=delta>0?a:b;
+            return Math.abs(delta)==1 && air.contains(Avs.next(Avs.next(lower,1),1));
+        }
+    }
     private record Node(Cell cell,int g,int f) {}
-    private static List<Cell> route(Cell from,Cell to,Set<Cell> stand,Budget budget,boolean exact) {
+    private static List<Cell> route(Cell from,Cell to,Terrain terrain,Budget budget,boolean exact) {
         long start=System.nanoTime();
-        try { return searchRoute(from,to,stand,budget,exact); }
+        try { return searchRoute(from,to,terrain,budget,exact); }
         finally { budget.routeNs+=System.nanoTime()-start; }
     }
-    private static List<Cell> searchRoute(Cell from,Cell to,Set<Cell> stand,Budget budget,boolean exact) {
+    private static List<Cell> searchRoute(Cell from,Cell to,Terrain terrain,Budget budget,boolean exact) {
         var open=new PriorityQueue<Node>(Comparator.comparingInt(Node::f).thenComparing(Node::cell,Avs.ORDER));
         var cost=new HashMap<Cell,Integer>();
         var parent=new HashMap<Cell,Cell>();
@@ -80,19 +92,20 @@ public final class Planning {
         while(!open.isEmpty() && budget.spend(true)) {
             var n=open.remove();
             if(cost.get(n.cell)!=n.g) continue;
-            if(distance(n.cell,to)<=(exact?0:1)) {
+            if(n.cell.y()==to.y() && distance(n.cell,to)<=(exact?0:1)) {
                 var path=new ArrayList<Cell>();
                 for(var p=n.cell;!p.equals(from);p=parent.get(p)) path.add(p);
                 Collections.reverse(path);
                 return path;
             }
             if(n.g>=12) continue;
-            for(int i:new int[]{0,2,3,5}) {
-                var p=Avs.next(n.cell,i);
-                if(!stand.contains(p) || cost.getOrDefault(p,99)<=n.g+1) continue;
+            for(int i:new int[]{0,2,3,5}) for(int dy=-1;dy<=1;dy++) {
+                var side=Avs.next(n.cell,i);
+                var p=new Cell(side.x(),side.y()+dy,side.z());
+                if(!terrain.edge(n.cell,p) || cost.getOrDefault(p,99)<=n.g+1) continue;
                 cost.put(p,n.g+1);
                 parent.put(p,n.cell);
-                open.add(new Node(p,n.g+1,n.g+1+Math.max(0,distance(p,to)-(exact?0:1))));
+                open.add(new Node(p,n.g+1,n.g+1+Math.max(0,distance(p,to)-Math.abs(p.y()-to.y())-(exact?0:1))));
             }
         }
         return null;
@@ -136,7 +149,8 @@ public final class Planning {
             if(next.equals(w)) return null;
             var steps=new ArrayList<>(b.steps);
             steps.add(new Step(a,a==MOVE_TO?path.get(w.position):source.cell,
-                    a==EQUIP_ITEM?rule.tool:a==PICKUP_ITEM?item:source.form));
+                    a==EQUIP_ITEM?rule.tool:a==PICKUP_ITEM?item:source.form,
+                    a==MOVE_TO && scene.slabs.contains(path.get(w.position))));
             return new Branch(next,steps,b.cost+(a==BREAK_BLOCK?rule.ticks:a.ticks));
         }
         Branch search(Set<Definition> actions,Budget budget) {
@@ -180,6 +194,9 @@ public final class Planning {
         var stand=new TreeSet<Cell>(Avs.ORDER);
         for(var c:s.floor) if(solid.containsKey(Avs.next(c,4)) && air.containsKey(c)
                 && air.containsKey(Avs.next(c,1))) stand.add(c);
+        for(var c:s.slabs) if(solid.containsKey(c) && air.containsKey(Avs.next(c,1))
+                && air.containsKey(Avs.next(Avs.next(c,1),1))) stand.add(c);
+        var terrain=new Terrain(stand,s.slabs,air.keySet());
         var actions=EnumSet.noneOf(Definition.class);
         relevant(Predicate.STOCK,actions);
         Branch best=null;
@@ -188,7 +205,7 @@ public final class Planning {
             if(input.avoid.contains(source)) continue;
             var rule=input.rules.get(source.form);
             if(!(rule==null?source.form:rule.output).equals(desired.item())) continue;
-            var path=route(s.start,source.cell,stand,budget,rule==null && stand.contains(source.cell));
+            var path=route(s.start,source.cell,terrain,budget,rule==null && stand.contains(source.cell));
             if(path==null) continue;
             var candidate=new Binding(source,path,rule,desired.item(),s).search(actions,budget);
             if(candidate==null) continue;
@@ -210,10 +227,10 @@ public final class Planning {
                 .filter(f->distance(f.face,s.center)<=s.radius && !input.visited.contains(f.face)
                         && view.occupied(f.face)==Truth.UNKNOWN).limit(8).toList();
         for(var gap:frontier) {
-            var path=route(s.start,gap.stand,stand,budget,true);
+            var path=route(s.start,gap.stand,terrain,budget,true);
             if(path==null) continue;
             var steps=new ArrayList<Step>();
-            for(var p:path) steps.add(new Step(MOVE_TO,p,null));
+            for(var p:path) steps.add(new Step(MOVE_TO,p,null,s.slabs.contains(p)));
             var face=gap.face;
             steps.add(new Step(LOOK_AT,face,null));
             steps.add(new Step(OBSERVE,face,null));

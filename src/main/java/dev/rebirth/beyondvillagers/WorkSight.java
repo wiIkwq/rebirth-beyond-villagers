@@ -20,8 +20,12 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         if(limited!=other.limited || !scene.equals(other.scene) || !bindings.equals(other.bindings)) return false;
         var before=coverage(view);
         var after=coverage(other.view);
-        for(var c:scene.floor()) {
-            if(before.get(c)!=after.get(c) ||
+        var positions=new HashSet<>(scene.floor());
+        positions.addAll(scene.slabs());
+        positions.add(scene.start());
+        for(var c:positions) {
+            var above=Avs.next(Avs.next(c,1),1);
+            if(before.get(above)!=after.get(above) || before.get(c)!=after.get(c) ||
                     before.get(Avs.next(c,1))!=after.get(Avs.next(c,1))) return false;
             for(int i:new int[]{0,2,3,5}) {
                 var n=Avs.next(c,i);
@@ -46,7 +50,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         var rays=new ArrayList<Directions.Ray>();
         for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++) {
             if(x*x+z*z>25) continue;
-            for(double h:new double[]{-.03,.5,1.5}) {
+            for(double h:new double[]{-.03,.5,1.5,2.5}) {
                 var d=Vec3.atBottomCenterOf(origin.offset(x,0,z)).add(0,h,0).subtract(eye);
                 if(d.lengthSqr()>1e-8) rays.add(new Directions.Ray(d.x,d.y,d.z));
             }
@@ -61,14 +65,22 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         var view=scan.view();
         var sources=new ArrayList<Source>();
         var floor=new HashSet<Cell>();
+        var slabs=new HashSet<Cell>();
         for(var o:view.samples()) {
-            if(o.surface()!=Surface.OPAQUE) continue;
+            if(o.surface()!=Surface.OPAQUE && o.surface()!=Surface.PARTIAL) continue;
             var c=o.cell();
             var p=new BlockPos(c.x(),c.y(),c.z());
-            // Only an optically hit full face can be classified.
-            if(c.y()==origin.getY()-1 && area.contains(p.above())) floor.add(Avs.next(c,1));
-            if(c.y()!=origin.getY() || !area.contains(p)) continue;
-            var key=BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).toString();
+            // Classify only returned optical hits, never the block behind a hit.
+            var state=l.getBlockState(p);
+            int dy=c.y()-origin.getY();
+            if(o.surface()==Surface.PARTIAL) {
+                if(dy>=-1 && dy<=0 && area.contains(p) && BodyAction.bottomSlab(state)) slabs.add(c);
+                continue;
+            }
+            if(!state.isCollisionShapeFullBlock(l,p)) continue;
+            if((dy==-1 || dy==0) && area.contains(p.above())) floor.add(Avs.next(c,1));
+            if((dy!=0 && dy!=1) || !area.contains(p)) continue;
+            var key=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
             for(var rule:catalog.harvest().values()) if(rule.output().equals(wanted) && rule.block().key().equals(key))
                 sources.add(new Source(c,rule.block()));
         }
@@ -100,7 +112,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
             }
         }
         var scene=new Scene(VoxelSensor.cell(origin),floor,sources.stream().limit(32).toList(),
-                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius());
+                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius(),slabs);
         handles.keySet().retainAll(scene.sources());
         return new WorkSight(view,scene,handles,scan.truncated() || sources.size()>32);
     }

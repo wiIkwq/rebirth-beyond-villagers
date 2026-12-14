@@ -59,4 +59,24 @@ class PlanningTest {
             assertTrue(Planning.solve(scan,new Input(goal,area,Map.of(),Set.of(),Set.of(),1)).steps().isEmpty());
         }
     }
+
+    @Test void requireVerifiedHalfHeightAndClearance() {
+        var top=Scene.p(2,2,0);
+        var target=new Source(Scene.p(3,2,0),block);
+        var samples=new ArrayList<>(List.of(Scene.air(0,3,0),new Observation(near,Truth.TRUE,Surface.PARTIAL,0),
+                Scene.air(1,2,0),Scene.air(1,3,0),Scene.solid(2,1,0),Scene.air(2,2,0),Scene.air(2,3,0)));
+        var rules=Map.of(block,new Harvest(block,item,null,10));
+        var area=new Planning.Scene(start,Set.of(top),List.of(target),0,4,null,Set.of(),start,6,Set.of(near));
+        for(int i=0;i<3;i++) {
+            var scan=new AgentView(view.owner(),view.space(),view.observedAt(),1,view.pose(),samples);
+            var plan=Planning.solve(scan,new Input(goal,area,rules,Set.of(),Set.of(),128));
+            if(i==0) {
+                assertEquals(target,plan.source());
+                assertTrue(plan.steps().get(0).half());
+                assertEquals(top,plan.steps().get(1).target());
+            } else assertNull(plan.source());
+            samples.removeIf(o->o.cell().equals(Scene.p(1,3,0)));
+            if(i==1) samples.add(Scene.solid(1,3,0));
+        }
+    }
 }

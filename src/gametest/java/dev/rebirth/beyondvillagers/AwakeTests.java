@@ -260,7 +260,7 @@ public class AwakeTests {
         var origin=a.body.blockPosition();
         var p=origin.south();
         h.getLevel().setBlockAndUpdate(p,Blocks.OAK_SLAB.defaultBlockState());
-        var up=new BodyAction(a,zone(a),new Step(MOVE_TO,VoxelSensor.cell(p),null),null);
+        var up=new BodyAction(a,zone(a),new Step(MOVE_TO,VoxelSensor.cell(p),null,true),null);
         var down=new BodyAction(a,zone(a),new Step(MOVE_TO,VoxelSensor.cell(p.south()),null),null);
         h.onEachTick(()->{
             if(h.getTick()<4) return;

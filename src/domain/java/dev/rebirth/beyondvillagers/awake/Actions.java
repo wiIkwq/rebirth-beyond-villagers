@@ -10,7 +10,8 @@ public final class Actions {
     public enum Predicate { STAND, AT, FACING, VISIBLE, BLOCK, LOOSE, CAPACITY, OWNED, EQUIPPED, STOCK, ELAPSED }
     public enum State { REQUESTED, VALIDATING, PREPARING, EXECUTING, VERIFYING, COMPLETED, FAILED,
         CANCELLED, SUSPENDED, OUTCOME_UNCERTAIN }
-    public record Step(Definition action, Cell target, Ref object) {
+    public record Step(Definition action, Cell target, Ref object,boolean half) {
+        public Step(Definition action,Cell target,Ref object) { this(action,target,object,false); }
         public Step {
             Objects.requireNonNull(target);
             if(action==Definition.BREAK_BLOCK) object.require(Kind.BLOCK);

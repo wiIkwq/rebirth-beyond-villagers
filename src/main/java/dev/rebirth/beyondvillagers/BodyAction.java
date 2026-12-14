@@ -121,17 +121,21 @@ final class BodyAction {
         } finally { entered=false; }
     }
 
+    static boolean bottomSlab(BlockState surface) {
+        return surface.getBlock() instanceof net.minecraft.world.level.block.SlabBlock &&
+                surface.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)==net.minecraft.world.level.block.state.properties.SlabType.BOTTOM
+                && surface.getFluidState().isEmpty();
+    }
     private State walk() {
         var level=area.level;
         var surface=level.getBlockState(target);
-        boolean slab=surface.getBlock() instanceof net.minecraft.world.level.block.SlabBlock &&
-                surface.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)==net.minecraft.world.level.block.state.properties.SlabType.BOTTOM
-                && surface.getFluidState().isEmpty();
+        boolean slab=bottomSlab(surface);
+        if(slab!=step.half() || !slab && !surface.isAir()) return FAILED;
         Vec3 d=Vec3.atBottomCenterOf(target).add(0,slab?.5:0,0).subtract(body.position());
         double dist=d.horizontalDistance();
         if(dist>1.6 || Math.abs(d.y)>.55 || age>36) return FAILED;
         if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
-        if(!level.getBlockState(target.below()).isFaceSturdy(level,target.below(),Direction.UP)
+        if(!slab && !level.getBlockState(target.below()).isCollisionShapeFullBlock(level,target.below())
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
         if(dist<.15) return Math.abs(d.y)<.02?COMPLETED:FAILED;
         var heading=new Vec3(d.x,0,d.z).normalize();
@@ -174,7 +178,7 @@ final class BodyAction {
         var b=l.getBlockState(target);
         var held=body.getMainHandItem();
         var contact=hit();
-        if(!facing() || body.getEyePosition().distanceTo(Vec3.atCenterOf(target))>hand.getBlockReach()
+        if(target.equals(body.blockPosition().below()) || !facing() || body.getEyePosition().distanceTo(Vec3.atCenterOf(target))>hand.getBlockReach()
                 || !contact.getBlockPos().equals(target) || contact.getType()!=HitResult.Type.BLOCK
                 || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).toString().equals(step.object().key())
                 || !(b.is(Blocks.OAK_LOG) || b.is(Blocks.DIRT) || b.is(Blocks.STONE))

@@ -159,4 +159,68 @@ public class StabilityTests {
             }
         });
     }
+
+    @GameTest(template="lab",timeoutTicks=190)
+    public static void elevatedTarget(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition();
+        var l=h.getLevel();
+        l.setBlockAndUpdate(p.south(),Blocks.OAK_SLAB.defaultBlockState());
+        l.setBlockAndUpdate(p.south(2),Blocks.STONE.defaultBlockState());
+        l.setBlockAndUpdate(p.south(3).above(),Blocks.OAK_LOG.defaultBlockState());
+        var m=a.mind=new Awakening(a,zone(a),LOG,1);
+        boolean[] stepped={false};
+        h.onEachTick(()->{
+            if(a.body.getY()==p.getY()+.5) stepped[0]=true;
+            if(m.phase==Awakening.Phase.SUSPENDED) h.fail("route "+m.reason+" "+m.history+" "+m.feedback);
+            if(m.current!=null && m.current.step.action()==BREAK_BLOCK && m.current.age>=3) {
+                h.assertTrue(stepped[0] && a.body.blockPosition().equals(p.south(2).above())
+                        && m.history.getFirst().steps().get(0).half(),"physical ascent");
+                System.out.println("ASCENT,"+h.getTick()+","+m.history.getFirst());
+                a.disable();
+                h.assertTrue(!l.isEmptyBlock(p.south(3).above()),"interrupted mining");
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=80)
+    public static void blockedStep(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south();
+        var l=h.getLevel();
+        l.setBlockAndUpdate(p,Blocks.OAK_SLAB.defaultBlockState());
+        var step=new Step(MOVE_TO,VoxelSensor.cell(p),null,true);
+        var op=new BodyAction(a,zone(a),step,null);
+        h.runAfterDelay(5,()->{
+            h.assertTrue(op.tick(1)==State.EXECUTING,"started");
+            var at=a.body.position();
+            l.setBlockAndUpdate(p.above(2),Blocks.STONE.defaultBlockState());
+            h.assertTrue(op.tick(2)==State.FAILED && a.body.position().equals(at),"low ceiling");
+            l.setBlockAndUpdate(p.above(2),Blocks.AIR.defaultBlockState());
+            l.setBlockAndUpdate(p,Blocks.AIR.defaultBlockState());
+            h.assertTrue(new BodyAction(a,zone(a),step,null).tick(3)==State.FAILED,"removed slab");
+            a.disable(); h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=90)
+    public static void jumpControlProbe(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition();
+        h.getLevel().setBlockAndUpdate(p.south(),Blocks.STONE.defaultBlockState());
+        double[] peak={0};
+        h.onEachTick(()->{
+            if(h.getTick()<5) return;
+            if(h.getTick()==5) a.body.getJumpControl().jump();
+            peak[0]=Math.max(peak[0],a.body.getY()-p.getY());
+            if(h.getTick()==32) {
+                var step=new Step(MOVE_TO,VoxelSensor.cell(p.south().above()),null);
+                var op=new BodyAction(a,zone(a),step,null);
+                System.out.println("JUMP_CONTROL,"+peak[0]);
+                h.assertTrue(op.tick(1)==State.FAILED,"unsupported full step");
+                a.disable(); h.succeed();
+            }
+        });
+    }
 }

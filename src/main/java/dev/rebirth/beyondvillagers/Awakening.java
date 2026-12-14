@@ -179,6 +179,21 @@ final class Awakening {
         }
         if(plan!=null) {
             var step=plan.steps().get(index);
+            if(step.action()==Definition.BREAK_BLOCK) {
+                var rule=catalog.harvest().get(step.object());
+                var wanted=goal.desired().item();
+                var bag=v.getInventory();
+                boolean space=false;
+                for(int i=0;i<bag.getContainerSize() && !space;i++) {
+                    var slot=bag.getItem(i);
+                    space=slot.isEmpty() || BodyAction.matches(slot,wanted) && !slot.hasTag()
+                            && slot.getCount()<slot.getMaxStackSize();
+                }
+                if(!space || rule==null || rule.tool()!=null && !BodyAction.matches(v.getMainHandItem(),rule.tool())) {
+                    retry("STALE equipment or capacity",t);
+                    return false;
+                }
+            }
             if(current==null) {
                 current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
                 if(step.action().material()) {
@@ -231,7 +246,7 @@ final class Awakening {
             if(Residents.jobs.size()>=32) return false;
             var capture=WorkSight.read(owner,area,catalog,item);
             var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512);
-            var req=new Request(capture.view(),owner.perception.generation,new Scope(6,244,2,false),
+            var req=new Request(capture.view(),owner.perception.generation,new Scope(6,325,3,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
             if(pending==null) return false;
