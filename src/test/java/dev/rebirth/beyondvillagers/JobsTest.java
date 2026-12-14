@@ -44,4 +44,45 @@ class JobsTest {
             assertTrue(jobs.poll(view(1)).isEmpty());
         }
     }
+
+    @Test void lateResultsAndAdmission() throws Exception {
+        var first=view(1);
+        var scope=new Scope(5,128,1,false);
+        var req=new Request(first,1,scope,Priority.P2,10,new SimulationTick(3));
+        var gate=new java.util.concurrent.CountDownLatch(1);
+        try(var pool=new ObservationJobs(1,2)) {
+            assertNull(pool.offer(req,11,v->true));
+            var job=pool.offer(req,10,v->{
+                try { gate.await(2,java.util.concurrent.TimeUnit.SECONDS); }
+                catch(InterruptedException e) { throw new IllegalStateException(e); }
+                return true;
+            });
+            pool.cancel(agent);
+            pool.reapCancelled();
+            assertEquals(2,pool.reserved());
+            assertNull(pool.offer(req,1,v->true));
+            gate.countDown();
+            var add=new ArrayList<>(first.samples());
+            add.add(new Observation(new Cell(4,1,0),Truth.TRUE));
+            var changed=new AgentView(agent,first.space(),first.observedAt(),1,first.pose(),add);
+            for(int i=0;i<5;i++) {
+                if(i>0) job=pool.offer(req,10,v->true);
+                var current=switch(i) {
+                    case 1 -> new Request(changed,1,scope,Priority.P2,10,req.deadline());
+                    case 2 -> new Request(first,2,scope,Priority.P2,10,req.deadline());
+                    case 3 -> new Request(first,1,new Scope(5,128,1,true),Priority.P2,10,req.deadline());
+                    default -> req;
+                };
+                Optional<Outcome<Boolean>> answer=Optional.empty();
+                for(int n=0;n<1000 && answer.isEmpty();n++) {
+                    answer=pool.take(job,current,new SimulationTick(i==4?4:2));
+                    if(answer.isEmpty()) Thread.sleep(1);
+                }
+                assertEquals(i==0?Result.CANCELLED:Result.STALE,answer.orElseThrow().state());
+                assertNull(answer.get().value());
+                assertEquals(0,pool.reserved());
+                assertTrue(pool.take(job,req,first.observedAt()).isEmpty());
+            }
+        } finally { gate.countDown(); }
+    }
 }
