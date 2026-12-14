@@ -20,13 +20,14 @@ final class RpeTrial {
     static int maxFast,queue,oldest,peakCells,records,maxDelay;
     static final boolean moving=Lab.mode.equals("motion");
     static void tick(ServerLevel level,int t) {
+        if(t==1) System.out.println("LAB_PID "+ProcessHandle.current().pid());
         if(t==1) for(int x=99;x<=101;x++) for(int z=99;z<=101;z++) level.setChunkForced(x,z,true);
         if(t<20) return;
         int count=SIZES[n];
         if(moving && !actors.isEmpty()) {
             var v=actors.get(0).body;
-            v.setPos(1585.5+Math.sin(t*.18)*.45,-60,1585.5);
-            if(t%10==0) level.setBlockAndUpdate(new BlockPos(1585,-59,1587),
+            v.setPos(1585.5+Math.sin(t*.28)*.18,-60,1585.5);
+            if(t%10==0) level.setBlockAndUpdate(new BlockPos(1585,-59,1583),
                     (t%20==0?Blocks.OAK_FENCE:Blocks.AIR).defaultBlockState());
         }
         if(phase==0) {
@@ -107,7 +108,7 @@ final class RpeTrial {
         if(step!=WINDOW) return;
         long duration=System.nanoTime()-start;
         var memory=ManagementFactory.getMemoryMXBean();
-        Lab.require(wrong==0 && views>0 && Residents.active.size()==count,"starved "+seen.size()+"/"+count+" wrong "+wrong);
+        Lab.require(wrong==0 && views>0 && Residents.active.size()==count,"active "+Residents.active.size()+" observed "+seen.size()+"/"+count+" wrong "+wrong);
         Arrays.sort(ms); Collections.sort(latency);
         System.out.printf(Locale.ROOT,"RPE,%d,%d,%.3f,%.4f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
             count,round+1,WINDOW*1e9/duration,(LoadTrial.cpu.getProcessCpuTime()-cpu)/(double)duration,

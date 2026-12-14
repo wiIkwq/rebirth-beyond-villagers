@@ -203,4 +203,29 @@ public class PerceptionTests {
         h.assertTrue(closed.view().sightings().isEmpty() && closed.equals(VoxelSensor.scan(mob,mob.identity(),rays,5,12000)),"hidden entity");
         h.succeed();
     }
+
+    @GameTest(template="lab")
+    public static void doorway(GameTestHelper h) {
+        var v=h.spawn(ProbeMob.type,4,2,2);
+        geometryOnly(v);
+        var l=h.getLevel();
+        var p=BlockPos.containing(v.getEyePosition()).south(2);
+        var goal=p.south(2);
+        l.setBlockAndUpdate(goal,Blocks.STONE.defaultBlockState());
+        var door=Blocks.OAK_DOOR.defaultBlockState();
+        for(boolean open:new boolean[]{false,true,false}) {
+            var state=door.setValue(net.minecraft.world.level.block.DoorBlock.OPEN,open);
+            l.setBlock(p.below(),state,2);
+            l.setBlock(p,state.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),2);
+            var view=scan(v).view();
+            h.assertTrue(view.occupied(cell(goal))==(open?Truth.TRUE:Truth.UNKNOWN),"door "+open);
+            h.assertTrue(view.occupied(cell(p))!=Truth.FALSE,"door gap became passable");
+        }
+        l.removeBlock(p,false);
+        l.setBlockAndUpdate(p,Blocks.OAK_STAIRS.defaultBlockState());
+        var stairs=scan(v).view();
+        h.assertTrue(stairs.occupied(cell(p))==Truth.TRUE && stairs.occupied(cell(goal))==Truth.UNKNOWN,"stair shape");
+        h.succeed();
+    }
 }
