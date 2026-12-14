@@ -121,21 +121,31 @@ public class StabilityTests {
         var l=h.getLevel();
         l.setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
         var m=a.mind=new Awakening(a,zone(a),LOG,1);
-        boolean[] changed={false};
+        int[] seenStale={0};
+        var other=new ItemEntity(l,p.getX()+1,p.getY(),p.getZ(),new ItemStack(Items.DIRT));
         h.onEachTick(()->{
-            if(m.pending!=null && !changed[0]) {
-                var other=new ItemEntity(l,p.getX()+1,p.getY(),p.getZ(),new ItemStack(Items.DIRT));
-                l.addFreshEntity(other);
+            if(m.pending!=null && l.isEmptyBlock(p.north())) {
+                // Delay the first poll past its real deadline to exercise both rejection paths.
+                if(m.attempts==1) m.next=m.pending.request.deadline().value()+1;
+                if(!other.isAddedToWorld()) l.addFreshEntity(other);
                 var catalog=RebirthBeyondVillagers.FKB.active(l.getServer());
                 h.assertTrue(m.sight.equivalent(WorkSight.read(a,m.area,catalog,LOG)),"irrelevant loot");
                 l.setBlockAndUpdate(p.north(),Blocks.STONE.defaultBlockState());
                 h.assertTrue(!m.sight.equivalent(WorkSight.read(a,m.area,catalog,LOG)),"blocked path");
-                changed[0]=true;
             }
-            if(m.stale>0) {
-                h.assertTrue(changed[0] && m.actions==0 && m.reason.equals("STALE observations"),"stale");
-                a.disable(); h.succeed();
+            h.assertTrue(m.actions==0 && m.plan==null && m.current==null,"stale plan published "+m.reason);
+            if(m.stale==seenStale[0]) return;
+            seenStale[0]=m.stale;
+            h.assertTrue(l.getBlockState(p.north()).is(Blocks.STONE),"missing intervention");
+            System.out.println("RELEVANT,"+h.getTick()+","+m.attempts+","+m.reason+","+m.actions);
+            // Missing the deadline discards the job before the observation comparison.
+            // Restore the fixture for the scheduler's next attempt. A timeout cannot pass.
+            if(m.reason.equals("STALE deadline")) {
+                l.setBlockAndUpdate(p.north(),Blocks.AIR.defaultBlockState());
+                return;
             }
+            h.assertTrue(m.stale>=2 && m.reason.equals("STALE observations"),"stale "+m.reason);
+            a.disable(); h.succeed();
         });
     }
 

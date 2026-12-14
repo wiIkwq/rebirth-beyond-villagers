@@ -36,7 +36,10 @@ public final class Planning {
         }
     }
     public record Input(Goal goal,Scene scene,Map<Ref,Harvest> rules,Set<Cell> visited,
-                        Set<Source> avoid,int budget) {
+                        Set<Source> avoid,int budget,Source reposition) {
+        public Input(Goal goal,Scene scene,Map<Ref,Harvest> rules,Set<Cell> visited,Set<Source> avoid,int budget) {
+            this(goal,scene,rules,visited,avoid,budget,null);
+        }
         public Input {
             rules=Map.copyOf(rules);
             visited=Set.copyOf(visited);
@@ -78,7 +81,7 @@ public final class Planning {
         }
     }
     private enum Approach {
-        EXACT, CONTACT, MINE;
+        EXACT, CONTACT, REPOSITION, MINE;
         boolean reached(Cell feet,Cell target) {
             int dy=target.y()-feet.y();
             int horizontal=distance(feet,target)-Math.abs(dy);
@@ -102,7 +105,8 @@ public final class Planning {
         while(!open.isEmpty() && budget.spend(true)) {
             var n=open.remove();
             if(cost.get(n.cell)!=n.g) continue;
-            if(approach.reached(n.cell,to)) {
+            // A visible drop under an overhang may fail the physical ray from this side.
+            if(approach.reached(n.cell,to) && (approach!=Approach.REPOSITION || !n.cell.equals(from))) {
                 var path=new ArrayList<Cell>();
                 for(var p=n.cell;!p.equals(from);p=parent.get(p)) path.add(p);
                 Collections.reverse(path);
@@ -216,7 +220,8 @@ public final class Planning {
             var rule=input.rules.get(source.form);
             if(!(rule==null?source.form:rule.output).equals(desired.item())) continue;
             var path=route(s.start,source.cell,terrain,budget,rule!=null?Approach.MINE:
-                    stand.contains(source.cell)?Approach.EXACT:Approach.CONTACT);
+                    stand.contains(source.cell)?Approach.EXACT:
+                    source.equals(input.reposition)?Approach.REPOSITION:Approach.CONTACT);
             if(path==null) continue;
             var candidate=new Binding(source,path,rule,desired.item(),s).search(actions,budget);
             if(candidate==null) continue;

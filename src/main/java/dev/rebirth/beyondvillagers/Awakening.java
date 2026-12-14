@@ -261,7 +261,11 @@ final class Awakening {
         if(pending==null) {
             if(Residents.jobs.size()>=32) return false;
             var capture=WorkSight.read(owner,area,catalog,item);
-            var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512);
+            var last=feedback.peekLast();
+            Source reposition=last!=null && last.step().action()==Definition.PICKUP_ITEM
+                    && last.result().detail()==Detail.NO_EVIDENCE?
+                    new Source(last.step().target(),last.step().object()):null;
+            var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512,reposition);
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,346,4,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));

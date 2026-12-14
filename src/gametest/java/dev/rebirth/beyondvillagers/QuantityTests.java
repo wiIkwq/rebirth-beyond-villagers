@@ -239,4 +239,33 @@ public class QuantityTests {
             }
         });
     }
+
+    @GameTest(template="lab",timeoutTicks=320)
+    public static void farEdgeUnderLog(GameTestHelper h) {
+        var a=start(h);
+        var area=zone(a);
+        var v=a.body;
+        var p=area.center().south();
+        log(h,p.above());
+        var item=new ItemEntity(h.getLevel(),v.getX(),v.getY()+.02,v.getZ()+1.24,new ItemStack(Items.OAK_LOG));
+        item.setDeltaMovement(0,0,0);
+        h.getLevel().addFreshEntity(item);
+        var m=a.mind=new Awakening(a,area,LOG,1);
+        h.onEachTick(()->{
+            if(h.getTick()==4) {
+                boolean contact=v.getBoundingBox().inflate(1,.5,1).intersects(item.getBoundingBox());
+                boolean visible=VoxelSensor.exposed(v,item);
+                System.out.println("EDGE_CONTACT,"+visible+","+contact+","+v.hasLineOfSight(item));
+                h.assertTrue(visible && contact && !v.hasLineOfSight(item),"sample visible but direct ray blocked");
+            }
+            if(m.phase==COMPLETED || h.getTick()==300) {
+                trace("under-log",h,m);
+                h.assertTrue(m.count()==1 && m.phase==COMPLETED && item.isRemoved()
+                        && h.getLevel().getBlockState(p.above()).is(Blocks.OAK_LOG)
+                        && m.feedback.stream().anyMatch(f->f.step().action()==Definition.MOVE_TO),
+                        "pick from another side "+m.reason);
+                a.disable(); h.succeed();
+            }
+        });
+    }
 }
