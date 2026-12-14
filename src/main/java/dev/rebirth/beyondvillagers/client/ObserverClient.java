@@ -75,10 +75,10 @@ public final class ObserverClient {
         if(frame==null || mc.screen!=null) return;
         var g=event.getGuiGraphics();
         var lines=new ArrayList<String>();
-        int split=frame.hud().size()-8;
+        int split=frame.hud().size()-9;
         for(int i=0;i<frame.hud().size();i++) {
-            if(i==3 && !enabled.contains(Layer.FOCUS)) continue;
-            if(i>=4 && i<split && !enabled.contains(Layer.MEANING)) continue;
+            if(i==4 && !enabled.contains(Layer.FOCUS)) continue;
+            if(i>=5 && i<split && !enabled.contains(Layer.MEANING)) continue;
             if(i>=split && !enabled.contains(Layer.COST)) continue;
             lines.add(frame.hud().get(i));
         }

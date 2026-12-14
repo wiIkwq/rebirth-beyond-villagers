@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mark> marks,List<String> hud) {
     public enum Layer { RAYS, BLOCKS, FREE, UNKNOWN, MEMORY, AVS, SOLID, VOID, UNIFIED, STRUCTURE, MEANING, FOCUS, LOD, COST }
     public record Mark(Layer layer,Vec3 a,Vec3 b,float size,int rgb) {}
-    private static final int LIMIT=4608;
+    private static final int LIMIT=2400;
     public static final DebugFrame CLEAR=new DebugFrame(-1,0,"",Vec3.ZERO,List.of(),List.of());
     public static volatile DebugFrame received=CLEAR;
     private static Vec3 center(Cell c) { return new Vec3(c.x()+.5,c.y()+.5,c.z()+.5); }
@@ -18,6 +18,16 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
 
     private static class Plot {
         final List<Mark> marks=new ArrayList<>();
+        // Round-robin thinning keeps every populated layer visible in dense scenes.
+        List<Mark> sample() {
+            if(marks.size()<=LIMIT) return List.copyOf(marks);
+            var buckets=new EnumMap<Layer,List<Mark>>(Layer.class);
+            for(var m:marks) buckets.computeIfAbsent(m.layer,k->new ArrayList<>()).add(m);
+            var out=new ArrayList<Mark>(LIMIT);
+            for(int i=0;out.size()<LIMIT;i++) for(var list:buckets.values())
+                if(i<list.size() && out.size()<LIMIT) out.add(list.get(i));
+            return List.copyOf(out);
+        }
         void box(Layer layer,Cell c,float size,int rgb) {
             var p=center(c);
             marks.add(new Mark(layer,p,p,size,rgb));
@@ -42,15 +52,37 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
             if(s.occupied()==Truth.FALSE) plot.box(Layer.FREE,c,.14f,0x38e9ba);
             if(s.occupied()==Truth.TRUE) plot.box(Layer.BLOCKS,c,1.012f,0x44baff);
         }
-        for(var e:view.sightings()) plot.box(Layer.BLOCKS,e.cell(),.6f,0xff7870);
+        long now=WorldClock.of(resident.body.getServer()).tick().value();
+        int current=0;
+        for(var t:p.tracks.recent()) {
+            var c=t.last().cell();
+            if(center(c).distanceToSqr(eye)>900) continue;
+            if(t.tick()==p.criticalAt && now-t.tick()<=1) {
+                current++;
+                plot.box(Layer.BLOCKS,c,.6f,0xff7870);
+            } else plot.box(Layer.MEMORY,c,.47f,0xaa7af5);
+        }
+        if(now-p.criticalAt<=1) p.urgent.ifPresent(x->plot.box(Layer.FOCUS,x.cell(),.88f,0xff7139));
         var origin=new Cell((int)Math.floor(eye.x),(int)Math.floor(eye.y),(int)Math.floor(eye.z));
-        int r=Math.min(5,f.radius());
+        int r=f.radius();
         for(int x=-r;x<=r;x++) for(int y=-r;y<=r;y++) for(int z=-r;z<=r;z++) {
-            if(x*x+y*y+z*z>r*r) continue;
+            int dist=x*x+y*y+z*z;
+            if(dist>r*r || (dist>25 && Math.floorMod(31*x+17*y+7*z,23)!=0)) continue;
             var c=new Cell(origin.x()+x,origin.y()+y,origin.z()+z);
             if(!known.contains(c)) plot.box(Layer.UNKNOWN,c,.09f,0x9c8eb6);
         }
-        for(var c:p.delta.past().keySet()) if(center(c).distanceToSqr(eye)<144) plot.box(Layer.MEMORY,c,.3f,0xd990ff);
+        long oldest=0;
+        for(var entry:p.delta.past().entrySet()) {
+            var c=entry.getKey();
+            long age=entry.getValue().age(now);
+            oldest=Math.max(oldest,age);
+            if(center(c).distanceToSqr(eye)<256) plot.box(Layer.MEMORY,c,.3f,age>40?0x805cab:0xd990ff);
+        }
+        f.change().dirty().forEach((c,kind)->{
+            if(kind==dev.rebirth.beyondvillagers.perception.Delta.Kind.MODIFIED ||
+                    kind==dev.rebirth.beyondvillagers.perception.Delta.Kind.REMOVED)
+                plot.box(Layer.LOD,c,.45f,0xff9147);
+        });
         for(var part:graph.solid().fragments().parts()) {
             var a=part.anchor();
             plot.box(Layer.SOLID,a,1.05f,0xffc34d);
@@ -67,21 +99,24 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         for(var c:f.meanings().keySet()) plot.box(Layer.MEANING,c,1.045f,0xff85ab);
         f.focus().ifPresent(focus->plot.box(Layer.FOCUS,focus.cell(),1.07f,0xffe24c));
         f.levels().forEach((c,n)->plot.box(Layer.LOD,c,1.015f+n*.012f,new int[]{0x777777,0x5097ff,0x79ea98,0xffcd36}[n]));
-        for(var end:f.scan().ends()) plot.marks.add(new Mark(Layer.RAYS,eye,end,0,0x4bb5dc));
+        int index=0;
+        for(var end:f.scan().ends()) plot.marks.add(new Mark(Layer.RAYS,eye,end,0,index++<f.passive()?0x4bb5dc:0xffaa48));
         var hud=new ArrayList<String>();
-        hud.add("RPE   #"+resident.body.getId()+"   T "+view.observedAt().value()+"   Δ "+f.change().dirty().size());
-        hud.add("Лучи "+f.scan().raysStarted()+"   Ячейки "+known.size()+"   Силуэты "+view.sightings().size()+"   Звуки "+f.echoes().size());
+        hud.add("RPE   #"+resident.body.getId()+"  R "+r+"  v"+f.revision()+"  Возраст "+(now-view.observedAt().value())+"t  Δ "+f.change().dirty().size());
+        hud.add("Лучи "+f.scan().raysStarted()+"   Ячейки "+known.size()+"   Силуэты "+current+"   Звуки "+p.sounds.size());
         hud.add("Solid "+graph.solid().nodes().size()+"   Void "+graph.air().nodes().size()+"   Links "+graph.links().size()+"   Опоры? "+f.options().size());
+        hud.add("Сенсор "+(p.criticalAt<0?"—":(now-p.criticalAt)+"t")+"  Память "+p.delta.past().size()+" ≤"+oldest+"t  L1 "+p.structures.records().size());
         hud.add(f.focus().map(a->"Фокус   "+a.reason()+"   "+xyz(a.cell())+"   LOD "+f.levels().get(a.cell())).orElse("Фокус   —"));
         var labels=new ArrayList<String>();
         f.meanings().entrySet().stream().sorted(Map.Entry.comparingByKey(dev.rebirth.beyondvillagers.perception.Avs.ORDER))
-            .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? "+Math.round(h.support()*100)+"%")));
+            .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));
         hud.add("Гипотезы   "+labels.size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
-        hud.add("Elapsed "+p.total/1000+" us   Wait "+Residents.backlog+"   Gap "+p.age+" t");
+        hud.add("Pool "+Residents.jobs.size()+"  P2 "+Residents.served+"/"+Residents.limits.structural()+"  Ждут "+Residents.backlog+"  Gap "+p.age+"t");
+        hud.add("Server "+p.total/1000+" us   Worker "+p.workerNs/1000+" us  L"+Residents.limits.pressure());
         for(int i=0;i<p.ns.length;i+=2) hud.add(Perception.STAGES[i]+" "+p.ns[i]/1000+"   "+Perception.STAGES[i+1]+" "+p.ns[i+1]/1000+" us");
         return new DebugFrame(resident.body.getId(),view.observedAt().value(),view.space().dimension(),eye,
-                List.copyOf(plot.marks.subList(0,Math.min(plot.marks.size(),LIMIT))),List.copyOf(hud));
+                plot.sample(),List.copyOf(hud));
     }
     private static String concept(dev.rebirth.beyondvillagers.perception.Semantics.Concept c) {
         return switch(c) {
@@ -93,7 +128,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
     }
     static String xyz(Cell c) { return c.x()+","+c.y()+","+c.z(); }
 
-    static void encode(DebugFrame f,FriendlyByteBuf out) {
+    public static void encode(DebugFrame f,FriendlyByteBuf out) {
         out.writeInt(f.entity).writeLong(f.tick);
         out.writeUtf(f.dimension,256);
         out.writeDouble(f.eye.x).writeDouble(f.eye.y).writeDouble(f.eye.z);
@@ -142,7 +177,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         if(in.isReadable()) throw new IllegalArgumentException("trailing frame bytes");
         var decoded=new DebugFrame(id,tick,dim,eye,List.copyOf(marks),List.copyOf(hud));
         if(id==-1 && !decoded.equals(CLEAR)) throw new IllegalArgumentException("invalid reset");
-        if(id!=-1 && (count<13 || dim.isBlank())) throw new IllegalArgumentException("incomplete HUD");
+        if(id!=-1 && (count<15 || dim.isBlank())) throw new IllegalArgumentException("incomplete HUD");
         return decoded;
     }
 }

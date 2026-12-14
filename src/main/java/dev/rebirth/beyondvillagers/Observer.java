@@ -21,12 +21,12 @@ import net.minecraftforge.network.simple.SimpleChannel;
 @Mod.EventBusSubscriber(modid=RebirthBeyondVillagers.ID)
 public final class Observer {
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
-            ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"observer"),()->"1","1"::equals,"1"::equals);
+            ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"observer"),()->"2","2"::equals,"2"::equals);
     private static final Map<UUID,Session> sessions=new HashMap<>();
     private static final class Session {
         final Residents resident;
         boolean visible=true;
-        long sent=-1;
+        long sent=-1,lastFast=-1,nextPacket;
         Session(Residents resident) { this.resident=resident; }
     }
     static void register() {
@@ -136,10 +136,14 @@ public final class Observer {
                 if(p!=null) clear(p);
                 continue;
             }
-            if(s.visible && a.perception.frame!=null && s.sent!=a.perception.cycles) {
+            long now=WorldClock.of(e.getServer()).tick().value();
+            if(s.visible && a.perception.frame!=null && now>=s.nextPacket &&
+                    (s.sent!=a.perception.cycles || s.lastFast!=a.perception.criticalAt)) {
                 try {
                     send(p,DebugFrame.project(a));
                     s.sent=a.perception.cycles;
+                    s.lastFast=a.perception.criticalAt;
+                    s.nextPacket=now+5;
                 } catch(RuntimeException ex) {
                     // A diagnostic failure must not change the villager's cognition.
                     s.visible=false;

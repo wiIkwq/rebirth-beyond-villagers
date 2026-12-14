@@ -102,6 +102,19 @@ public final class LauncherTest {
             link.sendCommand("summon minecraft:villager 2.5 -60 4.5 {Tags:[\"rpe_b\"]}");
             link.sendCommand("rebirth on @e[type=villager,tag=rpe_a,limit=1,sort=nearest]");
         }
+        if(age==65 || age==78 || age==91) {
+            var f=DebugFrame.received;
+            if(f.entity()>=0) {
+                var buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+                try {
+                    DebugFrame.encode(f,buf);
+                    require(buf.readableBytes()<65536,"frame size");
+                    System.out.println("DRIVER_FRAME "+age+" "+buf.readableBytes()+" "+f.marks().size()+" "+f.hud());
+                } finally { buf.release(); }
+                net.minecraft.client.Screenshot.grab(mc.gameDirectory,"adaptive-"+age+".png",mc.getMainRenderTarget(),
+                        msg->System.out.println("DRIVER_CAPTURE "+msg.getString()));
+            }
+        }
         if(age==70) {
             var f=DebugFrame.received;
             require(f.entity()>=0 && !f.marks().isEmpty(),"no projection");
