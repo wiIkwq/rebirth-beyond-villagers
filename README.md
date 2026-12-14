@@ -11,7 +11,7 @@ Minecraft Java 1.20.1 · Forge 47.4.28 и 47.4.29 · Java 17 · 0.1.2-alpha
 
 **Перезапуск 0.1.2-alpha.** Начните с нового жителя в одноразовом мире. Штатно выйдите из мира, пока житель загружен. После перезапуска выберите того же жителя через `/rebirth on`, выполните `/rebirth reconcile`. При CLEAN_MATCH заново задайте область и цель. NO_JOURNAL ожидается до первой записи. Для старого журнала 0.1.1-alpha, неопределённого исхода или несовпадения контрольной записи автоматического допуска нет. Не удаляйте файл `data/rebirth_beyond_villagers/<UUID>.pending`.
 
-[Передача результатов](docs/HANDOFF.md) · [Измерения](docs/results/012/) · [Ограничения](docs/OPEN.md)
+[Текущая работа](docs/CURRENT_TASK.md) · [Проект Master Plan v11](docs/MASTER_PLAN.md) · [Передача результатов](docs/HANDOFF.md) · [Измерения](docs/results/012/) · [Ограничения](docs/OPEN.md)
 
 ## Установка через Minecraft Launcher
 
