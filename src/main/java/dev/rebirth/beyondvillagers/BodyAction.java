@@ -1,0 +1,229 @@
+package dev.rebirth.beyondvillagers;
+
+import com.mojang.authlib.GameProfile;
+import dev.rebirth.beyondvillagers.awake.Actions.*;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Ref;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.*;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.eventbus.api.Event.Result;
+import static dev.rebirth.beyondvillagers.awake.Actions.State.*;
+
+/** Server thread. One in-flight primitive. No navigation or target discovery here. */
+final class BodyAction {
+    record Area(ServerLevel level,BlockPos center,int radius,BooleanSupplier authority) {
+        Area { if(radius<1 || radius>12) throw new IllegalArgumentException(); }
+        boolean contains(BlockPos p) { return center.distManhattan(p)<=radius; }
+        boolean permits(Villager v,BlockPos target) {
+            return v.level()==level && contains(v.blockPosition()) && contains(target) && authority.getAsBoolean()
+                    && level.hasChunksAt(v.blockPosition(),target) && level.getWorldBorder().isWithinBounds(target);
+        }
+    }
+    final Residents owner;
+    final Villager body;
+    final Area area;
+    final Step step;
+    final BlockPos target;
+    final ItemEntity loose;
+    final UUID operation=UUID.randomUUID();
+    State state=REQUESTED;
+    private FakePlayer hand;
+    private BlockState original;
+    private ItemStack tool;
+    private float progress;
+    private long last=-1;
+    private boolean entered;
+    int age,gained;
+
+    BodyAction(Residents owner,Area area,Step step,ItemEntity loose) {
+        this.owner=owner;
+        this.body=owner.body;
+        this.area=area;
+        this.step=step;
+        var p=step.target();
+        target=new BlockPos(p.x(),p.y(),p.z());
+        this.loose=loose;
+    }
+    boolean valid() {
+        return Residents.active.get(body.getUUID())==owner && body.isAlive() && !body.isRemoved()
+                && !body.isSleeping() && !body.isPassenger() && !body.isTrading() && !body.isInWater()
+                && !body.isBaby() && area.permits(body,target);
+    }
+    void cancel() {
+        if(state==REQUESTED || state==EXECUTING || state==PREPARING || state==VALIDATING || state==SUSPENDED)
+            state=entered?OUTCOME_UNCERTAIN:CANCELLED;
+    }
+    State tick(long tick) {
+        if(!area.level.getServer().isSameThread()) throw new IllegalStateException();
+        if(entered || last==tick || state!=REQUESTED && state!=EXECUTING) return state;
+        if(last>=0 && tick!=last+1 || ++age>240) return state=FAILED;
+        last=tick;
+        state=VALIDATING;
+        if(!valid()) return state=FAILED;
+        state=PREPARING;
+        if(step.action().material() && hand==null) {
+            hand=step.action()==Definition.PICKUP_ITEM?new PickupHand():new FakePlayer(area.level,new GameProfile(body.getUUID(),"RebirthHand"));
+            hand.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        }
+        if(hand!=null) {
+            hand.moveTo(body.getX(),body.getY(),body.getZ(),body.getYRot(),body.getXRot());
+            hand.setOnGround(body.onGround());
+            if(!body.onGround() || body.getDeltaMovement().horizontalDistance()>.06 ||
+                    hand.hasPermissions(1) || hand.getAbilities().instabuild || hand.getAbilities().flying
+                    || hand.gameMode.getGameModeForPlayer()!=GameType.SURVIVAL
+                    || !area.level.mayInteract(hand,target)) return state=FAILED;
+        }
+        state=EXECUTING;
+        entered=true;
+        try {
+            var outcome=switch(step.action()) {
+                case MOVE_TO -> walk();
+                case LOOK_AT -> { body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                        Vec3.atCenterOf(target)); yield facing()?COMPLETED:FAILED; }
+                case OBSERVE -> sight()?COMPLETED:FAILED;
+                case WAIT -> age>=step.action().ticks?COMPLETED:EXECUTING;
+                case EQUIP_ITEM -> equip();
+                case BREAK_BLOCK -> mine();
+                case PICKUP_ITEM -> pickup();
+            };
+            if(state==OUTCOME_UNCERTAIN) return state;
+            if(outcome==COMPLETED) state=VERIFYING;
+            return state=outcome;
+        } catch(RuntimeException ex) {
+            state=OUTCOME_UNCERTAIN;
+            throw ex;
+        } finally { entered=false; }
+    }
+
+    private State walk() {
+        Vec3 d=Vec3.atBottomCenterOf(target).subtract(body.position());
+        double dist=d.horizontalDistance();
+        if(dist>1.6 || Math.abs(d.y)>.55 || age>36) return FAILED;
+        if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
+        var level=area.level;
+        if(!level.getBlockState(target.below()).isFaceSturdy(level,target.below(),Direction.UP)
+                || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
+        if(dist<.15) return COMPLETED;
+        var heading=new Vec3(d.x,0,d.z).normalize();
+        body.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+        double speed=Math.min(.14,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*.35);
+        var velocity=body.getDeltaMovement();
+        body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
+        return EXECUTING;
+    }
+    private boolean facing() {
+        return body.getLookAngle().dot(Vec3.atCenterOf(target).subtract(body.getEyePosition()).normalize())>.98;
+    }
+    private BlockHitResult hit() {
+        return area.level.clip(new ClipContext(body.getEyePosition(),Vec3.atCenterOf(target),
+                ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,body));
+    }
+    private boolean sight() {
+        var hit=hit();
+        return facing() && (hit.getType()==HitResult.Type.MISS || hit.getBlockPos().equals(target));
+    }
+    private State equip() {
+        var bag=body.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++) {
+            var s=bag.getItem(i);
+            if(s.is(Items.IRON_PICKAXE) && matches(s,step.object())) {
+                var old=body.getMainHandItem();
+                body.setItemSlot(EquipmentSlot.MAINHAND,bag.removeItemNoUpdate(i));
+                bag.setItem(i,old);
+                return body.getMainHandItem()==s?COMPLETED:OUTCOME_UNCERTAIN;
+            }
+        }
+        return FAILED;
+    }
+    static boolean matches(ItemStack s,Ref id) {
+        return !s.isEmpty() && BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals(id.key());
+    }
+    private State mine() {
+        var l=area.level;
+        var b=l.getBlockState(target);
+        var held=body.getMainHandItem();
+        if(!facing() || body.getEyePosition().distanceTo(Vec3.atCenterOf(target))>hand.getBlockReach()
+                || !hit().getBlockPos().equals(target) || hit().getType()!=HitResult.Type.BLOCK
+                || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).toString().equals(step.object().key())
+                || !(b.is(Blocks.OAK_LOG) || b.is(Blocks.DIRT) || b.is(Blocks.STONE))
+                || body.getActiveEffects().stream().anyMatch(e->e.getEffect()!=net.minecraft.world.effect.MobEffects.NIGHT_VISION)
+                || !held.isEmpty() && !held.is(Items.IRON_PICKAXE)
+                || original!=null && (original!=b || held!=tool)) return FAILED;
+        original=b;
+        tool=held;
+        body.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+        hand.setItemSlot(EquipmentSlot.MAINHAND,held);
+        try {
+            if(!hand.hasCorrectToolForDrops(b) || b.getDestroySpeed(l,target)<0) return FAILED;
+            if(age==1) {
+                var event=ForgeHooks.onLeftClickBlock(hand,target,hit().getDirection(),
+                        net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+                if(event.isCanceled() || event.getUseBlock()==Result.DENY || event.getUseItem()==Result.DENY) return FAILED;
+            }
+            progress+=b.getDestroyProgress(hand,l,target);
+            if(progress<1) return EXECUTING;
+            if(!valid() || state!=EXECUTING || l.getBlockState(target)!=b) return FAILED;
+            boolean ok=hand.gameMode.destroyBlock(target);
+            if(ok && l.isEmptyBlock(target)) return COMPLETED;
+            return !ok && l.getBlockState(target)==b?FAILED:OUTCOME_UNCERTAIN;
+        } finally {
+            body.setItemSlot(EquipmentSlot.MAINHAND,hand.getInventory().removeItemNoUpdate(0));
+        }
+    }
+
+    private State pickup() {
+        if(loose==null || loose.level()!=area.level || !loose.blockPosition().equals(target)
+                || !body.getBoundingBox().inflate(1,.5,1).intersects(loose.getBoundingBox())
+                || !VoxelSensor.exposed(body,loose) || !matches(loose.getItem(),step.object())
+                || loose.getItem().hasTag() || !body.hasLineOfSight(loose)) return FAILED;
+        if(loose.hasPickUpDelay()) return age<30?EXECUTING:FAILED;
+        var bag=body.getInventory();
+        var inv=hand.getInventory();
+        var stack=loose.getItem();
+        var type=stack.getItem();
+        int count=stack.getCount(),before=bag.countItem(type),space=0;
+        for(int i=0;i<bag.getContainerSize();i++) {
+            var slot=bag.getItem(i);
+            if(slot.isEmpty() || ItemStack.isSameItemSameTags(slot,stack))
+                space+=stack.getMaxStackSize()-slot.getCount();
+        }
+        if(space<=0 || count>stack.getMaxStackSize()) return FAILED;
+        loose.playerTouch(hand);
+        gained=bag.countItem(type)-before;
+        int removed=count-(loose.isRemoved()?0:loose.getItem().getCount());
+        if(removed!=gained || !inv.isEmpty()) return OUTCOME_UNCERTAIN;
+        return gained>0?COMPLETED:FAILED;
+    }
+
+    // playerTouch retains target, delay, cancellation and notification semantics.
+    // Only the actual add call is routed to the villager's real container.
+    private final class PickupHand extends FakePlayer {
+        private final net.minecraft.world.entity.player.Inventory bridge=new net.minecraft.world.entity.player.Inventory(this) {
+            @Override public boolean add(ItemStack s) {
+                if(state!=EXECUTING || !valid() || !loose.isAlive() || loose.getItem()!=s
+                        || !matches(s,step.object()) || s.hasTag() || !loose.blockPosition().equals(target)
+                        || !VoxelSensor.exposed(body,loose)) return false;
+                int n=s.getCount();
+                var rest=body.getInventory().addItem(s);
+                s.setCount(rest.getCount());
+                return s.getCount()<n;
+            }
+        };
+        PickupHand() { super(area.level,new GameProfile(body.getUUID(),"RebirthHand")); }
+        @Override public net.minecraft.world.entity.player.Inventory getInventory() {
+            return bridge==null?super.getInventory():bridge;
+        }
+    }
+}

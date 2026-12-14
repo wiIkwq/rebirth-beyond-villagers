@@ -1,0 +1,40 @@
+package dev.rebirth.beyondvillagers.awake;
+
+import java.util.*;
+import dev.rebirth.beyondvillagers.foundation.AgentView.Cell;
+import dev.rebirth.beyondvillagers.foundation.Rcm.*;
+
+public final class Actions {
+    private Actions() {}
+    public enum Channel { LOCOMOTION, ORIENTATION, MAIN_HAND, OFF_HAND, COMMUNICATION, ATTENTION, BODY }
+    public enum Predicate { STAND, AT, FACING, VISIBLE, BLOCK, LOOSE, CAPACITY, OWNED, EQUIPPED, STOCK, ELAPSED }
+    public enum State { REQUESTED, VALIDATING, PREPARING, EXECUTING, VERIFYING, COMPLETED, FAILED,
+        CANCELLED, SUSPENDED, OUTCOME_UNCERTAIN }
+    public record Step(Definition action, Cell target, Ref object) {
+        public Step {
+            Objects.requireNonNull(target);
+            if(action==Definition.BREAK_BLOCK) object.require(Kind.BLOCK);
+            if(action==Definition.PICKUP_ITEM || action==Definition.EQUIP_ITEM) object.require(Kind.ITEM);
+        }
+    }
+    public enum Definition {
+        MOVE_TO(Channel.LOCOMOTION,10,Predicate.AT,Predicate.STAND),
+        LOOK_AT(Channel.ORIENTATION,2,Predicate.FACING,Predicate.AT),
+        OBSERVE(Channel.ATTENTION,1,Predicate.VISIBLE,Predicate.FACING),
+        BREAK_BLOCK(Channel.MAIN_HAND,60,Predicate.LOOSE,Predicate.BLOCK,Predicate.FACING,Predicate.EQUIPPED),
+        PICKUP_ITEM(Channel.MAIN_HAND,1,Predicate.STOCK,Predicate.LOOSE,Predicate.AT,Predicate.CAPACITY),
+        EQUIP_ITEM(Channel.MAIN_HAND,1,Predicate.EQUIPPED,Predicate.OWNED),
+        WAIT(Channel.BODY,5,Predicate.ELAPSED);
+        public final Channel channel;
+        public final int ticks;
+        public final Predicate effect;
+        public final List<Predicate> requires;
+        Definition(Channel channel,int ticks,Predicate effect,Predicate... requires) {
+            this.channel=channel;
+            this.ticks=ticks;
+            this.effect=effect;
+            this.requires=List.of(requires);
+        }
+        public boolean material() { return channel==Channel.MAIN_HAND; }
+    }
+}

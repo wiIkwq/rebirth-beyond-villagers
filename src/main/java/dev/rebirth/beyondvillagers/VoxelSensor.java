@@ -43,6 +43,26 @@ final class VoxelSensor {
         night=body.hasEffect(MobEffects.NIGHT_VISION);
     }
 
+    static boolean exposed(LivingEntity body,Entity e) {
+        var s=new VoxelSensor((ServerLevel)body.level(),body,64,6);
+        s.probe=true;
+        return !e.isInvisible() && e.isAlive() && s.sees(e,6);
+    }
+
+    private boolean sees(Entity e,int radius) {
+        var box=e.getBoundingBox();
+        // Every occupant competing for this quota has the same optical endpoint.
+        var end=Vec3.atCenterOf(SilhouetteIndex.anchor(e)).scale(.25);
+        if(!box.contains(end)) return false;
+        double distance=eye.distanceTo(end);
+        if(distance>radius || distance<.001) return false;
+        range=radius;
+        visits=0;
+        light=0;
+        boolean blocked=BlockGetter.traverseBlocks(eye,end,this,(s,pos)->s.visit(pos,end),s->false);
+        return !blocked && light>0 && distance<=range && (light>=4 || distance<=3);
+    }
+
     // Rank only visible evidence. No internal ID, candidate count or rejection reason
     // crosses the boundary. A missing sighting never asserts absence.
     private List<Sighting> visible(LivingEntity actor,int radius,long phase) {
@@ -50,17 +70,9 @@ final class VoxelSensor {
         probe=true;
         SilhouetteIndex.candidates(level,origin,radius,phase,e->{
             if(e==actor) return;
-            var box=e.getBoundingBox();
-            // Every occupant competing for this quota has the same optical endpoint.
-            var end=Vec3.atCenterOf(SilhouetteIndex.anchor(e)).scale(.25);
-            if(!box.contains(end)) return;
-            double distance=eye.distanceTo(end);
-            if(distance>radius || distance<.001) return;
-            range=radius;
-            visits=0;
-            light=0;
-            boolean blocked=BlockGetter.traverseBlocks(eye,end,this,(s,pos)->s.visit(pos,end),s->false);
-            if(!blocked && light>0 && distance<=range && (light>=4 || distance<=3)) {
+            if(sees(e,radius)) {
+                var end=Vec3.atCenterOf(SilhouetteIndex.anchor(e)).scale(.25);
+                var box=e.getBoundingBox();
                 result.add(new Sighting(cell(BlockPos.containing(end)),
                         e instanceof ItemEntity?Appearance.ITEM:e instanceof Player?Appearance.PERSON:Appearance.CREATURE,
                         (int)Math.ceil(box.getYsize())));
