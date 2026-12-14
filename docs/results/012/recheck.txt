@@ -1,0 +1,9 @@
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_FAULT_READY guardUncertain
+LAB_REVIEW UNCERTAIN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+EDGE_CONTACT,true,true,false
+RELEVANT,36,1,STALE deadline,0
+RELEVANT,48,2,STALE observations,0
+QUANTITY,under-log,63,COMPLETED,verified stock,1,2,1,0,14,6,1,PICKUP_ITEM COMPLETED +1 OK
