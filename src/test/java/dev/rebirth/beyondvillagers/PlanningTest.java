@@ -40,4 +40,23 @@ class PlanningTest {
         assertEquals(raw,solve(2,3,100,2,raw,visible).source());
         assertEquals(2,solve(2,3,100,2,visible,raw).alternatives());
     }
+    @Test void lookIntoTheActualGapOnce() {
+        for(int direction:new int[]{2,3,5,0}) {
+            var face=dev.rebirth.beyondvillagers.perception.Avs.next(near,direction);
+            var samples=new ArrayList<Observation>(Scene.scene());
+            for(int i:new int[]{0,2,3,5}) {
+                var c=dev.rebirth.beyondvillagers.perception.Avs.next(near,i);
+                samples.removeIf(o->o.cell().equals(c));
+                if(direction!=i) samples.add(new Observation(c,Truth.FALSE,Surface.AIR,12));
+            }
+            var scan=new AgentView(view.owner(),view.space(),view.observedAt(),1,view.pose(),samples);
+            var area=new Planning.Scene(start,Set.of(near),List.of(),0,4,null,Set.of());
+            var found=Planning.solve(scan,new Input(goal,area,Map.of(),Set.of(),Set.of(),32));
+            assertEquals(List.of(MOVE_TO,LOOK_AT,OBSERVE),found.steps().stream().map(x->x.action()).toList());
+            assertEquals(face,found.steps().get(1).target());
+            assertEquals(face,found.steps().get(2).target());
+            assertTrue(Planning.solve(scan,new Input(goal,area,Map.of(),Set.of(face),Set.of(),32)).steps().isEmpty());
+            assertTrue(Planning.solve(scan,new Input(goal,area,Map.of(),Set.of(),Set.of(),1)).steps().isEmpty());
+        }
+    }
 }

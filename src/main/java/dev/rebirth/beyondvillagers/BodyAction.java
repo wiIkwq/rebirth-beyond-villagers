@@ -106,7 +106,7 @@ final class BodyAction {
                 case MOVE_TO -> walk();
                 case LOOK_AT -> { body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
                         Vec3.atCenterOf(target)); yield facing()?COMPLETED:FAILED; }
-                case OBSERVE -> sight()?COMPLETED:FAILED;
+                case OBSERVE -> facing() && owner.perception.inspect(owner,step.target())?COMPLETED:FAILED;
                 case WAIT -> age>=step.action().ticks?COMPLETED:EXECUTING;
                 case EQUIP_ITEM -> equip();
                 case BREAK_BLOCK -> mine();
@@ -148,10 +148,6 @@ final class BodyAction {
         return area.level.clip(new ClipContext(body.getEyePosition(),Vec3.atCenterOf(target),
                 ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,body));
     }
-    private boolean sight() {
-        var hit=hit();
-        return facing() && (hit.getType()==HitResult.Type.MISS || hit.getBlockPos().equals(target));
-    }
     OperationGuard guard;
     private boolean commit() {
         return state==EXECUTING && valid() && (guard==null || guard.consume(owner.id,WorldClock.of(body.getServer()).tick()));
@@ -177,8 +173,9 @@ final class BodyAction {
         var l=area.level;
         var b=l.getBlockState(target);
         var held=body.getMainHandItem();
+        var contact=hit();
         if(!facing() || body.getEyePosition().distanceTo(Vec3.atCenterOf(target))>hand.getBlockReach()
-                || !hit().getBlockPos().equals(target) || hit().getType()!=HitResult.Type.BLOCK
+                || !contact.getBlockPos().equals(target) || contact.getType()!=HitResult.Type.BLOCK
                 || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).toString().equals(step.object().key())
                 || !(b.is(Blocks.OAK_LOG) || b.is(Blocks.DIRT) || b.is(Blocks.STONE))
                 || body.getActiveEffects().stream().anyMatch(e->e.getEffect()!=net.minecraft.world.effect.MobEffects.NIGHT_VISION)
@@ -191,7 +188,7 @@ final class BodyAction {
         try {
             if(!hand.hasCorrectToolForDrops(b) || b.getDestroySpeed(l,target)<0) return FAILED;
             if(age==1) {
-                var event=ForgeHooks.onLeftClickBlock(hand,target,hit().getDirection(),
+                var event=ForgeHooks.onLeftClickBlock(hand,target,contact.getDirection(),
                         net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
                 if(event.isCanceled() || event.getUseBlock()==Result.DENY || event.getUseItem()==Result.DENY) return FAILED;
             }

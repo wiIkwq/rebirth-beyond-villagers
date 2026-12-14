@@ -13,7 +13,28 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** A fixed near-field work scan. Handles stay here, never in a worker input. */
-record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings) {
+record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,boolean limited) {
+    // Only this goal's observed bindings and traversability affect the local search.
+    // Item handles remain on the server. A same-cell replacement must be rebound.
+    boolean equivalent(WorkSight other) {
+        if(limited!=other.limited || !scene.equals(other.scene) || !bindings.equals(other.bindings)) return false;
+        var before=coverage(view);
+        var after=coverage(other.view);
+        for(var c:scene.floor()) {
+            if(before.get(c)!=after.get(c) ||
+                    before.get(Avs.next(c,1))!=after.get(Avs.next(c,1))) return false;
+            for(int i:new int[]{0,2,3,5}) {
+                var n=Avs.next(c,i);
+                if(before.containsKey(n)!=after.containsKey(n)) return false;
+            }
+        }
+        return true;
+    }
+    private static Map<Cell,Truth> coverage(AgentView view) {
+        var known=new HashMap<Cell,Truth>();
+        for(var o:view.samples()) if(o.occupied()!=Truth.UNKNOWN) known.put(o.cell(),o.occupied());
+        return known;
+    }
     static Ref item(ItemStack s) {
         return s.isEmpty()?null:new Ref(Kind.ITEM,BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
     }
@@ -30,7 +51,14 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings) {
                 if(d.lengthSqr()>1e-8) rays.add(new Directions.Ray(d.x,d.y,d.z));
             }
         }
-        var view=VoxelSensor.scan(v,a.id,rays,6,4096,false,false).view();
+        var focus=a.perception.inspected;
+        if(focus!=null && a.perception.inspection!=null) {
+            var c=a.perception.inspection.cell();
+            var d=new Vec3(c.x()+.5,c.y()+.5,c.z()+.5).subtract(eye);
+            if(d.lengthSqr()>1e-8) rays.add(new Directions.Ray(d.x,d.y,d.z));
+        }
+        var scan=VoxelSensor.scan(v,a.id,rays,6,4096,false,false);
+        var view=scan.view();
         var sources=new ArrayList<Source>();
         var floor=new HashSet<Cell>();
         for(var o:view.samples()) {
@@ -41,7 +69,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings) {
             if(c.y()==origin.getY()-1 && area.contains(p.above())) floor.add(Avs.next(c,1));
             if(c.y()!=origin.getY() || !area.contains(p)) continue;
             var key=BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).toString();
-            for(var rule:catalog.harvest().values()) if(rule.block().key().equals(key))
+            for(var rule:catalog.harvest().values()) if(rule.output().equals(wanted) && rule.block().key().equals(key))
                 sources.add(new Source(c,rule.block()));
         }
         var handles=new HashMap<Source,ItemEntity>();
@@ -49,7 +77,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings) {
             if(!(e instanceof ItemEntity it) || !area.contains(it.blockPosition()) ||
                     !VoxelSensor.exposed(v,it)) return;
             var form=item(it.getItem());
-            if(form==null || !catalog.stackLimits().containsKey(form)) return;
+            if(!wanted.equals(form)) return;
             var source=new Source(VoxelSensor.cell(it.blockPosition()),form);
             if(handles.putIfAbsent(source,it)==null) sources.add(source);
         });
@@ -64,7 +92,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings) {
             if(stack.isEmpty()) space+=catalog.stackLimits().getOrDefault(wanted,0);
             else {
                 var id=item(stack);
-                tools.add(id);
+                if(catalog.harvest().values().stream().anyMatch(r->wanted.equals(r.output()) && id.equals(r.tool()))) tools.add(id);
                 if(wanted.equals(id)) {
                     count+=stack.getCount();
                     if(!stack.hasTag()) space+=stack.getMaxStackSize()-stack.getCount();
@@ -72,7 +100,8 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings) {
             }
         }
         var scene=new Scene(VoxelSensor.cell(origin),floor,sources.stream().limit(32).toList(),
-                count,space,item(v.getMainHandItem()),tools);
-        return new WorkSight(view,scene,handles);
+                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius());
+        handles.keySet().retainAll(scene.sources());
+        return new WorkSight(view,scene,handles,scan.truncated() || sources.size()>32);
     }
 }

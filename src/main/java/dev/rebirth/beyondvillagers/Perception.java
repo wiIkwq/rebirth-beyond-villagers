@@ -37,6 +37,16 @@ final class Perception {
     void abandon() { pending=null; }
     boolean busy() { return pending!=null; }
 
+    Attention.Focus inspection;
+    AgentView inspected;
+    boolean inspect(Residents a,Cell cell) {
+        var eye=a.body.getEyePosition();
+        var ray=new Directions.Ray(cell.x()+.5-eye.x,cell.y()+.5-eye.y,cell.z()+.5-eye.z);
+        inspection=new Attention.Focus(cell,1,"frontier");
+        inspected=VoxelSensor.scan(a.body,a.id,List.of(ray),6,32,false,false).view();
+        due=inspected.observedAt().value();
+        return inspected.occupied(cell)!=Rcm.Truth.UNKNOWN;
+    }
     void fast(Residents a,long tick,int radius) {
         long sampleStart=System.nanoTime();
         physical=SelfSensor.read(a.body);
@@ -83,7 +93,8 @@ final class Perception {
                 .mapToObj(i->Directions.sphere(n,i*.11)).toList()).get(phase);
         var plan=frame==null?new Directions.Plan(rays,rays.size(),0,0,0):
                 Directions.adaptive(rays,self.pose(),frame.scan.view().samples(),frame.change,
-                        (criticalAt==tick?urgent:Optional.<Attention.Focus>empty()).or(()->frame.focus).map(Attention.Focus::cell).orElse(null),phase,limit.pressure()>0);
+                        (criticalAt==tick?urgent:Optional.<Attention.Focus>empty())
+                                .or(()->Optional.ofNullable(inspection)).or(()->frame.focus).map(Attention.Focus::cell).orElse(null),phase,limit.pressure()>0);
         var scan=VoxelSensor.scan(a.body,a.id,plan.rays(),limit.radius(),8192,Observer.tracing(a),false);
         var view=scan.view();
         var scope=new Scope(limit.radius(),rays.size(),1,false);
@@ -91,6 +102,7 @@ final class Perception {
         long collected=System.nanoTime();
         var job=jobs.offer(request,view.samples().size(),SpatialWork::compute);
         if(job==null) { rejected++; return false; }
+        inspection=null;
         pending=new Capture(scan,self,a.hearing.since(tick),job,plan.passive());
         ns[0]=collected-start;
         ns[13]=System.nanoTime()-collected;

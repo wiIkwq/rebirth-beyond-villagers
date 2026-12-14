@@ -22,7 +22,11 @@ public final class Planning {
         }
     }
     public record Source(Cell cell,Ref form) {}
-    public record Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools) {
+    public record Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools,
+                        Cell center,int radius) {
+        public Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools) {
+            this(start,floor,sources,stock,capacity,hand,tools,start,6);
+        }
         public Scene {
             floor=Set.copyOf(floor);
             sources=List.copyOf(sources);
@@ -60,6 +64,7 @@ public final class Planning {
     private static int distance(Cell a,Cell b) {
         return Math.abs(a.x()-b.x())+Math.abs(a.z()-b.z())+Math.abs(a.y()-b.y());
     }
+    private record Frontier(Cell stand,Cell face) {}
     private record Node(Cell cell,int g,int f) {}
     private static List<Cell> route(Cell from,Cell to,Set<Cell> stand,Budget budget,boolean exact) {
         long start=System.nanoTime();
@@ -199,16 +204,17 @@ public final class Planning {
             return new Plan(deficit==1 && prefix.size()==best.steps.size()?Status.FOUND:Status.PARTIAL,
                     prefix,selected,deficit,best.cost,budget.expanded,budget.paths,budget.alternatives);
         }
-        var frontier=stand.stream().filter(c->!input.visited.contains(c) && !c.equals(s.start))
-                .filter(c->java.util.stream.IntStream.of(0,2,3,5).anyMatch(i->
-                        view.occupied(Avs.next(c,i))==Truth.UNKNOWN))
-                .sorted(Comparator.comparingInt((Cell c)->distance(c,s.start)).thenComparing(Avs.ORDER)).limit(8).toList();
-        for(var c:frontier) {
-            var path=route(s.start,c,stand,budget,true);
+        var frontier=stand.stream().filter(c->!c.equals(s.start))
+                .sorted(Comparator.comparingInt((Cell c)->distance(c,s.start)).thenComparing(Avs.ORDER))
+                .flatMap(c->java.util.stream.IntStream.of(0,2,3,5).mapToObj(i->new Frontier(c,Avs.next(c,i))))
+                .filter(f->distance(f.face,s.center)<=s.radius && !input.visited.contains(f.face)
+                        && view.occupied(f.face)==Truth.UNKNOWN).limit(8).toList();
+        for(var gap:frontier) {
+            var path=route(s.start,gap.stand,stand,budget,true);
             if(path==null) continue;
             var steps=new ArrayList<Step>();
             for(var p:path) steps.add(new Step(MOVE_TO,p,null));
-            var face=Avs.next(c,0);
+            var face=gap.face;
             steps.add(new Step(LOOK_AT,face,null));
             steps.add(new Step(OBSERVE,face,null));
             return new Plan(Status.NEEDS_INFORMATION,steps,null,deficit,path.size()*MOVE_TO.ticks+3,budget.expanded,budget.paths,0);

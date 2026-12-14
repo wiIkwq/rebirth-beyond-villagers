@@ -1,0 +1,162 @@
+package dev.rebirth.beyondvillagers;
+
+import dev.rebirth.beyondvillagers.awake.Actions.*;
+import dev.rebirth.beyondvillagers.foundation.AgentView.*;
+import dev.rebirth.beyondvillagers.foundation.Rcm.*;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.gametest.*;
+import static dev.rebirth.beyondvillagers.AwakeTests.*;
+import static dev.rebirth.beyondvillagers.awake.Actions.Definition.*;
+
+@GameTestHolder(RebirthBeyondVillagers.ID)
+@PrefixGameTestTemplate(false)
+public class StabilityTests {
+    @GameTest(template="lab")
+    public static void focusedRay(GameTestHelper h) {
+        var a=start(h);
+        var zone=zone(a);
+        var p=a.body.blockPosition().south(3);
+        var cell=VoxelSensor.cell(p);
+        var wall=p.north();
+        for(int i=0;i<3;i++) h.getLevel().setBlockAndUpdate(wall.above(i),Blocks.STONE.defaultBlockState());
+        h.runAfterDelay(4,()->{
+            var look=new BodyAction(a,zone,new Step(LOOK_AT,cell,null),null);
+            var scan=new Step(OBSERVE,cell,null);
+            h.assertTrue(look.tick(1)==State.COMPLETED && new BodyAction(a,zone,scan,null).tick(2)==State.FAILED
+                    && a.perception.inspected.occupied(cell)==Truth.UNKNOWN,"occluded");
+            var old=a.perception.inspected;
+            for(int i=0;i<3;i++) h.getLevel().setBlockAndUpdate(wall.above(i),Blocks.AIR.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
+            h.runAfterDelay(2,()->{
+                h.assertTrue(new BodyAction(a,zone,scan,null).tick(3)==State.COMPLETED
+                        && a.perception.inspected.observedAt().value()>old.observedAt().value()
+                        && a.perception.inspected.occupied(cell)==Truth.TRUE,"fresh evidence");
+                var work=WorkSight.read(a,zone,RebirthBeyondVillagers.FKB.active(a.body.getServer()),LOG);
+                h.assertTrue(work.scene().sources().stream().anyMatch(s->s.cell().equals(cell)),"rebound");
+                a.disable(); h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=360)
+    public static void wakeDemand(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south();
+        var area=new BodyAction.Area(h.getLevel(),a.body.blockPosition(),1,()->true);
+        var policy=a.demand=new Demand(area,LOG,1,1);
+        int[] stopped={-1,0};
+        h.onEachTick(()->{
+            var m=a.mind;
+            if(m==null) return;
+            if(m.phase==Awakening.Phase.SUSPENDED && stopped[0]<0) {
+                stopped[0]=(int)h.getTick(); stopped[1]=m.attempts;
+                h.runAfterDelay(85,()->{
+                    h.assertTrue(a.mind==m && m.attempts==stopped[1] && m.wakes==0,"idle");
+                    var it=new ItemEntity(h.getLevel(),p.getX()+.5,p.getY()+.1,p.getZ()+.5,new ItemStack(Items.OAK_LOG));
+                    it.setDeltaMovement(0,0,0);
+                    it.setNoPickUpDelay();
+                    h.getLevel().addFreshEntity(it);
+                });
+            }
+            if(m.phase==Awakening.Phase.COMPLETED) {
+                h.assertTrue(policy.generated==1 && m.wakes==1 && m.attempts>stopped[1] && m.failures>=2,"same budget");
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=260)
+    public static void wakeSlot(GameTestHelper h) {
+        var a=start(h);
+        var bag=a.body.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++) bag.setItem(i,new ItemStack(Items.DIRT,64));
+        var m=a.mind=new Awakening(a,zone(a),LOG,1);
+        h.getLevel().setBlockAndUpdate(a.body.blockPosition().south(2),Blocks.OAK_LOG.defaultBlockState());
+        h.onEachTick(()->{
+            if(m.phase==Awakening.Phase.SUSPENDED && m.wakes==0) bag.removeItemNoUpdate(0);
+            if(m.phase==Awakening.Phase.COMPLETED) {
+                h.assertTrue(m.wakes==1 && m.count()==1,"capacity");
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=280)
+    public static void wakeTool(GameTestHelper h) {
+        var a=start(h);
+        var area=new BodyAction.Area(h.getLevel(),a.body.blockPosition(),2,()->true);
+        var m=a.mind=new Awakening(a,area,new Ref(Kind.ITEM,"minecraft:cobblestone"),1);
+        h.getLevel().setBlockAndUpdate(a.body.blockPosition().south(),Blocks.STONE.defaultBlockState());
+        h.onEachTick(()->{
+            if(m.phase==Awakening.Phase.SUSPENDED && m.wakes==0)
+                a.body.getInventory().setItem(0,new ItemStack(Items.IRON_PICKAXE));
+            if(m.wakes==1 && a.body.getMainHandItem().is(Items.IRON_PICKAXE)) {
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=180)
+    public static void recoverSafety(GameTestHelper h) {
+        var a=start(h);
+        var m=a.mind=new Awakening(a,zone(a),LOG,1);
+        a.body.setHealth(3);
+        h.runAfterDelay(8,()->{
+            h.assertTrue(m.phase==Awakening.Phase.SUSPENDED && m.attempts==0,"unsafe");
+            a.body.setHealth(18);
+        });
+        h.succeedWhen(()->{
+            h.assertTrue(m.attempts>0 && m.wakes==1,"safety");
+            a.disable();
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=180)
+    public static void relevantChange(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south(3);
+        var l=h.getLevel();
+        l.setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
+        var m=a.mind=new Awakening(a,zone(a),LOG,1);
+        boolean[] changed={false};
+        h.onEachTick(()->{
+            if(m.pending!=null && !changed[0]) {
+                var other=new ItemEntity(l,p.getX()+1,p.getY(),p.getZ(),new ItemStack(Items.DIRT));
+                l.addFreshEntity(other);
+                var catalog=RebirthBeyondVillagers.FKB.active(l.getServer());
+                h.assertTrue(m.sight.equivalent(WorkSight.read(a,m.area,catalog,LOG)),"irrelevant loot");
+                l.setBlockAndUpdate(p.north(),Blocks.STONE.defaultBlockState());
+                h.assertTrue(!m.sight.equivalent(WorkSight.read(a,m.area,catalog,LOG)),"blocked path");
+                changed[0]=true;
+            }
+            if(m.stale>0) {
+                h.assertTrue(changed[0] && m.actions==0 && m.reason.equals("STALE observations"),"stale");
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=240)
+    public static void wakeRoute(GameTestHelper h) {
+        var a=start(h);
+        var l=h.getLevel();
+        var p=a.body.blockPosition();
+        var area=new BodyAction.Area(l,p,3,()->true);
+        var m=a.mind=new Awakening(a,area,LOG,1);
+        for(var d:net.minecraft.core.Direction.Plane.HORIZONTAL)
+            for(int y=0;y<3;y++) l.setBlockAndUpdate(p.relative(d).above(y),Blocks.GLASS.defaultBlockState());
+        l.setBlockAndUpdate(p.south(3),Blocks.OAK_LOG.defaultBlockState());
+        h.onEachTick(()->{
+            if(m.phase==Awakening.Phase.SUSPENDED && m.wakes==0) {
+                h.assertTrue(!m.waitingOn.scene().sources().isEmpty(),"already saw target");
+                for(int y=0;y<3;y++) l.setBlockAndUpdate(p.south().above(y),Blocks.AIR.defaultBlockState());
+            }
+            if(m.wakes==1 && a.body.blockPosition().equals(p.south(2))) {
+                a.disable(); h.succeed();
+            }
+        });
+    }
+}

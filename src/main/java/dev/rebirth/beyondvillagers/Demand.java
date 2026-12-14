@@ -21,10 +21,11 @@ final class Demand {
     void evaluate(Residents a,long tick) {
         if(tick<next) return;
         next=tick+20;
-        if(!area.permits(a.body,a.body.blockPosition()) || a.body.getHealth()<=4 || a.body.isOnFire()) {
+        if(!area.permits(a.body,a.body.blockPosition())) {
             a.cancelGoal();
             return;
         }
+        if(a.body.getHealth()<=4 || a.body.isOnFire()) return;
         if(a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED) return;
         int stock=0;
         var bag=a.body.getInventory();
