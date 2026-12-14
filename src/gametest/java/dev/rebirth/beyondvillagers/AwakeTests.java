@@ -111,6 +111,16 @@ public class AwakeTests {
             var step=new Step(PICKUP_ITEM,VoxelSensor.cell(item.blockPosition()),DIRT);
             h.assertTrue(new BodyAction(a,zone(a),step,item).tick(1)==State.FAILED,"full");
             bag.getItem(0).shrink(2);
+            java.util.function.Consumer<net.minecraftforge.event.entity.player.EntityItemPickupEvent> veto=e->{
+                if(e.getItem()==item) e.setCanceled(true);
+            };
+            var bus=net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+            bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL,false,
+                    net.minecraftforge.event.entity.player.EntityItemPickupEvent.class,veto);
+            try {
+                h.assertTrue(new BodyAction(a,zone(a),step,item).tick(2)==State.FAILED
+                        && bag.getItem(0).getCount()==62 && item.getItem().getCount()==5,"pickup veto");
+            } finally { bus.unregister(veto); }
             var transfer=new BodyAction(a,zone(a),step,item);
             h.assertTrue(transfer.tick(2)==State.COMPLETED && transfer.gained==2 && item.getItem().getCount()==3,"partial "+transfer.state+" "+transfer.gained+" "+item.getItem()+" "+v.onGround()+" "+v.getDeltaMovement());
             h.assertTrue(new BodyAction(b,zone(b),step,item).tick(3)==State.COMPLETED && item.isRemoved(),"compete");

@@ -1,0 +1,9 @@
+POINT,0,0,true,true
+POINT,0,4,true,true
+POINT,0,32,true,true
+POINT,1,0,false,true
+POINT,1,4,false,true
+POINT,1,32,false,true
+POINT,2,0,true,true
+POINT,2,4,true,true
+POINT,2,32,true,true

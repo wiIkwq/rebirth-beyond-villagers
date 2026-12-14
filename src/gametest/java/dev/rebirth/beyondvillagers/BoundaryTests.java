@@ -135,4 +135,45 @@ public class BoundaryTests {
         h.assertTrue(misses==0,"edge mismatches "+misses);
         h.succeed();
     }
+    @GameTest(template="lab")
+    public static void excludedAtSamePoint(GameTestHelper h) {
+        var l=h.getLevel();
+        var p=h.absolutePos(new BlockPos(4,2,2));
+        var eye=spawn(l,p);
+        PerceptionTests.geometryOnly(eye);
+        var a=Residents.enable(eye);
+        var fkb=RebirthBeyondVillagers.FKB.active(l.getServer());
+        var zone=AwakeTests.zone(a);
+        var goal=new Awakening(a,zone,AwakeTests.LOG,1).goal;
+        int misses=0;
+        for(int t=0;t<3;t++) {
+            eye.setPos(p.getX()+.5+t*.1,p.getY(),p.getZ()+.5);
+            for(int y=0;y<3;y++) l.setBlockAndUpdate(p.south(2).above(y),
+                    (t==1?Blocks.STONE:Blocks.AIR).defaultBlockState());
+            List<?> ref=null;
+            for(int order:new int[]{0,4,32}) {
+                var items=new ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+                for(int i=0;i<=32;i++) {
+                    var it=new net.minecraft.world.entity.item.ItemEntity(l,p.getX()+.5,p.getY()+.1,p.getZ()+3.5,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG));
+                    it.setInvisible(i!=order);
+                    h.assertTrue(l.addFreshEntity(it),"item");
+                    items.add(it);
+                }
+                var sensor=a.perception=new Perception();
+                sensor.fast(a,t,5);
+                var work=WorkSight.read(a,zone,fkb,AwakeTests.LOG);
+                var plan=Planning.solve(work.view(),new Planning.Input(goal,work.scene(),fkb.harvest(),Set.of(),Set.of(),512));
+                var result=List.of(sensor.critical,sensor.urgent,work.scene(),plan);
+                if(ref==null) ref=result;
+                boolean seen=work.scene().sources().stream().anyMatch(s->s.form().equals(AwakeTests.LOG));
+                if(!ref.equals(result) || seen!=(t!=1)) misses++;
+                System.out.println("POINT,"+t+","+order+","+seen+","+ref.equals(result));
+                items.forEach(e->e.discard());
+            }
+        }
+        a.disable();
+        h.assertTrue(misses==0,"same point mismatches "+misses);
+        h.succeed();
+    }
 }

@@ -40,8 +40,13 @@ public final class SilhouetteIndex {
     }
 
     private void update(Entity e) {
-        var k=anchor(e);
         var old=positions.get(e);
+        // Maintain eligibility at join/refresh, before any quota is allocated.
+        if(e.isSpectator() || e.isInvisible() || !e.isAlive()) {
+            if(old!=null) { unlink(e,old); positions.remove(e); }
+            return;
+        }
+        var k=anchor(e);
         if(k.equals(old)) return;
         if(old!=null) unlink(e,old);
         positions.put(e,k);
@@ -133,10 +138,13 @@ public final class SilhouetteIndex {
                         if(Math.abs(dx)>radius || Math.abs(dy)>radius || Math.abs(dz)>radius) continue;
                         int distance=squareGap(dx)+squareGap(dy)+squareGap(dz);
                         if(distance>radius*radius || distance>25 && ((dx+5*dy+7*dz-phase)&15)!=0) continue;
-                        int left=PER_POINT;
+                        // Changes since the last refresh never authorize a stale sighting.
+                        int left=PER_POINT,checks=PER_POINT*2;
                         for(var e:entry.getValue()) {
-                            if(e.isAddedToWorld() && e.level()==l && e.isAlive() && !e.isSpectator() && !e.isInvisible())
-                                accept.accept(e);
+                            if(checks--==0) break;
+                            if(!e.isAddedToWorld() || e.level()!=l || !e.isAlive() || e.isSpectator() || e.isInvisible())
+                                continue;
+                            accept.accept(e);
                             if(--left==0) break;
                         }
                     }

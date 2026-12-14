@@ -43,6 +43,13 @@ final class BodyAction {
     private BlockState original;
     private ItemStack tool;
     private float progress;
+    private int cracks=-1;
+    private void clearCracks() {
+        if(cracks>=0) {
+            area.level.destroyBlockProgress(body.getId(),target,-1);
+            cracks=-1;
+        }
+    }
     private long last=-1;
     private boolean entered;
     int age,gained;
@@ -62,12 +69,17 @@ final class BodyAction {
                 && !body.isBaby() && area.permits(body,target);
     }
     void cancel() {
+        clearCracks();
         if(state==REQUESTED || state==EXECUTING || state==PREPARING || state==VALIDATING || state==SUSPENDED)
             state=entered?OUTCOME_UNCERTAIN:CANCELLED;
     }
     State tick(long tick) {
         if(!area.level.getServer().isSameThread()) throw new IllegalStateException();
         if(entered || last==tick || state!=REQUESTED && state!=EXECUTING) return state;
+        try { return advance(tick); }
+        finally { if(state!=EXECUTING) clearCracks(); }
+    }
+    private State advance(long tick) {
         if(last>=0 && tick!=last+1 || ++age>240) return state=FAILED;
         last=tick;
         state=VALIDATING;
@@ -184,6 +196,9 @@ final class BodyAction {
                 if(event.isCanceled() || event.getUseBlock()==Result.DENY || event.getUseItem()==Result.DENY) return FAILED;
             }
             progress+=b.getDestroyProgress(hand,l,target);
+            int stage=Math.min(9,(int)(progress*10));
+            if(cracks!=stage) l.destroyBlockProgress(body.getId(),target,cracks=stage);
+            if(age%6==1) body.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
             if(progress<1) return EXECUTING;
             if(l.getBlockState(target)!=b || !commit()) return FAILED;
             boolean ok=hand.gameMode.destroyBlock(target);
@@ -230,9 +245,19 @@ final class BodyAction {
                 int n=s.getCount();
                 var rest=body.getInventory().addItem(s);
                 s.setCount(rest.getCount());
-                return s.getCount()<n;
+                transferred=n-s.getCount();
+                return transferred>0;
             }
         };
+        // ItemEntity calls take after Inventory.add and before discard. Use the real
+        // tracked entity as packet recipient, once, for the verified amount only.
+        private int transferred;
+        @Override public void take(Entity entity,int amount) {
+            if(entity==loose && amount>0 && transferred==amount) {
+                transferred=0;
+                body.take(entity,amount);
+            }
+        }
         PickupHand() { super(area.level,new GameProfile(body.getUUID(),"RebirthHand")); }
         @Override public net.minecraft.world.entity.player.Inventory getInventory() {
             return bridge==null?super.getInventory():bridge;
