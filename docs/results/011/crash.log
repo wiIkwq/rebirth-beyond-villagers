@@ -1,0 +1,20 @@
+LAB_FAULT_READY guardEmpty 53802
+LAB_RESULT NO_PRIOR_INTENT block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardBefore 53889
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardAfter 54064
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardSaved 54185
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardPublished 54232
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardClosed 54299
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardClosedSaved 54393
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardSplitBlock 54458
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=0 stock=0
+LAB_FAULT_READY guardSplitDrop 54614
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=1 stock=0
+LAB_FAULT_READY guardSplitOwner 54776
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=1

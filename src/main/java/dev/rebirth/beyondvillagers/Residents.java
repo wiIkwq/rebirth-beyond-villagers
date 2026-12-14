@@ -28,6 +28,7 @@ public final class Residents {
     static int offset,backlog,served;
     static long elapsed;
 
+    final OperationGuard.Journal journal=new OperationGuard.Journal();
     Awakening mind;
     Demand demand;
     void cancelGoal() {

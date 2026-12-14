@@ -14,21 +14,41 @@ import net.minecraft.world.level.storage.LevelResource;
 final class OperationGuard {
     private static final Reservations slots=new Reservations(2048);
     private static final java.util.concurrent.Semaphore capacity=new java.util.concurrent.Semaphore(64);
+    // One writer per live activation. A new activation cannot adopt any prior file.
+    static final class Journal {
+        private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
+        private boolean started;
+        CompletableFuture<Boolean> append(Path path,String record) {
+            boolean first=!started;
+            started=true;
+            tail=tail.thenApplyAsync(ok->ok && write(path,first,record+"\n"),
+                    net.minecraft.Util.ioPool()).exceptionally(error->false);
+            return tail;
+        }
+        private static boolean write(Path path,boolean first,String line) {
+            try {
+                if(first) Files.createDirectories(path.getParent());
+                else if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
+                        || Files.size(path)+line.getBytes(StandardCharsets.UTF_8).length>1048576) return false;
+                Files.writeString(path,line,first?StandardOpenOption.CREATE_NEW:StandardOpenOption.APPEND,
+                        StandardOpenOption.SYNC,LinkOption.NOFOLLOW_LINKS);
+                return true;
+            } catch(java.io.IOException | SecurityException ex) { return false; }
+        }
+    }
     private final Path file;
     private final Token lease;
+    private final Journal journal;
+    private final UUID operation;
     private final CompletableFuture<Boolean> written;
-    private boolean closed;
+    private CompletableFuture<Boolean> closed;
 
-    private OperationGuard(Path file,Token lease,String text) {
+    private OperationGuard(Journal journal,Path file,Token lease,UUID operation,String text) {
         this.file=file;
         this.lease=lease;
-        written=CompletableFuture.supplyAsync(()->{
-            try {
-                Files.createDirectories(file.getParent());
-                Files.writeString(file,text,StandardOpenOption.CREATE_NEW,StandardOpenOption.SYNC);
-                return true;
-            } catch(java.io.IOException ex) { return false; }
-        },net.minecraft.Util.ioPool());
+        this.journal=journal;
+        this.operation=operation;
+        written=journal.append(file,text);
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
@@ -42,27 +62,28 @@ final class OperationGuard {
         if(token.isEmpty()) { capacity.release(); return null; }
         var path=level.getServer().getWorldPath(LevelResource.ROOT).resolve("data")
                 .resolve(RebirthBeyondVillagers.ID).resolve(owner.id()+".pending");
-        String text="1 "+owner.world()+" "+owner.id()+" "+goal+" "+action.operation+" "+revision+" "+name+" "+action.step;
-        return new OperationGuard(path,token.get(),text);
+        String text="2 INTENT "+owner.world()+" "+owner.id()+" "+goal+" "+action.operation+" "+revision+" "+name+" "+action.step;
+        return new OperationGuard(action.owner.journal,path,token.get(),action.operation,text);
     }
 
     boolean waiting() { return !written.isDone(); }
     boolean ready(SimulationTick now) {
-        return !closed && written.getNow(false) && now.value()<lease.deadline();
+        return closed==null && written.getNow(false) && now.value()<lease.deadline();
     }
     boolean consume(AgentId owner,SimulationTick now) {
         return ready(now) && lease.owner().equals(owner) && slots.consume(lease,lease.revisions(),now);
     }
-    void finish(boolean uncertain) {
-        if(closed) return;
-        closed=true;
-        slots.revoke(lease.owner());
-        written.whenCompleteAsync((ok,error)->{
-            try {
-                if(!uncertain && Boolean.TRUE.equals(ok)) Files.delete(file);
-            } catch(java.io.IOException ex) {
-                com.mojang.logging.LogUtils.getLogger().error("Pending operation requires reconciliation",ex);
-            } finally { capacity.release(); }
-        },net.minecraft.Util.ioPool());
+    CompletableFuture<Boolean> finish(boolean uncertain) {
+        if(closed==null) {
+            slots.revoke(lease.owner());
+            closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation);
+            if(uncertain) journal.tail=CompletableFuture.completedFuture(false);
+            closed.whenComplete((ok,error)->{
+                capacity.release();
+                if(!Boolean.TRUE.equals(ok)) com.mojang.logging.LogUtils.getLogger()
+                        .warn("Journal unavailable or pre-existing. Reconciliation required.");
+            });
+        }
+        return closed;
     }
 }

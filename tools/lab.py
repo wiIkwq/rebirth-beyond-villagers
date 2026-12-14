@@ -10,7 +10,7 @@ def run(mode, label):
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
                               stdout=out, stderr=subprocess.STDOUT,timeout=320 if mode in ("awake","reliability") else 240)
     text=log.read_text()
-    if mode in ("before","after","saved") or mode.startswith("guard") and mode!="guardCheck":
+    if mode in ("before","after","saved") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh"):
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
@@ -34,14 +34,21 @@ if __name__=="__main__":
         run("terrain","terrain")
         sys.exit()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished"}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)
         if mode in ("unload","load","vision","rpe","motion","soak","awake","reliability"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()
         run(mode,mode)
-        recovery=run("guardCheck" if mode.startswith("guard") else "recover","check-"+mode)
+        recovery=run("guardFresh" if mode=="guardEmpty" else "guardCheck" if mode.startswith("guard") else "recover","check-"+mode)
+        if mode=="guardEmpty":
+            assert "NO_PRIOR_INTENT" in recovery and "drops=0 stock=0" in recovery
+            continue
         assert "NEEDS_RECONCILIATION retry=false" in recovery
+        if mode.startswith("guardSplit"):
+            assert {"guardSplitBlock":"air} drops=0 stock=0","guardSplitDrop":"dirt} drops=1 stock=0",
+                    "guardSplitOwner":"air} drops=1 stock=1"}[mode] in recovery
+        elif mode.startswith("guard"): assert " stock=0" in recovery
         if mode=="saved": assert "placed=true hand=1" in recovery
         if mode=="before": assert "placed=false hand=2" in recovery
