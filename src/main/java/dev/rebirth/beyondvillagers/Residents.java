@@ -28,7 +28,7 @@ public final class Residents {
     static int offset,backlog,served;
     static long elapsed;
 
-    final OperationGuard.Journal journal=new OperationGuard.Journal();
+    final OperationGuard.Journal journal;
     Awakening mind;
     Demand demand;
     void cancelGoal() {
@@ -41,6 +41,7 @@ public final class Residents {
 
     private Residents(Villager v) {
         body=v;
+        journal=OperationGuard.journal(v);
         clock=new AgentTime(0,WorldClock.of(v.getServer()).tick());
         perception.generation=++serial;
         id=new AgentId(WorldClock.of(v.getServer()).world(),v.getUUID());
@@ -202,8 +203,10 @@ public final class Residents {
     }
     @SubscribeEvent public static void stop(ServerStoppingEvent e) {
         reset();
+        OperationGuard.checkpoint(e.getServer());
     }
     @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) {
+        OperationGuard.reset();
         // The exceptional server shutdown path can skip ServerStoppingEvent.
         reset();
     }

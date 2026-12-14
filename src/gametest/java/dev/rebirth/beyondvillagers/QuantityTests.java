@@ -17,6 +17,10 @@ public class QuantityTests {
         var area=m.area;
         var scan=WorkSight.read(m.owner,area,RebirthBeyondVillagers.FKB.active(area.level().getServer()),LOG);
         var last=m.feedback.peekLast();
+        if(last!=null && m.owner.body.getDeltaMovement().horizontalDistance()>.06)
+            System.out.println("PUSH,"+name+","+h.getTick()+","+m.owner.body.getDeltaMovement().horizontalDistance()+","+
+                    area.level().getEntities(m.owner.body,m.owner.body.getBoundingBox().inflate(.5)).stream()
+                    .map(e->e.getType().toString()).toList());
         if(last!=null && last.step().action()==Definition.LOOK_AT && last.step().object()!=null) {
             var c=last.step().target();
             var at=new BlockPos(c.x(),c.y(),c.z());
@@ -60,7 +64,7 @@ public class QuantityTests {
                 trace("A-step",h,m);
                 steps[0]=m.actions;
             }
-            if(m.phase==SUSPENDED || m.phase==FAILED || h.getTick()>1450) {
+            if(m.phase==FAILED || m.reason.startsWith("BUDGET_") || h.getTick()>1450) {
                 trace("A-stop",h,m);
                 h.fail("sequence "+Observer.diagnostics(a));
             }
@@ -91,7 +95,7 @@ public class QuantityTests {
         });
     }
 
-    @GameTest(template="lab",timeoutTicks=2350)
+    @GameTest(template="lab",timeoutTicks=3500)
     public static void longWait(GameTestHelper h) {
         var a=start(h);
         var area=zone(a);
@@ -111,9 +115,13 @@ public class QuantityTests {
                 h.assertTrue(a.mind==m && m.attempts==spent[0] && m.phase==SUSPENDED,"idle must not spend attempts");
                 log(h,p); log(h,p.east()); log(h,p.west());
             }
-            if(m.phase==COMPLETED || h.getTick()==stopped[0]+2150) {
+            if(h.getTick()==stopped[0]+1810) {
+                trace("C-react",h,m);
+                h.assertTrue(m.wakes>0 && m.attempts>spent[0],"expected response within 160 ticks");
+            }
+            if(m.phase==COMPLETED || h.getTick()==stopped[0]+3250) {
                 trace("C-end",h,m);
-                h.assertTrue(m.phase==COMPLETED && m.count()==7 && m.wakes>0 && m.attempts>spent[0],"wake "+m.reason);
+                h.assertTrue(m.phase==COMPLETED && m.count()==7 && m.workTicks<=1600 && m.wakes>0 && m.attempts>spent[0],"wake "+m.reason);
                 a.disable(); h.succeed();
             }
         });
@@ -199,7 +207,36 @@ public class QuantityTests {
         h.runAfterDelay(20,()->{
             h.assertTrue(m.reason.equals("BUDGET_ATTEMPTS") && m.wakes==0 && m.actions==0
                     && Observer.diagnostics(a).toString().contains("исчерпан"),"budget");
+            var timed=a.mind=new Awakening(a,zone(a),LOG,1);
+            timed.workTicks=1600;
+        });
+        h.runAfterDelay(40,()->{
+            h.assertTrue(a.mind.reason.equals("BUDGET_TIME") && a.mind.attempts==0 && a.mind.actions==0,"work limit");
             a.disable(); h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=350)
+    public static void pushedWorker(GameTestHelper h) {
+        var a=start(h);
+        var area=zone(a);
+        log(h,area.center().south(2));
+        h.runAfterDelay(6,()->{
+            a.body.push(.45,0,0);
+            a.mind=new Awakening(a,area,LOG,1);
+        });
+        h.onEachTick(()->{
+            if(a.mind==null) return;
+            if(h.getTick()<100 && a.body.getDeltaMovement().horizontalDistance()>.06)
+                h.assertTrue(h.getLevel().getBlockState(area.center().south(2)).is(Blocks.OAK_LOG),"no mining while pushed");
+            if(a.mind.phase==COMPLETED || h.getTick()==320) {
+                trace("impulse",h,a.mind);
+                int spent=a.mind.failures;
+                System.out.println("IMPULSE,"+spent+","+a.body.getDeltaMovement().horizontalDistance());
+                h.assertTrue(a.mind.wakes>0 && spent==0 && a.body.getDeltaMovement().horizontalDistance()<.06 &&
+                        a.mind.phase==COMPLETED && a.mind.count()==1,"impulse "+a.mind.reason);
+                a.disable(); h.succeed();
+            }
         });
     }
 }

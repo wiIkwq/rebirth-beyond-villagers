@@ -17,6 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod("rebirth_local_driver")
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
+    private final boolean quantities=scenario.equals("quantities") || scenario.equals("resume");
+    private int target,finishAt;
     private final boolean probe=java.util.Set.of("baseline","first","third").contains(scenario);
     private int villagerPackets,playerPackets,missing,cracks,clears;
     private final boolean witness=scenario.startsWith("witness");
@@ -81,7 +83,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || probe) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || probe) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -115,8 +117,9 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(play && !witness) exercise(mc);
-            if(witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if(quantities) stock(mc);
+            else if(play && !witness) exercise(mc);
+            if(quantities?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -125,6 +128,46 @@ public final class LauncherTest {
                 wait=15;
                 index++;
             }
+        }
+    }
+    private void stock(Minecraft mc) {
+        var link=mc.player.connection;
+        boolean resume=scenario.equals("resume");
+        var body="@e[type=villager,tag=quantity,limit=1]";
+        if(age==25) {
+            link.sendCommand("difficulty peaceful");
+            link.sendCommand("time set day");
+            link.sendCommand("tp @s 0.5 -60 0.5 0 0");
+            if(!resume) link.sendCommand("summon villager 0.5 -60 4.5 {Tags:[\"quantity\"]}");
+            link.sendCommand("rebirth on "+body);
+        }
+        if(age==40) {
+            if(resume) {
+                link.sendCommand("rebirth reconcile");
+                link.sendCommand("execute at "+body+" run setblock ~ ~ ~2 oak_log");
+            } else {
+                link.sendCommand("fill -1 -60 6 -1 -57 6 oak_log");
+                link.sendCommand("fill 1 -60 6 1 -57 6 oak_log");
+            }
+            link.sendCommand("rebirth area 6");
+        }
+        if(age==60) {
+            target=resume?9:1;
+            link.sendCommand("rebirth goal minecraft:oak_log "+target);
+        }
+        if(target==0 || finishAt>0) return;
+        var hud=DebugFrame.received.hud();
+        if(age%100==0) System.out.println("QUANTITY_HUD "+age+" "+hud.stream().filter(s->s.startsWith("◆")).toList());
+        require(age<1700,"quantities "+hud);
+        if(hud.stream().noneMatch(row->row.contains("minecraft:oak_log "+target+"/"+target+" COMPLETED"))) return;
+        System.out.println("STOCK_CONFIRMED,"+scenario+","+age+","+target);
+        link.sendCommand("rebirth status");
+        if(target>=8) {
+            link.sendCommand("rebirth off");
+            finishAt=age+25;
+        } else {
+            target=target==1?4:8;
+            link.sendCommand("rebirth goal minecraft:oak_log "+target);
         }
     }
     private void exercise(Minecraft mc) {

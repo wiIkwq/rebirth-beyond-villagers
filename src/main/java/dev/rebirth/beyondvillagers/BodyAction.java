@@ -68,6 +68,9 @@ final class BodyAction {
         target=new BlockPos(p.x(),p.y(),p.z());
         this.loose=loose;
     }
+    static boolean moving(Villager body) {
+        return body.getDeltaMovement().horizontalDistance()>.06;
+    }
     boolean valid() {
         return Residents.active.get(body.getUUID())==owner && body.isAlive() && !body.isRemoved()
                 && !body.isSleeping() && !body.isPassenger() && !body.isTrading() && !body.isInWater()
@@ -99,7 +102,7 @@ final class BodyAction {
                 body.move(MoverType.SELF,new Vec3(0,-.001,0));
             hand.moveTo(body.getX(),body.getY(),body.getZ(),body.getYRot(),body.getXRot());
             hand.setOnGround(body.onGround());
-            if(!body.onGround() || body.getDeltaMovement().horizontalDistance()>.06 ||
+            if(!body.onGround() || moving(body) ||
                     hand.hasPermissions(1) || hand.getAbilities().instabuild || hand.getAbilities().flying
                     || hand.gameMode.getGameModeForPlayer()!=GameType.SURVIVAL
                     || !area.level.mayInteract(hand,loose==null?target:loose.blockPosition())) return state=FAILED;

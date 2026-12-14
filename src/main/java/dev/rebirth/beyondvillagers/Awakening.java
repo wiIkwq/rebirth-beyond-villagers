@@ -113,7 +113,7 @@ final class Awakening {
     }
     private boolean unsafe() {
         var v=owner.body;
-        return v.isOnFire() || v.getHealth()<=4 || v.isPassenger() || v.isBaby() || v.isInWater();
+        return v.isOnFire() || v.getHealth()<=4 || v.isPassenger() || v.isBaby() || v.isInWater() || BodyAction.moving(v);
     }
     private String exhausted() {
         if(workTicks>=1600) return "BUDGET_TIME";
@@ -158,8 +158,10 @@ final class Awakening {
             stop(Phase.ABANDONED,"authority"); return false;
         }
         if(unsafe()) {
+            next=t+40;
             stop(Phase.SUSPENDED,"physical safety"); return false;
         }
+        if(phase==Phase.ACTIVE && satisfied()) { stop(Phase.COMPLETED,"verified stock"); return false; }
         var limit=exhausted();
         if(limit!=null) { stop(Phase.SUSPENDED,limit); return false; }
         workTicks++;
@@ -181,7 +183,7 @@ final class Awakening {
             if(!compatible()) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
             persist(null,"begin");
         }
-        if(satisfied()) { stop(Phase.COMPLETED,"verified stock"); return false; }
+        if(phase==Phase.COMMITTED && satisfied()) { stop(Phase.COMPLETED,"verified stock"); return false; }
         phase=Phase.ACTIVE;
         var catalog=RebirthBeyondVillagers.FKB.active(v.getServer());
         if(!catalog.stackLimits().containsKey(goal.desired().item())) {

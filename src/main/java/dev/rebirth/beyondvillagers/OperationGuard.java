@@ -9,45 +9,97 @@ import java.util.concurrent.*;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.server.MinecraftServer;
+import dev.rebirth.beyondvillagers.GuardFile.Snapshot;
 
 /** One outstanding file per agent. No interpretation of an old file can grant a retry. */
 final class OperationGuard {
     private static final Reservations slots=new Reservations(2048);
     private static final java.util.concurrent.Semaphore capacity=new java.util.concurrent.Semaphore(64);
-    // One writer per live activation. A new activation cannot adopt any prior file.
+    private static final String SEAL=RebirthBeyondVillagers.ID+"_checkpoint";
+    // Disabled residents can still be saved. Never retain an unloaded body for this.
+    private static final Map<Villager,Journal> journals=new WeakHashMap<>();
+    static Journal journal(Villager body) { return journals.computeIfAbsent(body,k->new Journal()); }
+    static void reset() { journals.clear(); }
+    private static Snapshot snapshot(Villager v) {
+        var owner=WorldClock.of(v.getServer()).world()+"/"+v.getUUID()+"/"+v.level().dimension().location();
+        var data=new StringBuilder();
+        var bag=v.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++)
+            data.append(bag.getItem(i).save(new net.minecraft.nbt.CompoundTag())).append('|');
+        data.append(v.getMainHandItem().save(new net.minecraft.nbt.CompoundTag()));
+        return new Snapshot(owner,v.getPersistentData().getString(SEAL),GuardFile.hash(data.toString()));
+    }
+    private static Path file(Villager v) {
+        return v.getServer().getWorldPath(LevelResource.ROOT).resolve("data")
+                .resolve(RebirthBeyondVillagers.ID).resolve(v.getUUID()+".pending");
+    }
+    static CompletableFuture<GuardFile.Review> review(Villager v) {
+        var path=file(v);
+        var now=snapshot(v);
+        return CompletableFuture.supplyAsync(()->GuardFile.review(path,now),net.minecraft.Util.ioPool());
+    }
+
     static final class Journal {
         private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
-        private boolean started;
+        private boolean started,open;
+        private final java.security.MessageDigest history=GuardFile.digest();
+        private Path path;
+        private Snapshot previous;
         CompletableFuture<Boolean> append(Path path,String record) {
             boolean first=!started;
             started=true;
-            tail=tail.thenApplyAsync(ok->ok && write(path,first,record+"\n"),
+            String line=record+"\n";
+            var proof=previous;
+            history.update(line.getBytes(StandardCharsets.UTF_8));
+            tail=tail.thenApplyAsync(ok->ok && GuardFile.write(path,first,line,proof),
                     net.minecraft.Util.ioPool()).exceptionally(error->false);
             return tail;
         }
-        private static boolean write(Path path,boolean first,String line) {
-            try {
-                if(first) Files.createDirectories(path.getParent());
-                else if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
-                        || Files.size(path)+line.getBytes(StandardCharsets.UTF_8).length>1048576) return false;
-                Files.writeString(path,line,first?StandardOpenOption.CREATE_NEW:StandardOpenOption.APPEND,
-                        StandardOpenOption.SYNC,LinkOption.NOFOLLOW_LINKS);
-                return true;
-            } catch(java.io.IOException | SecurityException ex) { return false; }
+    }
+    // Only the normal stopping event, after all executors have been cancelled.
+    // No waits in a game tick. An unsealed journal remains quarantined on restart.
+    static void checkpoint(MinecraftServer server) {
+        var saving=new LinkedHashMap<Journal,Snapshot>();
+        try {
+            var entries=new HashMap<>(journals);
+            CompletableFuture.allOf(entries.values().stream().map(j->j.tail)
+                    .toArray(CompletableFuture[]::new)).get(5,TimeUnit.SECONDS);
+            entries.forEach((v,j)->{
+                if(j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
+                        || !v.isAddedToWorld() || v.getServer()!=server || !j.path.equals(file(v))
+                        || !j.previous.owner().equals(snapshot(v).owner())) return;
+                v.getPersistentData().putString(SEAL,UUID.randomUUID().toString());
+                saving.put(j,snapshot(v));
+            });
+            if(saving.isEmpty() || !server.saveEverything(true,true,true)) return;
+            saving.forEach((j,proof)->{
+                if(!GuardFile.checkpoint(j.path,proof,HexFormat.of().formatHex(j.history.digest())))
+                    com.mojang.logging.LogUtils.getLogger().warn("Unsealed operation journal, review required");
+            });
+        } catch(InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } catch(ExecutionException | TimeoutException | RuntimeException ex) {
+            com.mojang.logging.LogUtils.getLogger().warn("Checkpoint incomplete, review required",ex);
         }
     }
     private final Path file;
     private final Token lease;
     private final Journal journal;
     private final UUID operation;
+    private final BodyAction action;
     private final CompletableFuture<Boolean> written;
     private CompletableFuture<Boolean> closed;
 
-    private OperationGuard(Journal journal,Path file,Token lease,UUID operation,String text) {
+    private OperationGuard(Journal journal,Path file,Token lease,BodyAction action,String text) {
         this.file=file;
         this.lease=lease;
         this.journal=journal;
-        this.operation=operation;
+        this.action=action;
+        this.operation=action.operation;
+        journal.open=true;
+        journal.path=file;
         written=journal.append(file,text);
     }
 
@@ -60,10 +112,12 @@ final class OperationGuard {
         if(!capacity.tryAcquire()) return null;
         var token=slots.acquire(owner,keys,now,280);
         if(token.isEmpty()) { capacity.release(); return null; }
-        var path=level.getServer().getWorldPath(LevelResource.ROOT).resolve("data")
-                .resolve(RebirthBeyondVillagers.ID).resolve(owner.id()+".pending");
-        String text="2 INTENT "+owner.world()+" "+owner.id()+" "+goal+" "+action.operation+" "+revision+" "+name+" "+action.step;
-        return new OperationGuard(action.owner.journal,path,token.get(),action.operation,text);
+        var before=snapshot(action.body);
+        var journal=action.owner.journal;
+        if(!journal.started) journal.previous=before;
+        String text="3 INTENT "+before.owner()+" "+goal+" "+action.operation+" "+revision+" "+name
+                +" "+action.target.asLong()+" "+before.inventory()+" "+action.step.action()+" "+action.step.object().key();
+        return new OperationGuard(journal,file(action.body),token.get(),action,text);
     }
 
     boolean waiting() { return !written.isDone(); }
@@ -76,7 +130,9 @@ final class OperationGuard {
     CompletableFuture<Boolean> finish(boolean uncertain) {
         if(closed==null) {
             slots.revoke(lease.owner());
-            closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation);
+            closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
+                    +snapshot(action.body).inventory()+" "+action.state);
+            journal.open=false;
             if(uncertain) journal.tail=CompletableFuture.completedFuture(false);
             closed.whenComplete((ok,error)->{
                 capacity.release();

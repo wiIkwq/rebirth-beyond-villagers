@@ -40,4 +40,45 @@ class JournalTest {
         assertEquals(1048583,Files.size(path));
         assertFalse(new OperationGuard.Journal().append(path,"retry").join());
     }
+
+    @Test void onlyMatchingSealedHistoryAdmitsNewIntent() throws IOException {
+        var file=folder.resolve("a.pending");
+        var state=new GuardFile.Snapshot("world/agent/dim","nonce","inventory");
+        String history="intent\nclose\n";
+        Files.writeString(file,history);
+        assertFalse(GuardFile.checkpoint(file,state,"wrong"));
+        assertFalse(GuardFile.review(file,state).clean());
+        assertTrue(GuardFile.checkpoint(file,state,GuardFile.hash(history)));
+        assertTrue(GuardFile.review(file,state).clean());
+        var saved=Files.readString(file);
+        for(var other:java.util.List.of(new GuardFile.Snapshot("other","nonce","inventory"),
+                new GuardFile.Snapshot("world/agent/dim","old","inventory"),
+                new GuardFile.Snapshot("world/agent/dim","nonce","changed"))) {
+            assertFalse(GuardFile.write(file,true,"bad\n",other));
+            assertEquals(saved,Files.readString(file));
+        }
+        Files.writeString(file,saved.replace("intent","altered"));
+        assertFalse(GuardFile.write(file,true,"bad\n",state));
+        Files.writeString(file,saved);
+        assertTrue(GuardFile.write(file,true,"fresh\n",state));
+        assertEquals("fresh\n",Files.readString(file));
+        assertFalse(GuardFile.write(file,true,"replay\n",state));
+    }
+
+    @Test void ambiguousInventoryMatchIsNotACommit() throws IOException {
+        var file=folder.resolve("a.pending");
+        var state=new GuardFile.Snapshot("world/agent/dim","","inventory");
+        String id=java.util.UUID.randomUUID().toString();
+        String intent="3 INTENT world/agent/dim goal "+id+" 1 dim/item 0 inventory PICKUP_ITEM minecraft:oak_log\n";
+        Files.writeString(file,intent+"UNCERTAIN "+id+" inventory OUTCOME_UNCERTAIN\n");
+        var review=GuardFile.review(file,state);
+        assertTrue(review.summary().contains("inventory_before=match after=match"));
+        assertFalse(review.clean());
+        assertFalse(GuardFile.write(file,true,"retry\n",state));
+        Files.writeString(file,"2 INTENT old\nCLOSED old\n");
+        assertFalse(GuardFile.review(file,state).clean());
+        assertFalse(GuardFile.write(file,true,"retry\n",state));
+        Files.writeString(file,intent.strip());
+        assertEquals("TRUNCATED",GuardFile.review(file,state).summary());
+    }
 }

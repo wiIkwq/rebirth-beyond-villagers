@@ -16,8 +16,31 @@ final class GuardTrial {
     static final boolean fresh=Lab.mode.equals("guardFresh");
     static final boolean check=fresh || Lab.mode.equals("guardCheck");
     static java.util.concurrent.CompletableFuture<Boolean> closed;
+    static java.util.concurrent.CompletableFuture<GuardFile.Review> review;
+    private static void normal(ServerLevel l,BlockPos base) {
+        boolean restart=Lab.mode.equals("guardRestart");
+        if(a==null) {
+            Villager v;
+            if(restart) {
+                var list=l.getEntitiesOfClass(Villager.class,new AABB(base).inflate(7));
+                if(list.isEmpty()) return;
+                Lab.require(list.size()==1,"one resident");
+                v=list.get(0);
+            } else v=BoundaryTests.spawn(l,base);
+            a=Residents.enable(v);
+            Lab.require(a!=null && a.mind==null && v.getInventory().countItem(Items.OAK_LOG)==(restart?1:0),"stock before");
+            l.setBlockAndUpdate(v.blockPosition().south(2),Blocks.OAK_LOG.defaultBlockState());
+            a.mind=new Awakening(a,AwakeTests.zone(a),AwakeTests.LOG,restart?2:1);
+        }
+        if(a.mind.phase==Awakening.Phase.SUSPENDED) throw new IllegalStateException("stopped "+Observer.diagnostics(a));
+        if(a.mind.phase==Awakening.Phase.COMPLETED) {
+            Lab.require(a.mind.count()==(restart?2:1),"stock after");
+            Lab.finish(l,"normal restart="+restart+" stock="+a.mind.count());
+        }
+    }
     static void tick(ServerLevel l,int t,BlockPos base) {
         if(t<35 || !l.hasChunkAt(base)) return;
+        if(Lab.mode.equals("guardNormal") || Lab.mode.equals("guardRestart")) { normal(l,base); return; }
         var now=WorldClock.of(l.getServer()).tick();
         var block=base.south();
         if(a==null) {
@@ -33,6 +56,7 @@ final class GuardTrial {
             }
             a=Residents.enable(v);
             Lab.require(a!=null,"activation");
+            if(check) review=OperationGuard.review(v);
             if(!check) l.getServer().saveEverything(true,true,true);
             return;
         }
@@ -45,6 +69,13 @@ final class GuardTrial {
             return;
         }
         if(op==null) {
+            if(check) {
+                if(!review.isDone()) return;
+                var report=review.getNow(null);
+                Lab.require(!report.clean() && (fresh?report.summary().equals("NO_JOURNAL"):
+                        report.summary().contains("SAVE_UNPROVEN")),"review "+report);
+                System.out.println("LAB_REVIEW "+report.summary().replaceAll("[0-9a-f-]{36}","OP"));
+            }
             var area=AwakeTests.zone(a);
             var step=new Step(Definition.BREAK_BLOCK,VoxelSensor.cell(block),new Ref(Kind.BLOCK,"minecraft:dirt"));
             op=new BodyAction(a,area,step,null);
@@ -69,7 +100,7 @@ final class GuardTrial {
             var state=op.tick(now.value());
             if(state==State.EXECUTING) return;
             Lab.require(state==State.COMPLETED && l.isEmptyBlock(block),"break "+state);
-            if(Lab.mode.startsWith("guardClosed") || Lab.mode.startsWith("guardSplit")) {
+            if(Lab.mode.startsWith("guardClosed") || Lab.mode.startsWith("guardSplit") || Lab.mode.equals("guardUncertain")) {
                 new Awakening(a,op.area,AwakeTests.DIRT,1).persist(op.operation,state.name());
                 // Inject divergent persisted images in this disposable fixture only.
                 if(Lab.mode.startsWith("guardSplit")) {
@@ -80,7 +111,7 @@ final class GuardTrial {
                     if(Lab.mode.equals("guardSplitOwner"))
                         a.body.getInventory().addItem(drops.get(0).getItem().copy());
                 }
-                closed=op.guard.finish(false);
+                closed=op.guard.finish(Lab.mode.equals("guardUncertain"));
                 return;
             }
             if(Lab.mode.equals("guardPublished"))

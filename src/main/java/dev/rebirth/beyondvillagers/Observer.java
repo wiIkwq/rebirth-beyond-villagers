@@ -30,7 +30,7 @@ public final class Observer {
         final Residents resident;
         BodyAction.Area area;
         boolean visible=true;
-        long sent=-1,lastFast=-1,nextPacket;
+        long sent=-1,lastFast=-1,nextPacket,nextReview;
         Session(Residents resident) { this.resident=resident; }
     }
     static void register() {
@@ -60,7 +60,7 @@ public final class Observer {
                 .then(Commands.argument("target",IntegerArgumentType.integer(1,64)).executes(c->
                         assign(c.getSource().getPlayerOrException(),ResourceLocationArgument.getId(c,"item"),
                                 IntegerArgumentType.getInteger(c,"low"),IntegerArgumentType.getInteger(c,"target")))))));
-        for(String command:List.of("cancel","status")) root.then(Commands.literal(command)
+        for(String command:List.of("cancel","status","reconcile")) root.then(Commands.literal(command)
                 .executes(c->inspect(c.getSource().getPlayerOrException(),command)));
         e.getDispatcher().register(root);
     }
@@ -69,6 +69,19 @@ public final class Observer {
         var session=sessions.get(p.getUUID());
         if(session==null || !allowed(p,session.resident.body)) return message(p,"Нет доступного жителя.",0);
         var a=session.resident;
+        if(mode.equals("reconcile")) {
+            var server=p.getServer();
+            var now=WorldClock.of(server).tick().value();
+            if(now<session.nextReview) return message(p,"Повторная сверка через несколько секунд.",0);
+            session.nextReview=now+60;
+            OperationGuard.review(a.body).thenAccept(report->server.execute(()->{
+                if(sessions.get(p.getUUID())!=session || !allowed(p,a.body)) return;
+                message(p,"Сверка на момент запроса • "+report.summary()
+                        +"\n"+(report.clean()?"Контрольная запись совпала. Нужна новая цель.":
+                        "Сверка не даёт допуска. Автоматического повтора и компенсации нет."),1);
+            }));
+            return message(p,"Проверяю журнал и физический инвентарь.",1);
+        }
         if(mode.equals("cancel")) {
             a.cancelGoal();
             session.area=null;
@@ -137,8 +150,10 @@ public final class Observer {
     }
     private static String waitReason(Awakening m) {
         if(m.reason.startsWith("BUDGET_")) return "Лимит исчерпан. Автоповтора нет.";
-        if(m.reason.contains("UNCERTAIN") || m.reason.contains("RECONCILIATION")) return "Нужна сверка. Повтор запрещён.";
-        if(m.reason.equals("physical safety")) return "Ожидание безопасных условий";
+        if(m.reason.contains("UNCERTAIN") || m.reason.contains("RECONCILIATION")) return "Нужна /rebirth reconcile. Повтор запрещён.";
+        if(m.reason.equals("NO_PLAN_WITHIN_BUDGET")) return "Исчерпан бюджет поиска. Жду изменения условий";
+        if(m.reason.equals("physical safety")) return BodyAction.moving(m.owner.body)?
+                "Жду снижения скорости до безопасной для работы":"Ожидание безопасных условий";
         if(m.waitingOn==null) return "Ожидание изменения условий";
         var scene=m.waitingOn.scene();
         if(scene.capacity()<m.goal.desired().minimum().value()-scene.stock()) return "Ожидание места в сумке";

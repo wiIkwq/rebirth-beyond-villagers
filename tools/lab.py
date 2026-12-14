@@ -10,7 +10,7 @@ def run(mode, label):
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
                               stdout=out, stderr=subprocess.STDOUT,timeout=320 if mode in ("awake","reliability") else 240)
     text=log.read_text()
-    if mode in ("before","after","saved") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh"):
+    if mode in ("before","after","saved") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh","guardNormal","guardRestart"):
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
@@ -34,7 +34,12 @@ if __name__=="__main__":
         run("terrain","terrain")
         sys.exit()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
+        if mode=="guardNormal":
+            archive(mode)
+            assert "restart=false stock=1" in run(mode,mode)
+            assert "restart=true stock=2" in run("guardRestart","guardRestart")
+            continue
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)
         if mode in ("unload","load","vision","rpe","motion","soak","awake","reliability"):
             run(mode,mode)
