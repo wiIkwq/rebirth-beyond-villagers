@@ -64,4 +64,32 @@ public class VisibilityTests {
         subject.discard();
         h.succeed();
     }
+
+    @GameTest(template="lab",timeoutTicks=200)
+    public static void directedDetection(GameTestHelper h) {
+        var v=h.spawn(ProbeMob.type,4,2,2);
+        PerceptionTests.geometryOnly(v);
+        var subject=h.spawnWithNoFreeWill(EntityType.VILLAGER,4,2,5);
+        var otherWay=List.of(new Directions.Ray(0,0,-1));
+        var middle=BlockPos.containing(v.getEyePosition()).south(2);
+        var l=h.getLevel();
+        var start=subject.position();
+        int[] intervals={1,2,5,10,20};
+        for(int i=0;i<80;i++) {
+            int step=i;
+            h.runAfterDelay(1+i,()->{
+                boolean visible=step>=7 && step<43;
+                for(int j=-2;j<=1;j++) l.setBlockAndUpdate(middle.offset(0,j,0),
+                        (visible?Blocks.AIR:Blocks.STONE).defaultBlockState());
+                subject.setPos(start.add(.22*Math.sin(step*.5),0,0));
+                for(int gap:intervals) if(step%gap==0) {
+                    var result=VoxelSensor.scan(v,v.identity(),otherWay,5,64);
+                    boolean detected=result.view().sightings().stream().anyMatch(s->s.cell().z()>=middle.getZ()+1);
+                    h.assertTrue(visible==detected,"dynamic target "+step+" interval "+gap);
+                    System.out.printf("DETECTION,%d,%d,%b,%b%n",gap,step,visible,detected);
+                }
+            });
+        }
+        h.runAfterDelay(82,h::succeed);
+    }
 }

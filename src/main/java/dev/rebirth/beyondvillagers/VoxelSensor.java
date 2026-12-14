@@ -20,13 +20,13 @@ import net.minecraft.world.phys.*;
 
 /** Trusted server adapter. The only input of spatial inference is the immutable view. */
 final class VoxelSensor {
-    record Scan(AgentView view, int raysStarted, int visits, boolean truncated, List<Vec3> ends) {}
+    record Scan(AgentView view, int raysStarted, int visits, int intersections, boolean truncated, List<Vec3> ends) {}
     private final ServerLevel level;
     private final Vec3 eye;
     private final BlockPos origin;
     private final Map<Cell,Observation> samples = new LinkedHashMap<>();
-    private final Map<BlockPos,List<Entity>> candidates=new HashMap<>();
-    private final Set<Entity> seen=new LinkedHashSet<>();
+    private boolean probe;
+    private int intersections;
     private final int budget;
     private final boolean night;
     private int visits,light;
@@ -40,14 +40,40 @@ final class VoxelSensor {
         origin=BlockPos.containing(eye);
         this.budget=budget;
         night=body.hasEffect(MobEffects.NIGHT_VISION);
-        if (body.isAlive() && !body.isSleeping() && !body.isRemoved()) {
-            for (var e:level.getEntities(body,new AABB(eye,eye).inflate(radius),
-                    e->(e instanceof LivingEntity || e instanceof ItemEntity) && !e.isInvisible()
-                            && !e.isSpectator() && e.isAlive())) {
-                var p=BlockPos.containing(e.getBoundingBox().getCenter());
-                candidates.computeIfAbsent(p,k->new ArrayList<>()).add(e);
+    }
+
+    // Bounded broad phase. Testing a candidate cannot add cells, exhaust structural rays
+    // or reveal the number/order of occluded bodies to the domain.
+    private List<Sighting> visible(LivingEntity actor,int radius) {
+        var bodies=new ArrayList<Entity>();
+        level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class),
+                new AABB(eye,eye).inflate(radius),e->e!=actor && (e instanceof LivingEntity || e instanceof ItemEntity)
+                        && e.isAlive() && !e.isSpectator() && !e.isInvisible(), bodies,32);
+        var result=new ArrayList<Sighting>();
+        probe=true;
+        for(var e:bodies) {
+            var box=e.getBoundingBox();
+            var point=box.getCenter();
+            if(eye.distanceToSqr(point)>radius*radius) continue;
+            for(int i=0;i<2;i++) {
+                var end=i==0?point:point.add(0,.32*box.getYsize(),0);
+                double distance=eye.distanceTo(end);
+                if(distance>radius || distance<.001) continue;
+                range=radius;
+                visits=0;
+                light=0;
+                boolean blocked=BlockGetter.traverseBlocks(eye,end,this,(s,pos)->s.visit(pos,end),s->false);
+                if(!blocked && light>0 && distance<=range && (light>=4 || distance<=3)) {
+                    result.add(new Sighting(cell(BlockPos.containing(end)),
+                            e instanceof ItemEntity?Appearance.ITEM:e instanceof Player?Appearance.PERSON:Appearance.CREATURE,
+                            (int)Math.ceil(box.getYsize())));
+                    break;
+                }
             }
         }
+        result.sort(Comparator.comparing(Sighting::cell,dev.rebirth.beyondvillagers.perception.Avs.ORDER)
+                .thenComparing(Sighting::kind).thenComparingInt(Sighting::heightBand));
+        return List.copyOf(result);
     }
 
     static Scan scan(LivingEntity body,AgentId owner,List<Ray> directions,int radius,int budget) {
@@ -55,6 +81,10 @@ final class VoxelSensor {
     }
 
     static Scan scan(LivingEntity body,AgentId owner,List<Ray> directions,int radius,int budget,boolean trace) {
+        return scan(body,owner,directions,radius,budget,trace,true);
+    }
+
+    static Scan scan(LivingEntity body,AgentId owner,List<Ray> directions,int radius,int budget,boolean trace,boolean entities) {
         if (!(body.level() instanceof ServerLevel level) || !level.getServer().isSameThread())
             throw new IllegalStateException("server thread required");
         if (radius<1 || radius>15 || budget<1 || budget>65536 || directions.size()>Directions.MAX_RAYS)
@@ -78,20 +108,14 @@ final class VoxelSensor {
         }
         var eye=sensor.eye;
         var pose=new AgentView.Pose(eye.x,eye.y,eye.z,body.getYRot(),body.getXRot());
+        var sightings=entities && started>0 && !sensor.truncated ?
+                new VoxelSensor(level,body,64,radius).visible(body,radius) : List.<Sighting>of();
         var view=new AgentView(owner,space,clock.tick(),clock.tick().value(),pose,
-                List.copyOf(sensor.samples.values()),sensor.seen.stream().map(VoxelSensor::project).toList());
-        return new Scan(view,started,sensor.visits,sensor.truncated,List.copyOf(ends));
+                List.copyOf(sensor.samples.values()),sightings);
+        return new Scan(view,started,sensor.visits,sensor.intersections,sensor.truncated,List.copyOf(ends));
     }
 
     static Cell cell(BlockPos p) { return new Cell(p.getX(),p.getY(),p.getZ()); }
-    private static int band(double v) { return Math.abs(v)<.025?0:v>0?1:-1; }
-    private static Sighting project(Entity e) {
-        var v=e.getDeltaMovement();
-        return new Sighting(cell(BlockPos.containing(e.getBoundingBox().getCenter())),
-                e instanceof ItemEntity?Appearance.ITEM:e instanceof Player?Appearance.PERSON:Appearance.CREATURE,
-                (int)Math.ceil(e.getBbHeight()),band(v.x),band(v.y),band(v.z));
-    }
-
     private Boolean visit(BlockPos p,Vec3 end) {
         if (visits==budget || samples.size()>=20000) { truncated=true; return true; }
         visits++;
@@ -108,14 +132,8 @@ final class VoxelSensor {
         if (state.isAir()) {
             light=night?15:level.getMaxLocalRawBrightness(p);
             if (light==0) return true;
-            samples.putIfAbsent(cell,new Observation(cell,Truth.FALSE,Surface.AIR,light));
-            var possible=candidates.get(p);
-            if (possible!=null) for (var e:possible) {
-                if (seen.size()>=32 || seen.contains(e)) continue;
-                var box=e.getBoundingBox().intersect(new AABB(p));
-                if (box.clip(eye,end).isPresent()) seen.add(e);
-            }
-            stop=new AABB(p).clip(eye,end).orElse(stop);
+            if(!probe) samples.putIfAbsent(cell,new Observation(cell,Truth.FALSE,Surface.AIR,light));
+            if(!probe) stop=new AABB(p).clip(eye,end).orElse(stop);
             return null;
         }
         var fluid=state.getFluidState();
@@ -123,13 +141,14 @@ final class VoxelSensor {
         if (!fluid.isEmpty() && !water) return true;
         var shape=water?fluid.getShape(level,p):state.getShape(level,p);
         if (shape.isEmpty()) return true;
+        intersections++;
         var hit=shape.clip(eye,end,p);
         if (hit==null) return null;
         stop=hit.getLocation();
         var surface=water?Surface.WATER:state.is(BlockTags.LEAVES)?Surface.FOLIAGE:
                 state.getBlock() instanceof AbstractGlassBlock && state.propagatesSkylightDown(level,p)?
                         Surface.TRANSLUCENT:shape.bounds().getSize()<.999?Surface.PARTIAL:Surface.OPAQUE;
-        samples.putIfAbsent(cell,new Observation(cell,Truth.TRUE,surface,-1));
+        if(!probe) samples.putIfAbsent(cell,new Observation(cell,Truth.TRUE,surface,-1));
         if (water || surface==Surface.FOLIAGE || surface==Surface.TRANSLUCENT) {
             if (water) range-=2;
             if (surface==Surface.FOLIAGE) range-=3;

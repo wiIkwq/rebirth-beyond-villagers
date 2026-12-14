@@ -13,7 +13,7 @@ public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
     }
     public enum Surface { AIR, OPAQUE, TRANSLUCENT, FOLIAGE, WATER, PARTIAL, UNSPECIFIED }
     public enum Appearance { PERSON, CREATURE, ITEM }
-    public record Sighting(Cell cell, Appearance kind, int heightBand, int dx, int dy, int dz) {}
+    public record Sighting(Cell cell, Appearance kind, int heightBand) {}
     public record Pose(double eyeX, double eyeY, double eyeZ, float yaw, float pitch) {
         public Pose {
             if (!Double.isFinite(eyeX) || !Double.isFinite(eyeY) || !Double.isFinite(eyeZ)

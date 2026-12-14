@@ -49,4 +49,38 @@ public final class Directions {
         }
         return List.copyOf(result);
     }
+
+    public record Plan(List<Ray> rays,int passive,int novel,int focus,int revisit) {
+        public Plan { rays=List.copyOf(rays); }
+    }
+
+    /** Prior observations guide sampling only. No cell survives as a current fact. */
+    public static Plan adaptive(List<Ray> base,Pose eye,List<Observation> prior,Delta.Change delta,
+                                Cell focus,int phase,boolean reduced) {
+        var fresh=new ArrayList<Cell>();
+        var known=new ArrayList<Cell>();
+        for(var o:prior) if(o.occupied()==Truth.TRUE) {
+            var c=o.cell();
+            if(delta.dirty().containsKey(c) || o.surface()==Surface.PARTIAL) fresh.add(c);
+            else known.add(c);
+        }
+        int n=base.size();
+        int a=fresh.isEmpty()?0:n*(reduced?2:3)/10;
+        int b=focus==null?0:n*(reduced?1:2)/10;
+        int c=known.isEmpty()?0:n/10;
+        int passive=n-a-b-c;
+        if(passive==n) return new Plan(base,n,0,0,0);
+        var out=new ArrayList<Ray>(n);
+        for(int i=0;i<passive;i++) out.add(base.get(i*n/passive));
+        for(int i=0;i<n-passive;i++) {
+            var p=i<a?fresh.get((i+phase)%fresh.size()):i<a+b?focus:known.get((i+phase)%known.size());
+            var jitter=base.get((i*31+phase)%n);
+            double spread=i<a?.85:i<a+b?.45:.22;
+            double x=p.x()+.5-eye.eyeX()+jitter.x*spread;
+            double y=p.y()+.5-eye.eyeY()+jitter.y*spread;
+            double z=p.z()+.5-eye.eyeZ()+jitter.z*spread;
+            out.add(x*x+y*y+z*z<.01?base.get(i):new Ray(x,y,z));
+        }
+        return new Plan(out,passive,a,b,c);
+    }
 }
