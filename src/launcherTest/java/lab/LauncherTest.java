@@ -19,7 +19,8 @@ public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean probe=java.util.Set.of("baseline","first","third").contains(scenario);
     private int villagerPackets,playerPackets,missing,cracks,clears;
-    private final boolean remote=scenario.startsWith("network");
+    private final boolean witness=scenario.startsWith("witness");
+    private final boolean remote=witness || scenario.startsWith("network");
     private final String[] worlds=scenario.equals("sequence")?
             new String[]{"RebirthA","RebirthA","RebirthB","RebirthA"}:new String[]{"RebirthA"};
     private int stage,elapsed,wait,index,age,firstId;
@@ -46,7 +47,7 @@ public final class LauncherTest {
                         var actor=mc.level.getEntity(p.getPlayerId());
                         if(actor==null) missing++;
                         else if(actor==mc.player) playerPackets++;
-                        else if(actor instanceof net.minecraft.world.entity.npc.Villager && actor.getId()==firstId) villagerPackets++;
+                        else if(actor instanceof net.minecraft.world.entity.npc.Villager && (witness || actor.getId()==firstId)) villagerPackets++;
                         System.out.println("CLIENT_TAKE,"+p.getItemId()+","+p.getPlayerId()+","+p.getAmount()+","+
                                 (actor==null?"missing":actor.getClass().getSimpleName())+","+mc.player.getId()+","+firstId+","+mc.options.getCameraType());
                     });
@@ -110,12 +111,12 @@ public final class LauncherTest {
             }
             if(age==10 && !remote) mc.player.connection.sendCommand("reload");
             boolean play=index==0 && !scenario.equals("create");
-            if(probe && age==4) {
+            if((remote || probe) && age==4) {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(play) exercise(mc);
-            if(age==(play?392:55)) {
+            if(play && !witness) exercise(mc);
+            if(witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -157,6 +158,19 @@ public final class LauncherTest {
             System.out.println("DRIVER_GOAL "+hud);
             link.sendCommand("rebirth status");
             link.sendCommand("rebirth cancel");
+        }
+        if(scenario.equals("first")) {
+            if(age==250) {
+                cracks=clears=0;
+                link.sendCommand("execute at @e[type=villager,tag=rpe_a,limit=1] run setblock ~ ~ ~1 oak_log");
+                link.sendCommand("rebirth area 6");
+                link.sendCommand("rebirth goal minecraft:oak_log 2");
+            }
+            if(age==271) link.sendCommand("rebirth cancel");
+            if(age==299) {
+                System.out.println("CANCEL_PROGRESS,"+cracks+","+clears+","+villagerPackets);
+                require(cracks>0 && clears>0 && villagerPackets==1,"clear cancelled progress");
+            }
         }
         if(age==65 || age==78 || age==91) {
             var f=DebugFrame.received;
