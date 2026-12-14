@@ -29,6 +29,13 @@ public final class Residents {
     static long elapsed;
 
     Awakening mind;
+    Demand demand;
+    void cancelGoal() {
+        if(mind!=null && mind.phase!=Awakening.Phase.COMPLETED)
+            mind.stop(Awakening.Phase.ABANDONED,"session ended");
+        demand=null;
+        mind=null;
+    }
     Hearing hearing=new Hearing();
 
     private Residents(Villager v) {
@@ -150,6 +157,7 @@ public final class Residents {
             var p=a.perception;
             try {
                 if(p.busy()) p.poll(a,now,jobs);
+                if(a.demand!=null) a.demand.evaluate(a,tick);
                 if(a.mind!=null && a.mind.tick(now,submitted<limits.structural() &&
                         (submitted==0 || System.nanoTime()-start<limits.nanos()))) {
                     submitted++;
@@ -171,7 +179,7 @@ public final class Residents {
     }
 
     private void cancel() {
-        if(mind!=null) mind.stop(Awakening.Phase.ABANDONED,"session ended");
+        cancelGoal();
         if(jobs!=null && perception.busy()) {
             jobs.cancel(id);
             perception.abandon();

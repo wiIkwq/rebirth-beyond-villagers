@@ -209,4 +209,38 @@ public class AwakeTests {
             }
         });
     }
+    @GameTest(template="lab",timeoutTicks=480)
+    public static void demand(GameTestHelper h) {
+        var a=start(h);
+        var origin=a.body.blockPosition();
+        var p=origin.south(2);
+        var q=origin.east(2);
+        var bag=a.body.getInventory();
+        h.getLevel().setBlockAndUpdate(p,Blocks.DIRT.defaultBlockState());
+        h.getLevel().setBlockAndUpdate(q,Blocks.DIRT.defaultBlockState());
+        bag.setItem(0,new ItemStack(Items.DIRT,1));
+        var policy=a.demand=new Demand(zone(a),DIRT,1,1);
+        long[] at={-1};
+        h.onEachTick(()->{
+            if(h.getTick()==42) {
+                h.assertTrue(a.mind==null && policy.generated==0,"idle");
+                bag.removeItem(0,1);
+            }
+            var m=a.mind;
+            if(m==null) return;
+            if(m.phase==Awakening.Phase.SUSPENDED) h.fail(m.reason+" "+m.feedback);
+            if(m.phase!=Awakening.Phase.COMPLETED) return;
+            if(policy.generated==1 && at[0]<0) at[0]=h.getTick();
+            if(policy.generated==1 && h.getTick()==at[0]+50) {
+                h.assertTrue(m.count()==1 && h.getLevel().isEmptyBlock(p)!=h.getLevel().isEmptyBlock(q),"redundant work");
+                bag.removeItem(0,1);
+            }
+            if(policy.generated==2) {
+                h.assertTrue(m.count()==1 && h.getTick()>at[0]+50,"regenerated");
+                System.out.println("DEMAND,"+at[0]+","+h.getTick()+","+policy.generated+","+m.count());
+                a.disable();
+                h.succeed();
+            }
+        });
+    }
 }

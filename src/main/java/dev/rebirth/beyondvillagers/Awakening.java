@@ -20,7 +20,7 @@ final class Awakening {
     final Set<Cell> visited=new HashSet<>();
     final Set<Source> avoid=new HashSet<>();
     final Deque<Plan> history=new ArrayDeque<>();
-    Phase phase=Phase.COMMITTED;
+    Phase phase=Phase.PROPOSED;
     String reason="ready";
     long rules,next,started,workerNs;
     int attempts,failures,stock,index,nodes,paths;
@@ -41,7 +41,9 @@ final class Awakening {
         this.area=area;
         if(count<1 || count>64) throw new IllegalArgumentException();
         goal=new Goal(new Ref(Kind.GOAL,"rebirth:stock"),new HasAtLeast(item,new Quantity(count,Unit.ITEMS)));
+        phase=Phase.EVALUATED;
         started=owner.clock.active();
+        phase=Phase.COMMITTED;
     }
     static final String KEY=RebirthBeyondVillagers.ID+"_awakening";
     void persist(UUID operation,String result) {
@@ -52,6 +54,7 @@ final class Awakening {
         tag.putUUID("agent",owner.id.id());
         tag.putLong("generation",owner.perception.generation);
         tag.putUUID("goal",goalId);
+        tag.putInt("low",owner.demand==null?0:owner.demand.low);
         tag.putString("item",goal.desired().item().key());
         tag.putLong("target",goal.desired().minimum().value());
         tag.putLong("catalog",rules);
@@ -106,6 +109,9 @@ final class Awakening {
         var v=owner.body;
         if(!area.permits(v,v.blockPosition()) || v.isSleeping()) {
             stop(Phase.ABANDONED,"authority"); return false;
+        }
+        if(v.isOnFire() || v.getHealth()<=4 || v.isPassenger() || v.isBaby() || v.isInWater()) {
+            stop(Phase.SUSPENDED,"physical safety"); return false;
         }
         if(phase==Phase.COMMITTED) {
             if(!compatible()) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
