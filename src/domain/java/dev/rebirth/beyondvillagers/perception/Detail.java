@@ -5,6 +5,7 @@ import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
 import java.util.*;
 
 public final class Detail {
+    public enum SensorDetail { COARSE, MEDIUM, NEAR, FOCUSED }
     private Map<Cell,Integer> levels=Map.of();
 
     public Map<Cell,Integer> update(Pose eye,List<Observation> samples,Optional<Attention.Focus> focus) {
@@ -17,6 +18,7 @@ public final class Detail {
             double close=prev<0?5:prev>=2?5.5:4.5;
             double mid=prev<0?10:prev>=1?10.5:9.5;
             int value=d<=close?2:d<=mid?1:0;
+            if(o.surface()==Surface.PARTIAL || prev<0) value=Math.min(2,value+1);
             if(focus.isPresent() && focus.get().cell().equals(c)) value=3;
             next.put(c,value);
         }

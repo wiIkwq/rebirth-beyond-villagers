@@ -71,4 +71,38 @@ public final class Avs {
         groups.forEach((i,c)->parts.add(new Fragment(c.get(0),c,1-internal[i])));
         return new Result(parts,membership);
     }
+
+    /** Re-segment the full connected dependency closure in the union of both masks.
+     * Changes to empty volume still invalidate all cross-links and clearance distances. */
+    public static Result patch(List<Observation> before,Result prior,List<Observation> after) {
+        var union=new HashSet<Cell>();
+        var dirty=new HashSet<Cell>();
+        var previous=new HashMap<Cell,Surface>();
+        for(var o:before) if(o.occupied()==Truth.TRUE) previous.put(o.cell(),o.surface());
+        union.addAll(previous.keySet());
+        for(var o:after) if(o.occupied()==Truth.TRUE) {
+            union.add(o.cell());
+            if(previous.remove(o.cell())!=o.surface()) dirty.add(o.cell());
+        }
+        dirty.addAll(previous.keySet());
+        if(dirty.isEmpty()) return prior;
+        var queue=new ArrayDeque<>(dirty);
+        while(!queue.isEmpty()) {
+            if(dirty.size()*2>union.size()) return segment(after);
+            var c=queue.remove();
+            for(int d=0;d<6;d++) {
+                var p=next(c,d);
+                if(union.contains(p) && dirty.add(p)) queue.add(p);
+            }
+        }
+        var local=segment(after.stream().filter(o->dirty.contains(o.cell())).toList());
+        var parts=new ArrayList<>(local.parts());
+        var membership=new HashMap<>(local.membership());
+        for(var f:prior.parts()) if(!dirty.contains(f.anchor())) {
+            parts.add(f);
+            for(var c:f.cells()) membership.put(c,f.anchor());
+        }
+        parts.sort(Comparator.comparing(Fragment::anchor,ORDER));
+        return new Result(parts,membership);
+    }
 }
