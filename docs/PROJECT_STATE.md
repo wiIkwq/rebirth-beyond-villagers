@@ -1,6 +1,6 @@
 # Состояние проекта
 
-0.1.2-alpha · эксперимент Phase 02, Java 17, Minecraft 1.20.1, Forge 47.x. Mod ID `rebirth_beyond_villagers`, namespace `dev.rebirth.beyondvillagers` временный. База Development Foundation — `f544e9d`.
+0.1.2-alpha · эксперимент Phase 02, Java 17, Minecraft 1.20.1, Forge 47.x. Mod ID `rebirth_beyond_villagers` принят в [D-116](decisions/HISTORY.md#d-116). Java namespace `dev.rebirth.beyondvillagers` временный. Development Foundation завершён. Нормативный источник — [Master Plan v11](MASTER_PLAN.md).
 
 | Этап | Реализация и проверка |
 | --- | --- |
@@ -13,4 +13,4 @@
 
 ## Ссылки
 
-[Нормативный v10](Rebirth_Master_Plan_v10.md) · [проект v11 на ревью](MASTER_PLAN.md) · [текущая задача](CURRENT_TASK.md) · [передача](HANDOFF.md) · [доказательства 0.1.2](results/012/) · [ограничения](OPEN.md) · [история экспериментов](LOG.md).
+[Архив v10](Rebirth_Master_Plan_v10.md) · [задача Development Foundation](CURRENT_TASK.md) · [передача](HANDOFF.md) · [доказательства 0.1.2](results/012/) · [ограничения](OPEN.md) · [история экспериментов](LOG.md).

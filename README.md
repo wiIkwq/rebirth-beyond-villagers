@@ -5,13 +5,13 @@ Minecraft Java 1.20.1 · Forge 47.4.28 и 47.4.29 · Java 17 · 0.1.2-alpha
 Приватный проект одного мода `rebirth_beyond_villagers`. Рабочее пространство Java
 `dev.rebirth.beyondvillagers` временное. Сборка через Gradle Wrapper 8.8.
 
-[Master Plan v10](docs/Rebirth_Master_Plan_v10.md) сохранён без правок.
-По решению автора текущий Mod ID заменяет исторический `rebirth` из D-001
-и примеров D-075. [Журнал](docs/LOG.md) содержит результаты испытаний.
+[Master Plan v11](docs/MASTER_PLAN.md) задаёт действующие требования.
+Mod ID `rebirth_beyond_villagers` закреплён в [D-116](docs/decisions/HISTORY.md#d-116).
+[Журнал](docs/LOG.md) содержит результаты испытаний.
 
 **Перезапуск 0.1.2-alpha.** Начните с нового жителя в одноразовом мире. Штатно выйдите из мира, пока житель загружен. После перезапуска выберите того же жителя через `/rebirth on`, выполните `/rebirth reconcile`. При CLEAN_MATCH заново задайте область и цель. NO_JOURNAL ожидается до первой записи. Для старого журнала 0.1.1-alpha, неопределённого исхода или несовпадения контрольной записи автоматического допуска нет. Не удаляйте файл `data/rebirth_beyond_villagers/<UUID>.pending`.
 
-[Текущая работа](docs/CURRENT_TASK.md) · [Проект Master Plan v11](docs/MASTER_PLAN.md) · [Передача результатов](docs/HANDOFF.md) · [Измерения](docs/results/012/) · [Ограничения](docs/OPEN.md)
+[Текущая работа](docs/CURRENT_TASK.md) · [Передача результатов](docs/HANDOFF.md) · [Измерения](docs/results/012/) · [Ограничения](docs/OPEN.md)
 
 ## Установка через Minecraft Launcher
 

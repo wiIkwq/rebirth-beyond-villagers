@@ -1,6 +1,6 @@
 # Knowledge и Memory
 
-**Проект v11 для ревью.** До согласования автора и архитектора действует [Master Plan v10](../Rebirth_Master_Plan_v10.md). [Карта v11](../MASTER_PLAN.md).
+[Master Plan v11 · карта действующих требований](../MASTER_PLAN.md).
 
 <a id="r-03"></a>
 

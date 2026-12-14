@@ -1,6 +1,6 @@
 # Learning
 
-**Проект v11 для ревью.** До согласования автора и архитектора действует [Master Plan v10](../Rebirth_Master_Plan_v10.md). [Карта v11](../MASTER_PLAN.md).
+[Master Plan v11 · карта действующих требований](../MASTER_PLAN.md).
 
 Проект сохраняет границы [R-10](MOTIVATION_BRAIN.md#r-10), [R-14](EXECUTION.md#r-14) и будущие критерии [T-14/T-15](../testing/ACCEPTANCE.md#r-16). Возобновление обсуждения 8.1 требует решения автора.
 

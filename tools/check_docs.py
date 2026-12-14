@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the v10 → v11 migration and local documentation links."""
+"""Validate the current Master Plan structure, Skills, and local links."""
 import hashlib
 import re
 from collections import Counter
@@ -15,28 +15,6 @@ SKILLS = ("rebirth-develop", "rebirth-debug", "rebirth-review")
 
 def read(path):
     return path.read_text(encoding="utf-8")
-
-
-def sections(markdown):
-    return {
-        match[1]: match[0].rstrip().removesuffix("\n---").rstrip()
-        for match in re.finditer(r"(?ms)^## (\d\d)\..*?(?=^## |\Z)", markdown)
-    }
-
-
-def contracts(markdown, heading):
-    return re.findall(
-        rf"(?ms)^{heading} (R-\d{{2}})\.(.*?)(?=^#{{1,3}} |^<a id=|\Z)",
-        markdown,
-    )
-
-
-def rows(markdown, prefix):
-    return re.findall(rf"(?m)^\| {prefix}-\d+ \|.*$", markdown)
-
-
-def replace_paragraph(text, start):
-    return re.sub(rf"(?m)^{re.escape(start)}[^\n]*", "<revised>", text, count=1)
 
 
 def anchors(markdown):
@@ -68,79 +46,62 @@ def check_links(paths):
     return total
 
 
+def check_plan(plan, specifications, scenarios):
+    index = read(plan)
+    owners = {}
+    identifiers = {"INV": set(), "Q": set(), "T": set()}
+    for path in specifications:
+        markdown = read(path)
+        targets = anchors(markdown)
+        for entry in re.findall(r"(?m)^## (R-\d+|\d+)\.", markdown):
+            assert entry not in owners, f"Duplicate plan entry {entry}"
+            owners[entry] = path
+            options = (
+                [entry.lower()] if entry.startswith("R-")
+                else [f"section-{entry}", f"v10-{entry}"]
+            )
+            assert any(
+                target in targets and (
+                    path == plan or f"]({path.relative_to(DOCS).as_posix()}#{target})" in index
+                )
+                for target in options
+            ), f"Missing plan route for {entry} in {path.name}"
+        for key in re.findall(r"(?m)^\| ((?:INV|Q|T)-\d+) \|", markdown):
+            group = identifiers[key.split("-")[0]]
+            assert key not in group, f"Duplicate requirement {key}"
+            group.add(key)
+
+    assert "R-01" in owners and all(identifiers.values()), "Missing core plan structure"
+    mapped = re.findall(r"(?m)^\|[^|\n]+\|([^|\n]+)\|", read(scenarios))
+    covered = set(re.findall(r"\bT-\d+\b", " ".join(mapped)))
+    tests = identifiers["T"]
+    assert covered == tests, (
+        f"Test mapping differs. Missing: {sorted(tests - covered)}. Unknown: {sorted(covered - tests)}"
+    )
+    return owners
+
+
 def main():
     assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == BASE_SHA256, "v10 changed"
-    source = sections(read(ORIGINAL))
     plan = DOCS / "MASTER_PLAN.md"
     acceptance = DOCS / "testing/ACCEPTANCE.md"
-    modules = sorted((DOCS / "architecture").glob("*.md"))
-    modules.remove(DOCS / "architecture/IMPLEMENTATION.md")
+    implementation = DOCS / "architecture/IMPLEMENTATION.md"
+    modules = sorted(set((DOCS / "architecture").glob("*.md")) - {implementation})
     history = DOCS / "decisions/HISTORY.md"
-    index = read(plan)
-    plan_sections = {}
-    for path in [plan, acceptance, *modules, history]:
-        markdown = read(path)
-        for key, block in sections(markdown).items():
-            assert key not in plan_sections, f"Duplicate section {key}"
-            assert f'<a id="v10-{key}"></a>' in markdown, f"Missing stable anchor {key}"
-            if path != plan and path != history:
-                route = f"]({path.relative_to(DOCS)}#v10-{key})"
-                assert route in index, f"Section {key} is missing from the plan's map"
-            plan_sections[key] = re.sub(r'\s*<a id="[^"]+"></a>\s*$', "", block).rstrip()
-
-    required = {f"{n:02}" for n in range(1, 25)} | {"26"}
-    assert required == plan_sections.keys(), "Section inventory differs"
-    for key in sorted(required):
-        old, new = source[key], plan_sections[key]
-        if key == "22":
-            old = replace_paragraph(old, "🟢 Phase 00")
-            new = replace_paragraph(new, "🟢 Phase 00")
-        assert old == new, f"Content differs in section {key}"
-
-    old_contracts = dict(contracts(source["00"], "###"))
-    pairs = []
-    for path in [*modules, acceptance]:
-        for key, body in contracts(read(path), "##"):
-            route = f"]({path.relative_to(DOCS)}#{key.lower()})"
-            assert route in index, f"Contract {key} is missing from the plan's map"
-            pairs.append((key, body))
-    new_contracts = dict(pairs)
-    assert set(new_contracts) == set(old_contracts) and len(pairs) == 17
-    for key in sorted(old_contracts):
-        old, new = old_contracts[key].strip(), new_contracts[key].strip()
-        if key == "R-01":
-            old = replace_paragraph(old, "Приоритет при чтении")
-            new = replace_paragraph(new, "После утверждения v11")
-        if key == "R-15":
-            old = old.replace(" Сейчас реализация не начата.", "")
-        if key == "R-16":
-            old = old.replace("Все тесты ниже запланированы; запусков игрового кода ещё не было. ", "")
-        if key == "R-17":
-            old = replace_paragraph(old, "Документация: один")
-            new = replace_paragraph(new, "У каждого требования один владелец")
-            old = old.removesuffix("\n\n---").rstrip()
-        assert old == new, f"Content differs in contract {key}"
-
-    for prefix, count in (("INV", 12), ("Q", 30), ("T", 30)):
-        before = rows(source["00"], prefix)
-        after = [row for path in [*modules, acceptance] for row in rows(read(path), prefix)]
-        assert len(before) == count and sorted(before) == sorted(after), f"{prefix} inventory differs"
-    decisions = set(re.findall(r"D-\d{3}", plan_sections["23"]))
-    assert {f"D-{n:03}" for n in range(1, 111)} <= decisions
     scenarios = DOCS / "testing/SCENARIOS.md"
-    assert set(re.findall(r"T-\d{2}", read(scenarios))) == {f"T-{n:02}" for n in range(1, 31)}
+    owners = check_plan(plan, [plan, acceptance, *modules], scenarios)
     skills = [ROOT / ".agents/skills" / name / "SKILL.md" for name in SKILLS]
     for name, path in zip(SKILLS, skills):
         assert re.match(rf"^---\nname: {name}\ndescription: [^\n]+\n---\n", read(path)), path
     paths = [
         ROOT / "README.md", ROOT / "AGENTS.md", *skills, plan, *modules,
-        DOCS / "architecture/IMPLEMENTATION.md", history, acceptance, scenarios,
+        implementation, history, acceptance, scenarios,
         DOCS / "testing/MIGRATION.md", DOCS / "CURRENT_TASK.md", DOCS / "PROJECT_STATE.md",
         DOCS / "HANDOFF.md", DOCS / "LOG.md", DOCS / "OPEN.md", DOCS / "REPORT.md",
         DOCS / "proposals/MASTER_PLAN_V11_PROPOSED_CHANGES.md",
     ]
     links = check_links(paths)
-    print(f"v10 unchanged; 17 contracts, 22 chapters, 12 INV, 110 D, 30 Q, 30 T; {links} local links; 3 skills")
+    print(f"v10 unchanged; {len(owners)} plan entries; {links} local links; {len(skills)} skills")
 
 
 if __name__ == "__main__":
