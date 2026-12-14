@@ -53,6 +53,11 @@ final class BodyAction {
     private long last=-1;
     private boolean entered;
     int age,gained;
+    Detail rejection=Detail.UNVERIFIED;
+    private State reject(Detail reason) {
+        rejection=reason;
+        return FAILED;
+    }
 
     BodyAction(Residents owner,Area area,Step step,ItemEntity loose) {
         this.owner=owner;
@@ -80,7 +85,7 @@ final class BodyAction {
         finally { if(state!=EXECUTING) clearCracks(); }
     }
     private State advance(long tick) {
-        if(last>=0 && tick!=last+1 || ++age>240) return state=FAILED;
+        if(last>=0 && tick!=last+1 || ++age>240) return state=reject(Detail.TIME_LIMIT);
         last=tick;
         state=VALIDATING;
         if(!valid()) return state=FAILED;
@@ -97,7 +102,7 @@ final class BodyAction {
             if(!body.onGround() || body.getDeltaMovement().horizontalDistance()>.06 ||
                     hand.hasPermissions(1) || hand.getAbilities().instabuild || hand.getAbilities().flying
                     || hand.gameMode.getGameModeForPlayer()!=GameType.SURVIVAL
-                    || !area.level.mayInteract(hand,target)) return state=FAILED;
+                    || !area.level.mayInteract(hand,loose==null?target:loose.blockPosition())) return state=FAILED;
         }
         state=EXECUTING;
         entered=true;
@@ -105,8 +110,9 @@ final class BodyAction {
             var outcome=switch(step.action()) {
                 case MOVE_TO -> walk();
                 case LOOK_AT -> { body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-                        Vec3.atCenterOf(target)); yield facing()?COMPLETED:FAILED; }
-                case OBSERVE -> facing() && owner.perception.inspect(owner,step.target())?COMPLETED:FAILED;
+                        aim()); yield facing()?COMPLETED:FAILED; }
+                case OBSERVE -> !facing()?reject(Detail.INVALID_STEP):
+                        owner.perception.inspect(owner,step.target())?COMPLETED:reject(Detail.NO_EVIDENCE);
                 case WAIT -> age>=step.action().ticks?COMPLETED:EXECUTING;
                 case EQUIP_ITEM -> equip();
                 case BREAK_BLOCK -> mine();
@@ -133,7 +139,8 @@ final class BodyAction {
         if(slab!=step.half() || !slab && !surface.isAir()) return FAILED;
         Vec3 d=Vec3.atBottomCenterOf(target).add(0,slab?.5:0,0).subtract(body.position());
         double dist=d.horizontalDistance();
-        if(dist>1.6 || Math.abs(d.y)>.55 || age>36) return FAILED;
+        if(age>36) return reject(Detail.TIME_LIMIT);
+        if(dist>1.6 || Math.abs(d.y)>.55) return FAILED;
         if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
         if(!slab && !level.getBlockState(target.below()).isCollisionShapeFullBlock(level,target.below())
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
@@ -145,11 +152,19 @@ final class BodyAction {
         body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
         return EXECUTING;
     }
+    private Vec3 aim() {
+        var center=Vec3.atCenterOf(target);
+        if(step.object()==null || step.object().kind()!=dev.rebirth.beyondvillagers.foundation.Rcm.Kind.BLOCK
+                || target.getY()!=body.blockPosition().getY()) return center;
+        // From adjacent ground the ray to the centre can enter the log above first.
+        var toward=body.position().subtract(center).multiply(1,0,1).normalize();
+        return center.add(toward.scale(.18)).add(0,-.22,0);
+    }
     private boolean facing() {
-        return body.getLookAngle().dot(Vec3.atCenterOf(target).subtract(body.getEyePosition()).normalize())>.98;
+        return body.getLookAngle().dot(aim().subtract(body.getEyePosition()).normalize())>.98;
     }
     private BlockHitResult hit() {
-        return area.level.clip(new ClipContext(body.getEyePosition(),Vec3.atCenterOf(target),
+        return area.level.clip(new ClipContext(body.getEyePosition(),aim(),
                 ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,body));
     }
     OperationGuard guard;
@@ -177,8 +192,12 @@ final class BodyAction {
         var l=area.level;
         var b=l.getBlockState(target);
         var held=body.getMainHandItem();
+        // During the admission wait vanilla body yaw can move away from LOOK_AT.
+        body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,aim());
         var contact=hit();
-        if(target.equals(body.blockPosition().below()) || !facing() || body.getEyePosition().distanceTo(Vec3.atCenterOf(target))>hand.getBlockReach()
+        if(target.equals(body.blockPosition().below())) return reject(Detail.INVALID_STEP);
+        if(original!=null && original!=b) return reject(Detail.TARGET_CHANGED);
+        if(!facing() || body.getEyePosition().distanceTo(Vec3.atCenterOf(target))>hand.getBlockReach()
                 || !contact.getBlockPos().equals(target) || contact.getType()!=HitResult.Type.BLOCK
                 || !BuiltInRegistries.BLOCK.getKey(b.getBlock()).toString().equals(step.object().key())
                 || !(b.is(Blocks.OAK_LOG) || b.is(Blocks.DIRT) || b.is(Blocks.STONE))
@@ -194,7 +213,7 @@ final class BodyAction {
             if(age==1) {
                 var event=ForgeHooks.onLeftClickBlock(hand,target,contact.getDirection(),
                         net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
-                if(event.isCanceled() || event.getUseBlock()==Result.DENY || event.getUseItem()==Result.DENY) return FAILED;
+                if(event.isCanceled() || event.getUseBlock()==Result.DENY || event.getUseItem()==Result.DENY) return reject(Detail.POLICY);
             }
             progress+=b.getDestroyProgress(hand,l,target);
             int stage=Math.min(9,(int)(progress*10));
@@ -210,12 +229,18 @@ final class BodyAction {
         }
     }
 
+    private boolean reachableItem() {
+        return loose!=null && loose.level()==area.level && loose.isAlive()
+                && body.getBoundingBox().inflate(1,.5,1).intersects(loose.getBoundingBox())
+                && area.permits(body,loose.blockPosition()) && area.level.mayInteract(hand,loose.blockPosition())
+                && VoxelSensor.exposed(body,loose) && body.hasLineOfSight(loose)
+                && matches(loose.getItem(),step.object()) && !loose.getItem().hasTag();
+    }
     private State pickup() {
-        if(loose==null || loose.level()!=area.level || !loose.blockPosition().equals(target)
-                || !body.getBoundingBox().inflate(1,.5,1).intersects(loose.getBoundingBox())
-                || !VoxelSensor.exposed(body,loose) || !matches(loose.getItem(),step.object())
-                || loose.getItem().hasTag() || !body.hasLineOfSight(loose)) return FAILED;
-        if(loose.hasPickUpDelay()) return age<30?EXECUTING:FAILED;
+        if(loose==null) return reject(Detail.NO_EVIDENCE);
+        if(loose.isRemoved()) return reject(Detail.TARGET_CHANGED);
+        if(!reachableItem()) return reject(Detail.NO_EVIDENCE);
+        if(loose.hasPickUpDelay()) return age<30?EXECUTING:reject(Detail.TIME_LIMIT);
         var bag=body.getInventory();
         var inv=hand.getInventory();
         var stack=loose.getItem();
@@ -240,9 +265,7 @@ final class BodyAction {
     private final class PickupHand extends FakePlayer {
         private final net.minecraft.world.entity.player.Inventory bridge=new net.minecraft.world.entity.player.Inventory(this) {
             @Override public boolean add(ItemStack s) {
-                if(state!=EXECUTING || !valid() || !loose.isAlive() || loose.getItem()!=s
-                        || !matches(s,step.object()) || s.hasTag() || !loose.blockPosition().equals(target)
-                        || !VoxelSensor.exposed(body,loose)) return false;
+                if(state!=EXECUTING || !valid() || loose.getItem()!=s || !reachableItem()) return false;
                 int n=s.getCount();
                 var rest=body.getInventory().addItem(s);
                 s.setCount(rest.getCount());

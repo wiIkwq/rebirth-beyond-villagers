@@ -117,7 +117,11 @@ public final class Observer {
         if(m==null) return lines;
         var want=m.goal.desired();
         lines.add((d==null?"Operator ":"Demand ")+want.item().key()+" "+m.count()+"/"+want.minimum().value()+" "+m.phase);
-        lines.add(m.reason+"  Попытки "+m.attempts+"/32   Сбои "+m.failures+"/5");
+        lines.add(m.reason+"  Попытки "+m.attempts+"/32   Сбои "+m.failures+" (пауза 5, предел 8)");
+        if(m.phase==Awakening.Phase.SUSPENDED) {
+            lines.add(waitReason(m));
+            lines.add("Область "+m.area.radius()+" от "+m.area.center().toShortString()+"  Работа "+m.workTicks+"/1600 т");
+        }
         if(m.plan!=null) {
             var plan=m.plan;
             lines.add(plan.status()+" ≈"+plan.cost()+"t  Варианты "+plan.alternatives());
@@ -127,9 +131,26 @@ public final class Observer {
                     (m.current==null?"":m.current.state+" "+m.current.age+"t"));
         }
         var last=m.feedback.peekLast();
-        if(last!=null) lines.add(last.step().action()+" "+last.execution()+" "+last.effect()+" +"+last.delta());
+        if(last!=null) lines.add(last.step().action()+" "+last.execution()+" "+last.result().effect()+" +"+last.delta()+" "+last.result().detail());
         lines.add("GOAP "+m.nodes+" RAP "+m.paths+" / "+m.attempts*512+"   "+m.workerNs/1000+" µs (RAP "+m.routeNs/1000+") FKB "+m.rules);
         return lines;
+    }
+    private static String waitReason(Awakening m) {
+        if(m.reason.startsWith("BUDGET_")) return "Лимит исчерпан. Автоповтора нет.";
+        if(m.reason.contains("UNCERTAIN") || m.reason.contains("RECONCILIATION")) return "Нужна сверка. Повтор запрещён.";
+        if(m.reason.equals("physical safety")) return "Ожидание безопасных условий";
+        if(m.waitingOn==null) return "Ожидание изменения условий";
+        var scene=m.waitingOn.scene();
+        if(scene.capacity()<m.goal.desired().minimum().value()-scene.stock()) return "Ожидание места в сумке";
+        if(scene.sources().isEmpty()) return m.waitingOn.outside()?"Ресурс виден за границей. Жду доступный в области":
+                "В области цель не замечена. Жду новые сведения";
+        if(m.avoid.containsAll(scene.sources())) return "Источники отклонены после отказов. Жду изменений";
+        var catalog=RebirthBeyondVillagers.FKB.active(m.owner.body.getServer());
+        if(scene.sources().stream().allMatch(s->{
+            var r=catalog.harvest().get(s.form());
+            return r!=null && r.tool()!=null && !r.tool().equals(scene.hand()) && !scene.tools().contains(r.tool());
+        })) return "Ожидание инструмента";
+        return "Видно "+scene.sources().size()+". Нет подтверждённого пути или действия";
     }
     private static String shorten(String text) {
         return text.length()<=76?text:text.substring(0,75)+"…";

@@ -29,9 +29,17 @@ public class QuantityTests {
                         hit.getType()+","+(hit.getBlockPos().getY()-at.getY())+","+hit.getBlockPos().equals(at));
             }
         }
+        if(name.endsWith("stop") || name.equals("C-end")) {
+            var center=area.center();
+            var drops=area.level().getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(center).inflate(7))
+                    .stream().filter(it->it.getItem().is(Items.OAK_LOG)).map(it->it.blockPosition().subtract(center).toShortString()
+                            +" x"+it.getItem().getCount()+" visible="+scan.bindings().containsValue(it)).toList();
+            System.out.println("SCENE "+h.getTick()+" at="+m.owner.body.blockPosition().subtract(center).toShortString()
+                    +" drops="+drops+" avoid="+m.avoid+" sources="+scan.scene().sources());
+        }
         System.out.println("QUANTITY,"+name+","+h.getTick()+","+m.phase+","+m.reason+","+m.count()+","+
                 m.attempts+","+m.failures+","+m.wakes+","+m.nodes+","+m.paths+","+scan.scene().sources().size()+
-                ","+(last==null?"-":last.step().action()+" "+last.execution()+" +"+last.delta()));
+                ","+(last==null?"-":last.step().action()+" "+last.execution()+" +"+last.delta()+" "+last.result().detail()));
     }
     private static void log(GameTestHelper h,BlockPos p) {
         h.getLevel().setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
@@ -41,7 +49,7 @@ public class QuantityTests {
     public static void oneFourEight(GameTestHelper h) {
         var a=start(h);
         var area=zone(a);
-        var p=area.center().south(2);
+        var p=area.center().south(2).west();
         for(int y=0;y<4;y++) { log(h,p.above(y)); log(h,p.east(2).above(y)); }
         int[] targets={1,4,8};
         int[] stage={0},steps={0};
@@ -125,6 +133,72 @@ public class QuantityTests {
             var result=op.tick(1);
             System.out.println("CELL_CROSSING,"+result+","+op.gained);
             h.assertTrue(result==State.COMPLETED && op.gained==1 && item.isRemoved(),"same reachable item");
+            a.disable(); h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=360)
+    public static void contestedDrop(GameTestHelper h) {
+        var a=start(h);
+        var v=a.body;
+        var area=zone(a);
+        var player=h.makeMockSurvivalPlayer();
+        var it=new ItemEntity(h.getLevel(),v.getX(),v.getY()+.12,v.getZ()+2,new ItemStack(Items.OAK_LOG));
+        it.setDeltaMovement(0,0,0);
+        h.getLevel().addFreshEntity(it);
+        var m=a.mind=new Awakening(a,area,LOG,1);
+        boolean[] taken={false},replaced={false};
+        h.onEachTick(()->{
+            if(!taken[0] && m.plan!=null && m.plan.source()!=null) {
+                player.setPos(it.getX(),it.getY(),it.getZ());
+                it.playerTouch(player);
+                h.assertTrue(it.isRemoved() && player.getInventory().countItem(Items.OAK_LOG)==1,"player pickup");
+                taken[0]=true;
+            }
+            if(m.phase==SUSPENDED && !replaced[0]) {
+                trace("player",h,m);
+                h.assertTrue(taken[0] && m.count()==0 && m.feedback.stream().anyMatch(f->
+                        f.step().action()==Definition.PICKUP_ITEM && f.delta()==0 && !f.achieved()
+                                && f.result().detail().cause==Cause.EXTERNAL),"no phantom credit "+m.feedback);
+                log(h,area.center().south(3));
+                replaced[0]=true;
+            }
+            if(m.phase==COMPLETED) {
+                trace("replacement",h,m);
+                h.assertTrue(replaced[0] && player.getInventory().countItem(Items.OAK_LOG)==1 && m.count()==1,"stock");
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=150)
+    public static void fixedArea(GameTestHelper h) {
+        var a=start(h);
+        var origin=a.body.blockPosition();
+        var area=new BodyAction.Area(h.getLevel(),origin.north(6),6,()->true);
+        var m=a.mind=new Awakening(a,area,LOG,7);
+        a.body.getInventory().setItem(0,new ItemStack(Items.OAK_LOG,4));
+        log(h,origin.south());
+        h.runAfterDelay(115,()->{
+            trace("outside",h,m);
+            h.assertTrue(m.phase==SUSPENDED && m.count()==4 && m.nodes==0 && m.paths==0
+                    && Observer.diagnostics(a).toString().contains("за границей")
+                    && h.getLevel().getBlockState(origin.south()).is(Blocks.OAK_LOG),"outside "+Observer.diagnostics(a));
+            a.disable(); h.succeed();
+        });
+    }
+
+    @GameTest(template="lab")
+    public static void exhausted(GameTestHelper h) {
+        var a=start(h);
+        var m=a.mind=new Awakening(a,zone(a),LOG,1);
+        m.phase=SUSPENDED;
+        m.reason="NEEDS_INFORMATION";
+        m.attempts=32;
+        log(h,a.body.blockPosition().south());
+        h.runAfterDelay(20,()->{
+            h.assertTrue(m.reason.equals("BUDGET_ATTEMPTS") && m.wakes==0 && m.actions==0
+                    && Observer.diagnostics(a).toString().contains("исчерпан"),"budget");
             a.disable(); h.succeed();
         });
     }

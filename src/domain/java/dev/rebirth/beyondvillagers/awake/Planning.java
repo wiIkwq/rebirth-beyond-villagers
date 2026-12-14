@@ -77,13 +77,23 @@ public final class Planning {
             return Math.abs(delta)==1 && air.contains(Avs.next(Avs.next(lower,1),1));
         }
     }
+    private enum Approach {
+        EXACT, CONTACT, MINE;
+        boolean reached(Cell feet,Cell target) {
+            int dy=target.y()-feet.y();
+            int horizontal=distance(feet,target)-Math.abs(dy);
+            if(this==EXACT) return feet.equals(target);
+            // The server still checks the actual tool, eye distance and first hit.
+            return horizontal<=1 && (dy==0 || this==MINE && dy>0 && dy<=4);
+        }
+    }
     private record Node(Cell cell,int g,int f) {}
-    private static List<Cell> route(Cell from,Cell to,Terrain terrain,Budget budget,boolean exact) {
+    private static List<Cell> route(Cell from,Cell to,Terrain terrain,Budget budget,Approach approach) {
         long start=System.nanoTime();
-        try { return searchRoute(from,to,terrain,budget,exact); }
+        try { return searchRoute(from,to,terrain,budget,approach); }
         finally { budget.routeNs+=System.nanoTime()-start; }
     }
-    private static List<Cell> searchRoute(Cell from,Cell to,Terrain terrain,Budget budget,boolean exact) {
+    private static List<Cell> searchRoute(Cell from,Cell to,Terrain terrain,Budget budget,Approach approach) {
         var open=new PriorityQueue<Node>(Comparator.comparingInt(Node::f).thenComparing(Node::cell,Avs.ORDER));
         var cost=new HashMap<Cell,Integer>();
         var parent=new HashMap<Cell,Cell>();
@@ -92,7 +102,7 @@ public final class Planning {
         while(!open.isEmpty() && budget.spend(true)) {
             var n=open.remove();
             if(cost.get(n.cell)!=n.g) continue;
-            if(n.cell.y()==to.y() && distance(n.cell,to)<=(exact?0:1)) {
+            if(approach.reached(n.cell,to)) {
                 var path=new ArrayList<Cell>();
                 for(var p=n.cell;!p.equals(from);p=parent.get(p)) path.add(p);
                 Collections.reverse(path);
@@ -105,7 +115,7 @@ public final class Planning {
                 if(!terrain.edge(n.cell,p) || cost.getOrDefault(p,99)<=n.g+1) continue;
                 cost.put(p,n.g+1);
                 parent.put(p,n.cell);
-                open.add(new Node(p,n.g+1,n.g+1+Math.max(0,distance(p,to)-Math.abs(p.y()-to.y())-(exact?0:1))));
+                open.add(new Node(p,n.g+1,n.g+1+Math.max(0,distance(p,to)-Math.abs(p.y()-to.y())-(approach==Approach.EXACT?0:1))));
             }
         }
         return null;
@@ -205,7 +215,8 @@ public final class Planning {
             if(input.avoid.contains(source)) continue;
             var rule=input.rules.get(source.form);
             if(!(rule==null?source.form:rule.output).equals(desired.item())) continue;
-            var path=route(s.start,source.cell,terrain,budget,rule==null && stand.contains(source.cell));
+            var path=route(s.start,source.cell,terrain,budget,rule!=null?Approach.MINE:
+                    stand.contains(source.cell)?Approach.EXACT:Approach.CONTACT);
             if(path==null) continue;
             var candidate=new Binding(source,path,rule,desired.item(),s).search(actions,budget);
             if(candidate==null) continue;
@@ -227,7 +238,7 @@ public final class Planning {
                 .filter(f->distance(f.face,s.center)<=s.radius && !input.visited.contains(f.face)
                         && view.occupied(f.face)==Truth.UNKNOWN).limit(8).toList();
         for(var gap:frontier) {
-            var path=route(s.start,gap.stand,terrain,budget,true);
+            var path=route(s.start,gap.stand,terrain,budget,Approach.EXACT);
             if(path==null) continue;
             var steps=new ArrayList<Step>();
             for(var p:path) steps.add(new Step(MOVE_TO,p,null,s.slabs.contains(p)));

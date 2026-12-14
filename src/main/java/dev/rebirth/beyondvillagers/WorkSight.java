@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** A fixed near-field work scan. Handles stay here, never in a worker input. */
-record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,boolean limited) {
+record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,boolean limited,boolean outside) {
     // Only this goal's observed bindings and traversability affect the local search.
     // Item handles remain on the server. A same-cell replacement must be rebound.
     boolean equivalent(WorkSight other) {
@@ -55,6 +55,11 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
                 if(d.lengthSqr()>1e-8) rays.add(new Directions.Ray(d.x,d.y,d.z));
             }
         }
+        // A small steep fan for nearby exposed trunk ends, within the same DDA visit cap.
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) if(x*x+z*z<=5) {
+            var d=Vec3.atBottomCenterOf(origin.offset(x,0,z)).add(0,4.5,0).subtract(eye);
+            rays.add(new Directions.Ray(d.x,d.y,d.z));
+        }
         var focus=a.perception.inspected;
         if(focus!=null && a.perception.inspection!=null) {
             var c=a.perception.inspection.cell();
@@ -64,6 +69,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         var scan=VoxelSensor.scan(v,a.id,rays,6,4096,false,false);
         var view=scan.view();
         var sources=new ArrayList<Source>();
+        boolean outside=false;
         var floor=new HashSet<Cell>();
         var slabs=new HashSet<Cell>();
         for(var o:view.samples()) {
@@ -79,10 +85,12 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
             }
             if(!state.isCollisionShapeFullBlock(l,p)) continue;
             if((dy==-1 || dy==0) && area.contains(p.above())) floor.add(Avs.next(c,1));
-            if((dy!=0 && dy!=1) || !area.contains(p)) continue;
+            if(dy<0 || dy>4) continue;
             var key=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-            for(var rule:catalog.harvest().values()) if(rule.output().equals(wanted) && rule.block().key().equals(key))
-                sources.add(new Source(c,rule.block()));
+            for(var rule:catalog.harvest().values()) if(rule.output().equals(wanted) && rule.block().key().equals(key)) {
+                if(area.contains(p)) sources.add(new Source(c,rule.block()));
+                else outside=true;
+            }
         }
         var handles=new HashMap<Source,ItemEntity>();
         SilhouetteIndex.candidates(l,BlockPos.containing(eye),5,0,e->{
@@ -114,6 +122,6 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         var scene=new Scene(VoxelSensor.cell(origin),floor,sources.stream().limit(32).toList(),
                 count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius(),slabs);
         handles.keySet().retainAll(scene.sources());
-        return new WorkSight(view,scene,handles,scan.truncated() || sources.size()>32);
+        return new WorkSight(view,scene,handles,scan.truncated() || sources.size()>32,outside);
     }
 }

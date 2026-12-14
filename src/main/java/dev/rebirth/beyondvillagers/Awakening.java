@@ -22,11 +22,12 @@ final class Awakening {
     final Deque<Plan> history=new ArrayDeque<>();
     Phase phase=Phase.PROPOSED;
     String reason="ready";
-    long rules,next,started,workerNs,routeNs;
+    long rules,next,workerNs,routeNs;
+    int workTicks;
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
     record Feedback(UUID goal,int plan,UUID operation,Step step,int ticks,State execution,
-                    String effect,int delta,boolean achieved,long tick) {}
+                    ActionResult result,int delta,boolean achieved,long tick,long revision) {}
     final Deque<Feedback> feedback=new ArrayDeque<>();
     final Deque<Scene> memory=new ArrayDeque<>();
     int actions,planNumber,stale;
@@ -42,7 +43,6 @@ final class Awakening {
         this.area=area;
         if(count<1 || count>64) throw new IllegalArgumentException();
         goal=new Goal(new Ref(Kind.GOAL,"rebirth:stock"),new HasAtLeast(item,new Quantity(count,Unit.ITEMS)));
-        started=owner.clock.active();
     }
     static final String KEY=RebirthBeyondVillagers.ID+"_awakening";
     void persist(UUID operation,String result) {
@@ -73,10 +73,18 @@ final class Awakening {
                 && tag.hasUUID("agent") && owner.id.id().equals(tag.getUUID("agent"))
                 && !tag.getString("outcome").equals("OUTCOME_UNCERTAIN");
     }
+    private void recordFeedback(State state,long t) {
+        if(feedback.size()==24) feedback.removeFirst();
+        var step=current.step;
+        feedback.addLast(new Feedback(goalId,planNumber,current.operation,step,current.age,state,
+                ActionResult.classify(step.action(),state,current.rejection),current.gained,satisfied(),t,rules));
+    }
     void stop(Phase end,String why) {
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(current!=null) {
             current.cancel();
+            if(feedback.isEmpty() || !feedback.peekLast().operation.equals(current.operation))
+                recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
         }
         current=null;
@@ -107,13 +115,21 @@ final class Awakening {
         var v=owner.body;
         return v.isOnFire() || v.getHealth()<=4 || v.isPassenger() || v.isBaby() || v.isInWater();
     }
+    private String exhausted() {
+        if(workTicks>=1600) return "BUDGET_TIME";
+        if(attempts>=32 && pending==null && plan==null) return "BUDGET_ATTEMPTS";
+        if(failures>=8) return "BUDGET_FAILURES";
+        return null;
+    }
     boolean tick(SimulationTick now,boolean admission) {
         long t=now.value();
         if(phase==Phase.SUSPENDED) {
             var body=owner.body;
-            if(t<next || !admission || owner.perception.busy() || attempts>=32 || failures>=8 ||
-                    owner.clock.active()-started>1600 || reason.equals("NEEDS_RECONCILIATION")
-                    || reason.contains("OUTCOME_UNCERTAIN") || reason.equals("budget")) return false;
+            if(reason.equals("NEEDS_RECONCILIATION") || reason.contains("OUTCOME_UNCERTAIN")
+                    || reason.startsWith("BUDGET_")) return false;
+            var limit=exhausted();
+            if(limit!=null) { stop(Phase.SUSPENDED,limit); return false; }
+            if(t<next || !admission || owner.perception.busy()) return false;
             next=t+40;
             if(!area.permits(body,body.blockPosition()) || body.isSleeping()) {
                 stop(Phase.ABANDONED,"authority"); return false;
@@ -144,6 +160,9 @@ final class Awakening {
         if(unsafe()) {
             stop(Phase.SUSPENDED,"physical safety"); return false;
         }
+        var limit=exhausted();
+        if(limit!=null) { stop(Phase.SUSPENDED,limit); return false; }
+        workTicks++;
         if(phase==Phase.PROPOSED) {
             var catalog=RebirthBeyondVillagers.FKB.active(v.getServer());
             if(!catalog.stackLimits().containsKey(goal.desired().item())) {
@@ -174,9 +193,7 @@ final class Awakening {
             return false;
         }
         rules=catalog.revision();
-        if(owner.clock.active()-started>1600 || attempts>=32 && pending==null && plan==null) {
-            stop(Phase.SUSPENDED,"budget"); return false;
-        }
+
         if(plan!=null) {
             var step=plan.steps().get(index);
             if(step.action()==Definition.BREAK_BLOCK) {
@@ -210,11 +227,7 @@ final class Awakening {
             if(running!=current || state==State.EXECUTING) return false;
             if(step.action()==Definition.OBSERVE) visited.add(step.target());
             actions++;
-            if(feedback.size()==24) feedback.removeFirst();
-            var effect=state==State.OUTCOME_UNCERTAIN?"Unresolved":state!=State.COMPLETED?"Rejected":
-                    step.action()==Definition.BREAK_BLOCK?"Partial":"Confirmed";
-            feedback.addLast(new Feedback(goalId,planNumber,current.operation,step,current.age,state,
-                    effect,current.gained,satisfied(),t));
+            recordFeedback(state,t);
             if(current.guard!=null) {
                 persist(current.operation,state.name());
                 current.guard.finish(state==State.OUTCOME_UNCERTAIN);
@@ -222,8 +235,9 @@ final class Awakening {
             reason=step.action()+" "+state;
             if(state==State.OUTCOME_UNCERTAIN) { stop(Phase.SUSPENDED,reason); return false; }
             if(state!=State.COMPLETED) {
-                // A first rejection before any transfer need not blacklist the only candidate.
-                if(plan.source()!=null && step.action()!=Definition.MOVE_TO && (plan.alternatives()>1 || failures>0))
+                // A transient failure and a moving item do not condemn a cell for the entire goal.
+                if(plan.source()!=null && step.action()==Definition.BREAK_BLOCK &&
+                        (plan.alternatives()>1 || current.rejection==Detail.POLICY))
                     avoid.add(plan.source());
                 retry(reason,t); return false;
             }
@@ -246,7 +260,7 @@ final class Awakening {
             if(Residents.jobs.size()>=32) return false;
             var capture=WorkSight.read(owner,area,catalog,item);
             var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512);
-            var req=new Request(capture.view(),owner.perception.generation,new Scope(6,325,3,false),
+            var req=new Request(capture.view(),owner.perception.generation,new Scope(6,346,4,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
             if(pending==null) return false;

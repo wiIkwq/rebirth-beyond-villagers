@@ -8,6 +8,26 @@ public final class Actions {
     private Actions() {}
     public enum Channel { LOCOMOTION, ORIENTATION, MAIN_HAND, OFF_HAND, COMMUNICATION, ATTENTION, BODY }
     public enum Predicate { STAND, AT, FACING, VISIBLE, BLOCK, LOOSE, CAPACITY, OWNED, EQUIPPED, STOCK, ELAPSED }
+    public enum Effect { CONFIRMED, PARTIAL, REJECTED, UNRESOLVED, CANCELLED }
+    public enum Cause { NONE, AGENT, EXTERNAL, INFORMATION, TECHNICAL, UNKNOWN }
+    // A missing observation or a failed interaction alone cannot establish fault.
+    public enum Detail {
+        OK(Cause.NONE), INVALID_STEP(Cause.AGENT), TARGET_CHANGED(Cause.EXTERNAL),
+        NO_EVIDENCE(Cause.INFORMATION), POLICY(Cause.TECHNICAL), TIME_LIMIT(Cause.TECHNICAL),
+        CANCELLED(Cause.TECHNICAL), UNVERIFIED(Cause.UNKNOWN), UNRESOLVED(Cause.UNKNOWN);
+        public final Cause cause;
+        Detail(Cause cause) { this.cause=cause; }
+    }
+    public record ActionResult(Effect effect,Detail detail) {
+        public static ActionResult classify(Definition action,State state,Detail rejection) {
+            return switch(state) {
+                case COMPLETED -> new ActionResult(action==Definition.BREAK_BLOCK?Effect.PARTIAL:Effect.CONFIRMED,Detail.OK);
+                case CANCELLED -> new ActionResult(Effect.CANCELLED,Detail.CANCELLED);
+                case FAILED -> new ActionResult(Effect.REJECTED,rejection);
+                default -> new ActionResult(Effect.UNRESOLVED,Detail.UNRESOLVED);
+            };
+        }
+    }
     public enum State { REQUESTED, VALIDATING, PREPARING, EXECUTING, VERIFYING, COMPLETED, FAILED,
         CANCELLED, SUSPENDED, OUTCOME_UNCERTAIN }
     public record Step(Definition action, Cell target, Ref object,boolean half) {
