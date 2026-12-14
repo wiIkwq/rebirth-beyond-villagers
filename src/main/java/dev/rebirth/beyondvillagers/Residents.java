@@ -28,6 +28,7 @@ public final class Residents {
     static int offset,backlog,served;
     static long elapsed;
 
+    Awakening mind;
     Hearing hearing=new Hearing();
 
     private Residents(Villager v) {
@@ -145,10 +146,16 @@ public final class Residents {
             var a=all.get(index);
             boolean ready=eligible(a);
             a.ticking=false;
-            if(!ready) { a.cancel(); continue; }
+            if(!ready) { if(a.clock.active()>0) a.cancel(); continue; }
             var p=a.perception;
             try {
                 if(p.busy()) p.poll(a,now,jobs);
+                if(a.mind!=null && a.mind.tick(now,submitted<limits.structural() &&
+                        (submitted==0 || System.nanoTime()-start<limits.nanos()))) {
+                    submitted++;
+                    offset=index+1;
+                    continue;
+                }
                 if(p.busy() || tick<p.due) continue;
                 if(p.due==0) p.due=tick;
                 lag=Math.max(lag,tick-p.due);
@@ -164,6 +171,7 @@ public final class Residents {
     }
 
     private void cancel() {
+        if(mind!=null) mind.stop(Awakening.Phase.ABANDONED,"session ended");
         if(jobs!=null && perception.busy()) {
             jobs.cancel(id);
             perception.abandon();

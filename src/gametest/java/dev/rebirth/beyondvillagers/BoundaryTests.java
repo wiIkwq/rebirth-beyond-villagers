@@ -3,6 +3,7 @@ package dev.rebirth.beyondvillagers;
 import dev.rebirth.beyondvillagers.foundation.AgentView;
 import dev.rebirth.beyondvillagers.perception.*;
 import java.util.*;
+import dev.rebirth.beyondvillagers.awake.Planning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerLevel;
@@ -116,7 +117,13 @@ public class BoundaryTests {
                 var view=sensor.critical;
                 var plan=Directions.adaptive(Directions.sphere(96,new Random(23456).nextDouble()),view.pose(),
                         view.samples(),sensor.delta.update(step,view.samples(),view.sightings()),null,step,false);
-                var result=List.of(view,sensor.urgent,plan,SpatialWork.compute(view).geometry());
+                var fkb=RebirthBeyondVillagers.FKB.active(level.getServer());
+                var zone=AwakeTests.zone(owner);
+                var work=WorkSight.read(owner,zone,fkb,AwakeTests.LOG);
+                var goal=new Awakening(owner,zone,AwakeTests.LOG,1).goal;
+                var decision=Planning.solve(work.view(),new Planning.Input(goal,work.scene(),fkb.harvest(),Set.of(),Set.of(),512));
+                h.assertTrue(work.scene().sources().stream().anyMatch(s->s.form().equals(AwakeTests.LOG)),"visible log");
+                var result=List.of(view,sensor.urgent,plan,SpatialWork.compute(view).geometry(),work.scene(),decision);
                 if(order==0) reference.addAll(result);
                 int n=view.sightings().size();
                 if(!reference.equals(result) || (step==1?n<2:n!=1)) misses++;

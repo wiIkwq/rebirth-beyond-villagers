@@ -1,5 +1,6 @@
 package dev.rebirth.beyondvillagers;
 
+import dev.rebirth.beyondvillagers.awake.Planning.Harvest;
 import com.google.gson.stream.*;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 import java.io.*;
@@ -16,8 +17,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 /** Server pack supplies static definitions. It cannot grant executable capabilities. */
 final class Fundamentals {
     private static final ResourceLocation FILE = ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"fkb/catalog.json");
-    record Catalog(long revision, Map<Ref,Integer> stackLimits) {
-        Catalog { stackLimits = Map.copyOf(stackLimits); }
+    record Catalog(long revision, Map<Ref,Integer> stackLimits,Map<Ref,Harvest> harvest,Set<String> recipes) {
+        Catalog { stackLimits=Map.copyOf(stackLimits); harvest=Map.copyOf(harvest); recipes=Set.copyOf(recipes); }
         Evidence definition(Ref id) {
             return stackLimits.containsKey(id) ? Evidence.OBSERVED : Evidence.UNSUPPORTED;
         }
@@ -96,7 +97,21 @@ final class Fundamentals {
             var item=Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(key));
             if (limits.put(id,item.getMaxStackSize())!=null) throw new IllegalArgumentException("Duplicate "+id);
         }
-        var next=new Catalog(Math.incrementExact(revision),limits);
+        var rules=new HashMap<Ref,Harvest>();
+        for(String name:List.of("oak_log","dirt","stone")) {
+            var block=new Ref(Kind.BLOCK,"minecraft:"+name);
+            var item=new Ref(Kind.ITEM,name.equals("stone")?"minecraft:cobblestone":block.key());
+            if(!limits.containsKey(item)) continue;
+            var b=Objects.requireNonNull(ForgeRegistries.BLOCKS.getValue(ResourceLocation.tryParse(block.key())));
+            var tool=b.defaultBlockState().requiresCorrectToolForDrops()?new Ref(Kind.ITEM,"minecraft:iron_pickaxe"):null;
+            if(tool!=null && !limits.containsKey(tool)) continue;
+            rules.put(block,new Harvest(block,item,tool,name.equals("dirt")?15:name.equals("stone")?8:60));
+        }
+        var recipes=new TreeSet<String>();
+        for(var id:List.of("oak_planks","iron_pickaxe","furnace"))
+            owner.getRecipeManager().byKey(ResourceLocation.tryParse("minecraft:"+id))
+                    .ifPresent(recipe->recipes.add(recipe.getId().toString()));
+        var next=new Catalog(Math.incrementExact(revision),limits,rules,recipes);
         versions.put(owner,next);
         revision=next.revision();
     }
