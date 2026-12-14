@@ -4,6 +4,7 @@ import dev.rebirth.beyondvillagers.foundation.AgentView.*;
 import dev.rebirth.beyondvillagers.foundation.Rcm.Truth;
 import dev.rebirth.beyondvillagers.perception.Directions;
 import java.util.*;
+import dev.rebirth.beyondvillagers.perception.Delta;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -46,13 +47,19 @@ final class VisionTrial {
         if(n>128) n*=2;
         int phase=(step-5)%10;
         var a=VoxelSensor.scan(actor,actor.identity(),Directions.sphere(n,phase*.19),r,65536);
-        for(int order=0;order<2;order++) {
-            boolean refine=(order+phase)%2==1;
+        var delta=new Delta().update(1,a.view().samples(),List.of());
+        var focus=a.view().samples().stream().filter(o->o.occupied()==Truth.TRUE).findFirst().map(Observation::cell).orElse(null);
+        for(int order=0;order<3;order++) {
+            int mode=(order+phase)%3;
             long start=System.nanoTime();
             var rays=Directions.sphere(n,phase*.19+.11);
-            if(refine) rays=Directions.refine(rays,a.view().pose(),a.view().samples(),phase);
+            if(mode==1) rays=Directions.refine(rays,a.view().pose(),a.view().samples(),phase);
+            if(mode==2) rays=Directions.adaptive(rays,a.view().pose(),a.view().samples(),delta,focus,phase,false).rays();
             var b=VoxelSensor.scan(actor,actor.identity(),rays,r,65536);
             long ns=System.nanoTime()-start;
+            System.out.printf("QUALITY,%d,%d,%d,%d,%d,%d,%d,%d%n",r,n,phase,mode,b.intersections(),
+                    b.view().samples().size(),b.view().samples().stream().filter(o->o.occupied()==Truth.TRUE).count(),ns);
+            if(mode==2 && n<=512) CacheTrial.measure(b.view().samples(),r,n,phase);
             Set<Cell> found=new HashSet<>();
             int wrong=0;
             for(var v:List.of(a,b)) {
@@ -64,7 +71,7 @@ final class VisionTrial {
                 }
             }
             Lab.require(wrong==0,"false occupied/free");
-            System.out.printf("VISION,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d%n",r,n,phase,refine?"refine":"uniform",
+            System.out.printf("VISION,%d,%d,%d,%s,%d,%d,%d,%d,%d,%d%n",r,n,phase,new String[]{"uniform","refine","adaptive"}[mode],
                 a.view().samples().stream().filter(o->o.occupied()==Truth.TRUE).count(),
                 found.size(),found.stream().filter(small::contains).count(),wrong,b.visits(),ns);
         }

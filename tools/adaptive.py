@@ -13,6 +13,15 @@ if __name__=='__main__':
     for mode in sys.argv[1:]:
         if mode=='base':
             collect('run/lab/rpe.log','RPE',Path('docs/results/rpe.csv').read_text().splitlines()[0],10,'base.csv')
+        elif mode in ('rpe','motion'):
+            cols=Path('docs/results/rpe.csv').read_text().splitlines()[0].replace('reused,hits,misses','visits,rays,shapes').replace('cache_ns','admit_ns')
+            cols+=',worker_ns,server_ns,maxCriticalGap,peakJobs,oldestJob,peakReservedCells,maxWarmEntries,maxPublishDelay,unserved,stale,rejected,cancelled,project_ns,packetBytes,graph_ns'
+            collect('run/lab/'+mode+'.log','RPE',cols,10,mode+'.csv')
+        elif mode=='vision':
+            log='run/lab/vision.log'
+            collect(log,'VISION','radius,rays,rotation,strategy,first,total,slabs,wrong,visits,ns',360,'vision.csv')
+            collect(log,'QUALITY','radius,rays,rotation,mode,intersections,observed,occupied,ns',360,'coverage.csv')
+            collect(log,'CACHE','radius,rays,rotation,mode,hit,key_ns,lookup_ns,insert_ns,total_ns,resident_cells',240,'cache.csv')
         elif mode=='idle':
             values=[]
             for server in ['vanilla','control','idle002','idle003']:
