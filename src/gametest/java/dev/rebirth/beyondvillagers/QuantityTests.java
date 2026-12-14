@@ -1,0 +1,131 @@
+package dev.rebirth.beyondvillagers;
+
+import dev.rebirth.beyondvillagers.awake.Actions.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.gametest.*;
+import static dev.rebirth.beyondvillagers.AwakeTests.*;
+import static dev.rebirth.beyondvillagers.Awakening.Phase.*;
+
+@GameTestHolder(RebirthBeyondVillagers.ID)
+@PrefixGameTestTemplate(false)
+public class QuantityTests {
+    private static void trace(String name,GameTestHelper h,Awakening m) {
+        var area=m.area;
+        var scan=WorkSight.read(m.owner,area,RebirthBeyondVillagers.FKB.active(area.level().getServer()),LOG);
+        var last=m.feedback.peekLast();
+        if(last!=null && last.step().action()==Definition.LOOK_AT && last.step().object()!=null) {
+            var c=last.step().target();
+            var at=new BlockPos(c.x(),c.y(),c.z());
+            var body=m.owner.body;
+            for(double aim:new double[]{.5,.18}) {
+                var hit=area.level().clip(new net.minecraft.world.level.ClipContext(body.getEyePosition(),
+                        net.minecraft.world.phys.Vec3.atBottomCenterOf(at).add(0,aim,0),
+                        net.minecraft.world.level.ClipContext.Block.OUTLINE,net.minecraft.world.level.ClipContext.Fluid.NONE,body));
+                System.out.println("AIM,"+h.getTick()+","+last.step().object().kind()+","+aim+","+
+                        hit.getType()+","+(hit.getBlockPos().getY()-at.getY())+","+hit.getBlockPos().equals(at));
+            }
+        }
+        System.out.println("QUANTITY,"+name+","+h.getTick()+","+m.phase+","+m.reason+","+m.count()+","+
+                m.attempts+","+m.failures+","+m.wakes+","+m.nodes+","+m.paths+","+scan.scene().sources().size()+
+                ","+(last==null?"-":last.step().action()+" "+last.execution()+" +"+last.delta()));
+    }
+    private static void log(GameTestHelper h,BlockPos p) {
+        h.getLevel().setBlockAndUpdate(p,Blocks.OAK_LOG.defaultBlockState());
+    }
+
+    @GameTest(template="lab",timeoutTicks=1500)
+    public static void oneFourEight(GameTestHelper h) {
+        var a=start(h);
+        var area=zone(a);
+        var p=area.center().south(2);
+        for(int y=0;y<4;y++) { log(h,p.above(y)); log(h,p.east(2).above(y)); }
+        int[] targets={1,4,8};
+        int[] stage={0},steps={0};
+        a.mind=new Awakening(a,area,LOG,1);
+        h.onEachTick(()->{
+            var m=a.mind;
+            if(m.actions!=steps[0]) {
+                trace("A-step",h,m);
+                steps[0]=m.actions;
+            }
+            if(m.phase==SUSPENDED || m.phase==FAILED || h.getTick()>1450) {
+                trace("A-stop",h,m);
+                h.fail("sequence "+Observer.diagnostics(a));
+            }
+            if(m.phase!=COMPLETED) return;
+            trace("A-"+targets[stage[0]],h,m);
+            h.assertTrue(m.count()==targets[stage[0]] && a.body.getY()==p.getY(),"stock on ground");
+            if(++stage[0]==targets.length) {
+                for(int y=0;y<4;y++) h.assertTrue(h.getLevel().isEmptyBlock(p.above(y))
+                        && h.getLevel().isEmptyBlock(p.east(2).above(y)),"two trunks");
+                a.disable(); h.succeed();
+            } else a.mind=new Awakening(a,area,LOG,targets[stage[0]]);
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=330)
+    public static void remainingAbove(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south(2).above();
+        a.body.getInventory().setItem(0,new ItemStack(Items.OAK_LOG,3));
+        log(h,p);
+        var m=a.mind=new Awakening(a,zone(a),LOG,4);
+        h.onEachTick(()->{
+            if(m.phase==SUSPENDED || m.phase==COMPLETED || h.getTick()>300) {
+                trace("B",h,m);
+                h.assertTrue(m.phase==COMPLETED && m.count()==4 && h.getLevel().isEmptyBlock(p),"elevated "+m.reason);
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab",timeoutTicks=2350)
+    public static void longWait(GameTestHelper h) {
+        var a=start(h);
+        var area=zone(a);
+        var p=area.center().south(2);
+        a.body.getInventory().setItem(0,new ItemStack(Items.OAK_LOG,4));
+        var m=a.mind=new Awakening(a,area,LOG,7);
+        int[] stopped={-1},spent={0};
+        h.onEachTick(()->{
+            if(stopped[0]<0 && m.phase==SUSPENDED) {
+                trace("C-wait",h,m);
+                stopped[0]=(int)h.getTick();
+                spent[0]=m.attempts;
+            }
+            if(stopped[0]<0) return;
+            if(h.getTick()==stopped[0]+1650) {
+                trace("C-late",h,m);
+                h.assertTrue(a.mind==m && m.attempts==spent[0] && m.phase==SUSPENDED,"idle must not spend attempts");
+                log(h,p); log(h,p.east()); log(h,p.west());
+            }
+            if(m.phase==COMPLETED || h.getTick()==stopped[0]+2150) {
+                trace("C-end",h,m);
+                h.assertTrue(m.phase==COMPLETED && m.count()==7 && m.wakes>0 && m.attempts>spent[0],"wake "+m.reason);
+                a.disable(); h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template="lab")
+    public static void crossingCell(GameTestHelper h) {
+        var a=start(h);
+        h.runAfterDelay(5,()->{
+            var v=a.body;
+            var item=new ItemEntity(h.getLevel(),v.getX()+.45,v.getY()+.12,v.getZ(),new ItemStack(Items.OAK_LOG));
+            h.getLevel().addFreshEntity(item);
+            var step=new Step(Definition.PICKUP_ITEM,VoxelSensor.cell(item.blockPosition()),LOG);
+            var op=new BodyAction(a,zone(a),step,item);
+            item.setPos(v.getX()+.55,v.getY()+.12,v.getZ());
+            h.assertTrue(!item.blockPosition().equals(op.target) && VoxelSensor.exposed(v,item),"visible across cell");
+            var result=op.tick(1);
+            System.out.println("CELL_CROSSING,"+result+","+op.gained);
+            h.assertTrue(result==State.COMPLETED && op.gained==1 && item.isRemoved(),"same reachable item");
+            a.disable(); h.succeed();
+        });
+    }
+}
