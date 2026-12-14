@@ -16,13 +16,13 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Server-only broad phase. Each block has its own allowance, including occluded blocks.
+ * Server-only broad phase. Each quarter-block optical sample has its own allowance, including occluded blocks.
  * Never trade unused slots between cells. Only the sensor can turn a candidate into evidence.
  */
 @Mod.EventBusSubscriber(modid=RebirthBeyondVillagers.ID)
 public final class SilhouetteIndex {
     private static final Map<ServerLevel,SilhouetteIndex> levels=new IdentityHashMap<>();
-    private static final int PER_CELL=4, ITEM_REFRESH=256;
+    private static final int PER_POINT=4, ITEM_REFRESH=256;
     // Sparse groups of 4³ cells avoid probing thousands of empty positions per scan.
     private final Long2ObjectOpenHashMap<Map<BlockPos,LinkedHashSet<Entity>>> groups=new Long2ObjectOpenHashMap<>();
     private final Map<Entity,BlockPos> positions=new IdentityHashMap<>();
@@ -31,16 +31,19 @@ public final class SilhouetteIndex {
     private final LinkedHashSet<ItemEntity> items=new LinkedHashSet<>();
 
     private static long group(BlockPos p) {
-        return BlockPos.asLong(p.getX()>>2,p.getY()>>2,p.getZ()>>2);
+        return BlockPos.asLong(p.getX()>>4,p.getY()>>4,p.getZ()>>4);
+    }
+
+    static BlockPos anchor(Entity e) {
+        var c=e.getBoundingBox().getCenter();
+        return BlockPos.containing(Math.nextDown(c.x*4),Math.nextDown(c.y*4),Math.nextDown(c.z*4));
     }
 
     private void update(Entity e) {
-        var c=e.getBoundingBox().getCenter();
+        var k=anchor(e);
         var old=positions.get(e);
-        if(old!=null && old.getX()==(int)Math.floor(c.x) && old.getY()==(int)Math.floor(c.y)
-                && old.getZ()==(int)Math.floor(c.z)) return;
+        if(k.equals(old)) return;
         if(old!=null) unlink(e,old);
-        var k=BlockPos.containing(c);
         positions.put(e,k);
         groups.computeIfAbsent(group(k),ignored->new LinkedHashMap<>())
                 .computeIfAbsent(k,ignored->new LinkedHashSet<>()).add(e);
@@ -126,11 +129,11 @@ public final class SilhouetteIndex {
                     if(cells==null) continue;
                     for(var entry:cells.entrySet()) {
                         var cell=entry.getKey();
-                        int dx=cell.getX()-x,dy=cell.getY()-y,dz=cell.getZ()-z;
+                        int dx=(cell.getX()>>2)-x,dy=(cell.getY()>>2)-y,dz=(cell.getZ()>>2)-z;
                         if(Math.abs(dx)>radius || Math.abs(dy)>radius || Math.abs(dz)>radius) continue;
                         int distance=squareGap(dx)+squareGap(dy)+squareGap(dz);
                         if(distance>radius*radius || distance>25 && ((dx+5*dy+7*dz-phase)&15)!=0) continue;
-                        int left=PER_CELL;
+                        int left=PER_POINT;
                         for(var e:entry.getValue()) {
                             if(e.isAddedToWorld() && e.level()==l && e.isAlive() && !e.isSpectator() && !e.isInvisible())
                                 accept.accept(e);

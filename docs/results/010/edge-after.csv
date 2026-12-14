@@ -1,0 +1,9 @@
+EDGE,0,0,1,true
+EDGE,0,4,1,true
+EDGE,0,16,1,true
+EDGE,1,0,5,true
+EDGE,1,4,5,true
+EDGE,1,16,5,true
+EDGE,2,0,1,true
+EDGE,2,4,1,true
+EDGE,2,16,1,true

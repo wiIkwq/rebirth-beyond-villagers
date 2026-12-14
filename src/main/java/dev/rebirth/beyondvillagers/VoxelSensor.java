@@ -51,22 +51,19 @@ final class VoxelSensor {
         SilhouetteIndex.candidates(level,origin,radius,phase,e->{
             if(e==actor) return;
             var box=e.getBoundingBox();
-            var point=box.getCenter();
-            if(eye.distanceToSqr(point)>radius*radius) return;
-            for(int i=0;i<2;i++) {
-                var end=i==0?point:point.add(0,.32*box.getYsize(),0);
-                double distance=eye.distanceTo(end);
-                if(distance>radius || distance<.001) continue;
-                range=radius;
-                visits=0;
-                light=0;
-                boolean blocked=BlockGetter.traverseBlocks(eye,end,this,(s,pos)->s.visit(pos,end),s->false);
-                if(!blocked && light>0 && distance<=range && (light>=4 || distance<=3)) {
-                    result.add(new Sighting(cell(BlockPos.containing(end)),
-                            e instanceof ItemEntity?Appearance.ITEM:e instanceof Player?Appearance.PERSON:Appearance.CREATURE,
-                            (int)Math.ceil(box.getYsize())));
-                    break;
-                }
+            // Every occupant competing for this quota has the same optical endpoint.
+            var end=Vec3.atCenterOf(SilhouetteIndex.anchor(e)).scale(.25);
+            if(!box.contains(end)) return;
+            double distance=eye.distanceTo(end);
+            if(distance>radius || distance<.001) return;
+            range=radius;
+            visits=0;
+            light=0;
+            boolean blocked=BlockGetter.traverseBlocks(eye,end,this,(s,pos)->s.visit(pos,end),s->false);
+            if(!blocked && light>0 && distance<=range && (light>=4 || distance<=3)) {
+                result.add(new Sighting(cell(BlockPos.containing(end)),
+                        e instanceof ItemEntity?Appearance.ITEM:e instanceof Player?Appearance.PERSON:Appearance.CREATURE,
+                        (int)Math.ceil(box.getYsize())));
             }
         });
         result.sort(Comparator.comparingDouble((Sighting s)->{

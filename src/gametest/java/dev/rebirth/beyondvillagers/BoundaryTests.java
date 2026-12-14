@@ -88,4 +88,44 @@ public class BoundaryTests {
         h.assertTrue(failures==0,"hidden crowd mismatches: "+failures);
         h.succeed();
     }
+    @GameTest(template="lab")
+    public static void edge(GameTestHelper h) {
+        var level=h.getLevel();
+        var p=h.absolutePos(new BlockPos(3,2,3));
+        var eye=spawn(level,p);
+        PerceptionTests.geometryOnly(eye);
+        var owner=Residents.enable(eye);
+        var wall=p.offset(1,0,2);
+        int misses=0;
+        for(int step=0;step<3;step++) {
+            eye.setPos(p.getX()+1.4+step*.03,p.getY(),p.getZ()+.5);
+            for(int y=0;y<3;y++) level.setBlockAndUpdate(wall.above(y),
+                    (step==1?Blocks.AIR:Blocks.STONE).defaultBlockState());
+            var reference=new ArrayList<Object>();
+            for(int order:new int[]{0,4,16}) {
+                var items=new ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+                for(int i=0;i<17;i++) {
+                    var item=new net.minecraft.world.entity.item.ItemEntity(level,p.getX()+(i==order?.15:.875),
+                            p.getY()+.2,p.getZ()+3.5,new net.minecraft.world.item.ItemStack(
+                            i==order?net.minecraft.world.item.Items.OAK_LOG:net.minecraft.world.item.Items.DIRT));
+                    h.assertTrue(level.addFreshEntity(item),"edge fixture");
+                    items.add(item);
+                }
+                var sensor=owner.perception=new Perception();
+                sensor.fast(owner,step,5);
+                var view=sensor.critical;
+                var plan=Directions.adaptive(Directions.sphere(96,new Random(23456).nextDouble()),view.pose(),
+                        view.samples(),sensor.delta.update(step,view.samples(),view.sightings()),null,step,false);
+                var result=List.of(view,sensor.urgent,plan,SpatialWork.compute(view).geometry());
+                if(order==0) reference.addAll(result);
+                int n=view.sightings().size();
+                if(!reference.equals(result) || (step==1?n<2:n!=1)) misses++;
+                System.out.println("EDGE,"+step+","+order+","+n+","+reference.equals(result));
+                items.forEach(e->e.discard());
+            }
+        }
+        owner.disable();
+        h.assertTrue(misses==0,"edge mismatches "+misses);
+        h.succeed();
+    }
 }
