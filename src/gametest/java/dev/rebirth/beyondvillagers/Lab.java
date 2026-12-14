@@ -36,6 +36,9 @@ public final class Lab {
     private static CompletableFuture<Intent> io;
     private static boolean done;
 
+    @SubscribeEvent public static void drop(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if(mode.equals("reliability") && e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity it) ReliabilityTrial.spawned(it);
+    }
     @SubscribeEvent public static void leave(EntityLeaveLevelEvent e) {
         if (e.getEntity() instanceof ProbeMob p) locks.revoke(p.identity());
     }
@@ -45,13 +48,14 @@ public final class Lab {
         var server=e.getServer();
         var level=server.overworld();
         int t=server.getTickCount();
-        if (t>(mode.equals("awake")?4800:3000)) throw new IllegalStateException("lab timeout");
+        if (t>((mode.equals("awake") || mode.equals("reliability"))?4800:3000)) throw new IllegalStateException("lab timeout");
         if (t==1) {
             require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith(mode.equals("terrain")?"run/terrain":"run/lab")
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             if(!mode.equals("terrain")) level.setChunkForced(100,100,true);
         }
         if(mode.equals("soak")) { Soak.tick(level,t,BASE); return; }
+        if(mode.equals("reliability")) { ReliabilityTrial.tick(level,t); return; }
         if(mode.equals("awake")) { AwakeLoad.tick(level,t); return; }
         if(mode.startsWith("guard")) { GuardTrial.tick(level,t,BASE); return; }
         if (mode.equals("terrain")) { TerrainTrial.tick(level,t); return; }

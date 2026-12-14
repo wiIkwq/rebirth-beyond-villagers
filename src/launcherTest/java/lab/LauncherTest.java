@@ -17,6 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod("rebirth_local_driver")
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
+    private final boolean probe=java.util.Set.of("baseline","first","third").contains(scenario);
+    private int villagerPackets,playerPackets,missing,cracks,clears;
     private final boolean remote=scenario.startsWith("network");
     private final String[] worlds=scenario.equals("sequence")?
             new String[]{"RebirthA","RebirthA","RebirthB","RebirthA"}:new String[]{"RebirthA"};
@@ -26,6 +28,33 @@ public final class LauncherTest {
             throw new IllegalStateException("Only use in an isolated test directory");
         }
         MinecraftForge.EVENT_BUS.addListener(this::tick);
+        MinecraftForge.EVENT_BUS.addListener(this::pickup);
+    }
+    private void pickup(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent event) {
+        if(!probe) return;
+        var p=event.getEntity();
+        System.out.println("SERVER_PICKUP,"+event.getOriginalEntity().getId()+","+p.getId()+","+
+                (p instanceof net.minecraftforge.common.util.FakePlayer)+","+event.getStack().getCount());
+    }
+    private void trace(Minecraft mc) {
+        mc.player.connection.getConnection().channel().pipeline().addBefore("packet_handler","audit_take",
+                new io.netty.channel.ChannelInboundHandlerAdapter() {
+            @Override public void channelRead(io.netty.channel.ChannelHandlerContext ctx,Object msg) throws Exception {
+                if(msg instanceof net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket p)
+                    mc.execute(()->{
+                        if(mc.level==null || mc.player==null) return;
+                        var actor=mc.level.getEntity(p.getPlayerId());
+                        if(actor==null) missing++;
+                        else if(actor==mc.player) playerPackets++;
+                        else if(actor instanceof net.minecraft.world.entity.npc.Villager && actor.getId()==firstId) villagerPackets++;
+                        System.out.println("CLIENT_TAKE,"+p.getItemId()+","+p.getPlayerId()+","+p.getAmount()+","+
+                                (actor==null?"missing":actor.getClass().getSimpleName())+","+mc.player.getId()+","+firstId+","+mc.options.getCameraType());
+                    });
+                if(msg instanceof net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket p)
+                    mc.execute(()->{ if(p.getId()==firstId) { if(p.getProgress()<0 || p.getProgress()>9) clears++; else cracks++; } });
+                super.channelRead(ctx,msg);
+            }
+        });
     }
     private static void require(boolean ok,String reason) {
         if(!ok) throw new IllegalStateException("Driver failed: "+reason);
@@ -51,7 +80,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create")) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || probe) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -81,6 +110,10 @@ public final class LauncherTest {
             }
             if(age==10 && !remote) mc.player.connection.sendCommand("reload");
             boolean play=index==0 && !scenario.equals("create");
+            if(probe && age==4) {
+                mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
+                trace(mc);
+            }
             if(play) exercise(mc);
             if(age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
@@ -107,6 +140,14 @@ public final class LauncherTest {
         if(age==48) {
             link.sendCommand("rebirth area 6");
             link.sendCommand("rebirth "+(remote?"stock minecraft:oak_log 1 1":"goal minecraft:oak_log 1"));
+        }
+        if(probe && age==210) link.sendCommand("summon item ~ ~ ~ {Item:{id:\"minecraft:apple\",Count:1b},PickupDelay:4s}");
+        if(probe && age==240) {
+            var bag=mc.player.getInventory();
+            System.out.println("TAKE_SUMMARY,"+villagerPackets+","+playerPackets+","+missing+","+cracks+","+clears);
+            require(bag.countItem(net.minecraft.world.item.Items.APPLE)==1 &&
+                    bag.countItem(net.minecraft.world.item.Items.OAK_LOG)==0 && playerPackets==1,"player inventory");
+            if(!scenario.equals("baseline")) require(villagerPackets==1 && missing==0 && cracks>0 && clears>0,"recipient/progress");
         }
         if(age==248) {
             var hud=DebugFrame.received.hud();

@@ -8,7 +8,7 @@ def run(mode, label):
     log=root/(label+".log")
     with log.open("w") as out:
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
-                              stdout=out, stderr=subprocess.STDOUT,timeout=320 if mode=="awake" else 240)
+                              stdout=out, stderr=subprocess.STDOUT,timeout=320 if mode in ("awake","reliability") else 240)
     text=log.read_text()
     if mode in ("before","after","saved") or mode.startswith("guard") and mode!="guardCheck":
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
@@ -34,9 +34,9 @@ if __name__=="__main__":
         run("terrain","terrain")
         sys.exit()
     for mode in sys.argv[1:]:
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","guardBefore","guardAfter","guardSaved","guardPublished"}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished"}
         archive(mode)
-        if mode in ("unload","load","vision","rpe","motion","soak","awake"):
+        if mode in ("unload","load","vision","rpe","motion","soak","awake","reliability"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()
