@@ -42,6 +42,12 @@ public record AgentView(AgentId owner, Space space, SimulationTick observedAt,
         return Truth.UNKNOWN;
     }
 
+    /** Silhouettes are positive samples. Even an air observation cannot refute a body. */
+    public Truth silhouette(Cell cell) {
+        for(var sighting:sightings) if(sighting.cell().equals(cell)) return Truth.TRUE;
+        return Truth.UNKNOWN;
+    }
+
     /** A complete input comparison avoids hash-only matches and negative query dependencies. */
     public boolean reusableFor(AgentView next) { return equals(next); }
 }

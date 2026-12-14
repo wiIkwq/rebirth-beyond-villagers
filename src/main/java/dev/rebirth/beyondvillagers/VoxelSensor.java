@@ -43,19 +43,16 @@ final class VoxelSensor {
         night=body.hasEffect(MobEffects.NIGHT_VISION);
     }
 
-    // Bounded broad phase. Testing a candidate cannot add cells, exhaust structural rays
-    // or reveal the number/order of occluded bodies to the domain.
-    private List<Sighting> visible(LivingEntity actor,int radius) {
-        var bodies=new ArrayList<Entity>();
-        level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Entity.class),
-                new AABB(eye,eye).inflate(radius),e->e!=actor && (e instanceof LivingEntity || e instanceof ItemEntity)
-                        && e.isAlive() && !e.isSpectator() && !e.isInvisible(), bodies,32);
+    // Rank only visible evidence. No internal ID, candidate count or rejection reason
+    // crosses the boundary. A missing sighting never asserts absence.
+    private List<Sighting> visible(LivingEntity actor,int radius,long phase) {
         var result=new ArrayList<Sighting>();
         probe=true;
-        for(var e:bodies) {
+        SilhouetteIndex.candidates(level,origin,radius,phase,e->{
+            if(e==actor) return;
             var box=e.getBoundingBox();
             var point=box.getCenter();
-            if(eye.distanceToSqr(point)>radius*radius) continue;
+            if(eye.distanceToSqr(point)>radius*radius) return;
             for(int i=0;i<2;i++) {
                 var end=i==0?point:point.add(0,.32*box.getYsize(),0);
                 double distance=eye.distanceTo(end);
@@ -71,10 +68,13 @@ final class VoxelSensor {
                     break;
                 }
             }
-        }
-        result.sort(Comparator.comparing(Sighting::cell,dev.rebirth.beyondvillagers.perception.Avs.ORDER)
+        });
+        result.sort(Comparator.comparingDouble((Sighting s)->{
+            var c=s.cell();
+            return eye.distanceToSqr(c.x()+.5,c.y()+.5,c.z()+.5);
+        }).thenComparing(Sighting::cell,dev.rebirth.beyondvillagers.perception.Avs.ORDER)
                 .thenComparing(Sighting::kind).thenComparingInt(Sighting::heightBand));
-        return List.copyOf(result);
+        return List.copyOf(result.subList(0,Math.min(32,result.size())));
     }
 
     static Scan scan(LivingEntity body,AgentId owner,List<Ray> directions,int radius,int budget) {
@@ -86,6 +86,11 @@ final class VoxelSensor {
     }
 
     static Scan scan(LivingEntity body,AgentId owner,List<Ray> directions,int radius,int budget,boolean trace,boolean entities) {
+        return scan(body,owner,directions,radius,budget,trace,entities,0);
+    }
+
+    static Scan scan(LivingEntity body,AgentId owner,List<Ray> directions,int radius,int budget,
+                     boolean trace,boolean entities,int phase) {
         if (!(body.level() instanceof ServerLevel level) || !level.getServer().isSameThread())
             throw new IllegalStateException("server thread required");
         if (radius<1 || radius>15 || budget<1 || budget>65536 || directions.size()>Directions.MAX_RAYS)
@@ -111,7 +116,7 @@ final class VoxelSensor {
         var eye=sensor.eye;
         var pose=new AgentView.Pose(eye.x,eye.y,eye.z,body.getYRot(),body.getXRot());
         var sightings=entities && started>0 && !sensor.truncated ?
-                new VoxelSensor(level,body,64,radius).visible(body,radius) : List.<Sighting>of();
+                new VoxelSensor(level,body,64,radius).visible(body,radius,phase) : List.<Sighting>of();
         var view=new AgentView(owner,space,clock.tick(),clock.tick().value(),pose,
                 List.copyOf(sensor.samples.values()),sightings);
         return new Scan(view,started,sensor.visits,sensor.intersections,sensor.truncated,List.copyOf(ends));

@@ -1,0 +1,91 @@
+package dev.rebirth.beyondvillagers;
+
+import dev.rebirth.beyondvillagers.foundation.AgentView;
+import dev.rebirth.beyondvillagers.perception.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.gametest.*;
+
+@GameTestHolder(RebirthBeyondVillagers.ID)
+@PrefixGameTestTemplate(false)
+public class BoundaryTests {
+    private record Result(AgentView view,List<Tracks.Track> tracks,Optional<Attention.Focus> urgent,
+                          long due,Delta.Change change,Optional<Attention.Focus> focus,
+                          Directions.Plan plan,GeometryCache.Geometry geometry,
+                          Map<AgentView.Cell,List<Semantics.Hypothesis>> meanings) {}
+
+    static Villager spawn(ServerLevel level,BlockPos p) {
+        var v=EntityType.VILLAGER.create(level);
+        v.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
+        v.setSilent(true);
+        if(!level.addFreshEntity(v)) throw new IllegalStateException("spawn");
+        return v;
+    }
+
+    // One server tick keeps owner, timestamp, illumination and unrelated world state identical.
+    // Replay four logical steps per variant through the actual critical path.
+    @GameTest(template="lab",timeoutTicks=120)
+    public static void hiddenCrowd(GameTestHelper h) {
+        var l=h.getLevel();
+        var p=h.absolutePos(new BlockPos(4,2,3));
+        int side=(p.getX()&15)<=11?1:-1;
+        var eye=spawn(l,p);
+        PerceptionTests.geometryOnly(eye);
+        var resident=Residents.enable(eye);
+        var hidden=p.offset(side*3,0,3);
+        var target=p.south(3);
+        h.assertTrue((hidden.getX()>>4)==(target.getX()>>4),"registration order must be comparable");
+        for(int z=0;z<=4;z++) for(int y=0;y<=2;y++)
+            l.setBlockAndUpdate(p.offset(side*2,y,z),Blocks.STONE.defaultBlockState());
+        int failures=0;
+        for(boolean moving:new boolean[]{false,true}) {
+            var reference=new Result[4];
+            for(int count:new int[]{0,16,32,64,128}) for(int order=0;order<3;order++) {
+                var crowd=new ArrayList<Villager>();
+                int index=order==0?0:order==1?count/2:count;
+                for(int i=0;i<=count;i++) crowd.add(spawn(l,i==index?target:hidden));
+                var control=crowd.get(index);
+                var sensor=resident.perception=new Perception();
+                var rng=new Random(23456);
+                sensor.due=20;
+                for(int step=0;step<4;step++) {
+                    boolean open=step!=2;
+                    for(int x=-1;x<=1;x++) for(int y=0;y<=2;y++)
+                        l.setBlockAndUpdate(p.offset(x,y,2),(open?Blocks.AIR:Blocks.STONE).defaultBlockState());
+                    eye.setPos(p.getX()+.5-side*(moving?.14*step:0),p.getY(),p.getZ()+.5);
+                    control.setPos(target.getX()+.5-(step==0?0:side),target.getY(),target.getZ()+.5);
+                    sensor.fast(resident,step,5);
+                    var view=sensor.critical;
+                    var change=sensor.delta.update(step,view.samples(),view.sightings());
+                    var work=SpatialWork.compute(view);
+                    var options=Possibility.find(work.geometry().space(),eye.getBbWidth(),eye.getBbHeight());
+                    var focus=sensor.attention.choose(view.samples(),change,options,sensor.sounds,view.pose());
+                    var plan=Directions.adaptive(Directions.sphere(96,rng.nextDouble()),view.pose(),view.samples(),
+                            change,sensor.urgent.or(()->focus).map(Attention.Focus::cell).orElse(null),step,false);
+                    var result=new Result(view,sensor.tracks.recent(),sensor.urgent,sensor.due,change,focus,
+                            plan,work.geometry(),work.meanings());
+                    if(count==0 && order==0) reference[step]=result;
+                    var expected=reference[step];
+                    boolean seen=view.sightings().stream().anyMatch(s->s.cell().x()==control.blockPosition().getX()
+                            && s.cell().z()==control.blockPosition().getZ());
+                    boolean same=result.equals(expected);
+                    if(seen!=open || view.sightings().size()!=(open?1:0) || !same ||
+                            (step==1 && (sensor.urgent.isEmpty() || sensor.due!=3))) failures++;
+                    System.out.printf("BOUNDARY,%d,%d,%b,%d,%b,%b,%d,%b,%b,%d,%b,%b,%b%n",count,order,moving,
+                            step,open,seen,view.sightings().size(),view.equals(expected.view),sensor.urgent.isPresent(),
+                            sensor.due,plan.equals(expected.plan),work.geometry().equals(expected.geometry),same);
+                }
+                crowd.forEach(Villager::discard);
+            }
+        }
+        resident.disable();
+        eye.discard();
+        h.assertTrue(failures==0,"hidden crowd mismatches: "+failures);
+        h.succeed();
+    }
+}

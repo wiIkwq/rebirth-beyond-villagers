@@ -32,6 +32,7 @@ final class Perception {
     List<Echo> sounds=List.of();
     long generation,criticalAt=-1,published=-1,total,cycles,due,age,workerNs,criticalGap;
     int rejected,stale;
+    private int samplePhase;
     final long[] ns=new long[14];
     void abandon() { pending=null; }
     boolean busy() { return pending!=null; }
@@ -43,7 +44,7 @@ final class Perception {
         ns[2]=sensed-sampleStart;
         sounds=a.hearing.since(tick);
         ns[1]=System.nanoTime()-sensed;
-        var scan=VoxelSensor.scan(a.body,a.id,NEAR,radius,256,false,true);
+        var scan=VoxelSensor.scan(a.body,a.id,NEAR,radius,256,false,true,samplePhase++);
         var previous=critical;
         critical=scan.view();
         if(pending!=null && previous!=null

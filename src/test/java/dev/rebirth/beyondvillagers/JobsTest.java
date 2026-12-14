@@ -85,4 +85,23 @@ class JobsTest {
             }
         } finally { gate.countDown(); }
     }
+
+    @Test void newSilhouetteInvalidatesSameVersionWorkerInput() throws Exception {
+        var a=view(1);
+        var c=a.samples().get(0).cell();
+        var b=new AgentView(agent,a.space(),a.observedAt(),a.visibleRevision(),a.pose(),a.samples(),
+                List.of(new Sighting(c,Appearance.CREATURE,2)));
+        assertEquals(Truth.FALSE,a.occupied(c));
+        assertEquals(Truth.UNKNOWN,a.silhouette(c));
+        assertEquals(Truth.UNKNOWN,a.silhouette(c).not());
+        assertEquals(Truth.TRUE,b.silhouette(c));
+        assertFalse(a.reusableFor(b));
+        try(var pool=new ObservationJobs(1)) {
+            assertTrue(pool.submit(a,2));
+            var answer=await(pool,b);
+            assertEquals(Result.STALE,answer.state());
+            assertEquals(Truth.UNKNOWN,answer.occupied());
+            assertEquals(0,pool.reserved());
+        }
+    }
 }
