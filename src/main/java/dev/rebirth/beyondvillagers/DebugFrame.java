@@ -98,7 +98,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         for(var b:graph.links()) plot.line(Layer.UNIFIED,b.fragment(),b.region(),0xafaaff);
         for(var c:f.meanings().keySet()) plot.box(Layer.MEANING,c,1.045f,0xff85ab);
         f.focus().ifPresent(focus->plot.box(Layer.FOCUS,focus.cell(),1.07f,0xffe24c));
-        f.levels().forEach((c,n)->plot.box(Layer.LOD,c,1.015f+n*.012f,new int[]{0x777777,0x5097ff,0x79ea98,0xffcd36}[n]));
+        f.levels().forEach((c,n)->plot.box(Layer.LOD,c,1.015f+n.ordinal()*.012f,new int[]{0x777777,0x5097ff,0x79ea98,0xffcd36}[n.ordinal()]));
         int index=0;
         for(var end:f.scan().ends()) plot.marks.add(new Mark(Layer.RAYS,eye,end,0,index++<f.passive()?0x4bb5dc:0xffaa48));
         var hud=new ArrayList<String>();
@@ -106,7 +106,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         hud.add("Лучи "+f.scan().raysStarted()+"   Ячейки "+known.size()+"   Силуэты "+current+"   Звуки "+p.sounds.size());
         hud.add("Solid "+graph.solid().nodes().size()+"   Void "+graph.air().nodes().size()+"   Links "+graph.links().size()+"   Опоры? "+f.options().size());
         hud.add("Сенсор "+(p.criticalAt<0?"—":(now-p.criticalAt)+"t")+"  Память "+p.delta.past().size()+" ≤"+oldest+"t  L1 "+p.structures.records().size());
-        hud.add(f.focus().map(a->"Фокус   "+a.reason()+"   "+xyz(a.cell())+"   LOD "+f.levels().get(a.cell())).orElse("Фокус   —"));
+        hud.add(f.focus().map(a->"Фокус   "+a.reason()+"   "+xyz(a.cell())+"   LOD "+f.levels().get(a.cell()).ordinal()).orElse("Фокус   —"));
         var labels=new ArrayList<String>();
         f.meanings().entrySet().stream().sorted(Map.Entry.comparingByKey(dev.rebirth.beyondvillagers.perception.Avs.ORDER))
             .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));

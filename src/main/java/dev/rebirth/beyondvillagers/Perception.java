@@ -21,7 +21,7 @@ final class Perception {
     final Tracks tracks=new Tracks();
     record Frame(VoxelSensor.Scan scan,Self self,List<Echo> echoes,GeometryCache.Geometry geometry,
                  Map<Cell,List<Semantics.Hypothesis>> meanings,List<Possibility> options,
-                 Delta.Change change,Optional<Attention.Focus> focus,Map<Cell,Integer> levels,
+                 Delta.Change change,Optional<Attention.Focus> focus,Map<Cell,Detail.SensorDetail> levels,
                  int radius,int passive,long revision) {}
     private record Capture(VoxelSensor.Scan scan,Self self,List<Echo> echoes,Job<SpatialWork> job,int passive) {}
     private Capture pending;
@@ -44,7 +44,22 @@ final class Perception {
         sounds=a.hearing.since(tick);
         ns[1]=System.nanoTime()-sensed;
         var scan=VoxelSensor.scan(a.body,a.id,NEAR,radius,256,false,true);
+        var previous=critical;
         critical=scan.view();
+        if(pending!=null && previous!=null
+                && !previous.samples().equals(critical.samples())) {
+            // A new observation can contradict a worker input even before the next large scan.
+            for(var o:critical.samples()) {
+                var fact=pending.scan.view().occupied(o.cell());
+                if(fact!=Rcm.Truth.UNKNOWN && fact!=o.occupied()) {
+                    Residents.jobs.cancel(a.id);
+                    stale++;
+                    abandon();
+                    due=tick;
+                    break;
+                }
+            }
+        }
         tracks.observe(critical.sightings(),tick);
         criticalGap=criticalAt<0?0:tick-criticalAt;
         criticalAt=tick;

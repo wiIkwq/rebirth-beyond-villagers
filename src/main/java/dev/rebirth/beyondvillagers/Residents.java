@@ -114,11 +114,12 @@ public final class Residents {
         // Detect discontinuities before publication, including a queued result after teleport.
         for(var a:all) if(eligible(a)) {
             var here=a.body.position();
-            if(a.position!=null && (here.distanceToSqr(a.position)>4 || a.body.isSleeping()!=a.sleeping)) {
+            boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
+            if(relocated || a.body.isSleeping()!=a.sleeping) {
                 a.cancel();
                 a.perception=new Perception();
                 a.perception.generation=++serial;
-                a.hearing=new Hearing();
+                if(relocated) a.hearing=new Hearing();
                 Observer.resetFrame(a);
             }
             a.sleeping=a.body.isSleeping();

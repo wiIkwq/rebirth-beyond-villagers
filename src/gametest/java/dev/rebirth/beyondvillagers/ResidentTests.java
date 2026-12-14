@@ -11,7 +11,7 @@ import net.minecraftforge.gametest.*;
 @GameTestHolder(RebirthBeyondVillagers.ID)
 @PrefixGameTestTemplate(false)
 public class ResidentTests {
-    @GameTest(template="lab")
+    @GameTest(template="lab",timeoutTicks=140)
     public static void session(GameTestHelper h) {
         var v=h.spawn(EntityType.VILLAGER,3,2,3);
         v.setVillagerData(v.getVillagerData().setProfession(VillagerProfession.FARMER));
@@ -21,7 +21,7 @@ public class ResidentTests {
         var old=v.saveWithoutId(new CompoundTag());
         var a=Residents.enable(v);
         h.assertTrue(a!=null && Residents.enable(v)==null,"duplicate");
-        h.runAfterDelay(5,()->{
+        h.startSequence().thenWaitUntil(()->h.assertTrue(a.perception.cycles>0,"no graph published")).thenExecute(()->{
             h.assertTrue(a.perception.cycles>0 && v.getUUID().equals(a.id.id()),"inactive");
             a.disable();
             var now=v.saveWithoutId(new CompoundTag());
@@ -56,7 +56,8 @@ public class ResidentTests {
         var a=Residents.enable(v);
         var p=net.minecraft.core.BlockPos.containing(v.getEyePosition()).south(2);
         h.getLevel().setBlockAndUpdate(p,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-        h.runAfterDelay(6,()->{
+        h.startSequence().thenWaitUntil(()->h.assertTrue(a.perception.frame!=null,"missing first frame"))
+        .thenExecute(()->{
             var f=a.perception.frame;
             h.assertTrue(f!=null && f.scan().raysStarted()>=64 && f.scan().raysStarted()<=256 && f.scan().ends().isEmpty(),"sleeping pipeline");
             h.assertTrue(f.levels().containsKey(VoxelSensor.cell(p)) && f.focus().isPresent(),"no focus");
@@ -75,8 +76,7 @@ public class ResidentTests {
             player.setPos(v.position());
             h.assertTrue(!Observer.allowed(player,v),"unauthorized");
             h.getLevel().removeBlock(p,false);
-        });
-        h.runAfterDelay(26,()->{
+        }).thenWaitUntil(()->h.assertTrue(a.perception.cycles>=2,"missing second frame")).thenExecute(()->{
             h.assertTrue(a.perception.cycles>=2 && !a.perception.frame.levels().containsKey(VoxelSensor.cell(p)),"delta");
             v.discard();
             h.assertTrue(!Residents.active.containsKey(v.getUUID()),"leaked resident");
@@ -143,5 +143,34 @@ public class ResidentTests {
                 v.kill();
             }).thenWaitUntil(()->h.assertTrue(!Residents.active.containsKey(v.getUUID()),"death did not release"))
             .thenSucceed();
+    }
+
+    @GameTest(template="lab")
+    public static void releaseOnTransfer(GameTestHelper h) {
+        var v=h.spawn(EntityType.VILLAGER,3,2,3);
+        var a=Residents.enable(v);
+        var nether=h.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        h.runAfterDelay(1,()->{
+            var moved=(net.minecraft.world.entity.npc.Villager)v.changeDimension(nether,new net.minecraftforge.common.util.ITeleporter(){});
+            h.assertTrue(moved!=null && !moved.isNoAi() && !Residents.active.containsKey(a.id.id()),"session crossed dimension");
+            moved.discard();
+            h.succeed();
+        });
+    }
+    @GameTest(template="lab")
+    public static void sleepingSenses(GameTestHelper h) {
+        var v=h.spawn(EntityType.VILLAGER,3,2,3);
+        var a=Residents.enable(v);
+        var l=h.getLevel();
+        v.startSleeping(v.blockPosition());
+        l.playSound(null,v.blockPosition().east(2),net.minecraft.sounds.SoundEvents.BELL_BLOCK,
+                net.minecraft.sounds.SoundSource.BLOCKS,1,1);
+        var now=WorldClock.of(l.getServer()).tick().value();
+        a.perception.fast(a,now,5);
+        h.assertTrue(a.perception.physical.asleep() && a.perception.critical.samples().isEmpty()
+                && a.perception.critical.sightings().isEmpty() && !a.perception.sounds.isEmpty(),"sleep signals");
+        v.stopSleeping();
+        a.disable();
+        h.succeed();
     }
 }

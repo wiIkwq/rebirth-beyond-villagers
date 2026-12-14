@@ -9,7 +9,9 @@ public final class Structures {
     public enum SpatialLevel { VOXEL, STRUCTURE }
     public record ObjectId(long local) {}
     public record Record(ObjectId id,long version,long lastObserved,Cell anchor,
-                         Fingerprint fingerprint,double identityConfidence,List<ObjectId> origins) {}
+                         Fingerprint fingerprint,double identityConfidence,List<ObjectId> origins) {
+        public SpatialLevel level() { return SpatialLevel.STRUCTURE; }
+    }
     private long serial,evictions;
     private final LinkedHashMap<ObjectId,Record> index=new LinkedHashMap<>();
     private Map<Cell,ObjectId> membership=Map.of();

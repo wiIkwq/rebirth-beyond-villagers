@@ -26,6 +26,7 @@ final class VoxelSensor {
     private final BlockPos origin;
     private final Map<Cell,Observation> samples = new LinkedHashMap<>();
     private boolean probe;
+    private int sampleLimit=20000;
     private int intersections;
     private final int budget;
     private final boolean night;
@@ -92,6 +93,7 @@ final class VoxelSensor {
         var clock=WorldClock.of(level.getServer());
         var space=new Space(clock.world(),level.dimension().location().toString());
         var sensor=new VoxelSensor(level,body,budget,radius);
+        if(!entities) sensor.sampleLimit=4096;
         int started=0;
         List<Vec3> ends=trace?new ArrayList<>():List.of();
         if (body.isAlive() && !body.isRemoved() && !body.isSleeping()) {
@@ -117,7 +119,7 @@ final class VoxelSensor {
 
     static Cell cell(BlockPos p) { return new Cell(p.getX(),p.getY(),p.getZ()); }
     private Boolean visit(BlockPos p,Vec3 end) {
-        if (visits==budget || samples.size()>=20000) { truncated=true; return true; }
+        if (visits==budget || samples.size()>=sampleLimit) { truncated=true; return true; }
         visits++;
         if (level.isOutsideBuildHeight(p) || !level.hasChunkAt(p)) return true;
         var state=level.getBlockState(p);

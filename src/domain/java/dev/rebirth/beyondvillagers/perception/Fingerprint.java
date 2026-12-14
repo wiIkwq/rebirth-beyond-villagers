@@ -7,6 +7,11 @@ import java.util.*;
 /** L0 is an index hint. L1..L3 use only visible cells and relations. */
 public record Fingerprint(int shortSide,int height,int longSide,Map<Surface,Integer> material,
                           int faces,int observedAirFaces,List<Cell> shape,int boundaries,int covers) {
+    public enum AHFLevel { INDEX, EXTENTS, SHAPE, RELATIONS }
+    public AHFLevel available() {
+        if(boundaries+covers>0) return AHFLevel.RELATIONS;
+        return shape.isEmpty()?AHFLevel.EXTENTS:AHFLevel.SHAPE;
+    }
     public int signature() { return hashCode(); }
     public static Map<Cell,Fingerprint> build(Spatial g) {
         var result=new LinkedHashMap<Cell,Fingerprint>();
