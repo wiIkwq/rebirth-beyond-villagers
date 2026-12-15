@@ -1,0 +1,9 @@
+Lab commit ee3e2d1fc5db752ea5b83663aa289c5d948919cc
+python3 tools/lab.py integrity
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK missing file=unchanged pending=unchanged
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK corrupt file=unchanged pending=unchanged
+LAB_RESULT loot baseline=3 changed=2 dirt=unsupported failed_reload_retained=true

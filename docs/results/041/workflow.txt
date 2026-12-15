@@ -40,3 +40,7 @@ s5 BUILD SUCCESSFUL in 1m 25s
 Additional targeted runs include initial AssertionError reproduction, feedback accessor compilation error, 32-source search failure and the two passing S5 test classes.
 Developer accounting is limited to command logs. No reliable counters for repeated reads, token quotas, model quality or billing.
 Reasoning proposal for author: Low/Medium for links and narrow tests, High for identity, effects, concurrency and persistence. No automatic model change.
+
+ee3e2d1 server integrity profile, Gradle times
+initial 20s, restart 16s, missing clock 10s, corrupt clock 10s, changed loot followed by invalid catalog 10s.
+tools/check clean --offline launcherTestJar: BUILD SUCCESSFUL in 32s. Same 103 Forge IDs, 69 JUnit, byte-identical JAR (cmp).
