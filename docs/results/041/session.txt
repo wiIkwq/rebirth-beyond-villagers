@@ -1,0 +1,18 @@
+DRIVER_MENU 0
+DRIVER_NEW RebirthA
+DRIVER_JOIN 0
+DRIVER_FRAME 65 18174 1030 [RPE   #61  R 15  v4  Возраст 2t  Δ 1438, Лучи 256   Ячейки 1365   Силуэты 1   Звуки 1, Solid 26   Void 8   Links 26   Опоры? 54, Сенсор 0t  Память 768 ≤12t  L1 98, Фокус   sound   3,
+DRIVER_FRAME 78 18699 1064 [RPE   #61  R 15  v6  Возраст 2t  Δ 1454, Лучи 256   Ячейки 1401   Силуэты 1   Звуки 2, Solid 38   Void 7   Links 39   Опоры? 44, Сенсор 0t  Память 768 ≤12t  L1 128, Фокус   sound   3
+DRIVER_LAYERS 14
+DRIVER_FRAME 91 18701 1064 [RPE   #61  R 15  v6  Возраст 17t  Δ 1454, Лучи 256   Ячейки 1401   Силуэты 1   Звуки 1, Solid 38   Void 7   Links 39   Опоры? 44, Сенсор 0t  Память 768 ≤27t  L1 128, Фокус   sound
+DRIVER_SWITCH_HIDE_SHOW
+DRIVER_OFF
+DRIVER_MENU 1
+DRIVER_JOIN 1
+DRIVER_MENU 2
+DRIVER_NEW RebirthB
+DRIVER_JOIN 2
+DRIVER_MENU 3
+DRIVER_JOIN 3
+DRIVER_MENU 4
+DRIVER_OK sequence

@@ -7,6 +7,15 @@ CL_STORAGE removed -> rejected
 CL_AUDIENCE removed -> rejected
 CL_CANCEL removed -> rejected
 GT_PASS removed -> rejected
-.github/workflows/check.yml full
-tools/check_docs.py full
-README.md docs-only
+JUnit empty -> rejected
+JUnit missing -> rejected
+JUnit skip -> rejected
+JUnit error -> rejected
+JUnit failure -> rejected
+JUnit duplicate -> rejected
+JUnit unmodified -> accepted
+.github/workflows/check.yml alone -> full
+tools/check_docs.py alone -> full
+README.md alone -> docs-only
+build.gradle alone -> full
+docs/REPORT.md alone -> docs-only

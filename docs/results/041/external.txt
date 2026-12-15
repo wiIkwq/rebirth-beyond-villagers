@@ -1,0 +1,86 @@
+MEMORY ST041Aupgrade40 before [entity] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+ST041Aupgrade40 upgrade40 e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CLEAN_MATCH
+CL_CLIENT,upgrade40,97,[◆ Agent entity COMPLETED, ◆ Сумка [0 minecraft:dirt ×3], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 377t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 3/3 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 7 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 8 RAP 4 / 512   5372 µs (RAP 428) FKB 2]
+DRIVER_OK upgrade40
+CLOCK ST041Aupgrade40 after 62 544
+MEMORY ST041Aupgrade40 after [entity] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+MEMORY ST041Aupgrade20 before [entity] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+ST041Aupgrade20 upgrade20 e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CLEAN_MATCH
+STOCK_CONFIRMED,upgrade,162,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+CLOCK ST041Aupgrade20 after 137 1304
+MEMORY ST041Aupgrade20 after [entity] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+MEMORY ST041Aupgrade21 before [entity] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+ST041Aupgrade21 upgrade21 e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CLEAN_MATCH
+STOCK_CONFIRMED,upgrade,170,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+CLOCK ST041Aupgrade21 after 156 1228
+MEMORY ST041Aupgrade21 after [entity] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+MEMORY ST041Aupgrade30 before [entity] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+ST041Aupgrade30 upgrade30 e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CLEAN_MATCH
+OL_CLIENT,upgrade30,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,99,[◆ Agent entity COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · OBSERVED, ◆ GOAP 8 RAP 4 / 512   15098 µs (RAP 1254) FKB 2]
+OL_CLIENT,upgrade30,100,[]
+DRIVER_OK upgrade30
+CLOCK ST041Aupgrade30 after 85 615
+MEMORY ST041Aupgrade30 after [entity] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+ST041A talk e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CL_SPEAKER,[◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+CL_CLIENT,talk,292,[◆ Agent entity COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=1 REPORTED 8t Q=1 R=1 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 132t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 2 · job 29 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 16 RAP 8 / 1024   3298 µs (RAP 126) FKB 2]
+DRIVER_OK talk
+CLOCK ST041A after 67 300
+MEMORY ST041A after [entity] rebirth_beyond_villagers_experience_reports 164 6b12f700b664350104809c4d4afb3d5e9fc16fadd73259fe6df9fbf7fc192732
+CLOCK ST041A before 67 300
+MEMORY ST041A before [entity] rebirth_beyond_villagers_experience_reports 164 6b12f700b664350104809c4d4afb3d5e9fc16fadd73259fe6df9fbf7fc192732
+ST041A remember e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CLEAN_MATCH
+CL_CLIENT,remember,98,[◆ Agent entity COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 255t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 7 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 8 RAP 4 / 512   14612 µs (RAP 1961) FKB 2]
+DRIVER_OK remember
+CLOCK ST041A after 150 423
+MEMORY ST041A after [entity] rebirth_beyond_villagers_experience_reports 164 6b12f700b664350104809c4d4afb3d5e9fc16fadd73259fe6df9fbf7fc192732
+ST041Astock quantities e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+STOCK_CONFIRMED,quantities,247,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=0/0 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,442,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=3/3 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,837,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=5/5 10→8t SUPPORTED ]
+DRIVER_OK quantities
+CLOCK ST041Astock after 827 841
+MEMORY ST041Astock after [entity] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+CLOCK ST041Astock before 827 841
+MEMORY ST041Astock before [entity] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+ST041Astock resume e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+CLEAN_MATCH
+STOCK_CONFIRMED,resume,173,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=5/5 10→8t SUPPORTED ]
+DRIVER_OK resume
+CLOCK ST041Astock after 990 1047
+MEMORY ST041Astock after [entity] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+ST041Aangles angles e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+WALK_CLIENT_LEG,1,27,19,52.46619,52.46619,36.750008
+WALK_CLIENT_LEG,2,27,22,88.672714,89.09219,0.011762248
+WALK_CLIENT_LEG,3,27,21,85.040985,87.4361,6.752679E-7
+WALK_CLIENT_LEG,4,27,21,83.17685,86.37366,2.6370621E-11
+DRIVER_OK angles
+ST041Awalking walking e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+WALK_CLIENT_LEG,1,16,0,180.0,164.39995,56.25
+FAILED walking
+ST041Bangles angles e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+WALK_CLIENT_LEG,1,27,17,52.081818,52.081818,36.487507
+WALK_CLIENT_LEG,2,27,21,80.756744,84.36717,0.031696446
+WALK_CLIENT_LEG,3,27,21,91.04394,91.03609,3.004579E-6
+WALK_CLIENT_LEG,4,27,21,83.17566,86.37366,7.128108E-11
+DRIVER_OK angles
+ST041Bwalking walking e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38
+WALK_CLIENT_LEG,1,36,8,145.99988,159.59993,56.25
+WALK_CLIENT_LEG,2,34,23,57.59735,59.209473,56.25
+WALK_CLIENT_LEG,3,31,10,75.44733,75.44733,56.25
+WALK_CLIENT_LEG,4,28,12,75.69547,75.35796,56.25
+DRIVER_OK walking

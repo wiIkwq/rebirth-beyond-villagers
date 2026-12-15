@@ -1,3 +1,11 @@
+# 0.4.1-alpha · кандидат на ревью
+
+Исходный commit b9ef3a2, код и приёмочные тесты 762cdba. Контрольные точки и процедура при неоднозначном исходе в [S0–S5](results/041/checkpoints.md). [Реестр](results/041/register.md) ведёт к версиям исходников и данным. [Результаты](REPORT.md) и [открытые вопросы](OPEN.md) читать вместе.
+
+Локальный JAR `rebirth_beyond_villagers-0.4.1-alpha.jar` имеет SHA-256 `e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38`. Бинарник и драйвер не публикуются. Применять одинаковую версию с обеих сторон. Вход в [руководство](../GUIDE.md). Для приёмки автора приоритетны поворот после прямого старта, пополнение 1→4→8→9 и воспроизведение CL после штатного сохранения. Архитектору переданы [варианты D-111–115](results/041/decisions.md) в статусе предложений.
+
+Инженерный результат не является закрытием фазы. Следующая фаза остаётся заблокированной до независимого ревью и отдельной приёмки автора.
+
 # 0.4.0-alpha · Communication Learning · 15 декабря 2026
 
 - **Сборка для независимого ревью и игровой проверки.** Minecraft 1.20.1, Forge 47.4.28, Java 17. `build/libs/rebirth_beyond_villagers-0.4.0-alpha.jar`, [SHA-256 и локальная проверка](results/040/check.txt). База f1d101b, игровой код 56346e9. SHA коммита передачи для [GitHub Actions](https://github.com/wiIkwq/rebirth-beyond-villagers/actions/workflows/check.yml) показывает `git log -1 --diff-filter=A --format=%H -- docs/results/040/check.txt`. Репозиторий публичный, All Rights Reserved.

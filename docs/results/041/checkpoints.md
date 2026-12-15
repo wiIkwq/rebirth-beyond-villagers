@@ -13,3 +13,16 @@ S2 после d939c07. [64/102 и парный CL](s2.txt). Запущен pytho
 S3 после 36f6f0e. [67/102, 108 комбинаций с порчей EL](s3.txt). При 48 операциях первая равная доля не позволяла даже поднять предмет. Для плотных сцен введены порядок по расстоянию и минимальный квант 4 в общем бюджете. Прогноз добычи только для совпадающих байтов таблиц 1.20.1. Forge hooks и глобальные модификаторы лута не предсказываются. [Первый скрининг S2](mixed-first.csv) измерил цикл, счётчик vanilla отдельный и не включает весь Forge END. Дальше python3 tools/check_docs.py и контроль внешнего JAR.
 
 S4 после fd9eeed. [Первый отказ декодера, отдельный отказ pushedWorker и повтор](s4.txt). В обработчике неполного кадра теперь единый отказ. Причину одной неудачной попытки при импульсе не установили. Условие по числу отказов сохранено. Протокол Observer 4 требует идентичных версий мода. Для S5 запустить python3 tools/lab.py guardNormal guardBefore guardAfter guardSaved guardSplitOwner mixed soak.
+
+S5 после 57d7360. Контроль кода 762cdba. [69 JUnit и 103 GameTest](check.txt), [четыре обновления](external.txt), [разрывы](recovery.txt), [регрессия поворота](motion-failure.txt) с [повтором](motion.csv). Восстановление работы начинается с `git status --short --branch`, затем `python3 tools/check_docs.py` и [реестр](register.md). Локальные контрольные точки перечислены ниже. Для нового игрового прогона использовать подготовленный одноразовый мир и `tools/check clean --offline launcherTestJar`.
+
+| Пакет | Контрольный commit | Следующий шаг |
+|---|---|---|
+| S0 | 7421c69 | ./gradlew --offline test --tests '*JobsTest' |
+| S1 | d939c07 | ./gradlew --offline test --tests '*AdaptiveTest' |
+| S2 | 36f6f0e | python3 tools/lab.py mixed |
+| S3 | fd9eeed | ./gradlew --offline test --tests '*PlanningTest' |
+| S4 | 57d7360 | tools/check clean --offline launcherTestJar |
+| S5 | 762cdba | python3 tools/communication.py docs/results/041/learning.csv |
+
+Воспроизведение логов из Git проверяет только анализатор. Полная игровая приёмка получает данные из нового запуска. Внешний профиль использует отдельный драйвер в одноразовой установке Forge. Драйвер, миры и архив пользователя не включаются в мод или Git.

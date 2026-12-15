@@ -1,0 +1,42 @@
+Source b9ef3a2. Domain package dependencies measured with jdeps -verbose:package -filter:package build/classes/java/domain
+awake -> foundation
+awake -> perception
+perception -> foundation
+No domain dependencies on Forge or client. The allowed graph excludes reverse edges.
+check_docs validates tracked paths, no tracked symlinks, selected credential signatures and local links. No history rewrite.
+Pre-clean inventory at S4, du -sh build run .work .gradle
+56M build
+4.9G run
+1.0G .work
+6.3M .gradle
+Working tree symlinks outside .git: 0. Dry-run only. No purge. Fresh test worlds archived locally.
+Identical tracked blobs on base, preserved to retain experiment provenance
+docs/results/{003,004}/detection.csv
+docs/results/{012,020}/boundary.csv
+docs/results/{021,030,040,040/pre-sync}/boundary.csv
+CacheTrial references GeometryCache and Avs.patch. GeometryCacheTest covers the domain implementation. No claim of production benefit.
+Gradle project copy of 57d7360 (outside source sets), Java 17, offline. Appended dependencyLocking { lockAllConfigurations() } in copy only.
+--write-locks --write-verification-metadata sha256 compileDomainJava compileJava: BUILD SUCCESSFUL in 17s
+gradle.lockfile 111 lines, verification-metadata.xml 1263 lines. No trust bootstrap or parity with fresh CI claimed.
+compileJava test gametestClasses: BUILD SUCCESSFUL in 7s
+--offline clean compileDomainJava test, one observation each under concurrent activity, process statistics from /usr/bin/time -lp
+workers,realSeconds,userSeconds,systemSeconds,clientMaxRssBytes
+2,8.93,1.31,0.15,102629376
+4,8.84,1.37,0.14,113803264
+6,9.60,1.41,0.14,113344512
+Gradle daemon CPU and RSS excluded. No settings change. No Actions cache experiment. GameTest runs all registered namespace IDs.
+Build log inventory, tools/check runs, elapsed seconds from Gradle (includes resource contention)
+baseline041 BUILD SUCCESSFUL in 30s
+red1 BUILD FAILED in 30s
+green1 BUILD FAILED in 21s
+slow BUILD FAILED in 30s
+s1 BUILD SUCCESSFUL in 32s
+s2 BUILD SUCCESSFUL in 32s
+s3 BUILD SUCCESSFUL in 36s
+s4 BUILD FAILED in 32s
+s4b BUILD FAILED in 33s
+s4c BUILD SUCCESSFUL in 31s
+s5 BUILD SUCCESSFUL in 1m 25s
+Additional targeted runs include initial AssertionError reproduction, feedback accessor compilation error, 32-source search failure and the two passing S5 test classes.
+Developer accounting is limited to command logs. No reliable counters for repeated reads, token quotas, model quality or billing.
+Reasoning proposal for author: Low/Medium for links and narrow tests, High for identity, effects, concurrency and persistence. No automatic model change.
