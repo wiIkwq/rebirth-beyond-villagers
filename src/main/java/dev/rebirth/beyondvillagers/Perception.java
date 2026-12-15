@@ -1,5 +1,7 @@
 package dev.rebirth.beyondvillagers;
 
+import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.ObservedMotion;
 import dev.rebirth.beyondvillagers.foundation.*;
 import dev.rebirth.beyondvillagers.foundation.AgentView.*;
 import dev.rebirth.beyondvillagers.foundation.Clocks.SimulationTick;
@@ -19,6 +21,7 @@ final class Perception {
     final Attention attention=new Attention();
     final Structures structures=new Structures();
     final Tracks tracks=new Tracks();
+    final ObservedMotion.Watch watch=new ObservedMotion.Watch();
     record Frame(VoxelSensor.Scan scan,Self self,List<Echo> echoes,GeometryCache.Geometry geometry,
                  Map<Cell,List<Semantics.Hypothesis>> meanings,List<Possibility> options,
                  Delta.Change change,Optional<Attention.Focus> focus,Map<Cell,Detail.SensorDetail> levels,
@@ -75,9 +78,30 @@ final class Perception {
         criticalGap=criticalAt<0?0:tick-criticalAt;
         criticalAt=tick;
         urgent=attention.urgent(tracks.recent(),tick,physical.pose());
+        if(a.experience.observation()==Experience.Mode.ON) {
+            long start=System.nanoTime();
+            study(a,tick,scan.truncated() || physical.asleep() || critical.sightings().size()>=32);
+            a.experience.studyNs+=System.nanoTime()-start;
+            a.experience.frames++;
+        } else watch.reset();
         if(physical.asleep()) return;
         if(tracks.recent().stream().anyMatch(t->t.tick()==tick && t.moved())) due=Math.min(due,tick+2);
         if(frame!=null && moved(physical.pose(),frame.self.pose(),.15)) due=Math.min(due,frame.self.tick().value()+5);
+    }
+
+    private void study(Residents a,long tick,boolean incomplete) {
+        var focus=attention.study(tracks.recent(),tick,critical.pose());
+        if(incomplete || focus.isEmpty()) { watch.frame(tick,0,null); return; }
+        var t=focus.get();
+        var c=t.last().cell();
+        var eye=critical.pose();
+        // A silhouette alone cannot establish the substrate. Spend at most one local ray.
+        var ray=new Directions.Ray(c.x()+.5-eye.eyeX(),c.y()-.03-eye.eyeY(),c.z()+.5-eye.eyeZ());
+        var floor=VoxelSensor.scan(a.body,a.id,List.of(ray),6,32,false,false);
+        var below=new Cell(c.x(),c.y()-1,c.z());
+        boolean visible=!floor.truncated() && floor.view().samples().stream()
+                .anyMatch(o->o.cell().equals(below) && o.surface()==Surface.OPAQUE);
+        watch.frame(tick,t.id(),visible?c:null).ifPresent(e->a.experience.observe(a.id,e,tick));
     }
 
     static boolean moved(Pose p,Pose q,double distance) {

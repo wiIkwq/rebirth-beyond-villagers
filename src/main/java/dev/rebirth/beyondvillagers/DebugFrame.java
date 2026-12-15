@@ -112,7 +112,8 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
             .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));
         hud.add("Гипотезы   "+labels.size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
-        if(resident.mind!=null || resident.demand!=null) {
+        if(resident.mind!=null || resident.demand!=null ||
+                resident.experience.observation()!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF) {
             for(var line:Observer.diagnostics(resident)) hud.add("◆ "+line);
             var mind=resident.mind;
             if(mind!=null && mind.plan!=null) {

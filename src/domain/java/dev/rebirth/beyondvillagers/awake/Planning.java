@@ -251,7 +251,8 @@ public final class Planning {
                 var c=path.get(i);
                 ordinary=c.y()==s.start.y() && !s.slabs.contains(c) && Motor.leg(s.start,path,i,s.slabs).ordinary();
             }
-            int walk=ordinary && input.walk.basis()==Experience.Basis.SUPPORTED?input.walk.ticks():MOVE_TO.ticks;
+            int walk=ordinary && (input.walk.basis()==Experience.Basis.SUPPORTED ||
+                    input.walk.basis()==Experience.Basis.OBSERVED)?input.walk.ticks():MOVE_TO.ticks;
             var candidate=new Binding(source,path,rule,desired.item(),s,walk).search(actions,budget);
             if(candidate==null) continue;
             budget.alternatives++;

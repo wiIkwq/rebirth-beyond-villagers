@@ -51,10 +51,12 @@ public final class Observer {
                         open(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
         for(String mode:List.of("hide","show","off")) root.then(Commands.literal(mode)
                 .executes(c->control(c.getSource().getPlayerOrException(),mode)));
-        var learning=Commands.literal("learning");
-        for(var mode:Experience.Mode.values()) learning.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
-                .executes(c->learning(c.getSource().getPlayerOrException(),mode)));
-        root.then(learning);
+        for(String source:List.of("learning","observation")) {
+            var learning=Commands.literal(source);
+            for(var mode:Experience.Mode.values()) learning.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
+                    .executes(c->learning(c.getSource().getPlayerOrException(),mode,source.equals("observation"))));
+            root.then(learning);
+        }
         root.then(Commands.literal("area").then(Commands.argument("radius",IntegerArgumentType.integer(1,12))
                 .executes(c->area(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"radius")))));
         root.then(Commands.literal("goal").then(Commands.argument("item",ResourceLocationArgument.id())
@@ -95,12 +97,17 @@ public final class Observer {
         }
         return message(p,String.join("\n",diagnostics(a)),1);
     }
-    private static int learning(ServerPlayer p,Experience.Mode mode) {
+    private static int learning(ServerPlayer p,Experience.Mode mode,boolean observed) {
         var session=sessions.get(p.getUUID());
         if(session==null || !allowed(p,session.resident.body)) return message(p,"Нет доступного жителя.",0);
         var a=session.resident;
         if(a.demand!=null || a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
             return message(p,"Смените режим после завершения цели или /rebirth cancel.",0);
+        if(observed) {
+            a.perception.watch.reset();
+            a.experience.observation(mode);
+            return message(p,"Observation "+mode+" "+a.experience.observationError(),1);
+        }
         a.experience.mode=mode;
         return message(p,"Learning "+mode+(a.experience.error().isEmpty()?"":" · "+a.experience.error()),1);
     }
@@ -143,7 +150,9 @@ public final class Observer {
         lines.add("Сумка "+shorten(slots.toString()));
         if(d!=null) lines.add("Maintenance "+d.item.key()+" "+d.low+" → "+d.target+"  #"+d.generated);
         var el=a.experience;
-        var estimate=el.snapshot(WorldClock.of(a.body.getServer()).tick().value(),BodyAction.startContext(a.body));
+        long now=WorldClock.of(a.body.getServer()).tick().value();
+        var context=BodyAction.startContext(a.body);
+        var estimate=el.ownEstimate(now,context);
         var lastPlan=m==null?null:m.history.peekLast();
         String impact="";
         if(lastPlan!=null) {
@@ -154,6 +163,12 @@ public final class Observer {
         }
         lines.add("EL "+el.mode+" шаг по ровному, рука пуста · n="+estimate.count()+"/"+el.state().total()
                 +" "+Definition.MOVE_TO.ticks+"→"+estimate.ticks()+"t "+estimate.basis()+" "+el.error());
+        if(el.observation()!=Experience.Mode.OFF || el.observed().total()>0 || !el.observationError().isEmpty()) {
+            var hypothesis=el.observationEstimate(now);
+            var selected=el.snapshot(now,context);
+            lines.add("OL "+el.observation()+" n="+hypothesis.count()+"/"+el.observed().total()
+                    +" "+hypothesis.basis()+" · выбор "+selected.basis()+" "+selected.ticks()+"t "+el.observationError());
+        }
         if(lastPlan!=null) {
             var walk=lastPlan.steps().stream().filter(s->s.action()==Definition.MOVE_TO).findFirst();
             String price=walk.map(s->s.leg().ordinary()?" · шаг "+lastPlan.walkTicks()+"t":

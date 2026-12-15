@@ -19,6 +19,22 @@ public final class Attention {
                 .map(c->new Focus(c,1,"motion"));
     }
 
+    /** Only an unambiguous, nearby tall creature can occupy this study slot. */
+    public Optional<Tracks.Track> study(List<Tracks.Track> tracks,long tick,Pose pose) {
+        Tracks.Track candidate=null;
+        for(var t:tracks) {
+            var s=t.last();
+            if(t.tick()!=tick || s.kind()!=Appearance.CREATURE || s.heightBand()!=2) continue;
+            var p=s.cell();
+            double x=p.x()+.5-pose.eyeX(),z=p.z()+.5-pose.eyeZ();
+            double y=p.y()+.5-pose.eyeY();
+            if(x*x+y*y+z*z>25) continue;
+            if(candidate!=null) return Optional.empty();
+            candidate=t;
+        }
+        return Optional.ofNullable(candidate);
+    }
+
     public Optional<Focus> choose(List<Observation> samples,Delta.Change change,
                         List<Possibility> options,List<Echo> sounds,Pose pose) {
         Set<Cell> supports=new HashSet<>();

@@ -1,6 +1,8 @@
 package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.ObservedMotion;
+import dev.rebirth.beyondvillagers.awake.ObservedMotion.*;
 import dev.rebirth.beyondvillagers.awake.Experience.*;
 import dev.rebirth.beyondvillagers.foundation.Identity.AgentId;
 import net.minecraft.nbt.*;
@@ -18,6 +20,16 @@ final class IndividualMemory {
     private Memory memory;
     private final String error;
     Mode mode=Mode.OFF;
+    static final String OBS_KEY=KEY+"_crossings";
+    private static final byte[] CROSSINGS=GuardFile.digest().digest(ObservedMotion.RULE.getBytes(StandardCharsets.UTF_8));
+    private Evidence observed;
+    private final String observationError;
+    private Mode observation=Mode.OFF;
+    long studyNs,frames;
+    Mode observation() { return observation; }
+    void observation(Mode mode) { observation=Objects.requireNonNull(mode); }
+    Evidence observed() { return observed; }
+    String observationError() { return observationError; }
 
     IndividualMemory(CompoundTag data,AgentId owner,long now) {
         this.data=data;
@@ -32,10 +44,62 @@ final class IndividualMemory {
             }
         }
         error=issue;
+        observed=Evidence.empty(owner);
+        issue="";
+        if(data.contains(OBS_KEY)) {
+            try {
+                if(!data.contains(OBS_KEY,Tag.TAG_BYTE_ARRAY)) throw new IllegalArgumentException("type");
+                observed=readEpisodes(data.getByteArray(OBS_KEY),owner,now);
+            } catch(IllegalArgumentException | java.nio.BufferUnderflowException invalid) {
+                issue="invalid "+Objects.toString(invalid.getMessage(),"payload");
+            }
+        }
+        observationError=issue;
     }
     String error() { return error; }
     Memory state() { return memory; }
+    void observe(AgentId id,Episode episode,long now) {
+        if(observation!=Mode.ON || !observationError.isEmpty()) return;
+        var next=observed.add(id,episode,now);
+        if(next==observed) return;
+        var out=ByteBuffer.allocate(512);
+        out.putInt(SCHEMA).put(CROSSINGS);
+        put(out,id.world());
+        put(out,id.id());
+        out.putLong(next.total());
+        for(var e:next.recent())
+            out.putLong(e.first()).putLong(e.last()).putInt(e.dx()).putInt(e.dz());
+        data.putByteArray(OBS_KEY,seal(out));
+        observed=next;
+    }
+    private static Evidence readEpisodes(byte[] bytes,AgentId id,long now) {
+        var in=verified(bytes,id,CROSSINGS,512);
+        long count=in.getLong();
+        var episodes=new ArrayList<Episode>();
+        for(int i=0;i<Math.min(count,ObservedMotion.LIMIT);i++)
+            episodes.add(new Episode(in.getLong(),in.getLong(),in.getInt(),in.getInt()));
+        var evidence=new Evidence(id,count,episodes);
+        if(count==0 || in.hasRemaining() || now-evidence.latest()<ObservedMotion.REST-1)
+            throw new IllegalArgumentException("time/size");
+        return evidence;
+    }
+    Estimate observationEstimate(long now) {
+        if(!observationError.isEmpty()) return Estimate.prior(Basis.INCOMPATIBLE);
+        return observation==Mode.OFF?Estimate.prior(Basis.OFF):observed.estimate(now);
+    }
     Estimate snapshot(long now,Context context) {
+        var own=ownEstimate(now,context);
+        if(observation==Mode.OFF || own.basis()==Basis.INCOMPATIBLE) return own;
+        if(context!=Context.FLAT_EMPTY) return Estimate.prior(Basis.CONTEXT);
+        if(own.basis()==Basis.SUPPORTED || own.basis()==Basis.DISPUTED) return own;
+        var other=observationEstimate(now);
+        if(other.basis()!=Basis.OBSERVED) return own.basis()==Basis.OFF?other:own;
+        if(mode!=Mode.OFF) for(var sample:memory.recent())
+            if(now-sample.tick()<=Experience.FRESH && Math.abs(sample.ticks()-other.ticks())>1)
+                return Estimate.prior(Basis.DISPUTED);
+        return other;
+    }
+    Estimate ownEstimate(long now,Context context) {
         if(!error.isEmpty()) return Estimate.prior(Basis.INCOMPATIBLE);
         if(mode==Mode.OFF) return Estimate.prior(Basis.OFF);
         if(context!=Context.FLAT_EMPTY) return Estimate.prior(Basis.CONTEXT);
@@ -70,13 +134,16 @@ final class IndividualMemory {
         write(out,m.fastest());
         write(out,m.slowest());
         for(var s:m.recent()) write(out,s);
+        return seal(out);
+    }
+    private static byte[] seal(ByteBuffer out) {
         var digest=GuardFile.digest();
         digest.update(out.array(),0,out.position());
         out.put(digest.digest());
         return Arrays.copyOf(out.array(),out.position());
     }
-    private static Memory decode(byte[] raw,AgentId owner,long now) {
-        if(raw.length>MAX_BYTES || raw.length<32) throw new IllegalArgumentException("length");
+    private static ByteBuffer verified(byte[] raw,AgentId owner,byte[] expected,int maxBytes) {
+        if(raw.length>maxBytes || raw.length<32) throw new IllegalArgumentException("length");
         var digest=GuardFile.digest();
         digest.update(raw,0,raw.length-32);
         if(!MessageDigest.isEqual(digest.digest(),Arrays.copyOfRange(raw,raw.length-32,raw.length)))
@@ -85,9 +152,13 @@ final class IndividualMemory {
         int schema=in.getInt();
         var rule=new byte[32];
         in.get(rule);
-        if(schema!=SCHEMA || !Arrays.equals(RULE,rule))
+        if(schema!=SCHEMA || !Arrays.equals(expected,rule))
             throw new IllegalArgumentException("schema/rule");
         if(!owner.equals(new AgentId(uuid(in),uuid(in)))) throw new IllegalArgumentException("owner");
+        return in;
+    }
+    private static Memory decode(byte[] raw,AgentId owner,long now) {
+        var in=verified(raw,owner,RULE,MAX_BYTES);
         long total=in.getLong();
         var fast=read(in);
         var slow=read(in);
