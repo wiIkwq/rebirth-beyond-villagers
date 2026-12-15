@@ -1,0 +1,12 @@
+Minecraft 1.20.1 client.jar, assets/minecraft/blockstates/{stone,infested_stone}.json
+SHA-256 of each entry 34476f2bb98e7abec029c07c3cbfd8ba3a0141c0df3f02ff255018dbec625bbc
+python3 tools/lab.py optics
+OPTICS,case,viewEqual,workEquivalent,planEqual,firstStatus,secondStatus
+Before (86da8e1 + probe)
+OPTICS,note,true,true,true,NEEDS_INFORMATION,NEEDS_INFORMATION
+OPTICS,stone,true,false,false,PARTIAL,NEEDS_INFORMATION
+java.lang.IllegalStateException: stone hidden difference
+After
+OPTICS,note,true,true,true,NEEDS_INFORMATION,NEEDS_INFORMATION
+OPTICS,stone,true,true,true,PARTIAL,PARTIAL
+LAB_RESULT same optics, plan and source, physical denial intact

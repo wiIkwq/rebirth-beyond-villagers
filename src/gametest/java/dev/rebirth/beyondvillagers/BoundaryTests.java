@@ -15,6 +15,14 @@ import net.minecraftforge.gametest.*;
 @GameTestHolder(RebirthBeyondVillagers.ID)
 @PrefixGameTestTemplate(false)
 public class BoundaryTests {
+    @GameTest(template="lab")
+    public static void identicalStoneModels(GameTestHelper h) {
+        var center=AwakeTests.isolatedFloor(h,true);
+        try { OpticalTrial.verify(h.getLevel(),center); }
+        finally { AwakeTests.isolatedFloor(h,false); }
+        h.succeed();
+    }
+
     private record Result(AgentView view,List<Tracks.Track> tracks,Optional<Attention.Focus> urgent,
                           long due,Delta.Change change,Optional<Attention.Focus> focus,
                           Directions.Plan plan,GeometryCache.Geometry geometry,

@@ -12,6 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** A fixed near-field work scan. Handles stay here, never in a worker input. */
@@ -44,6 +46,15 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
     static Ref item(ItemStack s) {
         return s.isEmpty()?null:new Ref(Kind.ITEM,BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
     }
+    // Vanilla optical hypotheses only. Both stone variants share the exact same models.
+    // The hypothesized form never authorizes mining. BodyAction.mine checks actual contact and type.
+    private static String appearance(BlockState hit) {
+        if(hit.is(Blocks.STONE) || hit.is(Blocks.INFESTED_STONE)) return "minecraft:stone";
+        if(hit.is(Blocks.OAK_LOG)) return "minecraft:oak_log";
+        if(hit.is(Blocks.DIRT)) return "minecraft:dirt";
+        return null;
+    }
+
     static WorkSight read(Residents a,BodyAction.Area area,Fundamentals.Catalog catalog,Ref wanted) {
         var v=a.body;
         var l=area.level();
@@ -90,7 +101,8 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
             if(!state.isCollisionShapeFullBlock(l,p)) continue;
             if((dy==-1 || dy==0) && area.contains(p.above())) floor.add(Avs.next(c,1));
             if(dy<0 || dy>4) continue;
-            var key=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+            var key=appearance(state);
+            if(key==null) continue;
             for(var rule:catalog.harvest().values()) if(rule.output().equals(wanted) && rule.block().key().equals(key)) {
                 if(area.contains(p)) sources.add(new Source(c,rule.block()));
                 else outside=true;

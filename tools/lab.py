@@ -82,9 +82,9 @@ if __name__=="__main__":
             assert "restart=false stock=1" in run(mode,mode)
             assert "restart=true stock=2" in run("guardRestart","guardRestart")
             continue
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","optics","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)
-        if mode in ("unload","load","vision","rpe","motion","soak","windows","mixed","awake","reliability"):
+        if mode in ("unload","load","vision","rpe","motion","soak","windows","optics","mixed","awake","reliability"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()

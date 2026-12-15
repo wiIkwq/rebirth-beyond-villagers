@@ -65,6 +65,13 @@ public final class Lab {
         }
         if(mode.equals("clockRejected")) { IntegrityTrial.clock(level,t,BASE); return; }
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
+        if(mode.equals("optics")) {
+            if(t==60) {
+                OpticalTrial.verify(level,BASE);
+                Lab.finish(level,"same optics, plan and source, physical denial intact");
+            }
+            return;
+        }
         if(mode.equals("windows")) { WindowTrial.tick(level,t); return; }
         if(mode.equals("mixed")) { StabilizationTrial.tick(level,t); return; }
         if(mode.equals("soak")) { Soak.tick(level,t,BASE); return; }
