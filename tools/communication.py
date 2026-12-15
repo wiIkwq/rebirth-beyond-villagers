@@ -5,12 +5,36 @@ from statistics import mean, median
 import sys
 
 
-def report(path):
+def report(path, preflight=False):
+    if not __debug__:
+        raise RuntimeError("validation requires assertions enabled")
     lines = path.read_text().splitlines()
     rows = list(csv.DictReader(s for s in lines if s.startswith("CL,")))
     assert len(rows) == 66, f"{path}: {len(rows)} rows, incomplete"
     print(path.name)
     balances = [line.split(",") for line in lines if line.startswith("CL_BALANCE,")]
+    if not preflight:
+        def records(key, length, width=None):
+            data = [s.split(",") for s in lines if s.startswith(key+",")]
+            assert len(data) == length and all(all(r) and (width is None or len(r)==width) for r in data), key
+            return data
+
+        records("CL", 67, 32)
+        records("CL_BALANCE", 66, 7)
+        records("CL_CPU", 300, 5)
+        records("CL_CODEC", 100, 4)
+        assert records("CL_AUDIENCE", 1)[0][1:] == "visible,wall,invisible,distance,ambiguous".split(",")
+        assert records("CL_CANCEL", 1)[0][1:] == ["pending=0","delivered=0","actions=0"]
+        storage = records("CL_STORAGE", 1, 6)[0]
+        assert int(storage[1]) > 0 and storage[2:] == ["price=9","expired=true","forwarded=false","corruption=quarantined"]
+        assert sorted(tuple(r[1:4]) for r in records("CL_TRAIN", 6)) == [
+            (g,n,k) for g in "013" for n,k in (("1","3"),("2","6"))]
+        pending = records("CL_PENDING", 16, 6)
+        assert sorted(tuple(r[1:3]) for r in pending) == [(g,d) for g in "BCEF" for d in "0123"]
+        for g in "BCEF":
+            assert len({tuple(r[3:5]) for r in pending if r[1]==g}) == 1
+    else:
+        print("HISTORICAL PREFLIGHT ONLY")
     if balances:
         assert len(balances) == len(rows)
         for (_, group, task, bag, gained, loose, solid), row in zip(balances, rows):
@@ -87,5 +111,10 @@ def report(path):
 
 
 if __name__ == "__main__":
-    outcomes = [report(Path(name)) for name in sys.argv[1:] or ["docs/results/040/full.csv"]]
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preflight", action="store_true")
+    parser.add_argument("logs", nargs="+", type=Path)
+    args = parser.parse_args()
+    outcomes = [report(path, args.preflight) for path in args.logs]
     raise SystemExit(0 if all(outcomes) else 1)

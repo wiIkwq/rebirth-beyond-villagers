@@ -22,6 +22,15 @@ public final class Lab {
     static long tickStart;
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void timing(TickEvent.ServerTickEvent e) {
+        if(e.phase==TickEvent.Phase.START && e.getServer() instanceof net.minecraft.gametest.framework.GameTestServer
+                && e.getServer().getTickCount()<=1) {
+            net.minecraft.gametest.framework.GlobalTestReporter.replaceWith(new net.minecraft.gametest.framework.LogTestReporter() {
+                @Override public void onTestSuccess(net.minecraft.gametest.framework.GameTestInfo info) {
+                    super.onTestSuccess(info);
+                    System.out.println("GT_PASS,"+info.getTestName());
+                }
+            });
+        }
         if(e.phase==TickEvent.Phase.START && mode.equals("awake")) tickStart=System.nanoTime();
     }
     static final String mode=System.getProperty("rebirth.lab","");

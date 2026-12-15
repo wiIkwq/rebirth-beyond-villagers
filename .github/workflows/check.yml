@@ -29,8 +29,7 @@ jobs:
              git cat-file -e "${BASE}^{commit}" 2>/dev/null &&
              git diff --quiet --no-renames "$BASE" "$GITHUB_SHA" -- . \
                ':(exclude)docs/**' ':(exclude).agents/skills/**' \
-               ':(exclude)README.md' ':(exclude)AGENTS.md' \
-               ':(exclude)tools/check_docs.py' ':(exclude).github/workflows/check.yml'; then
+               ':(exclude)README.md' ':(exclude)AGENTS.md'; then
             full=false
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"

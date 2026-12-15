@@ -1,0 +1,12 @@
+CL_CPU removed -> rejected
+CL_CODEC removed -> rejected
+CL_BALANCE removed -> rejected
+CL_TRAIN removed -> rejected
+CL_PENDING removed -> rejected
+CL_STORAGE removed -> rejected
+CL_AUDIENCE removed -> rejected
+CL_CANCEL removed -> rejected
+GT_PASS removed -> rejected
+.github/workflows/check.yml full
+tools/check_docs.py full
+README.md docs-only
