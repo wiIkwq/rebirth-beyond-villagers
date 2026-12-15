@@ -60,7 +60,7 @@ public class QuantityTests {
     }
 
     private static void sequence(GameTestHelper h,boolean staged) {
-        var a=start(h);
+        var a=resident(h,isolatedFloor(h,true).north(2));
         var area=zone(a);
         var p=area.center().south(2).west();
         var columns=java.util.List.of(p,p.east(2),area.center().west(2).south());
@@ -102,7 +102,10 @@ public class QuantityTests {
             }
             if(++stage[0]==targets.length) {
                 h.assertTrue(stock==8 && blocks==0 && loose==0,"all eight accounted for");
-                a.disable(); h.succeed();
+                a.disable();
+                a.body.discard();
+                isolatedFloor(h,false);
+                h.succeed();
             } else {
                 if(staged) {
                     var base=columns.get(2-stage[0]);
@@ -164,7 +167,7 @@ public class QuantityTests {
 
     @GameTest(template="lab",timeoutTicks=3500)
     public static void longWait(GameTestHelper h) {
-        var a=start(h);
+        var a=resident(h,isolatedFloor(h,true).north(2));
         var area=zone(a);
         var p=area.center().south(2);
         a.body.getInventory().setItem(0,new ItemStack(Items.OAK_LOG,4));
@@ -189,7 +192,10 @@ public class QuantityTests {
             if(m.phase==COMPLETED || h.getTick()==stopped[0]+3250) {
                 trace("C-end",h,m);
                 h.assertTrue(m.phase==COMPLETED && m.count()==7 && m.workTicks<=1600 && m.wakes>0 && m.attempts>spent[0],"wake "+m.reason);
-                a.disable(); h.succeed();
+                a.disable();
+                a.body.discard();
+                isolatedFloor(h,false);
+                h.succeed();
             }
         });
     }

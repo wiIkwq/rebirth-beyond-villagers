@@ -15,7 +15,17 @@ import static dev.rebirth.beyondvillagers.awake.Actions.Definition.*;
 public class AwakeTests {
     static final Ref LOG=new Ref(Kind.ITEM,"minecraft:oak_log");
     static Residents start(GameTestHelper h) {
-        var v=BoundaryTests.spawn(h.getLevel(),h.absolutePos(new BlockPos(4,2,2)));
+        return resident(h,h.absolutePos(new BlockPos(4,2,2)));
+    }
+    // Same 9 x 9 stone floor as lab.nbt, out of reach of roaming mobs from adjacent tests.
+    static BlockPos isolatedFloor(GameTestHelper h,boolean install) {
+        var center=h.absolutePos(new BlockPos(4,2,4)).above(25);
+        for(int x=-4;x<=4;x++) for(int z=-4;z<=4;z++)
+            h.getLevel().setBlockAndUpdate(center.offset(x,-1,z),(install?Blocks.STONE:Blocks.AIR).defaultBlockState());
+        return center;
+    }
+    static Residents resident(GameTestHelper h,BlockPos at) {
+        var v=BoundaryTests.spawn(h.getLevel(),at);
         v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,800));
         return Residents.enable(v);
     }
