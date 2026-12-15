@@ -16,6 +16,8 @@ Rebirth — проект автономных самообучающихся ж�
 
 Концептуально согласованы 75 компонентов §01–07 и отдельно 11.11 (D-008) и [8.1](architecture/LEARNING.md#v10-08) ([D-117](decisions/HISTORY.md#d-117)), [8.2](architecture/LEARNING.md#ol) ([D-120](decisions/HISTORY.md#d-120)) и [8.3](architecture/LEARNING.md#cl) ([D-121](decisions/HISTORY.md#d-121)). Для 🟡 [8.4](architecture/LEARNING.md#experimental) приняты лишь принципы [D-122](decisions/HISTORY.md#d-122). Для INV-03/06 действует [D-118](decisions/HISTORY.md#d-118). Актуальные Implementation и Verification ведутся в [PROJECT_STATE](PROJECT_STATE.md). [Открытые вопросы Q-01–Q-30](architecture/FOUNDATION.md#r-17) и вопросы записей решений сохраняются.
 
+Утверждённые автором концепции уточняют соответствующие контракты v11. [D-111](decisions/HISTORY.md#d-111) закрепляет независимость пространственных квот, [D-112](decisions/HISTORY.md#d-112) — условность планирования, [D-113](decisions/HISTORY.md#d-113) — доказательность восстановления, [D-114](decisions/HISTORY.md#d-114) — совместную оценку затрат и качества, [D-115](decisions/HISTORY.md#d-115) — разделение потребности и обязательства. [Разделение статусов](PROJECT_STATE.md#readiness) обязательно и для этих решений.
+
 ## Карта спецификаций v11
 
 Каждая строка указывает владельцев разделов проекта v11. Начните с R-01, затем откройте контракт и концепцию затронутого изменения.
