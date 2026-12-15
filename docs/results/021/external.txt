@@ -1,0 +1,36 @@
+External isolated launcher · Forge 47.4.28 · Minecraft 1.20.1
+0.2.0 -> 0.2.1: entity UUID equal, inventory oak_log 9 -> 10
+ForgeData experience equal: 836 bytes, SHA-256 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+angles 046f1506eefc522cad22a26e7de7e0f7aed04f8db89f9544798093c1bd28414e
+WALK_CLIENT_LEG,1,27,17,48.622353,51.697384,24.149979
+WALK_CLIENT_LEG,2,27,21,82.76465,88.50146,2.2737968
+WALK_CLIENT_LEG,3,27,21,75.56521,81.435974,0.01586716
+WALK_CLIENT_LEG,4,27,21,81.79437,85.17352,1.2776947E-4
+DRIVER_OK angles
+quantities 046f1506eefc522cad22a26e7de7e0f7aed04f8db89f9544798093c1bd28414e
+QUANTITY_HUD 100 [◆ Agent 3bd94ea0-85d4-461b-afd5-e9f2633e37b6 ACTIVE, ◆ Сумка [], ◆ EL ON шаг по ровному, рука пуста · n=0/0 10→10t SPARSE , ◆ Последний план · CONTEXT · отрезок 11t, ◆ Operator minecraft:oak_log 0/1 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL участок 73t, прогноз 74t  Варианты 8, ◆ [BREAK_BLOCK], ◆ -1,-60,6 → LOOSE? EXECUTING 21t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 44 RAP 24 / 512   8567 µs (RAP 748) FKB 2]
+STOCK_CONFIRMED,quantities,159,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=0/0 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,494,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=2/2 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,809,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK quantities
+resume 046f1506eefc522cad22a26e7de7e0f7aed04f8db89f9544798093c1bd28414e
+[02:40:09] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+QUANTITY_HUD 100 [◆ Agent 3bd94ea0-85d4-461b-afd5-e9f2633e37b6 ACTIVE, ◆ Сумка [0 minecraft:oak_log ×8], ◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED , ◆ Последний план · без шага, ◆ Operator minecraft:oak_log 8/9 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 2/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL участок 62t, прогноз 63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ 2,-60,7 → LOOSE? EXECUTING 12t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 9 RAP 3 / 1024   15350 µs (RAP 1741) FKB 2]
+STOCK_CONFIRMED,resume,177,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK resume
+upgrade 046f1506eefc522cad22a26e7de7e0f7aed04f8db89f9544798093c1bd28414e
+[02:40:34] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+QUANTITY_HUD 100 [◆ Agent a797089e-b6ed-4ac2-a662-b8bef58d70f6 ACTIVE, ◆ Сумка [0 minecraft:oak_log ×9], ◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED , ◆ Последний план · без шага, ◆ Operator minecraft:oak_log 9/10 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 2/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL участок 62t, прогноз 63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ 5,-60,10 → LOOSE? EXECUTING 14t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 9 RAP 3 / 1024   5460 µs (RAP 408) FKB 2]
+STOCK_CONFIRMED,upgrade,178,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+walking 046f1506eefc522cad22a26e7de7e0f7aed04f8db89f9544798093c1bd28414e
+WALK_CLIENT_LEG,1,27,8,149.9996,161.99977,56.25
+WALK_CLIENT_LEG,2,30,8,172.08366,177.1869,57.65625
+WALK_CLIENT_LEG,3,30,9,125.832855,128.93073,57.65625
+WALK_CLIENT_LEG,4,30,12,44.173237,43.60178,56.25
+DRIVER_OK walking

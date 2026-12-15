@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="494" viewBox="0 0 960 494" role="img" aria-labelledby="title desc">
+<title id="title">Маршрут к предмету в клетке (3, 2)</title>
+<desc id="desc">Фактические положения жителя на сервере. Ранее 4,9 блока за 39 тиков с четырьмя остановками, теперь 3,5 блока за 25 тиков без остановок.</desc>
+<rect width="960" height="494" rx="18" fill="#f5f7f5"/>
+<g font-family="Helvetica Neue,Arial,sans-serif" fill="#183839">
+<text x="34" y="45" font-weight="700" font-size="25">Маршрут к предмету в клетке (3, 2)</text>
+<text x="34" y="75" font-size="16" fill="#44615c">Вид сверху · клетка равна блоку · точки отмечают тики, кольца — остановки</text>
+<g transform="translate(0,0)"><text x="35" y="120" font-size="21" font-weight="700" fill="#af5427">0.2.0-alpha</text>
+<rect x="35" y="137" width="416" height="312" fill="white" stroke="#cbd8d2"/>
+<path stroke="#dbe4e0" d="M139 137V449"/>
+<path stroke="#dbe4e0" d="M243 137V449"/>
+<path stroke="#dbe4e0" d="M347 137V449"/>
+<path stroke="#dbe4e0" d="M35 241H451"/>
+<path stroke="#dbe4e0" d="M35 345H451"/>
+<circle cx="399" cy="397" r="16" stroke="#4a6161" fill="#eaf3e9" stroke-dasharray="3 2"/>
+<polyline points="87.00,189.00 87.00,203.56 87.00,218.12 87.00,232.68 87.00,247.24 87.00,261.80 87.00,276.36 87.00,290.92 87.00,290.92 87.00,305.48 87.00,320.04 87.00,334.60 87.00,349.16 87.00,363.72 87.00,378.28 87.00,392.84 87.00,392.84 101.55,393.42 116.10,394.00 130.64,394.59 145.19,395.17 159.74,395.75 174.29,396.33 188.84,396.91 188.84,396.91 203.40,396.93 217.96,396.94 232.52,396.95 247.08,396.96 261.64,396.97 276.20,396.98 290.76,397.00 290.76,397.00 305.32,397.00 319.88,397.00 334.44,397.00 349.00,397.00 363.56,397.00 378.12,397.00 392.68,397.00" fill="none" stroke="#af5427" stroke-linejoin="round" stroke-width="2.5"/>
+<circle cx="87.00" cy="189.00" r="7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="203.56" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="218.12" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="232.68" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="247.24" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="261.80" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="276.36" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="290.92" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="290.92" r="7" fill="white" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="305.48" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="320.04" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="334.60" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="349.16" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="363.72" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="378.28" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="392.84" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="87.00" cy="392.84" r="7" fill="white" stroke="#af5427" stroke-width="2"/>
+<circle cx="101.55" cy="393.42" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="116.10" cy="394.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="130.64" cy="394.59" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="145.19" cy="395.17" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="159.74" cy="395.75" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="174.29" cy="396.33" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="188.84" cy="396.91" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="188.84" cy="396.91" r="7" fill="white" stroke="#af5427" stroke-width="2"/>
+<circle cx="203.40" cy="396.93" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="217.96" cy="396.94" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="232.52" cy="396.95" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="247.08" cy="396.96" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="261.64" cy="396.97" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="276.20" cy="396.98" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="290.76" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="290.76" cy="397.00" r="7" fill="white" stroke="#af5427" stroke-width="2"/>
+<circle cx="305.32" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="319.88" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="334.44" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="349.00" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="363.56" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="378.12" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<circle cx="392.68" cy="397.00" r="3.7" fill="#af5427" stroke="#af5427" stroke-width="2"/>
+<g font-size="15"><text x="60" y="168">Старт</text><text x="381" y="433">Цель</text></g>
+<text x="35" y="478" font-size="18" font-weight="600">4,90 блока  ·  39 тиков  ·  4 остановки</text></g>
+<g transform="translate(471,0)"><text x="35" y="120" font-size="21" font-weight="700" fill="#00796d">0.2.1-alpha</text>
+<rect x="35" y="137" width="416" height="312" fill="white" stroke="#cbd8d2"/>
+<path stroke="#dbe4e0" d="M139 137V449"/>
+<path stroke="#dbe4e0" d="M243 137V449"/>
+<path stroke="#dbe4e0" d="M347 137V449"/>
+<path stroke="#dbe4e0" d="M35 241H451"/>
+<path stroke="#dbe4e0" d="M35 345H451"/>
+<circle cx="399" cy="397" r="16" stroke="#4a6161" fill="#eaf3e9" stroke-dasharray="3 2"/>
+<polyline points="87.00,189.00 99.11,197.08 111.23,205.15 123.34,213.23 135.46,221.31 147.57,229.38 159.69,237.46 171.80,245.54 183.92,253.61 196.03,261.69 208.15,269.76 220.26,277.84 232.38,285.92 244.49,293.99 256.61,302.07 268.72,310.15 280.83,318.22 292.95,326.30 305.06,334.38 317.18,342.45 329.29,350.53 341.41,358.61 353.52,366.68 365.64,374.76 377.75,382.83 389.87,390.91" fill="none" stroke="#00796d" stroke-linejoin="round" stroke-width="2.5"/>
+<circle cx="87.00" cy="189.00" r="7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="99.11" cy="197.08" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="111.23" cy="205.15" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="123.34" cy="213.23" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="135.46" cy="221.31" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="147.57" cy="229.38" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="159.69" cy="237.46" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="171.80" cy="245.54" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="183.92" cy="253.61" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="196.03" cy="261.69" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="208.15" cy="269.76" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="220.26" cy="277.84" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="232.38" cy="285.92" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="244.49" cy="293.99" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="256.61" cy="302.07" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="268.72" cy="310.15" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="280.83" cy="318.22" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="292.95" cy="326.30" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="305.06" cy="334.38" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="317.18" cy="342.45" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="329.29" cy="350.53" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="341.41" cy="358.61" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="353.52" cy="366.68" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="365.64" cy="374.76" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="377.75" cy="382.83" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<circle cx="389.87" cy="390.91" r="3.7" fill="#00796d" stroke="#00796d" stroke-width="2"/>
+<g font-size="15"><text x="60" y="168">Старт</text><text x="381" y="433">Цель</text></g>
+<text x="35" y="478" font-size="18" font-weight="600">3,50 блока  ·  25 тиков  ·  без остановок</text></g>
+</g></svg>
