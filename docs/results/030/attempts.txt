@@ -1,0 +1,82 @@
+first
+SCENE 3297 at=-1, 0, 2 drops=[] avoid=[] sources=[Source[cell=Cell[x=57, y=-58, z=32], form=Ref[kind=BLOCK, key=minecraft:oak_log]]]
+QUANTITY,C-end,3297,SUSPENDED,MOVE_TO FAILED,6,10,5,1,62,31,1,MOVE_TO FAILED +0 UNVERIFIED
+[03:18:57] [Server thread/ERROR] [minecraft/LogTestReporter]: longwait failed! wake MOVE_TO FAILED
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,6,289,4308798,0,252
+OL_TRAIN,C,0,0,289,259542,0,0
+OL_TRAIN,D,3,0,0,0,368,0
+OL_TRAIN,E,3,6,289,1456681,368,252
+[03:19:00] [Server thread/ERROR] [minecraft/LogTestReporter]: comparesources failed! unsafe NEEDS_RECONCILIATION
+second
+LOCAL_BODIES,C-end,(56.48023674463743, -58.0, 32.50037421279716),[]
+SCENE 2021 at=0, 0, 2 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2021,COMPLETED,verified stock,7,9,2,1,54,28,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,0,289,4516039,0,0
+OL_TRAIN,C,0,0,289,274551,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+OL_TRAIN,E,6,0,0,0,524,0
+[03:19:55] [Server thread/INFO] [minecraft/GameTestServer]: All 92 required tests passed :)
+third
+LOCAL_BODIES,A-stop,(44.91764515124731, -58.0, 88.49977386370045),[]
+SCENE 1451 at=1, 0, 2 drops=[1, 0, 1 x1 visible=true] avoid=[] sources=[Source[cell=Cell[x=44, y=-58, z=87], form=Ref[kind=ITEM, key=minecraft:oak_log]], Source[cell=Cell[x=42, y=-56, z=88], form=Ref[kind=BLOCK, key=minecraft:oak_log]], Source[cell=Cell[x=42, y=-55, z=88], form=Ref[kind=BLOCK, key=minecraft:oak_log]]]
+QUANTITY,A-stop,1451,SUSPENDED,MOVE_TO FAILED,5,8,5,0,93,92,3,MOVE_TO FAILED +0 UNVERIFIED
+[03:20:20] [Server thread/ERROR] [minecraft/LogTestReporter]: onefoureight failed! sequence [Agent f4b921a1-a422-4cab-ad77-e8abce7af48b SUSPENDED, Сумка [0 minecraft:oak_log ×5], EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , Последний план · OFF · шаг 10t, Operator minecraft:oak_log 5/8 SUSPENDED, MOVE_TO FAILED  Попытки 8/32   Сбои 5 (пауза 5, предел 8), Видно 3. Нет подтверждённого пути или действия, Область 6 от 43, -58, 86  Работа 200/1600 т, MOVE_TO FAILED REJECTED 0.00 бл. · 1/10t UNVERIFIED, GOAP 93 RAP 92 / 4096   6642 µs (RAP 218) FKB 1]
+LOCAL_BODIES,C-end,(58.396641968532855, -58.0, 31.553740480729903),[]
+SCENE 2034 at=2, 0, 1 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2034,COMPLETED,verified stock,7,9,2,1,54,33,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,4,289,4944875,0,204
+OL_TRAIN,C,0,0,289,1572298,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+[03:20:25] [Server thread/ERROR] [minecraft/LogTestReporter]: comparesources failed! own practice MOVE_TO FAILED
+isolated
+LOCAL_BODIES,C-end,(57.48078275171268, -58.0, 32.49999800626124),[]
+SCENE 2020 at=1, 0, 2 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2020,COMPLETED,verified stock,7,9,2,1,51,24,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,6,289,4082282,0,252
+OL_TRAIN,C,0,0,289,81255,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+OL_TRAIN,E,6,6,0,0,524,252
+[03:21:25] [Server thread/INFO] [minecraft/GameTestServer]: All 94 required tests passed :)
+paired
+LOCAL_BODIES,C-end,(56.480207825171554, -58.0, 32.499592041136815),[]
+SCENE 2010 at=0, 0, 2 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2010,COMPLETED,verified stock,7,9,2,1,53,28,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,6,289,4027506,0,252
+OL_TRAIN,C,0,0,289,86625,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+OL_TRAIN,E,6,6,289,1222870,524,252
+[03:22:25] [Server thread/INFO] [minecraft/GameTestServer]: All 94 required tests passed :)
+NEAR_BODY,BlockPos{x=43, y=-58, z=86},PARTIAL,(43.39231260235569, -58.0, 88.60791663923811),[entity.minecraft.villager (42.17676987811216, -58.0, 88.21423321160654)]
+NEAR_BODY,BlockPos{x=43, y=-58, z=86},PARTIAL,(43.29331165650485, -58.0, 88.70690559175625),[entity.minecraft.villager (42.17676987811216, -58.0, 88.21423321160654)]
+comparison
+SCENE 2027 at=1, 0, 2 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2027,COMPLETED,verified stock,7,9,2,1,53,28,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,6,289,7040880,0,252
+OL_TRAIN,C,0,0,289,499043,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+OL_TRAIN,E,6,6,289,4349972,524,252
+[11:07:26] [Server thread/INFO] [minecraft/GameTestServer]: All 95 required tests passed :)
+preflight
+SCENE 2021 at=1, 0, 2 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2021,COMPLETED,verified stock,7,9,2,1,51,24,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,6,289,4526791,0,252
+OL_TRAIN,C,0,0,289,178959,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+OL_TRAIN,E,6,6,289,2214464,524,252
+[11:09:44] [Server thread/INFO] [minecraft/GameTestServer]: All 95 required tests passed :)
+full
+SCENE 2024 at=0, 0, 1 drops=[] avoid=[] sources=[]
+QUANTITY,C-end,2024,COMPLETED,verified stock,7,9,2,1,53,32,0,PICKUP_ITEM COMPLETED +1 OK
+OL_TRAIN,A,0,0,0,0,0,0
+OL_TRAIN,B,0,6,289,3770465,0,252
+OL_TRAIN,C,0,0,289,135288,0,0
+OL_TRAIN,D,6,0,0,0,524,0
+OL_TRAIN,E,6,6,289,1609082,524,252
+[11:10:28] [Server thread/INFO] [minecraft/GameTestServer]: All 96 required tests passed :)

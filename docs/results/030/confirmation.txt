@@ -1,0 +1,26 @@
+[11:12:50] [Server thread/INFO] [minecraft/GameTestServer]: ========= 96 GAME TESTS COMPLETE ======================
+[11:12:50] [Server thread/INFO] [minecraft/GameTestServer]: All 96 required tests passed :)
+BUILD SUCCESSFUL in 28s
+56 JUnit passed
+a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a  rebirth_beyond_villagers-0.3.0-alpha.jar
+check.log
+A EL/OL 0 0 bytes 0 0 frames 0 study us/frame 0.0
+  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [55, 39, 54, 51, 54, 54, 39, 54] mean 50
+  mean us per choice {'workerNs': 1244.98, 'routeNs': 35.7, 'motorNs': 115.38}
+B EL/OL 0 6 bytes 0 252 frames 289 study us/frame 12.288
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 8 done 8 ticks [23, 24, 24, 24, 24, 23, 24, 24] mean 23.75
+  mean us per choice {'workerNs': 604.93, 'routeNs': 10.63, 'motorNs': 145.97}
+C EL/OL 0 0 bytes 0 0 frames 289 study us/frame 0.271
+  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [55, 50, 47, 50, 54, 46, 47, 54] mean 50.375
+  mean us per choice {'workerNs': 1285.1, 'routeNs': 29.56, 'motorNs': 123.53}
+D EL/OL 6 0 bytes 524 0 frames 0 study us/frame 0.0
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [23, 23, 24, 23, 24, 23, 24, 24] mean 23.5
+  mean us per choice {'workerNs': 587.69, 'routeNs': 10.15, 'motorNs': 159.12}
+E EL/OL 6 6 bytes 524 252 frames 289 study us/frame 3.549
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [23, 23, 23, 24, 24, 24, 24, 24] mean 23.625
+  mean us per choice {'workerNs': 609.35, 'routeNs': 10.8, 'motorNs': 143.83}
+stationary RPE OFF thread ns mean/median/max (7170, 6500.0, 22000)
+stationary RPE OFF allocated bytes mean/median/max (15961.92, 15912.0, 16040)
+stationary RPE ON thread ns mean/median/max (9730, 8000.0, 29000)
+stationary RPE ON allocated bytes mean/median/max (20875.2, 20856.0, 20952)
+paired benefit True time reduction % 52.5

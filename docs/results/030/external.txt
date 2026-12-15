@@ -1,0 +1,128 @@
+OL030Avision observe 53bcb5bc93faa5b264c11f654ee8b589f98e37e330f8ae7f1ede1e16b0cc2cb8
+OL_CLIENT,observe,50,[◆ OL ON n=0/0 SPARSE · выбор OFF 10t ]
+DEMO_POSE,40,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,100,[◆ OL ON n=0/0 SPARSE · выбор OFF 10t ]
+DEMO_POSE,85,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,150,[◆ OL ON n=2/2 SPARSE · выбор OFF 10t ]
+DEMO_POSE,130,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,200,[◆ OL ON n=3/3 OBSERVED · выбор OFF 10t ]
+DEMO_POSE,175,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,250,[◆ OL ON n=4/4 OBSERVED · выбор OFF 10t ]
+DEMO_POSE,220,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,300,[◆ OL ON n=5/5 OBSERVED · выбор OFF 10t ]
+DEMO_POSE,265,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,350,[◆ OL ON n=6/6 OBSERVED · выбор OFF 10t ]
+FAILED observe
+OL030Bvision observe a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,observe,50,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,40,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,100,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,85,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,150,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,130,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,200,[◆ OL ON n=3/3 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,175,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,250,[◆ OL ON n=4/4 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,220,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,300,[◆ OL ON n=5/5 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,265,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,350,[◆ OL ON n=6/6 OBSERVED · выбор OBSERVED 8t ]
+DRIVER_OK observe
+OL030Bvision recall a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,recall,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор CONTEXT 10t ]
+FAILED recall
+OL030Bstock quantities a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+STOCK_CONFIRMED,quantities,163,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=1/1 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,468,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=5/5 10→8t SUPPORTED ]
+STOCK_CONFIRMED,quantities,1081,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=12/14 10→8t SUPPORTED ]
+DRIVER_OK quantities
+OL030Bstock resume a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+[11:07:49] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,resume,172,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/14 10→8t SUPPORTED ]
+DRIVER_OK resume
+OL030Bupgrade20 upgrade20 a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+[11:08:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,168,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+OL030Bupgrade21 upgrade21 a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+[11:08:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,168,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+OL030Bangles angles a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+WALK_CLIENT_LEG,1,28,25,46.059868,50.159897,23.449984
+WALK_CLIENT_LEG,2,27,22,75.58477,81.41396,0.15477294
+WALK_CLIENT_LEG,3,27,20,87.40131,88.63597,7.203376E-4
+WALK_CLIENT_LEG,4,27,21,86.87848,85.7735,1.357194E-5
+DRIVER_OK angles
+OL030Bwalking walking a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+WALK_CLIENT_LEG,1,27,6,172.79996,172.79996,56.25
+WALK_CLIENT_LEG,2,27,20,5.6393127,1.2843628,56.25
+WALK_CLIENT_LEG,3,27,16,81.58917,83.11438,37.50376
+WALK_CLIENT_LEG,4,27,15,75.751015,80.00453,56.25
+DRIVER_OK walking
+OL030Cvision observe a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,observe,50,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,40,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,100,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,85,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,150,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,200,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,250,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,300,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,350,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+FAILED observe
+OL_NBT observe [1824364990, -541766717, -1274812247, -942170342] [0.5, -60.0, 4.5] 1
+OL030Dvision observe a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,observe,50,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,40,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,100,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,85,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,150,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,130,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,200,[◆ OL ON n=3/3 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,175,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,250,[◆ OL ON n=4/4 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,220,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,300,[◆ OL ON n=5/5 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,265,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,350,[◆ OL ON n=6/6 OBSERVED · выбор OBSERVED 8t ]
+DRIVER_OK observe
+OL030Dvision recall a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,recall,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор CONTEXT 10t ]
+FAILED recall
+OL_NBT observe [-1308746407, -734247324, -1857975493, -194377449] [1.530126490899189, -60.0, 5.53011734623607] 1
+OL030Evision observe a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,observe,50,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,40,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,100,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,85,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,150,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+DEMO_POSE,130,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,200,[◆ OL ON n=3/3 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,175,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,250,[◆ OL ON n=4/4 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,220,(2.4400000000000013, -60.0, 7.5)
+OL_CLIENT,observe,300,[◆ OL ON n=5/5 OBSERVED · выбор OBSERVED 8t ]
+DEMO_POSE,265,(-0.5000000000000001, -60.0, 7.5)
+OL_CLIENT,observe,350,[◆ OL ON n=6/6 OBSERVED · выбор OBSERVED 8t ]
+DRIVER_OK observe
+OL_NBT recall [-1308746407, -734247324, -1857975493, -194377449] [4.082763555536299, -60.0, 6.081676177561298] 1
+OL030Evision recall a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a
+OL_CLIENT,recall,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,99,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM
+OL_CLIENT,recall,100,[]
+DRIVER_OK recall
+[11:07:34] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+Upgrade 0.2.0 same UUID, inventory 9 -> 10, identical EL 836 bytes SHA256 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+Upgrade 0.2.1 same UUID, inventory 9 -> 10, identical EL 420 bytes SHA256 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+Identical OL 252 bytes SHA256 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+[11:10:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Villager has the following entity data: [0.6537014083863142d, -60.0d, 4.346362029971538d]
+OL_START,observe,(0.5, -60.0, 4.5),true
+OL_START,recall,(0.5, -60.0, 4.5),true
+OL_HELD_OUT,99,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 8 RAP 4 / 512   3855 µs (RAP 434) FKB 2]
