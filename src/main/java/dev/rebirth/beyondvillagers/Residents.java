@@ -28,7 +28,24 @@ public final class Residents {
     final Map<AgentView.Cell,dev.rebirth.beyondvillagers.perception.Delta.Past> retired=new LinkedHashMap<>();
     Perception perception=new Perception();
     static int offset,backlog,served;
-    static long elapsed;
+    static long elapsed,structuralNs,criticalNs,mindNs;
+    private static int units,studyCursor;
+    private static long rotateAt;
+    private static final Set<Residents> window=new LinkedHashSet<>();
+    private static void rotate(List<Residents> all,long tick) {
+        window.removeIf(a->!eligible(a) || a.experience.observation()!=dev.rebirth.beyondvillagers.awake.Experience.Mode.ON);
+        if(tick<rotateAt && !window.isEmpty()) return;
+        window.clear();
+        rotateAt=tick+80;
+        int n=all.size(),first=studyCursor%n;
+        for(int i=0;i<n && window.size()<4;i++) {
+            var a=all.get((first+i)%n);
+            if(eligible(a) && a.experience.observation()==dev.rebirth.beyondvillagers.awake.Experience.Mode.ON) {
+                window.add(a);
+                studyCursor=(first+i+1)%n;
+            }
+        }
+    }
 
     final OperationGuard.Journal journal;
     final IndividualMemory experience;
@@ -98,6 +115,7 @@ public final class Residents {
         cancel();
         release(body);
         active.remove(id.id(),this);
+        window.remove(this);
     }
 
     // Suppress only the vanilla AI step. Restore before ordinary saves, including autosaves.
@@ -148,7 +166,8 @@ public final class Residents {
                 instanceof com.sun.management.OperatingSystemMXBean os) cpu=os.getProcessCpuLoad();
         var vm=Runtime.getRuntime();
         limits=budget.next(n,e.getServer().getAverageTickTime(),tps,cpu,(vm.totalMemory()-vm.freeMemory())/(double)vm.maxMemory(),
-                elapsed,served,jobs.size(),jobs.busy(),jobs.oldest(tick),lag);
+                elapsed,units,jobs.size(),jobs.busy(),jobs.oldest(tick),lag,structuralNs);
+        criticalNs=structuralNs=mindNs=units=0;
         lag=backlog=served=fastCount=0;
         // Detect discontinuities before publication, including a queued result after teleport.
         for(var a:all) if(eligible(a)) {
@@ -169,18 +188,27 @@ public final class Residents {
             a.time.putLong("last",tick);
             a.body.getPersistentData().put(TIME,a.time);
         }
+        long criticalStart=System.nanoTime();
+        rotate(all,tick);
+        // Leave a fair turn for non-window residents even under pressure.
         int first=fastCursor%n;
+        for(var a:List.copyOf(window)) {
+            if(System.nanoTime()-start>limits.nanos()/4) break;
+            try { a.perception.fast(a,tick,limits.radius()); fastCount++; }
+            catch(RuntimeException ex) { a.fail(ex); }
+        }
         for(int i=0;i<n && fastCount<limits.critical();i++) {
-            if(fastCount>0 && System.nanoTime()-start>limits.nanos()*4/10) break;
+            if(fastCount>window.size() && System.nanoTime()-start>limits.nanos()*4/10) break;
             int index=(first+i)%n;
             var a=all.get(index);
-            if(!eligible(a)) continue;
+            if(!eligible(a) || a.perception.criticalAt==tick) continue;
             fastCursor=index+1;
             try {
                 a.perception.fast(a,tick,limits.radius());
                 fastCount++;
             } catch(RuntimeException ex) { a.fail(ex); }
         }
+        criticalNs=System.nanoTime()-criticalStart;
         first=offset%n;
         int submitted=0;
         for(int i=0;i<n;i++) {
@@ -197,10 +225,19 @@ public final class Residents {
                     boolean admit=submitted<limits.structural() && (submitted==0 || System.nanoTime()-start<limits.nanos());
                     // Only work actually admitted can move the round-robin cursor.
                     // Every owner still ticks its current physical action.
-                    if(a.mind.tick(now,admit)) {
-                        if(admit) { submitted++; offset=index+1; }
-                        continue;
+                    var mind=a.mind;
+                    long began=System.nanoTime();
+                    boolean charged=mind.tick(now,admit);
+                    long duration=System.nanoTime()-began;
+                    mind.serverNs+=duration;
+                    mindNs+=duration;
+                    if(charged && admit) {
+                        structuralNs+=duration;
+                        units++;
+                        submitted++;
+                        offset=index+1;
                     }
+                    if(charged || mind.waitingForInput()) continue;
                 }
                 if(p.busy() || tick<p.due) continue;
                 if(p.due==0) p.due=tick;
@@ -210,7 +247,10 @@ public final class Residents {
                         (submitted>0 && System.nanoTime()-start>limits.nanos())) { backlog++; continue; }
                 offset=index+1;
                 submitted++;
+                long began=System.nanoTime();
                 if(p.submit(a,tick,limits,jobs)) served++; else backlog++;
+                structuralNs+=System.nanoTime()-began;
+                units++;
             } catch(RuntimeException ex) { a.fail(ex); }
         }
         elapsed=System.nanoTime()-start;
@@ -248,6 +288,9 @@ public final class Residents {
         if(jobs!=null) jobs.close();
         jobs=null;
         budget=new TickBudget();
+        window.clear();
+        rotateAt=studyCursor=units=0;
+        criticalNs=structuralNs=mindNs=0;
         fastCursor=fastCount=0;
         lag=starved=cancelled=lastStart=0;
         tps=20; cpu=0;

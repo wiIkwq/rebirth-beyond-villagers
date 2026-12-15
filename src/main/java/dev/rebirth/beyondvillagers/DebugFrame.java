@@ -18,22 +18,22 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
 
     private static class Plot {
         final List<Mark> marks=new ArrayList<>();
-        // Round-robin thinning keeps every populated layer visible in dense scenes.
-        List<Mark> sample() {
-            if(marks.size()<=LIMIT) return List.copyOf(marks);
-            var buckets=new EnumMap<Layer,List<Mark>>(Layer.class);
-            for(var m:marks) buckets.computeIfAbsent(m.layer,k->new ArrayList<>()).add(m);
-            var out=new ArrayList<Mark>(LIMIT);
-            for(int i=0;out.size()<LIMIT;i++) for(var list:buckets.values())
-                if(i<list.size() && out.size()<LIMIT) out.add(list.get(i));
-            return List.copyOf(out);
+        final int[] counts=new int[Layer.values().length];
+        boolean room(Layer layer) { return counts[layer.ordinal()]<LIMIT/counts.length; }
+        void add(Mark mark) {
+            if(room(mark.layer)) {
+                counts[mark.layer.ordinal()]++;
+                marks.add(mark);
+            }
         }
+        List<Mark> sample() { return List.copyOf(marks); }
         void box(Layer layer,Cell c,float size,int rgb) {
+            if(!room(layer)) return;
             var p=center(c);
-            marks.add(new Mark(layer,p,p,size,rgb));
+            add(new Mark(layer,p,p,size,rgb));
         }
         void line(Layer layer,Cell a,Cell b,int rgb) {
-            marks.add(new Mark(layer,center(a),center(b),0,rgb));
+            if(room(layer)) add(new Mark(layer,center(a),center(b),0,rgb));
         }
     }
 
@@ -65,7 +65,8 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         if(now-p.criticalAt<=1) p.urgent.ifPresent(x->plot.box(Layer.FOCUS,x.cell(),.88f,0xff7139));
         var origin=new Cell((int)Math.floor(eye.x),(int)Math.floor(eye.y),(int)Math.floor(eye.z));
         int r=f.radius();
-        for(int x=-r;x<=r;x++) for(int y=-r;y<=r;y++) for(int z=-r;z<=r;z++) {
+        unknown: for(int x=-r;x<=r;x++) for(int y=-r;y<=r;y++) for(int z=-r;z<=r;z++) {
+            if(!plot.room(Layer.UNKNOWN)) break unknown;
             int dist=x*x+y*y+z*z;
             if(dist>r*r || (dist>25 && Math.floorMod(31*x+17*y+7*z,23)!=0)) continue;
             var c=new Cell(origin.x()+x,origin.y()+y,origin.z()+z);
@@ -87,9 +88,9 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
             var a=part.anchor();
             plot.box(Layer.SOLID,a,1.05f,0xffc34d);
             for(var c:part.cells()) plot.box(Layer.AVS,c,1.025f,color(a));
-            if(part.cells().size()>1) {
+            if(part.cells().size()>1 && plot.room(Layer.STRUCTURE)) {
                 var n=graph.solid().nodes().get(a);
-                plot.marks.add(new Mark(Layer.STRUCTURE,center(n.min()),center(n.max()),-1,0xffa761));
+                plot.add(new Mark(Layer.STRUCTURE,center(n.min()),center(n.max()),-1,0xffa761));
             }
         }
         for(var link:graph.solid().links()) plot.line(Layer.SOLID,link.from(),link.to(),0xffc34d);
@@ -100,7 +101,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         f.focus().ifPresent(focus->plot.box(Layer.FOCUS,focus.cell(),1.07f,0xffe24c));
         f.levels().forEach((c,n)->plot.box(Layer.LOD,c,1.015f+n.ordinal()*.012f,new int[]{0x777777,0x5097ff,0x79ea98,0xffcd36}[n.ordinal()]));
         int index=0;
-        for(var end:f.scan().ends()) plot.marks.add(new Mark(Layer.RAYS,eye,end,0,index++<f.passive()?0x4bb5dc:0xffaa48));
+        for(var end:f.scan().ends()) if(plot.room(Layer.RAYS)) plot.add(new Mark(Layer.RAYS,eye,end,0,index++<f.passive()?0x4bb5dc:0xffaa48));
         var hud=new ArrayList<String>();
         hud.add("RPE   #"+resident.body.getId()+"  R "+r+"  v"+f.revision()+"  Возраст "+(now-view.observedAt().value())+"t  Δ "+f.change().dirty().size());
         hud.add("Лучи "+f.scan().raysStarted()+"   Ячейки "+known.size()+"   Силуэты "+current+"   Звуки "+p.sounds.size());

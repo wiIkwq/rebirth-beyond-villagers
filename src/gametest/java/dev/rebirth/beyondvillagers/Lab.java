@@ -63,6 +63,7 @@ public final class Lab {
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             if(!mode.equals("terrain")) level.setChunkForced(100,100,true);
         }
+        if(mode.equals("mixed")) { StabilizationTrial.tick(level,t); return; }
         if(mode.equals("soak")) { Soak.tick(level,t,BASE); return; }
         if(mode.equals("reliability")) { ReliabilityTrial.tick(level,t); return; }
         if(mode.equals("awake")) { AwakeLoad.tick(level,t); return; }

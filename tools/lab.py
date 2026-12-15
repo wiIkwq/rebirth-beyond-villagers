@@ -8,14 +8,14 @@ def run(mode, label):
     log=root/(label+".log")
     with log.open("w") as out:
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
-                              stdout=out, stderr=subprocess.STDOUT,timeout=320 if mode in ("awake","reliability") else 240)
+                              stdout=out, stderr=subprocess.STDOUT,timeout=420 if mode in ("mixed","awake","reliability") else 240)
     text=log.read_text()
     if mode in ("before","after","saved") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh","guardNormal","guardRestart"):
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
     for line in text.splitlines():
-        if line.startswith(("LAB_","SAMPLE ","VISION,","RPE,","AWAKE,","SOAK,")): print(line,flush=True)
+        if line.startswith(("LAB_","SAMPLE ","VISION,","RPE,","AWAKE,","LOAD041,","SOAK,")): print(line,flush=True)
     return text
 
 def archive(label):
@@ -39,9 +39,9 @@ if __name__=="__main__":
             assert "restart=false stock=1" in run(mode,mode)
             assert "restart=true stock=2" in run("guardRestart","guardRestart")
             continue
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)
-        if mode in ("unload","load","vision","rpe","motion","soak","awake","reliability"):
+        if mode in ("unload","load","vision","rpe","motion","soak","mixed","awake","reliability"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()

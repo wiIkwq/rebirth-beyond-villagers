@@ -27,7 +27,9 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class Observer {
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(
             ResourceLocation.tryBuild(RebirthBeyondVillagers.ID,"observer"),()->"3","3"::equals,"3"::equals);
-    private static final Map<UUID,Session> sessions=new HashMap<>();
+    private static final Map<UUID,Session> sessions=new LinkedHashMap<>();
+    private static int cursor;
+    static long packets,projectionNs;
     private static final class Session {
         final Residents resident;
         BodyAction.Area area;
@@ -336,26 +338,33 @@ public final class Observer {
     @SubscribeEvent(priority=EventPriority.LOW)
     public static void publish(TickEvent.ServerTickEvent e) {
         if(e.phase!=TickEvent.Phase.END || sessions.isEmpty()) return;
-        var it=sessions.entrySet().iterator();
-        while(it.hasNext()) {
-            var entry=it.next();
+        var list=List.copyOf(sessions.entrySet());
+        int first=cursor%list.size(),left=4;
+        for(int i=0;i<list.size();i++) {
+            int index=(first+i)%list.size();
+            var entry=list.get(index);
             var p=e.getServer().getPlayerList().getPlayer(entry.getKey());
             var s=entry.getValue();
             var a=s.resident;
             if(s.peer!=null && (!allowed(p,s.peer.body) || Residents.active.get(s.peer.id.id())!=s.peer))
                 s.releasePeer();
             if(!allowed(p,a.body) || Residents.active.get(a.id.id())!=a) {
-                it.remove();
+                sessions.remove(entry.getKey());
                 s.releasePeer();
                 a.disable();
                 if(p!=null) clear(p);
                 continue;
             }
             long now=WorldClock.of(e.getServer()).tick().value();
-            if(s.visible && a.perception.frame!=null && now>=s.nextPacket &&
+            if(left>0 && s.visible && a.perception.frame!=null && now>=s.nextPacket &&
                     (s.sent!=a.perception.cycles || s.lastFast!=a.perception.criticalAt)) {
                 try {
+                    left--;
+                    cursor=index+1;
+                    long began=System.nanoTime();
                     send(p,DebugFrame.project(a));
+                    packets++;
+                    projectionNs+=System.nanoTime()-began;
                     s.sent=a.perception.cycles;
                     s.lastFast=a.perception.criticalAt;
                     s.nextPacket=now+5;
@@ -375,5 +384,5 @@ public final class Observer {
         }
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { sessions.clear(); }
-    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) { sessions.clear(); }
+    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) { sessions.clear(); cursor=0; packets=projectionNs=0; }
 }

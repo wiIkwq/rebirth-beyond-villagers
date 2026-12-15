@@ -43,6 +43,36 @@ class JobsTest {
         }
     }
 
+    @Test void priorityAndBoundedOvertaking() throws Exception {
+        var order=new java.util.concurrent.CopyOnWriteArrayList<Integer>();
+        var gate=new java.util.concurrent.CountDownLatch(1);
+        var running=new java.util.concurrent.CountDownLatch(1);
+        var all=new java.util.concurrent.CountDownLatch(12);
+        try(var pool=new ObservationJobs(12)) {
+            var sequence=List.of(Priority.P2,Priority.P4,Priority.P3,Priority.P2,
+                    Priority.P0,Priority.P0,Priority.P0,Priority.P0,Priority.P0,Priority.P0,Priority.P0,Priority.P0);
+            var first=view(1);
+            for(int i=0;i<sequence.size();i++) {
+                int id=i;
+                var input=new AgentView(new AgentId(agent.world(),UUID.randomUUID()),first.space(),
+                        first.observedAt(),1,first.pose(),first.samples());
+                var req=new Request(input,1,new Scope(1,1,1,false),sequence.get(i),2,new SimulationTick(9));
+                assertNotNull(pool.offer(req,2,v->{
+                    running.countDown();
+                    try { gate.await(3,java.util.concurrent.TimeUnit.SECONDS); }
+                    catch(InterruptedException e) { throw new IllegalStateException(e); }
+                    order.add(id);
+                    all.countDown();
+                    return true;
+                }));
+                if(i==0) assertTrue(running.await(2,java.util.concurrent.TimeUnit.SECONDS));
+            }
+            gate.countDown();
+            assertTrue(all.await(2,java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals(List.of(0,4,5,1,6,7,8,2,9,10,11,3),order);
+        } finally { gate.countDown(); }
+    }
+
     @Test void queueBudgetAndStaleness() throws Exception {
         try (var jobs=new ObservationJobs(1)) {
             for (int i=0;i<100;i++) {

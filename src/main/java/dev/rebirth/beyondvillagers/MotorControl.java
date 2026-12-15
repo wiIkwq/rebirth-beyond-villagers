@@ -78,6 +78,7 @@ final class MotorControl {
         return actual;
     }
 
+    static long broadcasts,payloadBytes;
     private void align(Vec3 actual) {
         float yaw=(float)Math.toDegrees(Math.atan2(-actual.x,actual.z));
         body.setYRot(yaw);
@@ -85,8 +86,10 @@ final class MotorControl {
         body.setYHeadRot(yaw);
         body.setXRot(0);
         // A late tracker may miss the first part of the leg. Keep the same vanilla
-        // rotation target while actually moving, at most once per tick (36 per leg).
+        // rotation target while actually moving, at most once per tick (at most 96 per leg).
         // Vanilla tracking remains solely responsible for positional deltas.
+        broadcasts++;
+        payloadBytes+=9+net.minecraft.network.FriendlyByteBuf.getVarIntSize(body.getId());
         area.level().getChunkSource().broadcast(body,new ClientboundMoveEntityPacket.PosRot(
                 body.getId(),(short)0,(short)0,(short)0,(byte)Mth.floor(yaw*256f/360f),(byte)0,body.onGround()));
     }

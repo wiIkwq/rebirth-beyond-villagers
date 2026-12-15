@@ -24,7 +24,9 @@ final class Awakening {
     Phase phase=Phase.PROPOSED;
     String reason="ready";
     long rules,next,workerNs,routeNs;
-    int workTicks;
+    int workTicks,elapsedTicks,queueTicks,communicationTicks,actionTicks;
+    long serverNs;
+    boolean waitingForInput() { return pending!=null || conversation.waiting(); }
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
     long planLatency,submittedAt;
@@ -132,7 +134,7 @@ final class Awakening {
         return v.isOnFire() || v.getHealth()<=4 || v.isPassenger() || v.isBaby() || v.isInWater() || BodyAction.moving(v);
     }
     private String exhausted() {
-        if(workTicks>=1600) return "BUDGET_TIME";
+        if(workTicks>=1600 || elapsedTicks>=1600) return "BUDGET_TIME";
         if(attempts>=32 && pending==null && plan==null) return "BUDGET_ATTEMPTS";
         if(failures>=8) return "BUDGET_FAILURES";
         return null;
@@ -180,7 +182,13 @@ final class Awakening {
         if(phase==Phase.ACTIVE && satisfied()) { stop(Phase.COMPLETED,"verified stock"); return false; }
         var limit=exhausted();
         if(limit!=null) { stop(Phase.SUSPENDED,limit); return false; }
-        workTicks++;
+        // Elapsed time remains the hard ceiling, including delays and communication.
+        elapsedTicks++;
+        if(conversation.waiting()) communicationTicks++;
+        else if(plan!=null) actionTicks++;
+        else if(phase==Phase.ACTIVE && (!admission || pending!=null && !pending.finished()
+                || owner.perception.busy() || t<next)) queueTicks++;
+        else workTicks++;
         if(phase==Phase.PROPOSED) {
             var catalog=RebirthBeyondVillagers.FKB.active(v.getServer());
             if(!catalog.stackLimits().containsKey(goal.desired().item())) {
@@ -214,7 +222,7 @@ final class Awakening {
 
         if(conversation.waiting()) {
             conversation.advance(owner,t);
-            if(conversation.waiting()) return true;
+            if(conversation.waiting()) return false;
             reason="refresh after question";
         }
         if(plan!=null) return execute(now,catalog);
@@ -223,7 +231,7 @@ final class Awakening {
             retry("STALE deadline",t);
             return false;
         }
-        if(t<next || !admission || owner.perception.busy()) return pending!=null;
+        if(t<next || !admission || owner.perception.busy()) return false;
         var item=goal.desired().item();
         if(pending==null) {
             if(Residents.jobs.size()>=32) return false;
@@ -237,7 +245,7 @@ final class Awakening {
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,346,4,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
-            if(pending==null) return false;
+            if(pending==null) return true; // capture consumed an admission
             submittedAt=t;
             attempts++;
             attempt=new Attempt(goalId,attempts,rules,pending.id,req.generation());
@@ -252,7 +260,7 @@ final class Awakening {
             retry("STALE job",t); return false;
         }
         var result=Residents.jobs.take(pending,pending.request,now);
-        if(result.isEmpty()) return true;
+        if(result.isEmpty()) return false;
         var answer=result.get();
         pending=null;
         workerNs+=answer.nanos();

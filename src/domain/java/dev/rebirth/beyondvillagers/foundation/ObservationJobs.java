@@ -28,6 +28,7 @@ public final class ObservationJobs implements AutoCloseable {
         private volatile boolean cancelled;
         private volatile Outcome<T> done;
         private Job(long id,Request request) { this.id=id; this.request=request; }
+        public boolean finished() { return done!=null; }
         private void run(Function<AgentView,T> compute) {
             long start=System.nanoTime();
             try {
@@ -44,7 +45,24 @@ public final class ObservationJobs implements AutoCloseable {
     private final int capacity;
     private final Map<AgentId,Job<?>> pending=new HashMap<>();
     private final Map<AgentId,Job<Answer>> queries=new HashMap<>();
+    private record Work(Priority priority,Runnable task) {}
+    private final List<Work> ready=new ArrayList<>();
+    private int dispatched;
     private long serial;
+
+    // Admission already bounds the sum of queued, running and uncollected jobs.
+    // One FIFO turn in four bounds overtaking even if critical work keeps arriving.
+    private void dispatch() {
+        Work work;
+        synchronized(ready) {
+            int next=0;
+            if((++dispatched&3)!=0)
+                for(int i=1;i<ready.size();i++)
+                    if(ready.get(i).priority.compareTo(ready.get(next).priority)<0) next=i;
+            work=ready.remove(next);
+        }
+        work.task.run();
+    }
     private int reserved;
 
     public ObservationJobs(int capacity) { this(capacity,1); }
@@ -79,7 +97,8 @@ public final class ObservationJobs implements AutoCloseable {
         var job=new Job<T>(++serial,request);
         pending.put(input.owner(),job);
         reserved+=count;
-        worker.execute(()->job.run(computation));
+        synchronized(ready) { ready.add(new Work(request.priority,()->job.run(computation))); }
+        worker.execute(this::dispatch);
         return job;
     }
 

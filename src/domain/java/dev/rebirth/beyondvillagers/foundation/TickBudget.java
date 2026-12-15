@@ -7,7 +7,11 @@ public final class TickBudget {
     public record Limits(int critical,int structural,int rays,int radius,long nanos,int pressure) {}
     public Limits next(int population,double mspt,double tps,double cpu,double heap,
                        long lastNs,int served,int queued,int busy,long wait,long lag) {
-        if(served>0) unitNs=unitNs*.8+.2*Math.min(3000000,lastNs/(double)served);
+        return next(population,mspt,tps,cpu,heap,lastNs,served,queued,busy,wait,lag,lastNs);
+    }
+    public Limits next(int population,double mspt,double tps,double cpu,double heap,
+                       long lastNs,int served,int queued,int busy,long wait,long lag,long structuralNs) {
+        if(served>0) unitNs=unitNs*.8+.2*Math.min(3000000,structuralNs/(double)served);
         boolean hot=mspt>40 || tps<17 || cpu>.90 || heap>.88 || lastNs>12000000 ||
                 wait>5 || queued>=24 || (busy>=2 && queued>12);
         if(hot) { pressure=Math.min(3,pressure+1); good=0; }
