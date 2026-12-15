@@ -9,6 +9,9 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.util.Mth;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -17,6 +20,10 @@ import net.minecraftforge.fml.common.Mod;
 @Mod("rebirth_local_driver")
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
+    private final boolean walkingControl=scenario.equals("walking-control");
+    private final boolean walking=walkingControl || scenario.equals("walking");
+    private int walkGoal,walkStep,walkSamples,alignedWalkSamples;
+    private float maxBodyError,maxHeadError,maxPitch;
     private final boolean quantities=scenario.equals("quantities") || scenario.equals("resume");
     private int target,finishAt;
     private final boolean probe=java.util.Set.of("baseline","first","third").contains(scenario);
@@ -32,6 +39,7 @@ public final class LauncherTest {
         }
         MinecraftForge.EVENT_BUS.addListener(this::tick);
         MinecraftForge.EVENT_BUS.addListener(this::pickup);
+        if(walking) MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
     }
     private void pickup(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent event) {
         if(!probe) return;
@@ -83,7 +91,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || probe) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || walking || probe) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -117,9 +125,10 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(quantities) stock(mc);
+            if(walking) walking(mc);
+            else if(quantities) stock(mc);
             else if(play && !witness) exercise(mc);
-            if(quantities?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if((quantities || walking)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -130,6 +139,70 @@ public final class LauncherTest {
             }
         }
     }
+    private void walking(Minecraft mc) {
+        var link=mc.player.connection;
+        var body="@e[type=villager,tag=walking,limit=1]";
+        if(age==25) {
+            link.sendCommand("difficulty peaceful");
+            link.sendCommand("time set day");
+            link.sendCommand("tp @s 5.5 -58 -0.5 42 13");
+            link.sendCommand("summon villager 0.5 -60 4.5 {Tags:[\"walking\"],Rotation:[0f,40f]}");
+            link.sendCommand("rebirth on "+body);
+            nextWalk(link,body,"~ ~ ~-3",1);
+        }
+        if(walkGoal==0 || finishAt!=0) return;
+        require(age<1800,"walking fixture "+DebugFrame.received.hud());
+        if(DebugFrame.received.hud().stream().noneMatch(row->row.contains("minecraft:oak_log "+walkGoal+"/"+walkGoal+" COMPLETED"))) return;
+        System.out.println("WALK_CLIENT_LEG,"+walkGoal+","+walkSamples+","+alignedWalkSamples+","+
+                maxBodyError+","+maxHeadError+","+maxPitch);
+        if(!walkingControl) require(alignedWalkSamples>=3,"renderer never settled on leg "+walkGoal);
+        require(walkSamples>=5,"missing rendered movement on leg "+walkGoal);
+        walkSamples=alignedWalkSamples=0;
+        maxBodyError=maxHeadError=maxPitch=0;
+        switch(walkGoal) {
+            case 1 -> nextWalk(link,body,"~-3 ~ ~",2);
+            case 2 -> nextWalk(link,body,"~ ~ ~3",3);
+            case 3 -> nextWalk(link,body,"~3 ~ ~",4);
+            case 4 -> {
+                link.sendCommand("rebirth off");
+                finishAt=age+25;
+            }
+        }
+    }
+
+    private void nextWalk(ClientPacketListener link,String body,String offset,int goal) {
+        walkGoal=goal;
+        walkStep=0;
+        link.sendCommand("execute at "+body+" run setblock "+offset+" oak_log");
+        link.sendCommand("rebirth area 6");
+        link.sendCommand("rebirth goal minecraft:oak_log "+goal);
+    }
+
+    private void renderWalking(RenderLivingEvent.Post<?,?> event) {
+        var v=event.getEntity();
+        if(walkGoal==0 || finishAt!=0 || v.getId()!=DebugFrame.received.entity() || v.tickCount==walkStep) return;
+        double x=v.getX()-v.xOld,z=v.getZ()-v.zOld;
+        if(x*x+z*z<1e-4) return;
+        walkStep=v.tickCount;
+        float partial=event.getPartialTick();
+        float direction=(float)Math.toDegrees(Math.atan2(-x,z));
+        float body=Mth.rotLerp(partial,v.yBodyRotO,v.yBodyRot);
+        float head=Mth.rotLerp(partial,v.yHeadRotO,v.yHeadRot);
+        float pitch=v.getViewXRot(partial);
+        float yaw=Mth.rotLerp(partial,v.yRotO,v.getYRot());
+        walkSamples++;
+        float bodyError=Math.abs(Mth.wrapDegrees(body-direction));
+        float headError=Math.abs(Mth.wrapDegrees(head-direction));
+        float expected=270-90*walkGoal;
+        if(Math.abs(Mth.wrapDegrees(direction-expected))<20 && bodyError<8 && headError<8
+                && Math.abs(Mth.wrapDegrees(yaw-direction))<8 && Math.abs(pitch)<8) alignedWalkSamples++;
+        maxBodyError=Math.max(maxBodyError,bodyError);
+        maxHeadError=Math.max(maxHeadError,headError);
+        maxPitch=Math.max(maxPitch,Math.abs(pitch));
+        System.out.printf(java.util.Locale.ROOT,"WALK_CLIENT,%d,%d,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f%n",
+                walkGoal,v.tickCount,partial,direction,yaw,body,head,pitch);
+    }
+
     private void stock(Minecraft mc) {
         var link=mc.player.connection;
         boolean resume=scenario.equals("resume");

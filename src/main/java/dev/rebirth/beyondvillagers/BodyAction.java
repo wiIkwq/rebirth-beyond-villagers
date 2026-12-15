@@ -7,7 +7,9 @@ import java.util.*;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
@@ -51,6 +53,7 @@ final class BodyAction {
         }
     }
     private long last=-1;
+    private int walkingRotationTicks=-1;
     private boolean entered;
     int age,gained;
     Detail rejection=Detail.UNVERIFIED;
@@ -149,10 +152,28 @@ final class BodyAction {
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
         if(dist<.15) return Math.abs(d.y)<.02?COMPLETED:FAILED;
         var heading=new Vec3(d.x,0,d.z).normalize();
-        body.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
         double speed=Math.min(.14,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*.35);
-
+        var before=body.position();
         body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
+        var actual=body.position().subtract(before);
+        if(actual.horizontalDistanceSqr()>1e-8) {
+            // Vanilla tracks entity yaw and head yaw separately. Align both with the
+            // physical step, leaving deliberate aiming to the next action.
+            float yaw=(float)Math.toDegrees(Math.atan2(-actual.x,actual.z));
+            if(walkingRotationTicks<0 || Math.abs(Mth.wrapDegrees(yaw-body.getYRot()))>=1.5f
+                    || Math.abs(body.getXRot())>=1.5f) walkingRotationTicks=12;
+            body.setYRot(yaw);
+            body.setYBodyRot(yaw);
+            body.setYHeadRot(yaw);
+            body.setXRot(0);
+            if(walkingRotationTicks>0) {
+                walkingRotationTicks--;
+                // A position-only update can reset in-flight yaw/pitch interpolation.
+                // Repeat the turn with zero deltas, preserving the tracked position.
+                area.level.getChunkSource().broadcast(body,new ClientboundMoveEntityPacket.PosRot(
+                        body.getId(),(short)0,(short)0,(short)0,(byte)Mth.floor(yaw*256f/360f),(byte)0,body.onGround()));
+            }
+        }
         return EXECUTING;
     }
     private Vec3 aim() {
