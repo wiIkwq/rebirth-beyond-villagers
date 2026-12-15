@@ -17,7 +17,6 @@ final class MotorControl {
     private final BodyAction.Area area;
     private final double startY;
     private final BlockPos destination;
-    private int rotationTicks=-1;
     private double distance;
     MotorControl(Villager body,BodyAction.Area area,BlockPos destination) {
         this.destination=destination;
@@ -81,17 +80,14 @@ final class MotorControl {
 
     private void align(Vec3 actual) {
         float yaw=(float)Math.toDegrees(Math.atan2(-actual.x,actual.z));
-        if(rotationTicks<0 || Math.abs(Mth.wrapDegrees(yaw-body.getYRot()))>=1.5f
-                || Math.abs(body.getXRot())>=1.5f) rotationTicks=12;
         body.setYRot(yaw);
         body.setYBodyRot(yaw);
         body.setYHeadRot(yaw);
         body.setXRot(0);
-        if(rotationTicks>0) {
-            rotationTicks--;
-            // D-078: position-only updates can reset the client's in-flight interpolation.
-            area.level().getChunkSource().broadcast(body,new ClientboundMoveEntityPacket.PosRot(
-                    body.getId(),(short)0,(short)0,(short)0,(byte)Mth.floor(yaw*256f/360f),(byte)0,body.onGround()));
-        }
+        // A late tracker may miss the first part of the leg. Keep the same vanilla
+        // rotation target while actually moving, at most once per tick (36 per leg).
+        // Vanilla tracking remains solely responsible for positional deltas.
+        area.level().getChunkSource().broadcast(body,new ClientboundMoveEntityPacket.PosRot(
+                body.getId(),(short)0,(short)0,(short)0,(byte)Mth.floor(yaw*256f/360f),(byte)0,body.onGround()));
     }
 }
