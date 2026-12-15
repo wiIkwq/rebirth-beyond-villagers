@@ -16,9 +16,11 @@ final class MotorControl {
     private final Villager body;
     private final BodyAction.Area area;
     private final double startY;
+    private final BlockPos destination;
     private int rotationTicks=-1;
     private double distance;
-    MotorControl(Villager body,BodyAction.Area area) {
+    MotorControl(Villager body,BodyAction.Area area,BlockPos destination) {
+        this.destination=destination;
         this.body=body;
         this.area=area;
         startY=body.getY();
@@ -46,7 +48,8 @@ final class MotorControl {
         for(int x=Mth.floor(swept.minX);x<=Mth.floor(swept.maxX-1e-7);x++)
             for(int z=Mth.floor(swept.minZ);z<=Mth.floor(swept.maxZ-1e-7);z++) {
                 if(!level.hasChunkAt(BlockPos.containing(x,endY,z))) return false;
-                if(!support(x,z,startY) && !support(x,z,endY)) return false;
+                boolean entering=x==destination.getX() && z==destination.getZ();
+                if(!support(x,z,endY) && (entering || !support(x,z,startY))) return false;
             }
         var upper=swept.move(0,Math.max(startY,endY)-box.minY,0);
         if(!level.noCollision(body,upper)) return false;
@@ -55,6 +58,8 @@ final class MotorControl {
                 e->e!=body && e.isAlive() && !e.isSpectator(),others,1);
         return others.isEmpty();
     }
+
+    boolean atRest(double endY) { return safe(Vec3.ZERO,endY); }
 
     boolean settle(double endY) {
         if(!safe(Vec3.ZERO,endY)) return false;

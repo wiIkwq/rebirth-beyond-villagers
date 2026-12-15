@@ -206,7 +206,9 @@ public class StabilityTests {
             h.assertTrue(op.tick(1)==State.EXECUTING,"started");
             var at=a.body.position();
             l.setBlockAndUpdate(p.above(2),Blocks.STONE.defaultBlockState());
-            h.assertTrue(op.tick(2)==State.FAILED && a.body.position().equals(at),"low ceiling");
+            var status=op.tick(2);
+            System.out.println("LOCAL_STEP,"+p+","+at+","+status+","+a.body.position()+","+a.body.onGround());
+            h.assertTrue(status==State.FAILED && a.body.position().equals(at),"low ceiling");
             l.setBlockAndUpdate(p.above(2),Blocks.AIR.defaultBlockState());
             l.setBlockAndUpdate(p,Blocks.AIR.defaultBlockState());
             h.assertTrue(new BodyAction(a,zone(a),step,null).tick(3)==State.FAILED,"removed slab");

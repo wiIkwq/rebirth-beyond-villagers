@@ -97,7 +97,8 @@ final class BodyAction {
     boolean valid() {
         return Residents.active.get(body.getUUID())==owner && body.isAlive() && !body.isRemoved()
                 && !body.isSleeping() && !body.isPassenger() && !body.isTrading() && !body.isInWater()
-                && !body.isBaby() && area.permits(body,target);
+                && !body.isBaby() && (step.action()==Definition.MOVE_TO
+                ?area.contains(target) && area.permits(body,body.blockPosition()):area.permits(body,target));
     }
     void cancel() {
         clearCracks();
@@ -162,22 +163,27 @@ final class BodyAction {
         var level=area.level;
         if(context==Context.FLAT_EMPTY && (walkingContext(body)!=context || expected.distanceToSqr(body.position())>1e-8))
             uninterrupted=false;
-        var surface=level.getBlockState(target);
-        boolean slab=bottomSlab(surface);
-        if(slab!=step.half() || !slab && !surface.isAir()) return FAILED;
+        boolean slab=step.half();
         Vec3 d=Vec3.atBottomCenterOf(target).add(0,slab?.5:0,0).subtract(body.position());
         double dist=d.horizontalDistance();
         if(age>36) return reject(Detail.TIME_LIMIT);
         if(dist>step.leg().length()+.6 || Math.abs(d.y)>.55) return FAILED;
-        if(motor==null) motor=new MotorControl(body,area);
+        if(motor==null) motor=new MotorControl(body,area,target);
         double endY=target.getY()+(slab?.5:0);
+        // A rise onto an adjacent slab needs headroom before the step starts.
+        if(slab && step.leg().length()==1 && dist<=1+Actions.ARRIVAL
+                && (!level.hasChunkAt(target) || !bottomSlab(level.getBlockState(target))
+                    || !level.noCollision(body,body.getBoundingBox().move(d)))) return FAILED;
         if(!body.onGround()) {
             uninterrupted=false;
             return motor.settle(endY)?EXECUTING:FAILED;
         }
-        if(!slab && !level.getBlockState(target.below()).isCollisionShapeFullBlock(level,target.below())
-                || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
-        if(dist<Actions.ARRIVAL) return Math.abs(d.y)<.02?COMPLETED:FAILED;
+        // The remote endpoint is a hypothesis. Validate only the swept body until arrival.
+        if(dist<Actions.ARRIVAL) {
+            if(Math.abs(d.y)>=.02 || !motor.atRest(endY)) return FAILED;
+            var surface=level.getBlockState(target);
+            return (slab?bottomSlab(surface):surface.isAir())?COMPLETED:FAILED;
+        }
         if(!step.leg().ordinary() && expected.subtract(body.position()).horizontalDistanceSqr()>1e-8) return FAILED;
         var control=step.leg().steer(d.x,d.z,step.target());
         var actual=motor.drive(control,dist,endY);
