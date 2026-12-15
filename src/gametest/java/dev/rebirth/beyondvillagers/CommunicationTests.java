@@ -138,6 +138,45 @@ public class CommunicationTests {
     }
 
     @GameTest(template="lab",batch="dialogue",timeoutTicks=100)
+    public static void competingQuestions(GameTestHelper h) {
+        // Isolated channel probe. The synthetic proposal never reaches a planner or a motor.
+        var p=isolatedFloor(h,true);
+        var a=resident(h,p.north(3));
+        var b=resident(h,p);
+        var c=resident(h,p.south(3));
+        var left=new Conversation();
+        var right=new Conversation();
+        var prior=Estimate.prior(Basis.OFF);
+        var proposal=new dev.rebirth.beyondvillagers.awake.Planning.Plan(
+                dev.rebirth.beyondvillagers.awake.Planning.Status.PARTIAL,
+                List.of(),null,1,1,0,0,2,10,false,true);
+        h.runAtTickTime(5,()->{
+            long now=b.clock.last().value();
+            for(var actor:List.of(a,b,c)) {
+                actor.experience.communication=Mode.ON;
+                actor.body.move(net.minecraft.world.entity.MoverType.SELF,new Vec3(0,-.01,0));
+            }
+            h.assertTrue(left.start(a,proposal,prior,UUID.randomUUID(),now)
+                    && b.listeningUntil==now+Communication.DURATION,"initial address");
+            h.assertTrue(right.start(c,proposal,prior,UUID.randomUUID(),now)
+                    && b.listeningUntil==now+Communication.DURATION,"busy endpoint");
+            b.body.discard();
+            h.assertTrue(!Residents.active.containsKey(b.id.id()),"removed endpoint");
+            for(int delay=1;delay<=Communication.DURATION;delay++) {
+                left.advance(a,now+delay);
+                right.advance(c,now+delay);
+                h.assertTrue(left.waiting()==(delay<Communication.DURATION) && left.waiting()==right.waiting()
+                        && left.delivered+right.delivered+left.rejected+right.rejected==0,"observable silence");
+            }
+            h.assertTrue(!right.start(c,proposal,prior,UUID.randomUUID(),now+10),"second request");
+            System.out.println("CHANNEL041,2,removed,busy,4,0");
+            for(var actor:List.of(a,c)) { actor.disable(); actor.body.discard(); }
+            isolatedFloor(h,false);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",batch="dialogue",timeoutTicks=100)
     public static void cancelQuestion(GameTestHelper h) {
         var p=isolatedFloor(h,true);
         var a=resident(h,p);

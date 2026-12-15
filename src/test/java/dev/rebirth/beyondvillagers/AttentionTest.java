@@ -9,6 +9,24 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.rebirth.beyondvillagers.Scene.*;
 
 class AttentionTest {
+    @Test void splitMergeAndReturnAreNotStableIdentities() {
+        var tracks=new Tracks();
+        var a=new Sighting(p(-1,1,0),Appearance.CREATURE,2);
+        var b=new Sighting(p(1,1,0),Appearance.CREATURE,2);
+        var center=new Sighting(p(0,1,0),Appearance.CREATURE,2);
+        tracks.observe(List.of(a,b),1);
+        tracks.observe(List.of(center),2);
+        var merged=tracks.recent().get(0);
+        assertTrue(merged.tentative());
+        tracks.observe(List.of(a,b),3);
+        assertTrue(tracks.recent().stream().filter(t->t.tick()==3).noneMatch(t->t.id()==merged.id()));
+        tracks.observe(List.of(),30);
+        assertTrue(tracks.recent().isEmpty());
+        tracks.observe(List.of(center),31);
+        assertNotEquals(merged.id(),tracks.recent().get(0).id());
+        assertTrue(tracks.recent().get(0).tentative());
+    }
+
     @Test void focus() {
         var a=new Attention();
         var d=new Delta.Change(1,Map.of(),false);

@@ -1,0 +1,30 @@
+[16:42:53] [Server thread/INFO] [minecraft/GameTestServer]: ========= 103 GAME TESTS COMPLETE ======================
+[16:42:53] [Server thread/INFO] [minecraft/GameTestServer]: All 103 required tests passed :)
+BUILD SUCCESSFUL in 1m 25s
+69 JUnit passed, 103 Forge successes
+conserved 66 whole pairs 0
+A initial 46 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [2] ns 0
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [55, 38, 54, 54, 46, 49, 44, 54] mean 49.25 worker us 2927.94
+B initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 301792
+  steps 8 MAE 0 picked/switched/done 8 8 8 times [24, 23, 24, 23, 24, 23, 23, 23] mean 23.375 worker us 1158.24
+C initial 58 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [2, 2] ns 67917
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [49, 54, 54, 46, 49, 54, 38, 53] mean 49.625 worker us 2428.1
+D initial 23 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 24, 23, 23, 24, 23, 23, 24] mean 23.375 worker us 1935.17
+E initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 163793
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 23, 23, 23, 24, 23, 24, 23] mean 23.375 worker us 1328.07
+F initial 54 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 73541
+incident A 4 COMPLETED verified stock 1
+incident A 10 COMPLETED verified stock 1
+peak queue 1 max persisted 164
+OFF thread ns mean/median/max (1880, 2000.0, 13000)
+OFF allocated bytes mean/median/max (32, 32.0, 32)
+FROZEN thread ns mean/median/max (2610, 2000.0, 10000)
+FROZEN allocated bytes mean/median/max (96, 96.0, 96)
+address thread ns mean/median/max (12310, 8000.0, 65000)
+address allocated bytes mean/median/max (11024, 11024.0, 11024)
+codec thread ns mean/median/max (13890, 11000.0, 56000)
+codec allocated bytes mean/median/max (2120.16, 2120.0, 2136)
+paired benefit True time reduction % initial 39.13 repeat 52.54
+domain dependency graph OK (3 edges)
+e67cccf7a30487a859ae47fb123dd99dc3329d2bc49b497a05bd9d5ec038ce38  rebirth_beyond_villagers-0.4.1-alpha.jar

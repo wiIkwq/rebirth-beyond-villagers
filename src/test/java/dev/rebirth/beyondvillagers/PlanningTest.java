@@ -2,6 +2,8 @@ package dev.rebirth.beyondvillagers;
 
 import java.util.*;
 import dev.rebirth.beyondvillagers.awake.Harvest;
+import dev.rebirth.beyondvillagers.awake.ObservedMotion;
+import dev.rebirth.beyondvillagers.awake.Communication;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.rebirth.beyondvillagers.awake.Planning;
@@ -42,6 +44,43 @@ class PlanningTest {
             assertEquals(drop,result.source());
             assertTrue(result.expanded()+result.paths()<=48);
             Collections.reverse(sources);
+        }
+    }
+
+    @Test void transferOnMirroredCorridorsAndBlockedControls() {
+        var prior=Experience.Estimate.prior(Experience.Basis.OFF);
+        for(int sign:List.of(-1,1)) for(boolean alongX:List.of(true,false)) {
+            var actor=new Identity.AgentId(world,UUID.randomUUID());
+            var sender=new Identity.AgentId(world,UUID.randomUUID());
+            var practice=Experience.Memory.empty(sender);
+            for(int i=0;i<6;i++)
+                practice=practice.observe(sender,new Experience.Sample(UUID.randomUUID(),UUID.randomUUID(),1,10*i,10,8));
+            var question=Communication.ask(UUID.randomUUID(),100);
+            var report=new Communication.Evidence(List.of()).receive(question,Communication.answer(question,practice,102),104);
+            var witnessed=ObservedMotion.Evidence.empty(actor);
+            for(int i=0;i<4;i++) witnessed=witnessed.add(actor,new ObservedMotion.Episode(i*40+1,i*40+15,0,i%2==0?2:-2),200);
+            int x=alongX?sign:0,z=alongX?0:sign;
+            var face=new Source(Scene.p(-x,1,-z),block);
+            var loose=new Source(Scene.p(2*x,1,2*z),item);
+            var corridor=Set.of(start,Scene.p(x,1,z),loose.cell());
+            var rules=Map.of(block,new Harvest(block,item,null,15));
+            for(boolean blocked:List.of(false,true)) for(boolean reverse:List.of(false,true)) {
+                var grid=new ArrayList<Observation>();
+                for(var c:corridor) {
+                    grid.add(Scene.solid(c.x(),0,c.z()));
+                    grid.add(blocked && c.equals(Scene.p(x,1,z))?Scene.solid(x,1,z):Scene.air(c.x(),1,c.z()));
+                    grid.add(Scene.air(c.x(),2,c.z()));
+                }
+                grid.add(Scene.solid(-x,1,-z));
+                var scan=new AgentView(actor,view.space(),new Clocks.SimulationTick(200),1,view.pose(),grid);
+                var area=new Planning.Scene(start,corridor,reverse?List.of(loose,face):List.of(face,loose),2,4,null,Set.of());
+                for(var price:List.of(prior,practice.estimate(200),witnessed.estimate(200),report.estimate(200))) {
+                    var plan=Planning.solve(scan,new Input(goal,area,rules,Set.of(),Set.of(),128,null,price));
+                    assertEquals(blocked || price==prior?face:loose,plan.source());
+                    System.out.println("LAYOUT041,"+x+","+z+","+blocked+","+reverse+","+price.basis()+","+
+                            price.ticks()+","+plan.source().form().kind()+","+plan.cost());
+                }
+            }
         }
     }
 

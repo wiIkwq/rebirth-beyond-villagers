@@ -12,6 +12,7 @@ Forge changedblockandreach
 Forge changedcorridor
 Forge comparebodies
 Forge comparesources
+Forge competingquestions
 Forge constrainedtransfer
 Forge contesteddrop
 Forge contestedpickup
@@ -106,6 +107,7 @@ JUnit dev.rebirth.beyondvillagers.AdaptiveTest.hysteresis()
 JUnit dev.rebirth.beyondvillagers.AdaptiveTest.lastSeenDoesNotFollowOccludedTarget()
 JUnit dev.rebirth.beyondvillagers.AdaptiveTest.splitAndFallback()
 JUnit dev.rebirth.beyondvillagers.AttentionTest.focus()
+JUnit dev.rebirth.beyondvillagers.AttentionTest.splitMergeAndReturnAreNotStableIdentities()
 JUnit dev.rebirth.beyondvillagers.AvsTest.visibleOnly()
 JUnit dev.rebirth.beyondvillagers.ClockTest.overflowStops()
 JUnit dev.rebirth.beyondvillagers.ClockTest.pauseUnloadAndDimensionTransfer()
@@ -153,6 +155,7 @@ JUnit dev.rebirth.beyondvillagers.PlanningTest.learnedPriceCannotGrantCapability
 JUnit dev.rebirth.beyondvillagers.PlanningTest.lookIntoTheActualGapOnce()
 JUnit dev.rebirth.beyondvillagers.PlanningTest.recedingHorizon()
 JUnit dev.rebirth.beyondvillagers.PlanningTest.requireVerifiedHalfHeightAndClearance()
+JUnit dev.rebirth.beyondvillagers.PlanningTest.transferOnMirroredCorridorsAndBlockedControls()
 JUnit dev.rebirth.beyondvillagers.PossibilityTest.enoughSpace()
 JUnit dev.rebirth.beyondvillagers.RcmTest.dimensionalSafety()
 JUnit dev.rebirth.beyondvillagers.RcmTest.incompleteQuantifiers()

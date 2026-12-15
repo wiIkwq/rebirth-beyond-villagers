@@ -1,6 +1,6 @@
 # Состояние проекта
 
-0.4.0-alpha · эксперимент Phase 03, Java 17, Minecraft 1.20.1, Forge 47.4.28. Публичный репозиторий, All Rights Reserved. Mod ID `rebirth_beyond_villagers` принят в [D-116](decisions/HISTORY.md#d-116). Java namespace `dev.rebirth.beyondvillagers` временный. Development Foundation завершён. Нормативный источник — [Master Plan v11](MASTER_PLAN.md).
+0.4.1-alpha · стабилизация Phase 03, Java 17, Minecraft 1.20.1, Forge 47.4.28. Публичный репозиторий, All Rights Reserved. Mod ID `rebirth_beyond_villagers` принят в [D-116](decisions/HISTORY.md#d-116). Java namespace `dev.rebirth.beyondvillagers` временный. Development Foundation завершён. Нормативный источник — [Master Plan v11](MASTER_PLAN.md).
 
 | Этап | Реализация и проверка |
 | --- | --- |
@@ -13,7 +13,7 @@
 
 75 концепций §01–07 и отдельно 8.1, 8.2, 8.3 и 11.11 согласованы на уровне концепций. Технические вопросы Q-01–Q-30 и детальные вопросы решений открыты. Матрица [сценариев](testing/SCENARIOS.md) описывает область фактической проверки.
 
-После независимого ревью 0.4.0-alpha запланирован отдельный комплексный аудит Rebirth. T-14, T-15 и Phase 03 остаются открытыми.
+Выполняется [стабилизация](results/041/checkpoints.md). Статус кандидата требует отдельного ревью и решения автора. T-14, T-15 и Phase 03 остаются открытыми.
 
 ## Ссылки
 

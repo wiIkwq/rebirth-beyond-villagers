@@ -114,7 +114,7 @@ def main():
     for name, path in zip(SKILLS, skills):
         assert re.match(rf"^---\nname: {name}\ndescription: [^\n]+\n---\n", read(path)), path
     paths = [
-        ROOT / "README.md", ROOT / "AGENTS.md", *skills, plan, *modules,
+        ROOT / "README.md", ROOT / "GUIDE.md", ROOT / "AGENTS.md", *skills, plan, *modules,
         implementation, history, acceptance, scenarios,
         DOCS / "testing/MIGRATION.md", DOCS / "CURRENT_TASK.md", DOCS / "PROJECT_STATE.md",
         DOCS / "HANDOFF.md", DOCS / "LOG.md", DOCS / "OPEN.md", DOCS / "REPORT.md",

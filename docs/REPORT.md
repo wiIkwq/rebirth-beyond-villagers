@@ -1,3 +1,5 @@
+<a id="cl040"></a>
+
 # 0.4.0-alpha · Communication Learning · 15 декабря 2026
 
 ## Выбор и достижение цели
