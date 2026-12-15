@@ -1,0 +1,22 @@
+Minecraft 1.20.1 Forge 47.4.28 · isolated external launcher · local driver excluded from mod
+quantities 838c1c9463d869e6f7dffb7d2f741f111df80aaee47502c0104052ae294caf9b
+QUANTITY_HUD 100 [◆ Agent a797089e-b6ed-4ac2-a662-b8bef58d70f6 ACTIVE, ◆ Сумка [], ◆ EL ON шаг по ровному, рука пуста · n=1/1 10→10t SPARSE , ◆ Последний план · CONTEXT · шаг 10t, ◆ Operator minecraft:oak_log 0/1 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PARTIAL участок 82t, прогноз 83t  Варианты 8, ◆ [BREAK_BLOCK], ◆ -1,-60,6 → LOOSE? EXECUTING 15t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 48 RAP 24 / 512   9653 µs (RAP 440) FKB 2]
+STOCK_CONFIRMED,quantities,248,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=2/2 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,478,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=10/10 10→8t SUPPORTED ]
+STOCK_CONFIRMED,quantities,878,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK quantities
+resume 838c1c9463d869e6f7dffb7d2f741f111df80aaee47502c0104052ae294caf9b
+[02:03:02] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+QUANTITY_HUD 100 [◆ Agent a797089e-b6ed-4ac2-a662-b8bef58d70f6 ACTIVE, ◆ Сумка [0 minecraft:oak_log ×8], ◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED , ◆ Последний план · без шага · шаг 8t, ◆ Operator minecraft:oak_log 8/9 ACTIVE, ◆ LOOK_AT COMPLETED  Попытки 2/32   Сбои 1 (пауза 5, предел 8), ◆ PARTIAL участок 62t, прогноз 63t  Варианты 1, ◆ [BREAK_BLOCK], ◆ 4,-60,7 → LOOSE? EXECUTING 14t, ◆ LOOK_AT COMPLETED CONFIRMED +0 OK, ◆ GOAP 9 RAP 3 / 1024   11260 µs (RAP 748) FKB 2]
+STOCK_CONFIRMED,resume,193,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK resume
+walking 838c1c9463d869e6f7dffb7d2f741f111df80aaee47502c0104052ae294caf9b
+WALK_CLIENT_LEG,1,35,11,164.39998,164.39998,56.25
+WALK_CLIENT_LEG,2,25,15,75.31702,81.013916,34.749935
+WALK_CLIENT_LEG,3,36,13,84.69502,84.69502,56.25
+WALK_CLIENT_LEG,4,36,24,99.14712,88.79991,56.25
+DRIVER_OK walking

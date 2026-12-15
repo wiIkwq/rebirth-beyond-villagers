@@ -38,6 +38,7 @@ public final class Actions {
             if(action==Definition.PICKUP_ITEM || action==Definition.EQUIP_ITEM) object.require(Kind.ITEM);
         }
     }
+    public static final double WALK_CAP=.14, WALK_FACTOR=.35, ARRIVAL=.15;
     public enum Definition {
         MOVE_TO(Channel.LOCOMOTION,10,Predicate.AT,Predicate.STAND),
         LOOK_AT(Channel.ORIENTATION,2,Predicate.FACING,Predicate.AT),

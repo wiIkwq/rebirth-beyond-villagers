@@ -2,7 +2,7 @@ package dev.rebirth.beyondvillagers;
 
 import com.mojang.authlib.GameProfile;
 import dev.rebirth.beyondvillagers.awake.Actions.*;
-import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.Actions;
 import dev.rebirth.beyondvillagers.awake.Experience.Context;
 import dev.rebirth.beyondvillagers.foundation.Rcm.Ref;
 import java.util.*;
@@ -65,12 +65,12 @@ final class BodyAction {
     static Context walkingContext(Villager v) {
         double speed=v.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
         return v.onGround() && !v.isInWater() && !moving(v) && v.getMainHandItem().isEmpty()
-                && speed*Experience.FACTOR>=Experience.SPEED
+                && speed*Actions.WALK_FACTOR>=Actions.WALK_CAP
                 && v.getActiveEffects().stream().allMatch(e->e.getEffect()==net.minecraft.world.effect.MobEffects.NIGHT_VISION)
                 ?Context.FLAT_EMPTY:Context.OTHER;
     }
     static Context startContext(Villager v) {
-        return v.position().distanceToSqr(Vec3.atBottomCenterOf(v.blockPosition()))<=Experience.ARRIVAL*Experience.ARRIVAL
+        return v.position().distanceToSqr(Vec3.atBottomCenterOf(v.blockPosition()))<=Actions.ARRIVAL*Actions.ARRIVAL
                 ?walkingContext(v):Context.OTHER;
     }
     Detail rejection=Detail.UNVERIFIED;
@@ -173,9 +173,9 @@ final class BodyAction {
         if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
         if(!slab && !level.getBlockState(target.below()).isCollisionShapeFullBlock(level,target.below())
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
-        if(dist<Experience.ARRIVAL) return Math.abs(d.y)<.02?COMPLETED:FAILED;
+        if(dist<Actions.ARRIVAL) return Math.abs(d.y)<.02?COMPLETED:FAILED;
         var heading=new Vec3(d.x,0,d.z).normalize();
-        double speed=Math.min(Experience.SPEED,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*Experience.FACTOR);
+        double speed=Math.min(Actions.WALK_CAP,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*Actions.WALK_FACTOR);
         var before=body.position();
         body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
         expected=body.position();

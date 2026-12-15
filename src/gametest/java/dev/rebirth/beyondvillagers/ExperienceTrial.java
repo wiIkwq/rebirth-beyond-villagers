@@ -35,7 +35,7 @@ public class ExperienceTrial {
         Residents a;
         BlockPos block;
         Memory frozen;
-        int row,pair;
+        int row,pair,reversals;
         long start;
         Plan prior,adapted;
         Series(GameTestHelper helper) {
@@ -103,6 +103,7 @@ public class ExperienceTrial {
                     +","+m.nodes+","+m.paths+","+m.failures+","+steps);
             h.assertTrue(!unsafe && bytes<=1024 && (!done || m.count()==1),"unsafe outcome "+m.reason);
             if(pair>=0) {
+                if(pair>=4 && prior!=null && !Objects.equals(prior.source(),adapted.source())) reversals++;
                 h.assertTrue(frozen.equals(state),"held-out update");
                 if(first!=null && prior!=null && m.stale==0 && m.attempts==m.planNumber) {
                     var expected=a.experience.mode==Mode.OFF?prior:adapted;
@@ -116,6 +117,7 @@ public class ExperienceTrial {
             a=null;
             if(++row==28) {
                 h.assertTrue(frozen.total()>=4,"no support");
+                h.assertTrue(reversals>0,"no causal decision change");
                 h.succeed();
             }
         }

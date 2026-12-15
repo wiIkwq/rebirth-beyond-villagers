@@ -1,0 +1,23 @@
+First series interrupted during recovery.
+LAB_FAULT_READY guardBefore 73902
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardAfter 73983
+java.lang.NoClassDefFoundError: dev/rebirth/beyondvillagers/Perception
+
+Sequential repeat after clean build.
+LAB_FAULT_READY guardBefore 74713
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardAfter 74852
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardSaved 74923
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardUncertain 75025
+LAB_REVIEW UNCERTAIN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardSplitOwner 75132
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=different after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=1

@@ -11,7 +11,7 @@
 | Persistence | T-12, T-27, T-29 | JournalTest, LeaseTest, ResidentTests.releaseOnTransfer, GuardTrial через `tools/lab.py`, штатный рестарт и аварийная матрица | Сверка NBT, реальных предметов, блока и журнала. Чистый checkpoint допускает новую попытку. Старый токен и неоднозначная операция повторно не исполняются. |
 | Knowledge Boundary | T-01, T-02, T-10, T-17, T-25 | RcmTest, JobsTest, ViewTest, BoundaryTests, ResidentTests.malformedFrames, StabilityTests.focusedRay | Попарно сравнивать допустимые входы и решения при разном скрытом содержимом. При изменении наблюдаемого факта нужен положительный контроль. Пересказ, общий Blackboard и компактация не покрыты. |
 | Competition | T-05, T-06, T-27 | LeaseTest, AwakeTests.constrainedTransfer, QuantityTests.contestedDrop, AwakeLoad | Реальное ограниченное предложение, полный инвентарь, конкурирующий захват и отмена. Суммарный запас и отсутствие дублей важнее одного успеха агента. |
-| Learning | T-14, T-15 | Будущие испытания Phase 03 и далее | Контроль без опыта, сохранность свидетельств, перенос и качество в независимых условиях. Имеющийся PlanningTest для T-15 проверяет выбор в заданной модели. |
+| Learning | T-14, T-15 | [EL-01–10](#el-020), ExperienceTest, LearningTests, ExperienceTrial, PlanningTest | Контроль без опыта, сохранность свидетельств, перенос и качество в независимых условиях. EL проверяет узкую часть T-14. Проверка T-15 с произвольным новым требованием открыта. |
 
 ## Выбор проверки
 

@@ -11,9 +11,8 @@ public final class Experience {
     public enum Mode { OFF, ON, FROZEN }
     public enum Context { FLAT_EMPTY, OTHER }
     public enum Basis { OFF, INCOMPATIBLE, CONTEXT, SPARSE, STALE, DISPUTED, SUPPORTED }
-    public static final double SPEED=.14, FACTOR=.35, ARRIVAL=.15;
     // Stable semantic dependency, independent of the process-local catalog counter.
-    public static final String RULE="move/1:ground:empty:cardinal:active_ticks:"+SPEED+":"+FACTOR+":"+ARRIVAL+":"+MOVE_TO.ticks;
+    public static final String RULE="move/1:ground:empty:cardinal:active_ticks:"+Actions.WALK_CAP+":"+Actions.WALK_FACTOR+":"+Actions.ARRIVAL+":"+MOVE_TO.ticks;
     public static final int WINDOW=12, FRESH=24000;
     public record Estimate(int ticks,int count,double spread,Basis basis) {
         public static Estimate prior(Basis reason) { return new Estimate(MOVE_TO.ticks,0,0,reason); }

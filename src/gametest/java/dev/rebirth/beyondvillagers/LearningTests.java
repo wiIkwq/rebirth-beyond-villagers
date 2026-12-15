@@ -76,4 +76,27 @@ public class LearningTests {
             h.succeed();
         });
     }
+
+    @GameTest(template="lab",timeoutTicks=180)
+    public static void staleWalkingContext(GameTestHelper h) {
+        var a=start(h);
+        var v=a.body;
+        v.move(net.minecraft.world.entity.MoverType.SELF,new net.minecraft.world.phys.Vec3(0,-.01,0));
+        a.experience.mode=Mode.ON;
+        var drop=new ItemEntity(h.getLevel(),v.getX(),v.getY()+.05,v.getZ()+2,new ItemStack(Items.DIRT));
+        drop.setDeltaMovement(0,0,0);
+        h.getLevel().addFreshEntity(drop);
+        var m=a.mind=new Awakening(a,zone(a),DIRT,1);
+        var speed=v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        double normal=speed.getBaseValue();
+        h.onEachTick(()->{
+            if(m.pending!=null) speed.setBaseValue(.1);
+            h.assertTrue(m.actions==0 && m.plan==null && a.experience.state().total()==0,"stale walk published");
+            if(m.reason.equals("STALE deadline")) speed.setBaseValue(normal);
+            if(!m.reason.equals("STALE observations")) return;
+            speed.setBaseValue(normal);
+            a.disable();
+            h.succeed();
+        });
+    }
 }
