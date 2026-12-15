@@ -1,0 +1,21 @@
+Forge 47.4.28 · Minecraft 1.20.1
+=== baseline ===
+STOCK_CONFIRMED,quantities,177,1
+STOCK_CONFIRMED,quantities,467,4
+STOCK_CONFIRMED,quantities,847,8
+DRIVER_OK quantities
+=== candidate-first ===
+STOCK_CONFIRMED,quantities,252,1
+STOCK_CONFIRMED,quantities,452,4
+QUANTITY_HUD 1700 [◆ Agent SUSPENDED, ◆ Сумка [0 minecraft:oak_log ×7], ◆ Operator minecraft:oak_log 7/8 SUSPENDED, ◆ NEEDS_INFORMATION  Попытки 9/32   Сбои 2 (пауза 5, предел 8), ◆ В области цель не замечена. Жду новые сведения, ◆ Область 6 от 0, -60, 4  Работа 280/1600 т, ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 61 RAP 142 / 4608   8404 µs (RAP 446) FKB 2]
+Saved fixture: villager at (2.48, -60.00, 7.50), inventory oak_log ×7, remaining oak_log at (-1, -57, 6).
+=== candidate-repeat ===
+STOCK_CONFIRMED,quantities,177,1
+STOCK_CONFIRMED,quantities,468,4
+STOCK_CONFIRMED,quantities,997,8
+DRIVER_OK quantities
+=== candidate-normal-restart ===
+CHAT: Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,resume,177,9
+DRIVER_OK resume
+Saved fixture: inventory oak_log ×9.
