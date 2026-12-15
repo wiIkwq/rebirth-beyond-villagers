@@ -1,0 +1,90 @@
+Eangles angles 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver 6bcdb4da8290f654e93bbbe67c9a5ddec612956a1877fd002814cf641967f276
+WALK_CLIENT_LEG,1,27,18,49.903683,52.466183,24.5
+WALK_CLIENT_LEG,2,26,22,86.894516,88.5015,0.007393337
+WALK_CLIENT_LEG,3,27,21,85.03809,85.036026,5.2580083E-7
+WALK_CLIENT_LEG,4,27,22,84.1781,86.97354,2.018896E-11
+DRIVER_OK angles
+Ewalking walking 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver 6bcdb4da8290f654e93bbbe67c9a5ddec612956a1877fd002814cf641967f276
+WALK_CLIENT_LEG,1,36,7,147.99994,160.79997,56.25
+WALK_CLIENT_LEG,2,27,15,52.11087,55.909424,56.25
+WALK_CLIENT_LEG,3,31,10,75.21594,79.40991,56.25
+WALK_CLIENT_LEG,4,32,20,120.62726,127.28758,53.4375
+DRIVER_OK walking
+E talk 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver de80e1a9fa5519be8a9e059d8a6327b4819dd7b63100723e627e0eedbafc3a4d
+CL_HUD,talk,40,[]
+CL_HUD,talk,80,[◆ Agent a27182c3-eb60-45f1-be39-877c797dfb20 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL ON шаг по ровному, рука пуста · n=3/3 10→10t SPARSE , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 5 RAP 4 / 512   9952 µs (RAP 1219) FKB 2]
+CL_HUD,talk,120,[◆ Agent a27182c3-eb60-45f1-be39-877c797dfb20 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL ON шаг по ровному, рука пуста · n=3/3 10→10t SPARSE , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 5 RAP 4 / 512   9952 µs (RAP 1219) FKB 2]
+CL_HUD,talk,160,[◆ Agent a27182c3-eb60-45f1-be39-877c797dfb20 ACTIVE, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL ON шаг по ровному, рука пуста · n=0/5 10→10t CONTEXT , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 1/2 ACTIVE, ◆ MOVE_TO COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ FOUND участок 29t, прогноз 29t  Варианты 1, ◆ [MOVE_TO, PICKUP_ITEM], ◆ 0,-60,7 → AT? EXECUTING 6t, ◆ MOVE_TO COMPLETED CONFIRMED 0.98 бл. · 8/10t OK, ◆ GOAP 5 RAP 4 / 512   1646 µs (RAP 40) FKB 2]
+CL_HUD,talk,200,[◆ Agent a27182c3-eb60-45f1-be39-877c797dfb20 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 5 RAP 4 / 512   1646 µs (RAP 40) FKB 2]
+CL_SPEAKER,[◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+OL_START,talk,(0.5, -60.0, 4.5),true
+CL_HUD,talk,240,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 IDLE, ◆ Сумка [], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=0 SPARSE 10t · выбор OFF ]
+CL_HUD,talk,280,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 ACTIVE, ◆ Сумка [], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=1 REPORTED 8t Q=1 R=1 X=0 · выбор OFF , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 0/1 ACTIVE, ◆ FOUND  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ FOUND участок 16t, прогноз 16t  Варианты 2, ◆ [MOVE_TO, MOVE_TO, PICKUP_ITEM], ◆ 1,-60,4 → AT? EXECUTING 3t, ◆ GOAP 16 RAP 8 / 1024   1809 µs (RAP 65) FKB 2]
+CL_CLIENT,talk,292,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=1 REPORTED 8t Q=1 R=1 X=0 · выбор REPORTED , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 16 RAP 8 / 1024   1809 µs (RAP 65) FKB 2]
+DRIVER_OK talk
+E remember 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver de80e1a9fa5519be8a9e059d8a6327b4819dd7b63100723e627e0eedbafc3a4d
+[15:35:25] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+CL_HUD,remember,40,[]
+OL_START,remember,(0.5, -60.0, 4.5),true
+CL_HUD,remember,80,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 COMMITTED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ Operator minecraft:dirt 1/2 COMMITTED, ◆ ready  Попытки 0/32   Сбои 0 (пауза 5, предел 8), ◆ GOAP 0 RAP 0 / 0   0 µs (RAP 0) FKB 0]
+CL_CLIENT,remember,97,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 8 RAP 4 / 512   5118 µs (RAP 436) FKB 2]
+DRIVER_OK remember
+Eupgrade30 upgrade30 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver de80e1a9fa5519be8a9e059d8a6327b4819dd7b63100723e627e0eedbafc3a4d
+[15:35:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+java.lang.IllegalStateException: Driver failed: student fixture
+java.lang.IllegalStateException: Driver failed: student fixture
+java.lang.IllegalStateException: Driver failed: student fixture
+Fupgrade30 upgrade30 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver 1ecc24ea48ebabfe876dfeb7804b89f93349979ead9ea44caccea3140f066e3a
+[15:36:55] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+OL_START,upgrade30,(0.5, -60.0, 4.5),true
+OL_CLIENT,upgrade30,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,99,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 8 RAP 4 / 512   4041 µs (RAP 369) FKB 2]
+OL_CLIENT,upgrade30,100,[]
+DRIVER_OK upgrade30
+Eupgrade20 upgrade 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver de80e1a9fa5519be8a9e059d8a6327b4819dd7b63100723e627e0eedbafc3a4d
+[15:36:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,173,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+Eupgrade21 upgrade 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver de80e1a9fa5519be8a9e059d8a6327b4819dd7b63100723e627e0eedbafc3a4d
+[15:36:30] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,174,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+Estock quantities 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver dd2eff72304e06f631cc05d6033e349ef35982bbeb7ec0d6b468b1288c05c073
+java.lang.NoSuchMethodError: 'net.minecraft.client.Minecraft net.minecraft.client.Minecraft.getInstance()'
+	at TRANSFORMER/rebirth_local_driver@1/lab.LauncherTest.tick(LauncherTest.java:83)
+java.lang.NoSuchMethodError: 'net.minecraft.client.Minecraft net.minecraft.client.Minecraft.getInstance()'
+java.lang.NoSuchMethodError: 'net.minecraft.client.Minecraft net.minecraft.client.Minecraft.getInstance()'
+Fstock quantities 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver 1ecc24ea48ebabfe876dfeb7804b89f93349979ead9ea44caccea3140f066e3a
+STOCK_CONFIRMED,quantities,242,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=0/0 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,512,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=2/2 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,812,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+DRIVER_OK quantities
+Fstock resume 484cf1de1c72f168934c2328eeff0d552adbdb5c36cdefec4143b65a334d734a driver 1ecc24ea48ebabfe876dfeb7804b89f93349979ead9ea44caccea3140f066e3a
+[15:38:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,resume,167,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+DRIVER_OK resume
+MEMORY CL040E after [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+MEMORY CL040E before [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+MEMORY CL040E after [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+MEMORY CL040Eupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+FAILED upgrade30
+MEMORY CL040Eupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+MEMORY CL040Eupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+MEMORY CL040Eupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+MEMORY CL040Eupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+FAILED quantities
+MEMORY CL040Fupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+MEMORY CL040Fupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+MEMORY CL040Fstock after [-1092532997, -282770263, -1458819198, -1800290436] rebirth_beyond_villagers_experience 524 05f6509f83603f0907d4276eb64b121296b10c4d9e630786ed1dc89304a2706e
+MEMORY CL040Fstock before [-1092532997, -282770263, -1458819198, -1800290436] rebirth_beyond_villagers_experience 524 05f6509f83603f0907d4276eb64b121296b10c4d9e630786ed1dc89304a2706e
+MEMORY CL040Fstock after [-1092532997, -282770263, -1458819198, -1800290436] rebirth_beyond_villagers_experience 524 05f6509f83603f0907d4276eb64b121296b10c4d9e630786ed1dc89304a2706e
+EL020Stock -> CL040Eupgrade20, same UUID, identical 836 bytes, SHA256 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+NL021Astock -> CL040Eupgrade21, same UUID, identical 420 bytes, SHA256 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+OL030Evision -> CL040Fupgrade30, same UUID, identical 252 bytes, SHA256 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+Interrupted upgrade fixture E, saved position [7.6573273738394745, -60.0, 9.509950238015362]

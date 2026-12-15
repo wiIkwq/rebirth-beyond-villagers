@@ -1,0 +1,24 @@
+C030 angles a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a driver d5937f0b218d80de1ec1a83d36381af6b987489a8e10110e0ece194032169c77
+WALK_CLIENT_LEG,1,12,0,51.31305,51.31305,35.962494
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+	at TRANSFORMER/rebirth_local_driver@1/lab.LauncherTest.tick(LauncherTest.java:138)
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+C040 angles 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa driver d5937f0b218d80de1ec1a83d36381af6b987489a8e10110e0ece194032169c77
+WALK_CLIENT_LEG,1,17,0,56.309933,50.15998,39.375
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+	at TRANSFORMER/rebirth_local_driver@1/lab.LauncherTest.tick(LauncherTest.java:138)
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+D040 angles 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa driver d5937f0b218d80de1ec1a83d36381af6b987489a8e10110e0ece194032169c77
+WALK_CLIENT_LEG,1,12,0,52.46623,52.46623,36.75003
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+	at TRANSFORMER/rebirth_local_driver@1/lab.LauncherTest.tick(LauncherTest.java:138)
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+D030 angles a8e447e04fcef2e2afcfe73a4277f0572217f412874e6b80b6bb64a64bb4ff8a driver d5937f0b218d80de1ec1a83d36381af6b987489a8e10110e0ece194032169c77
+WALK_CLIENT_LEG,1,18,0,54.38801,55.15678,25.724987
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+	at TRANSFORMER/rebirth_local_driver@1/lab.LauncherTest.tick(LauncherTest.java:138)
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1

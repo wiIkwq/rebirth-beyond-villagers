@@ -1,0 +1,88 @@
+CL040A talk 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+CL_HUD,talk,40,[]
+CL_HUD,talk,80,[◆ Agent 3d12e01f-3b0a-465c-ac2a-a2bb76dd8cc5 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL ON шаг по ровному, рука пуста · n=3/3 10→10t SPARSE , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 5 RAP 4 / 512   6254 µs (RAP 448) FKB 2]
+CL_HUD,talk,120,[◆ Agent 3d12e01f-3b0a-465c-ac2a-a2bb76dd8cc5 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL ON шаг по ровному, рука пуста · n=3/3 10→10t SPARSE , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 5 RAP 4 / 512   6254 µs (RAP 448) FKB 2]
+CL_HUD,talk,160,[◆ Agent 3d12e01f-3b0a-465c-ac2a-a2bb76dd8cc5 ACTIVE, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL ON шаг по ровному, рука пуста · n=0/5 10→10t CONTEXT , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 1/2 ACTIVE, ◆ MOVE_TO COMPLETED  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ FOUND участок 29t, прогноз 29t  Варианты 1, ◆ [MOVE_TO, PICKUP_ITEM], ◆ 0,-60,7 → AT? EXECUTING 6t, ◆ MOVE_TO COMPLETED CONFIRMED 0.98 бл. · 8/10t OK, ◆ GOAP 5 RAP 4 / 512   1230 µs (RAP 35) FKB 2]
+CL_HUD,talk,200,[◆ Agent 3d12e01f-3b0a-465c-ac2a-a2bb76dd8cc5 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED , ◆ Последний план · SPARSE · шаг 10t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 5 RAP 4 / 512   1230 µs (RAP 35) FKB 2]
+CL_SPEAKER,[◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+OL_START,talk,(0.5, -60.0, 4.5),true
+CL_HUD,talk,240,[◆ Agent ea731dea-6496-45e5-bd6f-d00c2a48035c IDLE, ◆ Сумка [], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=0 SPARSE 10t · выбор OFF ]
+CL_HUD,talk,280,[◆ Agent ea731dea-6496-45e5-bd6f-d00c2a48035c ACTIVE, ◆ Сумка [], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=1 REPORTED 8t Q=1 R=1 X=0 · выбор OFF , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 0/1 ACTIVE, ◆ FOUND  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ FOUND участок 16t, прогноз 16t  Варианты 2, ◆ [MOVE_TO, MOVE_TO, PICKUP_ITEM], ◆ 1,-60,4 → AT? EXECUTING 3t, ◆ GOAP 16 RAP 8 / 1024   1942 µs (RAP 74) FKB 2]
+CL_CLIENT,talk,292,[◆ Agent ea731dea-6496-45e5-bd6f-d00c2a48035c COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=1 REPORTED 8t Q=1 R=1 X=0 · выбор REPORTED , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 16 RAP 8 / 1024   1942 µs (RAP 74) FKB 2]
+DRIVER_OK talk
+CL040A remember 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+[12:26:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+CL_HUD,remember,40,[]
+OL_START,remember,(0.5, -60.0, 4.5),true
+CL_HUD,remember,80,[◆ Agent ea731dea-6496-45e5-bd6f-d00c2a48035c COMMITTED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ Operator minecraft:dirt 1/2 COMMITTED, ◆ ready  Попытки 0/32   Сбои 0 (пауза 5, предел 8), ◆ GOAP 0 RAP 0 / 0   0 µs (RAP 0) FKB 0]
+CL_CLIENT,remember,97,[◆ Agent ea731dea-6496-45e5-bd6f-d00c2a48035c COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 8 RAP 4 / 512   5589 µs (RAP 429) FKB 2]
+DRIVER_OK remember
+CL040Aupgrade20 upgrade 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+[12:26:24] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,182,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+CL040Aupgrade21 upgrade 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+[12:26:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,149,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+CL040Aupgrade30 upgrade30 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+OL_START,upgrade30,(0.5, -60.0, 4.5),true
+[12:29:30] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+OL_CLIENT,upgrade30,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_CLIENT,upgrade30,100,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,101,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ GOAP 8 RAP 4 / 512   21759 µs (RAP 1766) FKB 2]
+DRIVER_OK upgrade30
+CL040Astock quantities 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+STOCK_CONFIRMED,quantities,213,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=0/0 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,423,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=3/3 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,817,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=8/8 10→8t SUPPORTED ]
+DRIVER_OK quantities
+CL040Astock resume 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+[12:28:48] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,resume,144,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=8/8 10→8t SUPPORTED ]
+DRIVER_OK resume
+CL040Awalking walking 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+WALK_CLIENT_LEG,1,25,1,179.9996,179.99977,56.25
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+CL040Aangles angles 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+WALK_CLIENT_LEG,1,12,0,50.928688,50.928688,35.700005
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 1
+CL040Bwalking walking 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+WALK_CLIENT_LEG,1,19,4,180.0,172.79999,56.25
+WALK_CLIENT_LEG,2,30,10,76.81085,85.35257,56.25
+WALK_CLIENT_LEG,3,27,15,44.072723,42.909943,56.25
+WALK_CLIENT_LEG,4,31,10,79.17664,81.46441,56.25
+DRIVER_OK walking
+CL040Bangles angles 2d4fd1b3fe694de310afbf06805db5a11d4de53e59d623c7a4aecb175f79e0fa
+WALK_CLIENT_LEG,1,15,10,56.30985,56.30985,39.374943
+WALK_CLIENT_LEG,2,28,0,81.27967,86.13892,3.4567904
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 2
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 2
+java.lang.IllegalStateException: Driver failed: renderer never settled on leg 2
+MEMORY CL040A before [-361554454, 1687569893, -1116745716, 709362524] rebirth_beyond_villagers_experience_reports 164 e21d2e95bf779a185c368b626642c50c08d43a9c1a5e474ab73be8d5dd27c4a9
+MEMORY CL040A after [-361554454, 1687569893, -1116745716, 709362524] rebirth_beyond_villagers_experience_reports 164 e21d2e95bf779a185c368b626642c50c08d43a9c1a5e474ab73be8d5dd27c4a9
+MEMORY CL040Aupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+MEMORY CL040Aupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+MEMORY CL040Aupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+MEMORY CL040Aupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+MEMORY CL040Astock after [1687082171, 1577272091, -1359557348, 153037469] rebirth_beyond_villagers_experience 628 be7bdfb56800bf79f173b8327fb47faad5f8fc9894621e43772ca971ba836e9e
+MEMORY CL040Astock before [1687082171, 1577272091, -1359557348, 153037469] rebirth_beyond_villagers_experience 628 be7bdfb56800bf79f173b8327fb47faad5f8fc9894621e43772ca971ba836e9e
+MEMORY CL040Astock after [1687082171, 1577272091, -1359557348, 153037469] rebirth_beyond_villagers_experience 628 be7bdfb56800bf79f173b8327fb47faad5f8fc9894621e43772ca971ba836e9e
+MEMORY CL040Aupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+MEMORY CL040Aupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+FAILED walking
+FAILED angles
+FAILED angles
+EL020Stock -> Aupgrade20 UUID matched, identical bytes 836
+NL021Astock -> Aupgrade21 UUID matched, identical bytes 420
+OL030Evision -> Aupgrade30 UUID matched, identical bytes 252
