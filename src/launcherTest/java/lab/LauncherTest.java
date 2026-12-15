@@ -228,8 +228,10 @@ public final class LauncherTest {
         var l=event.getServer().overworld();
         if(centerStudent) {
             centerStudent=false;
+            // On an upgrade the tagged resident may have wandered before session activation.
+            // Cover the operator's selection range around the test spawn.
             var pupils=l.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
-                    new net.minecraft.world.phys.AABB(-6,-61,-2,6,-57,10),v->v.getTags().contains("ol_student"));
+                    new net.minecraft.world.phys.AABB(-12,-61,-12,13,-57,13),v->v.getTags().contains("ol_student"));
             require(pupils.size()==1,"student fixture");
             var student=pupils.get(0);
             // Test reset before training or recall. Establish ground by real collision.
