@@ -29,6 +29,9 @@ final class OperationGuard {
         for(int i=0;i<bag.getContainerSize();i++)
             data.append(bag.getItem(i).save(new net.minecraft.nbt.CompoundTag())).append('|');
         data.append(v.getMainHandItem().save(new net.minecraft.nbt.CompoundTag()));
+        // Preserve the previous digest for an empty offhand. Include a tool returned there.
+        if(!v.getOffhandItem().isEmpty())
+            data.append("|offhand=").append(v.getOffhandItem().save(new net.minecraft.nbt.CompoundTag()));
         return new Snapshot(owner,v.getPersistentData().getString(SEAL),GuardFile.hash(data.toString()));
     }
     private static Path file(Villager v) {

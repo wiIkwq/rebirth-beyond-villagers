@@ -249,6 +249,10 @@ final class BodyAction {
                 || body.getActiveEffects().stream().anyMatch(e->e.getEffect()!=net.minecraft.world.effect.MobEffects.NIGHT_VISION)
                 || !held.isEmpty() && !held.is(Items.IRON_PICKAXE)
                 || original!=null && (original!=b || held!=tool)) return FAILED;
+        // A hook can claim MAINHAND while the proxy holds the actual stack.
+        // Do not start a loan without an independent physical return slot.
+        if(!held.isEmpty() && !body.getOffhandItem().isEmpty() && emptySlot()<0)
+            return reject(Detail.UNVERIFIED);
         original=b;
         tool=held;
         body.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
@@ -274,15 +278,32 @@ final class BodyAction {
             if(ok && l.isEmptyBlock(target)) return COMPLETED;
             return !ok && l.getBlockState(target)==b?FAILED:OUTCOME_UNCERTAIN;
         } finally {
-            var returned=hand.getInventory().removeItemNoUpdate(0);
-            if(body.getMainHandItem().isEmpty()) body.setItemSlot(EquipmentSlot.MAINHAND,returned);
-            else if(!returned.isEmpty() && body.getMainHandItem()!=returned) {
-                // A hook occupied the hand. Preserve the borrowed tool in a free real slot.
-                var bag=body.getInventory();
-                for(int i=0;i<bag.getContainerSize();i++) if(bag.getItem(i).isEmpty()) {
-                    bag.setItem(i,returned);
-                    break;
-                }
+            returnLoan();
+        }
+    }
+
+    private int emptySlot() {
+        var bag=body.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++) if(bag.getItem(i).isEmpty()) return i;
+        return -1;
+    }
+
+    private void returnLoan() {
+        var returned=hand.getInventory().removeItemNoUpdate(0);
+        if(returned.isEmpty()) return; // Broken or transferred by Forge. Never recreate from the snapshot.
+        for(var slot:body.getAllSlots()) if(slot==returned) return;
+        var bag=body.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++) if(bag.getItem(i)==returned) return;
+        if(body.getMainHandItem().isEmpty()) body.setItemSlot(EquipmentSlot.MAINHAND,returned);
+        else {
+            int free=emptySlot();
+            if(free>=0) bag.setItem(free,returned);
+            else if(body.getOffhandItem().isEmpty()) body.setItemSlot(EquipmentSlot.OFFHAND,returned);
+            // A second mutation consumed even the spare slot. Transfer only the original stack.
+            else {
+                var drop=body.spawnAtLocation(returned);
+                if(drop==null || !drop.isAddedToWorld())
+                    throw new IllegalStateException("Forge rejected physical tool return");
             }
         }
     }

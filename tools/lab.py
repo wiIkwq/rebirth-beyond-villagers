@@ -77,14 +77,27 @@ if __name__=="__main__":
         if mode=="integrity":
             integrity()
             continue
+        if mode=="loan":
+            archive(mode)
+            assert "loan stopped" in run(mode,mode)
+            journals=list((root/"world/data/rebirth_beyond_villagers").glob("*.pending"))
+            assert len(journals)==1
+            before=journals[0].read_bytes()
+            lines=before.decode().splitlines()
+            assert len(lines)==2 and lines[0].startswith("3 INTENT ") and lines[1].startswith("UNCERTAIN ")
+            assert lines[0].split()[4]==lines[1].split()[1] and lines[1].endswith(" OUTCOME_UNCERTAIN")
+            assert "loan blocked" in run("loanRestart","loanRestart")
+            assert before==journals[0].read_bytes()
+            print("LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical")
+            continue
         if mode=="guardNormal":
             archive(mode)
             assert "restart=false stock=1" in run(mode,mode)
             assert "restart=true stock=2" in run("guardRestart","guardRestart")
             continue
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","optics","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","loan","optics","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)
-        if mode in ("unload","load","vision","rpe","motion","soak","windows","optics","mixed","awake","reliability"):
+        if mode in ("unload","load","vision","rpe","motion","soak","windows","loan","optics","mixed","awake","reliability"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()

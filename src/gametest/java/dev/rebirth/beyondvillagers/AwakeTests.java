@@ -188,6 +188,42 @@ public class AwakeTests {
             } else if(m.phase==Awakening.Phase.SUSPENDED) h.fail(m.reason+" "+m.feedback);
         });
     }
+    @GameTest(template="lab",timeoutTicks=220)
+    public static void fullToolReturn(GameTestHelper h) {
+        var a=start(h);
+        var v=a.body;
+        var p=v.blockPosition().south();
+        h.getLevel().setBlockAndUpdate(p,Blocks.STONE.defaultBlockState());
+        var hook=new ToolTrial.Interference(a,p);
+        var shield=new ItemStack(Items.STICK);
+        var slot=net.minecraft.world.entity.EquipmentSlot.OFFHAND;
+        v.setItemSlot(slot,shield);
+        var step=new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,"minecraft:stone"));
+        h.runAfterDelay(5,()->{
+            var refused=new BodyAction(a,zone(a),step,null);
+            h.assertTrue(refused.tick(h.getTick())==State.FAILED && v.getOffhandItem()==shield
+                    && v.getMainHandItem()==hook.tool,"no independent return slot");
+            v.setItemSlot(slot,ItemStack.EMPTY);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(hook);
+            a.mind=new Awakening(a,zone(a),ToolTrial.COBBLE,64);
+        });
+        h.onEachTick(()->{
+            var m=a.mind;
+            if(m==null) return;
+            if(m.phase==Awakening.Phase.SUSPENDED) {
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(hook);
+                h.assertTrue(m.reason.contains("OUTCOME_UNCERTAIN") && hook.calls==1 && !m.compatible()
+                        && v.getMainHandItem()==hook.apple && v.getOffhandItem()==hook.tool
+                        && hook.tool.getDamageValue()==11 && hook.proxy.getInventory().isEmpty()
+                        && m.count()==64 && v.getInventory().countItem(Items.DIRT)==448
+                        && h.getLevel().getBlockState(p).is(Blocks.STONE),"lost or duplicated tool "+m.reason);
+                a.disable();
+                h.succeed();
+            }
+        });
+        h.runAfterDelay(210,()->net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(hook));
+    }
+
     @GameTest(template="lab",timeoutTicks=100)
     public static void callbackMutation(GameTestHelper h) {
         var a=start(h);

@@ -1,0 +1,11 @@
+37e1aa8 with loan fixture, before fix
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=0 air wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+java.lang.IllegalStateException: missing original pickaxe
+After fix
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
