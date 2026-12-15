@@ -31,9 +31,11 @@ public final class Lab {
                 }
             });
         }
-        if(e.phase==TickEvent.Phase.START && (mode.equals("awake") || mode.equals("mixed"))) tickStart=System.nanoTime();
+        if(schedule && e.phase==TickEvent.Phase.END && !done) ScheduleTrial.before();
+        if(e.phase==TickEvent.Phase.START && (schedule || mode.equals("awake") || mode.equals("mixed"))) tickStart=System.nanoTime();
     }
     static final String mode=System.getProperty("rebirth.lab","");
+    static final boolean schedule=mode.startsWith("rotate") || mode.startsWith("need");
     static final Reservations locks=new Reservations(16);
     private static final BlockPos BASE=new BlockPos(1608,-60,1608);
     private static final BlockPos SUPPORT=BASE.south(3).above();
@@ -57,7 +59,7 @@ public final class Lab {
         var server=e.getServer();
         var level=server.overworld();
         int t=server.getTickCount();
-        if (t>((mode.equals("awake") || mode.equals("reliability"))?4800:3000)) throw new IllegalStateException("lab timeout");
+        if (t>((schedule || mode.equals("awake") || mode.equals("reliability"))?4800:3000)) throw new IllegalStateException("lab timeout");
         if (t==1) {
             require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith(mode.equals("terrain")?"run/terrain":"run/lab")
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
@@ -67,6 +69,7 @@ public final class Lab {
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
         if(mode.equals("loan") || mode.equals("loanRestart")) { ToolTrial.tick(level,t,BASE); return; }
         if(mode.equals("maintenance")) { MaintenanceTrial.tick(level,t); return; }
+        if(schedule) { ScheduleTrial.tick(level,t); return; }
         if(mode.equals("optics")) {
             if(t==60) {
                 OpticalTrial.verify(level,BASE);

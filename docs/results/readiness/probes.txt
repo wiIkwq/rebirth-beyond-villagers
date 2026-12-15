@@ -1,0 +1,24 @@
+LAB_GOALS needProbe64 40 offered=24 assigned=24 completed=0 pending={ACTIVE/FOUND/actions=0/stale=0/sources=2=11, ACTIVE/FOUND/actions=0/stale=0/sources=3=10, ACTIVE/planning/actions=0/stale=0/sources=2=3}
+LAB_GOALS needProbe64 80 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 120 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 160 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 200 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 240 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 280 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 320 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 360 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS needProbe64 400 offered=24 assigned=24 completed=24 pending={}
+LAB_COST needProbe64 durationNs=19955571209 cpuNs=13958528000 signalNs=8470879 selectionNs=40459 priority=8 hot=20 completed=24 requests=24
+LAB_RESULT needProbe64 400
+LAB_GOALS rotateProbe64 40 offered=24 assigned=24 completed=0 pending={ACTIVE/FOUND/actions=0/stale=0/sources=2=14, ACTIVE/FOUND/actions=0/stale=0/sources=3=10}
+LAB_GOALS rotateProbe64 80 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 120 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 160 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 200 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 240 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 280 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 320 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 360 offered=24 assigned=24 completed=24 pending={}
+LAB_GOALS rotateProbe64 400 offered=24 assigned=24 completed=24 pending={}
+LAB_COST rotateProbe64 durationNs=19953956416 cpuNs=14670288000 signalNs=0 selectionNs=0 priority=0 hot=12 completed=24 requests=24
+LAB_RESULT rotateProbe64 400

@@ -3,12 +3,13 @@ import shutil, subprocess, sys, time
 from pathlib import Path
 
 root=Path("run/lab")
+schedules=("rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
 
 def run(mode, label):
     log=root/(label+".log")
     with log.open("w") as out:
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
-                              stdout=out, stderr=subprocess.STDOUT,timeout=420 if mode in ("mixed","awake","reliability") else 240)
+                              stdout=out, stderr=subprocess.STDOUT,timeout=420 if mode in (*schedules,"mixed","awake","reliability") else 240)
     text=log.read_text()
     if mode in ("before","after","saved") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh","guardNormal","guardRestart"):
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
@@ -95,9 +96,9 @@ if __name__=="__main__":
             assert "restart=false stock=1" in run(mode,mode)
             assert "restart=true stock=2" in run("guardRestart","guardRestart")
             continue
-        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","loan","maintenance","optics","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
+        assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","maintenance",*schedules,"optics","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)
-        if mode in ("unload","load","vision","rpe","motion","soak","windows","loan","maintenance","optics","mixed","awake","reliability"):
+        if mode in ("unload","load","vision","rpe","motion","soak","windows","maintenance",*schedules,"optics","mixed","awake","reliability"):
             run(mode,mode)
             continue
         (root/(".inject-"+mode)).touch()

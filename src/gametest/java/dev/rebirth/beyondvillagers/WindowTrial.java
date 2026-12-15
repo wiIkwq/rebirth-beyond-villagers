@@ -21,7 +21,7 @@ final class WindowTrial {
     private static BodyAction move;
     private static Residents demo;
     // No diagnostic API or extra state in the production scheduler.
-    private static Object field(String name) {
+    static Object field(String name) {
         try {
             var f=Residents.class.getDeclaredField(name);
             f.setAccessible(true);

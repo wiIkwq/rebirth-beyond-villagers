@@ -1,0 +1,12 @@
+rotate64 served 64 firstWait p95/max 1200 1200 maxGap 1200 miss 11 outside 214360 episodes 455 withEpisode 8 ever/end 8 8
+pupils (episodes, firstApplicable, end) [(58, 184, 'OBSERVED'), (58, 184, 'OBSERVED'), (56, 274, 'OBSERVED'), (56, 274, 'OBSERVED'), (56, 228, 'OBSERVED'), (56, 228, 'OBSERVED'), (58, 274, 'OBSERVED'), (57, 274, 'OBSERVED')]
+goals 240 / 240 priority 0 pressure3 46 p95/p99 ms {'tick': [9.968, 13.548], 'cycle': [8.394, 11.784], 'fast': [2.245, 3.077]} cores 0.641 signal+selection us/tick 0.0
+need64 served 64 firstWait p95/max 1600 1600 maxGap 1600 miss 418 outside 167208 episodes 226 withEpisode 8 ever/end 8 8
+pupils (episodes, firstApplicable, end) [(27, 814, 'OBSERVED'), (29, 904, 'OBSERVED'), (29, 634, 'OBSERVED'), (29, 858, 'OBSERVED'), (29, 678, 'OBSERVED'), (28, 814, 'OBSERVED'), (28, 454, 'OBSERVED'), (27, 948, 'OBSERVED')]
+goals 0 / 240 priority 22 pressure3 271 p95/p99 ms {'tick': [13.636, 22.466], 'cycle': [11.13, 14.534], 'fast': [3.127, 3.231]} cores 0.904 signal+selection us/tick 30.833
+rotate100 served 100 firstWait p95/max 1840 1920 maxGap 1920 miss 3 outside 223041 episodes 16 withEpisode 8 ever/end 0 0
+pupils (episodes, firstApplicable, end) [(2, 0, 'SPARSE'), (2, 0, 'SPARSE'), (2, 0, 'SPARSE'), (2, 0, 'SPARSE'), (2, 0, 'SPARSE'), (2, 0, 'SPARSE'), (2, 0, 'SPARSE'), (2, 0, 'SPARSE')]
+goals 420 / 420 priority 0 pressure3 33 p95/p99 ms {'tick': [7.113, 10.139], 'cycle': [6.452, 9.326], 'fast': [0.995, 1.23]} cores 0.567 signal+selection us/tick 0.0
+need100 served 100 firstWait p95/max 2080 2320 maxGap 2320 miss 2 outside 224481 episodes 32 withEpisode 8 ever/end 8 8
+pupils (episodes, firstApplicable, end) [(4, 138, 'OBSERVED'), (4, 138, 'OBSERVED'), (4, 228, 'OBSERVED'), (4, 634, 'OBSERVED'), (4, 318, 'OBSERVED'), (4, 634, 'OBSERVED'), (4, 678, 'OBSERVED'), (4, 678, 'OBSERVED')]
+goals 420 / 420 priority 26 pressure3 62 p95/p99 ms {'tick': [7.412, 9.951], 'cycle': [6.684, 9.211], 'fast': [0.99, 1.608]} cores 0.612 signal+selection us/tick 15.384
