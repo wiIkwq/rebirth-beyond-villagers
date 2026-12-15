@@ -1,0 +1,13 @@
+LAB_DEMAND WALL BUDGET_FAILURES attempts=8 stale=8 tick=110
+LAB_DEMAND NOTHING BUDGET_FAILURES attempts=8 stale=8 tick=110
+LAB_DEMAND REMOVED BUDGET_FAILURES attempts=8 stale=8 tick=111
+LAB_DEMAND ALTERNATIVE BUDGET_FAILURES attempts=8 stale=8 tick=111
+LAB_DEMAND WALL after80 baseline=SUSPENDED visible=0 proposed=false generated=1
+LAB_DEMAND NOTHING after80 baseline=SUSPENDED visible=0 proposed=false generated=1
+LAB_DEMAND REMOVED after80 baseline=SUSPENDED visible=1 proposed=true generated=1
+LAB_DEMAND ALTERNATIVE after80 baseline=SUSPENDED visible=1 proposed=true generated=1
+LAB_DEMAND WALL after380 phase=SUSPENDED stock=0 generated=1 oldFailures=8
+LAB_DEMAND NOTHING after380 phase=SUSPENDED stock=0 generated=1 oldFailures=8
+LAB_DEMAND REMOVED after380 phase=COMPLETED stock=1 generated=2 oldFailures=8
+LAB_DEMAND ALTERNATIVE after380 phase=COMPLETED stock=1 generated=2 oldFailures=8
+LAB_RESULT bounded maintenance

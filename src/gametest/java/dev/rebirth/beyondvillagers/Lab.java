@@ -66,6 +66,7 @@ public final class Lab {
         if(mode.equals("clockRejected")) { IntegrityTrial.clock(level,t,BASE); return; }
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
         if(mode.equals("loan") || mode.equals("loanRestart")) { ToolTrial.tick(level,t,BASE); return; }
+        if(mode.equals("maintenance")) { MaintenanceTrial.tick(level,t); return; }
         if(mode.equals("optics")) {
             if(t==60) {
                 OpticalTrial.verify(level,BASE);
