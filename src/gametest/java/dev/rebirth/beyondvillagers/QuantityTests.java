@@ -268,4 +268,38 @@ public class QuantityTests {
             }
         });
     }
+
+    // Reconstruct the two relative end poses from the D-078 traces. Fixture truth
+    // is available only here. The worker sees the ordinary optical scan.
+    @GameTest(template="lab")
+    public static void crownCoverage(GameTestHelper h) {
+        var a=start(h);
+        var area=zone(a);
+        var center=area.center();
+        var top=center.offset(-1,3,2);
+        log(h,top);
+        a.body.getInventory().setItem(0,new ItemStack(Items.OAK_LOG,7));
+        var book=RebirthBeyondVillagers.FKB.active(h.getLevel().getServer());
+        for(int z:new int[]{3,1}) for(int x:new int[]{2,1,0}) {
+            a.body.setPos(center.getX()+x+.48,center.getY(),center.getZ()+z+.50);
+            var scan=WorkSight.read(a,area,book,LOG);
+            boolean seen=scan.scene().sources().stream().anyMatch(s->s.cell().equals(VoxelSensor.cell(top)));
+            System.out.println("CROWN,"+x+","+z+","+seen+","+scan.limited()+","+scan.view().occupied(VoxelSensor.cell(top)));
+            h.assertTrue(seen,"exposed crown "+x+"/"+z);
+        }
+        a.body.setPos(center.getX()+2.48,center.getY(),center.getZ()+3.50);
+        h.getLevel().removeBlock(top,false);
+        log(h,top.below());
+        h.assertTrue(!WorkSight.read(a,area,book,LOG).scene().sources().isEmpty(),"lower log");
+        h.getLevel().removeBlock(top.below(),false);
+        log(h,top);
+        for(int y=0;y<=4;y++) h.getLevel().setBlockAndUpdate(center.offset(1,y,2),Blocks.STONE.defaultBlockState());
+        for(int y=0;y<=4;y++) h.getLevel().setBlockAndUpdate(center.offset(1,y,3),Blocks.STONE.defaultBlockState());
+        var hidden=WorkSight.read(a,area,book,LOG);
+        h.getLevel().removeBlock(top,false);
+        h.assertTrue(hidden.scene().sources().isEmpty() && hidden.equivalent(WorkSight.read(a,area,book,LOG)),
+                "occluded crown must not change planning input");
+        a.disable();
+        h.succeed();
+    }
 }

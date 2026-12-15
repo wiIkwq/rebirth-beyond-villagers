@@ -50,7 +50,9 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         var rays=new ArrayList<Directions.Ray>();
         for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++) {
             if(x*x+z*z>25) continue;
-            for(double h:new double[]{-.03,.5,1.5,2.5}) {
+            // At range the steep fan passes above exposed crowns. Sample the
+            // boundary between layers 2 and 3 so the ray visits both layers.
+            for(double h:new double[]{-.03,.5,1.5,x*x+z*z>=9?3.0:2.5}) {
                 var d=Vec3.atBottomCenterOf(origin.offset(x,0,z)).add(0,h,0).subtract(eye);
                 if(d.lengthSqr()>1e-8) rays.add(new Directions.Ray(d.x,d.y,d.z));
             }
