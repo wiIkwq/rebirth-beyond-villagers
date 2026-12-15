@@ -178,7 +178,7 @@ public class CommunicationTrial {
                 peak=Math.max(peak,chat.depth());
                 if(interrupt==0) {
                     interrupt=h.getTick();
-                    compare(m.sight,false);
+                    compare(m.sight,false,task,"pending");
                     if(group==1) prior=m.beforeQuestion;
                     else h.assertTrue(prior.equals(m.beforeQuestion),"hidden-state leak");
                 }
@@ -191,7 +191,7 @@ public class CommunicationTrial {
             if(ablation==null && m.plan!=null && m.planNumber==1) {
                 price=m.planWalk;
                 var sight=m.sight;
-                compare(sight,initial?group==0:row%5==0);
+                compare(sight,initial?group==0:row%5==0,task,"plan");
                 var rules=RebirthBeyondVillagers.FKB.active(h.getLevel().getServer()).harvest();
                 var estimate=el.withoutCommunication(sight.view().observedAt().value(),BodyAction.startContext(a.body));
                 ablation=Planning.solve(sight.view(),new Input(m.goal,sight.scene(),rules,Set.of(),Set.of(),512,null,estimate));
@@ -265,12 +265,15 @@ public class CommunicationTrial {
             isolatedFloor(h,false);
             h.succeed();
         }
-        void compare(WorkSight sight,boolean reset) {
+        void compare(WorkSight sight,boolean reset,int task,String phase) {
             if(reset) {
                 reference=sight.scene();
                 samples=sight.view().samples();
             }
-            h.assertTrue(reference.equals(sight.scene()) && samples.equals(sight.view().samples()),"unequal input "+label()+" "+row);
+            h.assertTrue(reference.equals(sight.scene()) && samples.equals(sight.view().samples()), "unequal input "+label()+" "+row);
+            // Exact equality above is authoritative. Hashes correlate records within this run only.
+            System.out.println("CL_INPUT,"+label()+","+task+","+phase+","+sight.scene().hashCode()+","+
+                    sight.view().samples().hashCode()+","+sight.view().samples().size());
         }
         String source(Plan p) { return p==null || p.source()==null?"-":p.source().form().kind().name(); }
     }

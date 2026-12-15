@@ -2,7 +2,66 @@
 import csv
 from pathlib import Path
 from statistics import mean, median
-import sys
+import re
+
+HEADER = ("CL,group,task,phase,time,stock,source,cost,withoutCL,withoutCost,own,observed,reports,basis,"
+          "forecast,workerNs,routeNs,motorNs,nodes,paths,attempts,failures,reason,steps,questions,delivered,"
+          "rejected,peak,channelNs,bytes,prior,priorTicks")
+
+
+def check_inputs(records, rows):
+    order = [(g, "-1") for g in "ABCDEF"]
+    order += [("ABCDE"[(t+i) % 5], str(t)) for t in range(12) for i in range(5)]
+    assert [(r["group"], r["task"]) for r in rows] == order, "CL task order"
+    expected = [(g, t, "plan") for g, t in order] + [(g, "-1", "pending") for g in "BCEF"]
+    inputs = records("CL_INPUT", len(expected), 7)
+    assert sorted(tuple(r[1:4]) for r in inputs) == sorted(expected), "missing input comparison"
+    reference = {}
+    for _, group, task, phase, scene, samples, count in inputs:
+        signature = (int(scene), int(samples), int(count))
+        assert 0 < int(count) <= 4096 and reference.setdefault(task, signature) == signature, (group, task, phase)
+    pending = records("CL_PENDING", 16, 6)
+    assert [(r[1], r[2]) for r in pending] == [(g, d) for g in "BCEF" for d in "0123"]
+    assert len({int(r[3]) for r in pending}) == 1, "unequal pre-delivery plans"
+    for g in "BCEF":
+        work = [int(r[5]) for r in pending if r[1] == g]
+        assert min(work) > 0 and work == sorted(work)
+        assert all(r[4] == "10" for r in pending if r[1] == g)
+
+
+def check_goal(r, prices):
+    group, task = r["group"], int(r["task"])
+    key = group, task
+    # The 200-tick penalty remains available in historical reporting. A failed
+    # or unconfirmed goal must not certify a complete acceptance run.
+    assert r["phase"] == "COMPLETED" and r["reason"] == "verified stock", key
+    assert 0 < int(r["time"]) <= 200 and int(r["stock"]) >= 1, key
+    for name in ("workerNs", "routeNs", "motorNs", "nodes", "paths", "failures", "channelNs"):
+        assert int(r[name]) >= 0, (key, name)
+    assert int(r["attempts"]) > 0 and min(int(r["cost"]), int(r["withoutCost"])) > 0, key
+    asked = task == -1 and group in "BCEF"
+    assert int(r["peak"]) == int(asked) and int(r["rejected"]) == 0, key
+    assert (r["prior"], r["priorTicks"]) == (("BLOCK", "10") if asked else ("-", "0")), key
+    assert (int(r["bytes"]) > 0) == (group in "BE") and int(r["bytes"]) >= 0, key
+    own = group == "D" or (task >= 0 and group == "E")
+    basis = "SUPPORTED" if own else "REPORTED" if group in "BE" else "SPARSE"
+    own_stage = "1" if group == "D" else "3"
+    expected = prices[own_stage] if own else prices["0"] if basis == "REPORTED" else 10
+    assert r["basis"] == basis and int(r["forecast"]) == expected, key
+    assert {r["source"], r["withoutCL"]} <= {"ITEM", "BLOCK"}, key
+    if basis != "REPORTED":
+        assert (r["source"], r["cost"]) == (r["withoutCL"], r["withoutCost"]), key
+    steps = [s.split(":") for s in r["steps"].split("|")]
+    for action, state, predicted, actual, eligible in steps:
+        assert action in {"MOVE_TO", "LOOK_AT", "BREAK_BLOCK", "PICKUP_ITEM", "OBSERVE", "WAIT"}, key
+        assert state in {"COMPLETED", "FAILED"} and eligible in {"true", "false"}, key
+        assert int(predicted) > 0 and int(actual) > 0, key
+        if eligible == "true":
+            assert (action, state) == ("MOVE_TO", "COMPLETED"), key
+    assert steps[-1][:2] == ["PICKUP_ITEM", "COMPLETED"], key
+    if 0 <= task < 4 and group in "AB":
+        moves = [s[2] for s in steps if s[-1] == "true"]
+        assert moves == [r["forecast"]]*2, key
 
 
 def report(path, preflight=False):
@@ -19,26 +78,38 @@ def report(path, preflight=False):
             assert len(data) == length and all(all(r) and (width is None or len(r)==width) for r in data), key
             return data
 
-        records("CL", 67, 32)
+        assert records("CL", 67, 32)[0] == HEADER.split(","), "CL schema"
+        check_inputs(records, rows)
         records("CL_BALANCE", 66, 7)
-        records("CL_CPU", 300, 5)
-        records("CL_CODEC", 100, 4)
+        for profile in records("CL_CPU", 300, 5) + records("CL_CODEC", 100, 4):
+            assert min(map(int, profile[-2:])) >= -1
         assert records("CL_AUDIENCE", 1)[0][1:] == "visible,wall,invisible,distance,ambiguous".split(",")
         assert records("CL_CANCEL", 1)[0][1:] == ["pending=0","delivered=0","actions=0"]
         storage = records("CL_STORAGE", 1, 6)[0]
         assert int(storage[1]) > 0 and storage[2:] == ["price=9","expired=true","forwarded=false","corruption=quarantined"]
-        assert sorted(tuple(r[1:4]) for r in records("CL_TRAIN", 6)) == [
+        training = records("CL_TRAIN", 6, 8)
+        assert [tuple(r[1:4]) for r in training] == [
             (g,n,k) for g in "013" for n,k in (("1","3"),("2","6"))]
-        pending = records("CL_PENDING", 16, 6)
-        assert sorted(tuple(r[1:3]) for r in pending) == [(g,d) for g in "BCEF" for d in "0123"]
-        for g in "BCEF":
-            assert len({tuple(r[3:5]) for r in pending if r[1]==g}) == 1
+        prices = {}
+        for r in training:
+            match = re.fullmatch(r"Estimate\[ticks=(\d+), count=(\d+), spread=([0-9.E+-]+), basis=(\w+)\]",
+                                 ",".join(r[4:]))
+            assert match and match[2] == r[3] and 0 <= float(match[3]) <= 1, r
+            if r[2] == "2":
+                assert match[4] == "SUPPORTED" and 1 <= int(match[1]) <= 36, r
+                prices[r[1]] = int(match[1])
+            else:
+                assert match[4] == "SPARSE" and match[1] == "10", r
+        for row in rows:
+            check_goal(row, prices)
     else:
         print("HISTORICAL PREFLIGHT ONLY")
     if balances:
         assert len(balances) == len(rows)
         for (_, group, task, bag, gained, loose, solid), row in zip(balances, rows):
             assert (group, task, bag) == (row["group"], row["task"], row["stock"])
+            if not preflight:
+                assert int(loose) >= 0 and int(solid) in (0, 1), (group, task)
             assert bag == gained and sum(map(int, (bag, loose, solid))) == (1 if 0 <= int(task) < 4 else 2)
         print("conserved", len(balances), "whole pairs", sum(b[3] == "2" for b in balances))
 

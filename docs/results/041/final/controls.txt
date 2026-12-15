@@ -1,0 +1,58 @@
+Base analyzer aaebe58 with old trace (no CL_INPUT recorded by design)
+missing CL_BALANCE rejected
+missing CL_CPU rejected
+missing CL_TRAIN rejected
+missing CL_INPUT ACCEPTED
+duplicate goal rejected
+different initial plan C ACCEPTED
+different prior E ACCEPTED
+unsuccessful F ACCEPTED
+zero stock F ACCEPTED
+unrelated training price ACCEPTED
+negative loose and two blocks ACCEPTED
+timeout D ACCEPTED
+lost pickup ACCEPTED
+unearned report ACCEPTED
+queue overflow ACCEPTED
+no ablation rejected
+no repeat time benefit rejected
+Same fresh trace, analyzer aaebe58
+missing CL_BALANCE rejected
+missing CL_CPU rejected
+missing CL_TRAIN rejected
+missing CL_INPUT ACCEPTED
+duplicate goal rejected
+different initial plan C ACCEPTED
+different prior E ACCEPTED
+unsuccessful F ACCEPTED
+zero stock F ACCEPTED
+unrelated training price ACCEPTED
+negative loose and two blocks ACCEPTED
+timeout D ACCEPTED
+lost pickup ACCEPTED
+unearned report ACCEPTED
+queue overflow ACCEPTED
+no ablation rejected
+no repeat time benefit rejected
+unequal scene ACCEPTED
+unequal samples ACCEPTED
+Same fresh trace, candidate analyzer
+missing CL_BALANCE rejected
+missing CL_CPU rejected
+missing CL_TRAIN rejected
+missing CL_INPUT rejected
+duplicate goal rejected
+different initial plan C rejected
+different prior E rejected
+unsuccessful F rejected
+zero stock F rejected
+unrelated training price rejected
+negative loose and two blocks rejected
+timeout D rejected
+lost pickup rejected
+unearned report rejected
+queue overflow rejected
+no ablation rejected
+no repeat time benefit rejected
+unequal scene rejected
+unequal samples rejected

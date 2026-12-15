@@ -12,6 +12,7 @@ cp "$log" build/check.log
 grep -E 'tests? (passed|completed)|TESTS COMPLETE|BUILD SUCCESSFUL|[0-9]+ tests? run' "$log"
 python3 -E tools/verify_results.py "$log"
 python3 -E tools/communication.py "$log"
+python3 -E tools/check_communication.py "$log"
 test "$(jdeps --print-module-deps build/classes/java/domain)" = "java.base"
 python3 -E tools/check_layers.py
 python3 -E tools/audit_jar.py
