@@ -43,7 +43,7 @@ final class Awakening {
     BodyAction current;
     int baseline,forecast;
     Experience.Estimate submittedWalk,planWalk;
-    long learningNs;
+    long learningNs,motorNs;
 
     Awakening(Residents owner,BodyAction.Area area,Ref item,int count) {
         this.owner=owner;
@@ -240,7 +240,9 @@ final class Awakening {
                 if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
             }
             var running=current;
+            long motorStart=step.action()==Definition.MOVE_TO?System.nanoTime():0;
             var state=current.tick(t);
+            if(step.action()==Definition.MOVE_TO) motorNs+=System.nanoTime()-motorStart;
             if(running!=current || state==State.EXECUTING) return false;
             if(step.action()==Definition.OBSERVE) visited.add(step.target());
             actions++;
