@@ -30,7 +30,7 @@ final class Awakening {
     long planLatency,submittedAt;
     record Feedback(Identity.AgentId agent,UUID goal,int plan,UUID operation,Step step,Ref hand,
                     Experience.Context context,boolean uninterrupted,String semantics,int baseline,int prediction,
-                    long planLatency,int guardWait,int ticks,State execution,
+                    long planLatency,int guardWait,int ticks,double distance,State execution,
                     ActionResult result,int delta,boolean achieved,long tick,long revision) {}
     final Deque<Feedback> feedback=new ArrayDeque<>();
     final Deque<Scene> memory=new ArrayDeque<>();
@@ -85,7 +85,7 @@ final class Awakening {
         var step=current.step;
         var f=new Feedback(owner.id,goalId,planNumber,current.operation,step,current.initialHand,
                 current.context,current.uninterrupted,Experience.RULE,baseline,forecast,
-                planLatency,current.guardWait,current.age,state,
+                planLatency,current.guardWait,current.age,current.distance(),state,
                 ActionResult.classify(step.action(),state,current.rejection),current.gained,satisfied(),t,rules);
         feedback.addLast(f);
         long start=System.nanoTime();
@@ -209,65 +209,7 @@ final class Awakening {
         }
         rules=catalog.revision();
 
-        if(plan!=null) {
-            var step=plan.steps().get(index);
-            if(step.action()==Definition.BREAK_BLOCK) {
-                var rule=catalog.harvest().get(step.object());
-                var wanted=goal.desired().item();
-                var bag=v.getInventory();
-                boolean space=false;
-                for(int i=0;i<bag.getContainerSize() && !space;i++) {
-                    var slot=bag.getItem(i);
-                    space=slot.isEmpty() || BodyAction.matches(slot,wanted) && !slot.hasTag()
-                            && slot.getCount()<slot.getMaxStackSize();
-                }
-                if(!space || rule==null || rule.tool()!=null && !BodyAction.matches(v.getMainHandItem(),rule.tool())) {
-                    retry("STALE equipment or capacity",t);
-                    return false;
-                }
-            }
-            if(current==null) {
-                baseline=step.action()==Definition.BREAK_BLOCK?catalog.harvest().get(step.object()).ticks():step.action().ticks;
-                forecast=step.action()==Definition.MOVE_TO?plan.walkTicks():baseline;
-                current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
-                if(step.action().material()) {
-                    current.guard=OperationGuard.begin(current,now,rules,goalId);
-                    if(current.guard==null) { retry("resource busy",t); return false; }
-                }
-            }
-            if(current.guard!=null) {
-                if(current.guard.waiting()) { current.guardWait++; return false; }
-                if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
-            }
-            var running=current;
-            long motorStart=step.action()==Definition.MOVE_TO?System.nanoTime():0;
-            var state=current.tick(t);
-            if(step.action()==Definition.MOVE_TO) motorNs+=System.nanoTime()-motorStart;
-            if(running!=current || state==State.EXECUTING) return false;
-            if(step.action()==Definition.OBSERVE) visited.add(step.target());
-            actions++;
-            recordFeedback(state,t);
-            if(current.guard!=null) {
-                persist(current.operation,state.name());
-                current.guard.finish(state==State.OUTCOME_UNCERTAIN);
-            }
-            reason=step.action()+" "+state;
-            if(state==State.OUTCOME_UNCERTAIN) { stop(Phase.SUSPENDED,reason); return false; }
-            if(state!=State.COMPLETED) {
-                // A transient failure and a moving item do not condemn a cell for the entire goal.
-                if(plan.source()!=null && step.action()==Definition.BREAK_BLOCK &&
-                        (plan.alternatives()>1 || current.rejection==Detail.POLICY))
-                    avoid.add(plan.source());
-                retry(reason,t); return false;
-            }
-            current=null;
-            if(++index==plan.steps().size()) {
-                plan=null;
-                sight=null;
-                next=t+(step.action()==Definition.BREAK_BLOCK?12:1);
-            }
-            return false;
-        }
+        if(plan!=null) return execute(now,catalog);
         if(pending!=null && t>pending.request.deadline().value()) {
             stale++;
             retry("STALE deadline",t);
@@ -330,5 +272,78 @@ final class Awakening {
         }
         index=0;
         return true;
+    }
+
+    private boolean execute(SimulationTick now,Fundamentals.Catalog catalog) {
+        long t=now.value();
+        var v=owner.body;
+        // A successful walk acknowledges arrival without moving. Only that
+        // zero-displacement tick can also start one next locomotion primitive.
+        for(int pass=0;pass<2;pass++) {
+            var step=plan.steps().get(index);
+            if(step.action()==Definition.BREAK_BLOCK) {
+                var rule=catalog.harvest().get(step.object());
+                var wanted=goal.desired().item();
+                var bag=v.getInventory();
+                boolean space=false;
+                for(int i=0;i<bag.getContainerSize() && !space;i++) {
+                    var slot=bag.getItem(i);
+                    space=slot.isEmpty() || BodyAction.matches(slot,wanted) && !slot.hasTag()
+                            && slot.getCount()<slot.getMaxStackSize();
+                }
+                if(!space || rule==null || rule.tool()!=null && !BodyAction.matches(v.getMainHandItem(),rule.tool())) {
+                    retry("STALE equipment or capacity",t);
+                    return false;
+                }
+            }
+            if(current==null) {
+                baseline=switch(step.action()) {
+                    case BREAK_BLOCK -> catalog.harvest().get(step.object()).ticks();
+                    case MOVE_TO -> step.leg().baseline();
+                    default -> step.action().ticks;
+                };
+                forecast=step.action()==Definition.MOVE_TO && step.leg().ordinary()?plan.walkTicks():baseline;
+                current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
+                if(step.action().material()) {
+                    current.guard=OperationGuard.begin(current,now,rules,goalId);
+                    if(current.guard==null) { retry("resource busy",t); return false; }
+                }
+            }
+            if(current.guard!=null) {
+                if(current.guard.waiting()) { current.guardWait++; return false; }
+                if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
+            }
+            var running=current;
+            long motorStart=step.action()==Definition.MOVE_TO?System.nanoTime():0;
+            var state=current.tick(t);
+            if(step.action()==Definition.MOVE_TO) motorNs+=System.nanoTime()-motorStart;
+            if(running!=current || state==State.EXECUTING) return false;
+            if(step.action()==Definition.OBSERVE) visited.add(step.target());
+            actions++;
+            recordFeedback(state,t);
+            if(current.guard!=null) {
+                persist(current.operation,state.name());
+                current.guard.finish(state==State.OUTCOME_UNCERTAIN);
+            }
+            reason=step.action()+" "+state;
+            if(state==State.OUTCOME_UNCERTAIN) { stop(Phase.SUSPENDED,reason); return false; }
+            if(state!=State.COMPLETED) {
+                // A transient failure and a moving item do not condemn a cell for the entire goal.
+                if(plan.source()!=null && step.action()==Definition.BREAK_BLOCK &&
+                        (plan.alternatives()>1 || current.rejection==Detail.POLICY))
+                    avoid.add(plan.source());
+                retry(reason,t); return false;
+            }
+            current=null;
+            if(++index==plan.steps().size()) {
+                plan=null;
+                sight=null;
+                next=t+(step.action()==Definition.BREAK_BLOCK?12:1);
+            } else if(step.action()==Definition.MOVE_TO && plan.steps().get(index).action()==Definition.MOVE_TO) {
+                continue;
+            }
+            return false;
+        }
+        return false;
     }
 }

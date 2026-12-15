@@ -23,7 +23,11 @@ public final class Planning {
     }
     public record Source(Cell cell,Ref form) {}
     public record Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools,
-                        Cell center,int radius,Set<Cell> slabs) {
+                        Cell center,int radius,Set<Cell> slabs,Motor.Body body) {
+        public Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools,
+                     Cell center,int radius,Set<Cell> slabs) {
+            this(start,floor,sources,stock,capacity,hand,tools,center,radius,slabs,new Motor.Body(.6,1.95,true));
+        }
         public Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools) {
             this(start,floor,sources,stock,capacity,hand,tools,start,6,Set.of());
         }
@@ -80,7 +84,7 @@ public final class Planning {
     }
     private record Frontier(Cell stand,Cell face) {}
     // Foot cells at y or y+1/2. A step requires clearance above both footprints.
-    private record Terrain(Set<Cell> stand,Set<Cell> slabs,Set<Cell> air) {
+    private record Terrain(Set<Cell> stand,Set<Cell> slabs,Set<Cell> air,Motor.Body body) {
         int height(Cell c) { return 2*c.y()+(slabs.contains(c)?1:0); }
         boolean edge(Cell a,Cell b) {
             if(!stand.contains(b)) return false;
@@ -120,7 +124,7 @@ public final class Planning {
                 var path=new ArrayList<Cell>();
                 for(var p=n.cell;!p.equals(from);p=parent.get(p)) path.add(p);
                 Collections.reverse(path);
-                return path;
+                return Motor.smooth(from,path,terrain.stand,terrain.slabs,terrain.body);
             }
             if(n.g>=12) continue;
             for(int i:new int[]{0,2,3,5}) for(int dy=-1;dy<=1;dy++) {
@@ -172,10 +176,16 @@ public final class Planning {
             };
             if(next.equals(w)) return null;
             var steps=new ArrayList<>(b.steps);
+            var leg=a==MOVE_TO?Motor.leg(scene.start,path,w.position,scene.slabs):Motor.Leg.UNIT;
             steps.add(new Step(a,a==MOVE_TO?path.get(w.position):source.cell,
                     a==EQUIP_ITEM?rule.tool:a==PICKUP_ITEM?item:source.form,
-                    a==MOVE_TO && scene.slabs.contains(path.get(w.position))));
-            return new Branch(next,steps,b.cost+(a==BREAK_BLOCK?rule.ticks:a==MOVE_TO?walkTicks:a.ticks));
+                    a==MOVE_TO && scene.slabs.contains(path.get(w.position)),leg));
+            int ticks=a==BREAK_BLOCK?rule.ticks:a.ticks;
+            if(a==MOVE_TO) {
+                ticks=leg.ordinary()?walkTicks:leg.baseline();
+                if(!b.steps.isEmpty() && b.steps.get(b.steps.size()-1).action()==MOVE_TO) ticks--;
+            }
+            return new Branch(next,steps,b.cost+ticks);
         }
         Branch search(Set<Definition> actions,Budget budget) {
             var open=new PriorityQueue<Branch>(Comparator.comparingInt(Branch::cost));
@@ -220,7 +230,7 @@ public final class Planning {
                 && air.containsKey(Avs.next(c,1))) stand.add(c);
         for(var c:s.slabs) if(solid.containsKey(c) && air.containsKey(Avs.next(c,1))
                 && air.containsKey(Avs.next(Avs.next(c,1),1))) stand.add(c);
-        var terrain=new Terrain(stand,s.slabs,air.keySet());
+        var terrain=new Terrain(stand,s.slabs,air.keySet(),s.body);
         var actions=EnumSet.noneOf(Definition.class);
         relevant(Predicate.STOCK,actions);
         Branch best=null;
@@ -236,9 +246,12 @@ public final class Planning {
             if(path==null) continue;
             // A whole flat route, no tool switch. All solutions for this binding
             // traverse exactly this path, so the prior ranking needs no second search.
-            boolean flat=s.hand==null && (rule==null || rule.tool==null) && !s.slabs.contains(s.start)
-                    && path.stream().allMatch(c->c.y()==s.start.y() && !s.slabs.contains(c));
-            int walk=flat && input.walk.basis()==Experience.Basis.SUPPORTED?input.walk.ticks():MOVE_TO.ticks;
+            boolean ordinary=!path.isEmpty() && s.hand==null && (rule==null || rule.tool==null) && !s.slabs.contains(s.start);
+            for(int i=0;i<path.size() && ordinary;i++) {
+                var c=path.get(i);
+                ordinary=c.y()==s.start.y() && !s.slabs.contains(c) && Motor.leg(s.start,path,i,s.slabs).ordinary();
+            }
+            int walk=ordinary && input.walk.basis()==Experience.Basis.SUPPORTED?input.walk.ticks():MOVE_TO.ticks;
             var candidate=new Binding(source,path,rule,desired.item(),s,walk).search(actions,budget);
             if(candidate==null) continue;
             budget.alternatives++;
@@ -265,11 +278,17 @@ public final class Planning {
             var path=route(s.start,gap.stand,terrain,budget,Approach.EXACT);
             if(path==null) continue;
             var steps=new ArrayList<Step>();
-            for(var p:path) steps.add(new Step(MOVE_TO,p,null,s.slabs.contains(p)));
+            int cost=3;
+            for(int i=0;i<path.size();i++) {
+                var p=path.get(i);
+                var leg=Motor.leg(s.start,path,i,s.slabs);
+                steps.add(new Step(MOVE_TO,p,null,s.slabs.contains(p),leg));
+                cost+=leg.baseline()-(i==0?0:1);
+            }
             var face=gap.face;
             steps.add(new Step(LOOK_AT,face,null));
             steps.add(new Step(OBSERVE,face,null));
-            return new Plan(Status.NEEDS_INFORMATION,steps,null,deficit,path.size()*MOVE_TO.ticks+3,budget.expanded,budget.paths,0);
+            return new Plan(Status.NEEDS_INFORMATION,steps,null,deficit,cost,budget.expanded,budget.paths,0);
         }
         return new Plan(budget.left==0?Status.NO_PLAN_WITHIN_BUDGET:Status.NEEDS_INFORMATION,
                 List.of(),null,deficit,0,budget.expanded,budget.paths,0);

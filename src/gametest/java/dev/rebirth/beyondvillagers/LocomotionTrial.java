@@ -28,7 +28,7 @@ public class LocomotionTrial {
         final Villager v;
         Residents a;
         ItemEntity drop;
-        int row;
+        int row,direct;
         long started;
         Vec3 before,target;
         double distance,max;
@@ -82,10 +82,15 @@ public class LocomotionTrial {
                     pos.distanceTo(target),m.failures,m.workerNs,m.routeNs,m.motorNs,m.nodes,m.paths,m.count());
             h.assertTrue(!m.reason.contains("UNCERTAIN") && !m.reason.contains("RECONCILIATION"),"unsafe");
             h.assertTrue(max<=.140001,"speed");
+            if(m.count()==1 && m.failures==0 && moving==travel && pos.distanceTo(target)<.15
+                    && distance<=Math.hypot(offset[0],offset[1])+.001) direct++;
             a.disable();
             if(drop.isAlive()) drop.discard();
             a=null;
-            if(++row==offsets.length*3) h.succeed();
+            if(++row==offsets.length*3) {
+                h.assertTrue(direct>=offsets.length*2,"insufficient continuous direct approaches "+direct);
+                h.succeed();
+            }
         }
     }
 }

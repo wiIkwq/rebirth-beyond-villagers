@@ -154,7 +154,12 @@ public final class Observer {
         }
         lines.add("EL "+el.mode+" шаг по ровному, рука пуста · n="+estimate.count()+"/"+el.state().total()
                 +" "+Definition.MOVE_TO.ticks+"→"+estimate.ticks()+"t "+estimate.basis()+" "+el.error());
-        if(lastPlan!=null) lines.add("Последний план · "+impact+" · шаг "+lastPlan.walkTicks()+"t");
+        if(lastPlan!=null) {
+            var walk=lastPlan.steps().stream().filter(s->s.action()==Definition.MOVE_TO).findFirst();
+            String price=walk.map(s->s.leg().ordinary()?" · шаг "+lastPlan.walkTicks()+"t":
+                    " · отрезок "+s.leg().baseline()+"t").orElse("");
+            lines.add("Последний план · "+impact+price);
+        }
         if(m==null) return lines;
         var want=m.goal.desired();
         lines.add((d==null?"Operator ":"Demand ")+want.item().key()+" "+m.count()+"/"+want.minimum().value()+" "+m.phase);
@@ -172,7 +177,11 @@ public final class Observer {
                     (m.current==null?"":m.current.state+" "+m.current.age+"t"));
         }
         var last=m.feedback.peekLast();
-        if(last!=null) lines.add(last.step().action()+" "+last.execution()+" "+last.result().effect()+" +"+last.delta()+" "+last.result().detail());
+        if(last!=null) {
+            String effect=last.step().action()==Definition.MOVE_TO?
+                    String.format(Locale.ROOT," %.2f бл. · %d/%dt",last.distance(),last.ticks(),last.prediction()):" +"+last.delta();
+            lines.add(last.step().action()+" "+last.execution()+" "+last.result().effect()+effect+" "+last.result().detail());
+        }
         lines.add("GOAP "+m.nodes+" RAP "+m.paths+" / "+m.attempts*512+"   "+m.workerNs/1000+" µs (RAP "+m.routeNs/1000+") FKB "+m.rules);
         return lines;
     }

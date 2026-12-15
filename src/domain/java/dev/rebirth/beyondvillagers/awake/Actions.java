@@ -30,10 +30,14 @@ public final class Actions {
     }
     public enum State { REQUESTED, VALIDATING, PREPARING, EXECUTING, VERIFYING, COMPLETED, FAILED,
         CANCELLED, SUSPENDED, OUTCOME_UNCERTAIN }
-    public record Step(Definition action, Cell target, Ref object,boolean half) {
+    public record Step(Definition action, Cell target, Ref object,boolean half,Motor.Leg leg) {
+        public Step(Definition action,Cell target,Ref object,boolean half) {
+            this(action,target,object,half,Motor.Leg.UNIT);
+        }
         public Step(Definition action,Cell target,Ref object) { this(action,target,object,false); }
         public Step {
             Objects.requireNonNull(target);
+            Objects.requireNonNull(leg);
             if(action==Definition.BREAK_BLOCK) object.require(Kind.BLOCK);
             if(action==Definition.PICKUP_ITEM || action==Definition.EQUIP_ITEM) object.require(Kind.ITEM);
         }

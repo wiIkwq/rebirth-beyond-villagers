@@ -1,6 +1,8 @@
 package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Planning.*;
+import dev.rebirth.beyondvillagers.awake.Motor;
+import dev.rebirth.beyondvillagers.awake.Actions;
 import dev.rebirth.beyondvillagers.foundation.AgentView;
 import dev.rebirth.beyondvillagers.foundation.AgentView.*;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
@@ -122,7 +124,9 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
             }
         }
         var scene=new Scene(VoxelSensor.cell(origin),floor,sources.stream().limit(32).toList(),
-                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius(),slabs);
+                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius(),slabs,
+                new Motor.Body(v.getBbWidth(),v.getBbHeight(),
+                        floor.contains(VoxelSensor.cell(origin)) && v.position().distanceToSqr(Vec3.atBottomCenterOf(origin))<=Actions.ARRIVAL*Actions.ARRIVAL));
         handles.keySet().retainAll(scene.sources());
         return new WorkSight(view,scene,handles,scan.truncated() || sources.size()>32,outside);
     }

@@ -9,9 +9,7 @@ import java.util.*;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
@@ -55,7 +53,8 @@ final class BodyAction {
         }
     }
     private long last=-1;
-    private int walkingRotationTicks=-1;
+    private MotorControl motor;
+    double distance() { return motor==null?0:motor.distance(); }
     private boolean entered;
     int age,gained,guardWait;
     final Context context;
@@ -89,7 +88,7 @@ final class BodyAction {
         this.loose=loose;
         initialHand=WorkSight.item(body.getMainHandItem());
         expected=body.position();
-        context=step.action()==Definition.MOVE_TO && !step.half() && target.getY()==body.blockPosition().getY()
+        context=step.action()==Definition.MOVE_TO && step.leg().ordinary() && !step.half() && target.getY()==body.blockPosition().getY()
                 && target.distManhattan(body.blockPosition())==1?startContext(body):Context.OTHER;
     }
     static boolean moving(Villager body) {
@@ -169,37 +168,23 @@ final class BodyAction {
         Vec3 d=Vec3.atBottomCenterOf(target).add(0,slab?.5:0,0).subtract(body.position());
         double dist=d.horizontalDistance();
         if(age>36) return reject(Detail.TIME_LIMIT);
-        if(dist>1.6 || Math.abs(d.y)>.55) return FAILED;
-        if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
+        if(dist>step.leg().length()+.6 || Math.abs(d.y)>.55) return FAILED;
+        if(motor==null) motor=new MotorControl(body,area);
+        double endY=target.getY()+(slab?.5:0);
+        if(!body.onGround()) {
+            uninterrupted=false;
+            return motor.settle(endY)?EXECUTING:FAILED;
+        }
         if(!slab && !level.getBlockState(target.below()).isCollisionShapeFullBlock(level,target.below())
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
         if(dist<Actions.ARRIVAL) return Math.abs(d.y)<.02?COMPLETED:FAILED;
-        var heading=new Vec3(d.x,0,d.z).normalize();
-        double speed=Math.min(Actions.WALK_CAP,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*Actions.WALK_FACTOR);
-        var before=body.position();
-        body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
+        if(!step.leg().ordinary() && expected.subtract(body.position()).horizontalDistanceSqr()>1e-8) return FAILED;
+        var control=step.leg().steer(d.x,d.z,step.target());
+        var actual=motor.drive(control,dist,endY);
+        if(actual==null) return FAILED;
         expected=body.position();
-        var actual=expected.subtract(before);
-        if(Math.abs(actual.y)>1e-5 || Math.abs(actual.horizontalDistance()-Math.min(speed,dist))>1e-5)
+        if(Math.abs(actual.y)>1e-5 || Math.abs(actual.horizontalDistance()-Math.min(Actions.WALK_CAP,dist))>1e-5)
             uninterrupted=false;
-        if(actual.horizontalDistanceSqr()>1e-8) {
-            // Vanilla tracks entity yaw and head yaw separately. Align both with the
-            // physical step, leaving deliberate aiming to the next action.
-            float yaw=(float)Math.toDegrees(Math.atan2(-actual.x,actual.z));
-            if(walkingRotationTicks<0 || Math.abs(Mth.wrapDegrees(yaw-body.getYRot()))>=1.5f
-                    || Math.abs(body.getXRot())>=1.5f) walkingRotationTicks=12;
-            body.setYRot(yaw);
-            body.setYBodyRot(yaw);
-            body.setYHeadRot(yaw);
-            body.setXRot(0);
-            if(walkingRotationTicks>0) {
-                walkingRotationTicks--;
-                // A position-only update can reset in-flight yaw/pitch interpolation.
-                // Repeat the turn with zero deltas, preserving the tracked position.
-                area.level.getChunkSource().broadcast(body,new ClientboundMoveEntityPacket.PosRot(
-                        body.getId(),(short)0,(short)0,(short)0,(byte)Mth.floor(yaw*256f/360f),(byte)0,body.onGround()));
-            }
-        }
         return EXECUTING;
     }
     private Vec3 aim() {
