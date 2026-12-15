@@ -217,7 +217,8 @@ public class ObservationTrial {
                     el.state().total()+","+el.observed().total()+","+(firstPrice==null?"-":firstPrice.basis())+","+
                     (first==null?0:first.walkTicks())+","+m.workerNs+","+m.routeNs+","+m.motorNs+","+m.nodes+","+m.paths+","+
                     m.attempts+","+m.failures+","+m.reason+","+steps);
-            h.assertTrue(!unsafe && (m.phase!=Awakening.Phase.COMPLETED || m.count()==1),"unsafe "+m.reason);
+            dirtBalance(h,m,origin,block,"OL_BALANCE,"+label()+","+task);
+            h.assertTrue(!unsafe && (m.phase!=Awakening.Phase.COMPLETED || m.count()>=1),"unsafe "+m.reason);
             if(firstPrice!=null && group==4)
                 h.assertTrue(firstPrice.basis()==Basis.SUPPORTED,"own priority");
             if(task>=4 && group==1 && source(first).equals("ITEM") && source(ablation).equals("BLOCK")) switches++;

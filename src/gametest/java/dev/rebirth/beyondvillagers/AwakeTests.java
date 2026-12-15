@@ -24,6 +24,15 @@ public class AwakeTests {
             h.getLevel().setBlockAndUpdate(center.offset(x,-1,z),(install?Blocks.STONE:Blocks.AIR).defaultBlockState());
         return center;
     }
+    static void dirtBalance(GameTestHelper h,Awakening goal,BlockPos center,BlockPos block,String scenario) {
+        int bag=goal.count();
+        int loose=h.getLevel().getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(center).inflate(5))
+                .stream().filter(i->i.getItem().is(Items.DIRT)).mapToInt(i->i.getItem().getCount()).sum();
+        int solid=block!=null && h.getLevel().getBlockState(block).is(Blocks.DIRT)?1:0;
+        int gained=goal.feedback.stream().filter(f->f.step().action()==PICKUP_ITEM).mapToInt(Awakening.Feedback::delta).sum();
+        System.out.println(scenario+","+bag+","+gained+","+loose+","+solid);
+        h.assertTrue(bag+loose+solid==(block==null?1:2) && gained==bag,"dirt balance "+scenario);
+    }
     static Residents resident(GameTestHelper h,BlockPos at) {
         var v=BoundaryTests.spawn(h.getLevel(),at);
         v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION,800));

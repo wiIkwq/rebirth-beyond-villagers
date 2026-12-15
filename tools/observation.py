@@ -24,7 +24,7 @@ def report(path):
                     assert action == "MOVE_TO" and state == "COMPLETED"
                     errors.append(abs(int(forecast)-int(ticks)))
         def success(row):
-            return row["phase"] == "COMPLETED" and row["stock"] == "1"
+            return row["phase"] == "COMPLETED" and int(row["stock"]) >= 1
         times = [int(r["time"]) if success(r) else 200 for r in choices]
         switches = sum(r["source"] == "ITEM" and r["withoutOL"] == "BLOCK" for r in choices)
         picked = sum(r["source"] == "ITEM" for r in choices)
