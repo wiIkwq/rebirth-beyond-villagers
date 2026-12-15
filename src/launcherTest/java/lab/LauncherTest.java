@@ -46,7 +46,10 @@ public final class LauncherTest {
         }
         MinecraftForge.EVENT_BUS.addListener(this::tick);
         MinecraftForge.EVENT_BUS.addListener(this::pickup);
-        if(walking) MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
+        if(walking) {
+            MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
+            MinecraftForge.EVENT_BUS.addListener(this::serverWalking);
+        }
         if(watching || talking) MinecraftForge.EVENT_BUS.addListener(this::demonstrate);
     }
     private void pickup(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent event) {
@@ -71,6 +74,17 @@ public final class LauncherTest {
                     });
                 if(msg instanceof net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket p)
                     mc.execute(()->{ if(p.getId()==firstId) { if(p.getProgress()<0 || p.getProgress()>9) clears++; else cracks++; } });
+                if(walking && msg instanceof net.minecraft.network.protocol.game.ClientboundMoveEntityPacket p)
+                    mc.execute(()->{
+                        if(mc.level==null || !(p.getEntity(mc.level) instanceof net.minecraft.world.entity.npc.Villager v)) return;
+                        System.out.println("WALK_WIRE,"+v.getId()+","+v.tickCount+","+p.hasRotation()+","+
+                                p.getXa()+","+p.getZa()+","+p.getyRot()+","+p.getxRot()+","+v.getYRot()+","+v.getXRot());
+                    });
+                if(walking && msg instanceof net.minecraft.network.protocol.game.ClientboundRotateHeadPacket p)
+                    mc.execute(()->{
+                        if(mc.level!=null && p.getEntity(mc.level) instanceof net.minecraft.world.entity.npc.Villager v)
+                            System.out.println("WALK_HEAD,"+v.getId()+","+v.tickCount+","+p.getYHeadRot());
+                    });
                 super.channelRead(ctx,msg);
             }
         });
@@ -129,6 +143,7 @@ public final class LauncherTest {
             }
             if(age==10 && !remote) mc.player.connection.sendCommand("reload");
             boolean play=index==0 && !scenario.equals("create");
+            if(walking && age==4) trace(mc);
             if((remote || probe) && age==4) {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
@@ -149,7 +164,36 @@ public final class LauncherTest {
             }
         }
     }
+    private void serverWalking(TickEvent.ServerTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END) return;
+        for(var v:event.getServer().overworld().getAllEntities())
+            if(v instanceof net.minecraft.world.entity.npc.Villager body && body.getTags().contains("walking"))
+                System.out.println("WALK_SERVER,"+body.getId()+","+body.tickCount+","+body.getX()+","+body.getZ()+","+
+                        body.getYRot()+","+body.yHeadRot+","+body.getXRot());
+    }
+
+    // Detached client entity, never added to the world. Replay the last interpolation
+    // target at each tick, as in ClientPacketListener.handleMoveEntity (three steps).
+    private static void replayWalking(Minecraft mc,boolean interrupted) {
+        var v=net.minecraft.world.entity.EntityType.VILLAGER.create(mc.level);
+        v.moveTo(.5,-60,4.5,0,39.375f);
+        v.yBodyRot=v.yHeadRot=0;
+        double z=4.5;
+        for(int tick=6;tick<=18;tick++) {
+            z-=.14;
+            boolean rotation=!interrupted || tick==7 || tick==11 || tick==12;
+            v.lerpTo(.5,-60,z,rotation?-180:v.getYRot(),rotation?0:v.getXRot(),3,false);
+            if(tick==6) v.lerpHeadTo(-180,3);
+            v.tick();
+            System.out.println("WALK_REPLAY,"+interrupted+","+tick+","+v.getYRot()+","+v.yBodyRot+","+v.yHeadRot+","+v.getXRot());
+        }
+    }
+
     private void walking(Minecraft mc) {
+        if(age==20) {
+            replayWalking(mc,true);
+            replayWalking(mc,false);
+        }
         var link=mc.player.connection;
         var body="@e[type=villager,tag=walking,limit=1]";
         if(age==25) {
