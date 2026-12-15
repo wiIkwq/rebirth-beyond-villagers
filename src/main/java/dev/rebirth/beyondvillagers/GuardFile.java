@@ -64,6 +64,8 @@ final class GuardFile {
     }
     static boolean write(Path path,boolean first,String line,Snapshot previous) {
         try {
+            int bytes=line.getBytes(StandardCharsets.UTF_8).length;
+            if(bytes>LIMIT) return false;
             if(first) {
                 Files.createDirectories(path.getParent());
                 if(previous!=null && !previous.token.isEmpty()) {
@@ -75,7 +77,7 @@ final class GuardFile {
                     return true;
                 }
             } else if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
-                    || Files.size(path)+line.getBytes(StandardCharsets.UTF_8).length>LIMIT) return false;
+                    || Files.size(path)>LIMIT-bytes) return false;
             Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);
             return true;
         } catch(IOException | SecurityException e) { return false; }

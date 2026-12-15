@@ -189,6 +189,35 @@ public class AwakeTests {
         });
     }
     @GameTest(template="lab",timeoutTicks=100)
+    public static void callbackMutation(GameTestHelper h) {
+        var a=start(h);
+        var p=a.body.blockPosition().south(2);
+        h.getLevel().setBlockAndUpdate(p,Blocks.DIRT.defaultBlockState());
+        var op=new BodyAction(a,zone(a),new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,DIRT.key())),null);
+        class Change {
+            @net.minecraftforge.eventbus.api.SubscribeEvent
+            public void change(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+                if(!event.getPos().equals(p)) return;
+                event.setCanceled(true);
+                a.body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new ItemStack(Items.APPLE));
+                h.getLevel().setBlockAndUpdate(p,Blocks.STONE.defaultBlockState());
+                h.assertTrue(op.tick(h.getTick()+1)==State.EXECUTING,"reentry");
+            }
+        }
+        var change=new Change();
+        h.runAfterDelay(5,()->{
+            a.body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,net.minecraft.world.phys.Vec3.atCenterOf(p));
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(change);
+            try {
+                h.assertTrue(op.tick(h.getTick())==State.OUTCOME_UNCERTAIN && a.body.getMainHandItem().is(Items.APPLE)
+                        && h.getLevel().getBlockState(p).is(Blocks.STONE),"overwritten hook effects");
+            } finally { net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(change); }
+            a.disable();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab")
     public static void denied(GameTestHelper h) {
         var a=start(h);
         var p=a.body.blockPosition().south(2);

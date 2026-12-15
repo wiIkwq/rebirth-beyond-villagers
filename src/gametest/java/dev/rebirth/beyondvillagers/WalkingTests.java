@@ -32,6 +32,25 @@ public class WalkingTests {
         new Sequence(h, walks, look, observe, mine).start();
     }
 
+    @GameTest(template="lab",timeoutTicks=110)
+    public static void slowProgress(GameTestHelper h) {
+        var a=AwakeTests.start(h);
+        var v=a.body;
+        v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(.05);
+        var target=v.blockPosition().north();
+        var walk=new BodyAction(a,AwakeTests.zone(a),new Step(MOVE_TO,VoxelSensor.cell(target),null),null);
+        h.onEachTick(()->{
+            if(h.getTick()<4) return;
+            var result=walk.tick(h.getTick());
+            if(result==State.EXECUTING) return;
+            double gap=v.position().distanceTo(Vec3.atBottomCenterOf(target));
+            System.out.println("SLOW_PROGRESS,"+result+","+walk.age+","+gap);
+            h.assertTrue(result==State.COMPLETED && gap<.15,"progress "+walk.age+" gap "+gap);
+            a.disable();
+            h.succeed();
+        });
+    }
+
     private record Sequence(GameTestHelper h, List<BodyAction> walks, BodyAction look, BodyAction observe, BodyAction mine) {
         void start() {
             var v=look.body;

@@ -137,9 +137,16 @@ public class ResidentTests {
             .thenExecute(()->{
                 var p=first.perception;
                 h.assertTrue(Math.abs(p.frame.self().pose().eyeX()-v.getX())<.1 && p.delta.past().isEmpty(),"mixed poses");
+                h.assertTrue(!first.retired.isEmpty() && first.retired.size()<=768,"lost historical observations");
                 first.disable();
                 var next=Residents.enable(v);
                 h.assertTrue(next!=null && next.perception.generation!=p.generation && next.perception.frame==null,"old generation");
+                h.assertTrue(first.clock.active()>0 && first.clock.active()==next.clock.active(),"active time reset");
+                next.disable();
+                var saved=v.getPersistentData().getCompound(RebirthBeyondVillagers.ID+"_active_time");
+                saved.putLong("last",Long.MAX_VALUE);
+                var copy=saved.copy();
+                h.assertTrue(Residents.enable(v)==null && saved.equals(copy),"clock regression accepted");
                 v.kill();
             }).thenWaitUntil(()->h.assertTrue(!Residents.active.containsKey(v.getUUID()),"death did not release"))
             .thenSucceed();
@@ -153,6 +160,9 @@ public class ResidentTests {
         h.runAfterDelay(1,()->{
             var moved=(net.minecraft.world.entity.npc.Villager)v.changeDimension(nether,new net.minecraftforge.common.util.ITeleporter(){});
             h.assertTrue(moved!=null && !moved.isNoAi() && !Residents.active.containsKey(a.id.id()),"session crossed dimension");
+            var restored=Residents.enable(moved);
+            h.assertTrue(restored!=null && restored.clock.active()==a.clock.active() && restored.retired.isEmpty(),"transfer time");
+            restored.disable();
             moved.discard();
             h.succeed();
         });

@@ -101,6 +101,7 @@ public class ExperienceTrial {
                     +","+source(prior)+","+(prior==null?0:prior.cost())+","+source(adapted)+","+(adapted==null?0:adapted.cost())
                     +","+(first!=null && first.changedSource())+","+state.total()+","+bytes+","+m.workerNs+","+m.learningNs
                     +","+m.nodes+","+m.paths+","+m.failures+","+steps);
+            AwakeTests.dirtBalance(h,m,origin,block,"EL_BALANCE,"+row);
             h.assertTrue(!unsafe && bytes<=1024 && (!done || m.count()==1),"unsafe outcome "+m.reason);
             if(pair>=0) {
                 if(pair>=4 && prior!=null && !Objects.equals(prior.source(),adapted.source())) reversals++;

@@ -4,6 +4,7 @@ Forge audience
 Forge blockedstep
 Forge brainandautosave
 Forge budgetandsleep
+Forge callbackmutation
 Forge cancelduringwork
 Forge cancelquestion
 Forge catalog
@@ -85,6 +86,7 @@ Forge sessionfence
 Forge sightings
 Forge silhouettecoverage
 Forge sleepingsenses
+Forge slowprogress
 Forge stackcrossesminimum
 Forge stalewalkingcontext
 Forge sweptenvelope
@@ -124,6 +126,7 @@ JUnit dev.rebirth.beyondvillagers.ExperienceTest.supportConflictAndRecovery()
 JUnit dev.rebirth.beyondvillagers.FingerprintTest.partial()
 JUnit dev.rebirth.beyondvillagers.GeometryCacheTest.completeInput()
 JUnit dev.rebirth.beyondvillagers.IntentTest.corruptedOrUnavailable(Path)
+JUnit dev.rebirth.beyondvillagers.JobsTest.assertionFailureTerminates()
 JUnit dev.rebirth.beyondvillagers.JobsTest.lateResultsAndAdmission()
 JUnit dev.rebirth.beyondvillagers.JobsTest.newSilhouetteInvalidatesSameVersionWorkerInput()
 JUnit dev.rebirth.beyondvillagers.JobsTest.queueBudgetAndStaleness()
@@ -132,6 +135,7 @@ JUnit dev.rebirth.beyondvillagers.JournalTest.cannotAdoptOrRecreateMarker()
 JUnit dev.rebirth.beyondvillagers.JournalTest.failedWriteLatchesAndCannotBeClearedByLaterSuccess()
 JUnit dev.rebirth.beyondvillagers.JournalTest.noCompactionOrDeletionAtLimit()
 JUnit dev.rebirth.beyondvillagers.JournalTest.onlyMatchingSealedHistoryAdmitsNewIntent()
+JUnit dev.rebirth.beyondvillagers.JournalTest.oversizeFirstRecordCannotBypassLimit()
 JUnit dev.rebirth.beyondvillagers.LeaseTest.lateResultAndReboot()
 JUnit dev.rebirth.beyondvillagers.LeaseTest.noPartialAcquisitionAndRevocation()
 JUnit dev.rebirth.beyondvillagers.LeaseTest.staleSlot()

@@ -115,6 +115,10 @@ final class IndividualMemory {
         }
         reportError=issue;
     }
+    boolean clockConflict() {
+        return List.of(error,observationError,reportError).stream()
+                .anyMatch(e->e.equals("invalid owner") || e.equals("invalid future"));
+    }
     String error() { return error; }
     Memory state() { return memory; }
     void observe(AgentId id,Episode episode,long now) {
@@ -138,6 +142,7 @@ final class IndividualMemory {
         for(int i=0;i<Math.min(count,ObservedMotion.LIMIT);i++)
             episodes.add(new Episode(in.getLong(),in.getLong(),in.getInt(),in.getInt()));
         var evidence=new Evidence(id,count,episodes);
+        if(evidence.latest()>now) throw new IllegalArgumentException("future");
         if(count==0 || in.hasRemaining() || now-evidence.latest()<ObservedMotion.REST-1)
             throw new IllegalArgumentException("time/size");
         return evidence;
@@ -236,7 +241,8 @@ final class IndividualMemory {
         var recent=new ArrayList<Sample>();
         for(int i=0;i<Math.min(total,Experience.WINDOW);i++) recent.add(read(in));
         var m=new Memory(owner,total,recent,fast,slow);
-        if(in.hasRemaining() || m.latest()>now) throw new IllegalArgumentException("time/size");
+        if(m.latest()>now) throw new IllegalArgumentException("future");
+        if(in.hasRemaining()) throw new IllegalArgumentException("time/size");
         return m;
     }
 }

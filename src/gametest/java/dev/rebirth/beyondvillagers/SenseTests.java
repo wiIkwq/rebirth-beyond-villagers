@@ -16,6 +16,10 @@ public class SenseTests {
         var l=h.getLevel();
         var p=BlockPos.containing(v.getEyePosition());
         Runnable sound=()->l.playSound(null,p.east(4),SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,1,1);
+        var origin=v.getEyePosition();
+        for(int i=0;i<6;i++)
+            l.playSound(null,origin.x+3.875,origin.y,origin.z,SoundEvents.BELL_BLOCK,
+                    SoundSource.BLOCKS,.25f,1);
         sound.run();
         l.setBlockAndUpdate(p.east(2),Blocks.STONE.defaultBlockState());
         sound.run();

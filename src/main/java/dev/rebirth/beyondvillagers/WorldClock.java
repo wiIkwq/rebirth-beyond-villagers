@@ -34,11 +34,14 @@ public final class WorldClock extends SavedData {
         // DimensionDataStorage can report a failed read as absent. Never overwrite that file.
         return server.overworld().getDataStorage().computeIfAbsent(WorldClock::read, () -> {
             var path=server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(KEY+".dat");
-            if (Files.notExists(path)) return new WorldClock(UUID.randomUUID(),0);
+            if (Files.notExists(path,java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && Files.notExists(path.resolveSibling(RebirthBeyondVillagers.ID),java.nio.file.LinkOption.NOFOLLOW_LINKS)) return new WorldClock(UUID.randomUUID(),0);
             com.mojang.logging.LogUtils.getLogger().error("Rebirth clock disabled: unreadable {}",path);
             return new WorldClock(null,0);
         }, KEY);
     }
+
+    static boolean available(MinecraftServer server) { return lookup(server).world!=null; }
 
     static void advance(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
@@ -49,7 +52,8 @@ public final class WorldClock extends SavedData {
     }
 
     static WorldClock read(CompoundTag tag) {
-        if (tag.getInt("schema") != 1 || !tag.hasUUID("world") || !tag.contains("tick", Tag.TAG_LONG))
+        if (tag.getInt("schema") != 1 || !tag.hasUUID("world") || !tag.contains("tick", Tag.TAG_LONG)
+                || tag.getLong("tick")<0 || tag.getLong("tick")==Long.MAX_VALUE)
             throw new IllegalStateException("Unsupported world clock");
         return new WorldClock(tag.getUUID("world"), tag.getLong("tick"));
     }

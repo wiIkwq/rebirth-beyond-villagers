@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class Hearing {
     private final ArrayDeque<Echo> recent=new ArrayDeque<>();
     private long tick=-1;
-    private int attempts;
+    private int attempts,accepted;
     List<Echo> since(long now) {
         recent.removeIf(e->now-e.time().value()>40);
         return List.copyOf(recent);
@@ -37,8 +37,10 @@ public final class Hearing {
 
     private void receive(ServerLevel l,Vec3 from,Vec3 to,double range,String type) {
         var now=WorldClock.of(l.getServer()).tick();
-        if (tick!=now.value()) { tick=now.value(); attempts=0; }
-        if (attempts++>=4) return;
+        if (tick!=now.value()) { tick=now.value(); attempts=accepted=0; }
+        // Logical audibility and traversal cost have separate limits.
+        if(accepted>=4 || attempts>=16 || from.distanceTo(to)>range*.92) return;
+        attempts++;
         int[] walls={0};
         BlockGetter.traverseBlocks(from,to,l,(level,p)->{
             if (!level.hasChunkAt(p)) { walls[0]=8; return true; }
@@ -47,7 +49,8 @@ public final class Hearing {
         },s->false);
         var d=to.subtract(from);
         double strength=(1-d.length()/range)*Math.pow(.55,walls[0]);
-        if (strength<.08) return;
+        if (!Double.isFinite(strength) || strength<.08) return;
+        accepted++;
         int sector=Math.floorMod((int)Math.round(Math.atan2(d.z,d.x)*4/Math.PI),8);
         int band=1+(int)(d.length()/4)+Math.min(2,walls[0]);
         if(recent.size()==8) recent.removeFirst();

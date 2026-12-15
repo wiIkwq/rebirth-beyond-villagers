@@ -31,6 +31,12 @@ class JournalTest {
         assertFalse(Files.exists(path));
     }
 
+    @Test void oversizeFirstRecordCannotBypassLimit() {
+        var path=folder.resolve("overflow.pending");
+        assertFalse(GuardFile.write(path,true,"x".repeat((1<<20)+1),null));
+        assertFalse(Files.exists(path));
+    }
+
     @Test void noCompactionOrDeletionAtLimit() throws IOException {
         Path path=folder.resolve("a.pending");
         var journal=new OperationGuard.Journal();

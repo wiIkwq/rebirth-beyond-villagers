@@ -26,6 +26,23 @@ class JobsTest {
         throw new AssertionError("No result");
     }
 
+    @Test void assertionFailureTerminates() throws Exception {
+        try(var jobs=new ObservationJobs(1)) {
+            var req=new Request(view(1),1,new Scope(1,1,1,false),Priority.P2,2,new SimulationTick(9));
+            var job=jobs.offer(req,2,v->{throw new AssertionError("injected");});
+            for(int i=0;i<1000;i++) {
+                var result=jobs.take(job,req,new SimulationTick(2));
+                if(result.isPresent()) {
+                    assertEquals(Result.FAILED,result.get().state());
+                    assertEquals(0,jobs.reserved());
+                    return;
+                }
+                Thread.sleep(1);
+            }
+            fail("unterminated reservation: "+jobs.reserved());
+        }
+    }
+
     @Test void queueBudgetAndStaleness() throws Exception {
         try (var jobs=new ObservationJobs(1)) {
             for (int i=0;i<100;i++) {

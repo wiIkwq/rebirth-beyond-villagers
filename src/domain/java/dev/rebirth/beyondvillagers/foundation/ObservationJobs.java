@@ -33,8 +33,9 @@ public final class ObservationJobs implements AutoCloseable {
             try {
                 T value=cancelled?null:Objects.requireNonNull(compute.apply(request.input));
                 done=new Outcome<>(cancelled?Result.CANCELLED:Result.ACCEPTED,value,System.nanoTime()-start);
-            } catch(RuntimeException ex) {
+            } catch(Throwable ex) {
                 done=new Outcome<>(Result.FAILED,null,System.nanoTime()-start);
+                if(ex instanceof Error fatal && !(fatal instanceof AssertionError)) throw fatal;
             }
         }
     }

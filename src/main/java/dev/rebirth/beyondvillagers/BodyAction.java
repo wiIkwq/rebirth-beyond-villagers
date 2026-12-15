@@ -159,6 +159,8 @@ final class BodyAction {
                 surface.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)==net.minecraft.world.level.block.state.properties.SlabType.BOTTOM
                 && surface.getFluidState().isEmpty();
     }
+    private double nearest=Double.POSITIVE_INFINITY;
+    private int progressed;
     private State walk() {
         var level=area.level;
         if(context==Context.FLAT_EMPTY && (walkingContext(body)!=context || expected.distanceToSqr(body.position())>1e-8))
@@ -166,7 +168,9 @@ final class BodyAction {
         boolean slab=step.half();
         Vec3 d=Vec3.atBottomCenterOf(target).add(0,slab?.5:0,0).subtract(body.position());
         double dist=d.horizontalDistance();
-        if(age>36) return reject(Detail.TIME_LIMIT);
+        if(dist<nearest-.01) { nearest=dist; progressed=age; }
+        if(age>36 && (context==Context.FLAT_EMPTY || age>96 || age-progressed>8))
+            return reject(Detail.TIME_LIMIT);
         if(dist>step.leg().length()+.6 || Math.abs(d.y)>.55) return FAILED;
         if(motor==null) motor=new MotorControl(body,area,target);
         double endY=target.getY()+(slab?.5:0);
@@ -249,11 +253,14 @@ final class BodyAction {
         tool=held;
         body.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
         hand.setItemSlot(EquipmentSlot.MAINHAND,held);
+        var before=held.copy();
         try {
             if(!hand.hasCorrectToolForDrops(b) || b.getDestroySpeed(l,target)<0) return FAILED;
             if(age==1) {
                 var event=ForgeHooks.onLeftClickBlock(hand,target,contact.getDirection(),
                         net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+                if(!borrowedIntact(held) || !ItemStack.matches(before,held) || l.getBlockState(target)!=b)
+                    return OUTCOME_UNCERTAIN;
                 if(event.isCanceled() || event.getUseBlock()==Result.DENY || event.getUseItem()==Result.DENY) return reject(Detail.POLICY);
             }
             progress+=b.getDestroyProgress(hand,l,target);
@@ -263,11 +270,29 @@ final class BodyAction {
             if(progress<1) return EXECUTING;
             if(l.getBlockState(target)!=b || !commit()) return FAILED;
             boolean ok=hand.gameMode.destroyBlock(target);
+            if(!borrowedIntact(held) || !ok && !ItemStack.matches(before,held)) return OUTCOME_UNCERTAIN;
             if(ok && l.isEmptyBlock(target)) return COMPLETED;
             return !ok && l.getBlockState(target)==b?FAILED:OUTCOME_UNCERTAIN;
         } finally {
-            body.setItemSlot(EquipmentSlot.MAINHAND,hand.getInventory().removeItemNoUpdate(0));
+            var returned=hand.getInventory().removeItemNoUpdate(0);
+            if(body.getMainHandItem().isEmpty()) body.setItemSlot(EquipmentSlot.MAINHAND,returned);
+            else if(!returned.isEmpty() && body.getMainHandItem()!=returned) {
+                // A hook occupied the hand. Preserve the borrowed tool in a free real slot.
+                var bag=body.getInventory();
+                for(int i=0;i<bag.getContainerSize();i++) if(bag.getItem(i).isEmpty()) {
+                    bag.setItem(i,returned);
+                    break;
+                }
+            }
         }
+    }
+
+    private boolean borrowedIntact(ItemStack held) {
+        var inv=hand.getInventory();
+        if(!body.getMainHandItem().isEmpty() || inv.selected!=0 || inv.getItem(0)!=held && !held.isEmpty()) return false;
+        if(held.isEmpty() && !inv.getItem(0).isEmpty()) return false;
+        for(int i=1;i<inv.getContainerSize();i++) if(!inv.getItem(i).isEmpty()) return false;
+        return true;
     }
 
     private boolean reachableItem() {

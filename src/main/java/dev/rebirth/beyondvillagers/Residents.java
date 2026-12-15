@@ -25,6 +25,7 @@ public final class Residents {
     boolean ticking,sleeping;
     private net.minecraft.world.phys.Vec3 position;
     AgentTime clock;
+    final Map<AgentView.Cell,dev.rebirth.beyondvillagers.perception.Delta.Past> retired=new LinkedHashMap<>();
     Perception perception=new Perception();
     static int offset,backlog,served;
     static long elapsed;
@@ -45,10 +46,17 @@ public final class Residents {
     }
     Hearing hearing=new Hearing();
 
-    private Residents(Villager v) {
+    private static final String TIME=RebirthBeyondVillagers.ID+"_active_time";
+    private final net.minecraft.nbt.CompoundTag time;
+    // The old format contained no counter. The first actual tick establishes its epoch.
+    private Residents(Villager v,AgentTime restored) {
         body=v;
         journal=OperationGuard.journal(v);
-        clock=new AgentTime(0,WorldClock.of(v.getServer()).tick());
+        clock=restored;
+        time=new net.minecraft.nbt.CompoundTag();
+        time.putInt("schema",1);
+        time.putUUID("world",WorldClock.of(v.getServer()).world());
+        time.putUUID("body",v.getUUID());
         perception.generation=++serial;
         id=new AgentId(WorldClock.of(v.getServer()).world(),v.getUUID());
         experience=new IndividualMemory(v.getPersistentData(),id,WorldClock.of(v.getServer()).tick().value());
@@ -59,7 +67,21 @@ public final class Residents {
                 || v.getType()!=EntityType.VILLAGER || v.getClass()!=Villager.class
                 || !v.isAlive() || v.isRemoved() || !v.isAddedToWorld() || v.isTrading()
                 || v.isSleeping() || v.isNoAi() || active.containsKey(v.getUUID()) || active.size()>=512) return null;
-        var agent=new Residents(v);
+        if(!WorldClock.available(v.getServer())) return null;
+        var world=WorldClock.of(v.getServer());
+        var data=v.getPersistentData();
+        long activeTime=0;
+        if(data.contains(TIME)) {
+            var saved=data.getCompound(TIME);
+            if(saved.getInt("schema")!=1 || !saved.hasUUID("world") || !saved.hasUUID("body")
+                    || !world.world().equals(saved.getUUID("world")) || !v.getUUID().equals(saved.getUUID("body"))
+                    || !saved.contains("active",4) || !saved.contains("last",4)
+                    || saved.getLong("active")<0 || saved.getLong("active")>saved.getLong("last")
+                    || saved.getLong("last")>world.tick().value()) return null;
+            activeTime=saved.getLong("active");
+        }
+        var agent=new Residents(v,new AgentTime(activeTime,world.tick()));
+        if(agent.experience.clockConflict()) return null;
         v.getNavigation().stop();
         active.put(v.getUUID(),agent);
         return agent;
@@ -134,6 +156,7 @@ public final class Residents {
             boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
             if(relocated || a.body.isSleeping()!=a.sleeping) {
                 a.cancel();
+                a.perception.delta.retireInto(a.retired);
                 a.perception=new Perception();
                 a.perception.generation=++serial;
                 if(relocated) a.hearing=new Hearing();
@@ -142,6 +165,9 @@ public final class Residents {
             a.sleeping=a.body.isSleeping();
             a.position=here;
             a.clock=a.clock.step(now);
+            a.time.putLong("active",a.clock.active());
+            a.time.putLong("last",tick);
+            a.body.getPersistentData().put(TIME,a.time);
         }
         int first=fastCursor%n;
         for(int i=0;i<n && fastCount<limits.critical();i++) {
@@ -162,7 +188,7 @@ public final class Residents {
             var a=all.get(index);
             boolean ready=eligible(a);
             a.ticking=false;
-            if(!ready) { if(a.clock.active()>0) a.cancel(); continue; }
+            if(!ready) { if(a.position!=null) a.cancel(); continue; }
             var p=a.perception;
             try {
                 if(p.busy()) p.poll(a,now,jobs);

@@ -1,0 +1,48 @@
+JobsTest.assertionFailureTerminates FAILED unterminated reservation: 2
+movingcandidate failed! stale item spent optical quota
+hears failed! sound []
+sessionfence failed! active time reset
+[16:26:38] [Server thread/ERROR] [minecraft/LogTestReporter]: hiddencrowd failed! hidden crowd mismatches: 60
+[16:26:38] [Server thread/ERROR] [minecraft/LogTestReporter]: directeddetection failed! dynamic target 7 interval 1
+[16:26:39] [Server thread/ERROR] [minecraft/LogTestReporter]: transfer failed! Cannot read field "phase" because "m" is null
+[16:26:44] [Server thread/ERROR] [minecraft/LogTestReporter]: comparesources failed! no supported observation B
+[16:26:44] [Server thread/ERROR] [minecraft/LogTestReporter]: openfloor failed! Cannot read field "phase" because "m" is null
+[16:26:44] [Server thread/ERROR] [minecraft/LogTestReporter]: hearandapply failed! practice
+[16:26:46] [Server thread/ERROR] [minecraft/LogTestReporter]: interruptedview failed! unobstructed control
+[16:26:46] [Server thread/ERROR] [minecraft/LogTestReporter]: incompatibledemonstrator failed! unsupported pace
+[16:27:25] [Server thread/ERROR] [minecraft/LogTestReporter]: slowprogress failed! progress 37 gap 0.3875000000000597
+[16:27:27] [Server thread/ERROR] [minecraft/LogTestReporter]: transfer failed! unsafe outcome verified stock
+SLOW_PROGRESS,FAILED,37,0.3875000000000597
+EL,19,7,OFF,COMPLETED,verified stock,46,2,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,1251749,2165,15,9,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+SLOW_PROGRESS,COMPLETED,51,0.14250000000008356
+EL,19,7,OFF,COMPLETED,verified stock,49,1,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,1384166,3125,15,11,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:11:11:11:0:1:false|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,19,1,1,1,0
+[16:28:41] [Server thread/INFO] [minecraft/GameTestServer]: ========= 102 GAME TESTS COMPLETE ======================
+[16:28:41] [Server thread/INFO] [minecraft/GameTestServer]: All 102 required tests passed :)
+BUILD SUCCESSFUL in 32s
+63 JUnit passed, 102 Forge successes
+tmp.Vnp23ifTic
+conserved 66 whole pairs 0
+A initial 38 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [] ns 0
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [54, 54, 49, 54, 50, 39, 55, 39] mean 49.25 worker us 1224.8
+B initial 29 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 69000
+  steps 8 MAE 0 picked/switched/done 8 8 8 times [24, 24, 24, 23, 24, 24, 24, 24] mean 23.875 worker us 598.54
+C initial 51 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [2] ns 40124
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [46, 47, 55, 55, 47, 47, 46, 49] mean 49 worker us 1296.66
+D initial 24 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 23, 24, 24, 23, 24, 23, 24] mean 23.5 worker us 651.69
+E initial 29 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 63709
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 24, 24, 23, 23, 24, 23, 23] mean 23.5 worker us 586.57
+F initial 55 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 30251
+incident C 6 COMPLETED verified stock 1
+peak queue 1 max persisted 164
+OFF thread ns mean/median/max (770, 1000.0, 7000)
+OFF allocated bytes mean/median/max (32, 32.0, 32)
+FROZEN thread ns mean/median/max (1290, 1000.0, 7000)
+FROZEN allocated bytes mean/median/max (96, 96.0, 96)
+address thread ns mean/median/max (4210, 4000.0, 19000)
+address allocated bytes mean/median/max (11360, 11360.0, 11360)
+codec thread ns mean/median/max (5490, 4000.0, 23000)
+codec allocated bytes mean/median/max (2120, 2120.0, 2120)
+paired benefit True time reduction % initial 23.68 repeat 51.52
+354402a0c51cfffbc91e6e933fd1cca8e1d981b117e71737c8b88231e094f459  rebirth_beyond_villagers-0.4.0-alpha.jar

@@ -35,6 +35,13 @@ public final class Delta {
     private void trim() {
         while(history.size()>768) { history.remove(history.keySet().iterator().next()); evictions++; }
     }
+    /** Move facts out of live occupancy. Never seed visibility or a new pose. */
+    public void retireInto(Map<Cell,Past> archive) {
+        archive.putAll(history);
+        for(var o:current.values())
+            archive.put(o.cell(),new Past(o,tick,version,origin,levels.getOrDefault(o.cell(),Detail.SensorDetail.COARSE)));
+        while(archive.size()>768) archive.remove(archive.keySet().iterator().next());
+    }
     public Map<Cell,Past> past() { return Collections.unmodifiableMap(history); }
     public Change update(long at,List<Observation> samples,List<Sighting> sightings) {
         if(at<=tick) throw new IllegalArgumentException("late observation");

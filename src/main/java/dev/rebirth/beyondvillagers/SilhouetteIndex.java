@@ -128,6 +128,9 @@ public final class SilhouetteIndex {
         var index=levels.get(l);
         if(index==null) return;
         int x=origin.getX(),y=origin.getY(),z=origin.getZ();
+        // Entities can move between the living tick and this scan. Charge the current
+        // sample only, even when several old buckets have converged on one point.
+        var quotas=new HashMap<BlockPos,Integer>();
         for(int i=(x-radius)>>2;i<=(x+radius)>>2;i++)
             for(int j=(y-radius)>>2;j<=(y+radius)>>2;j++)
                 for(int k=(z-radius)>>2;k<=(z+radius)>>2;k++) {
@@ -140,14 +143,23 @@ public final class SilhouetteIndex {
                         int distance=squareGap(dx)+squareGap(dy)+squareGap(dz);
                         if(distance>radius*radius || distance>25 && ((dx+5*dy+7*dz-phase)&15)!=0) continue;
                         // Changes since the last refresh never authorize a stale sighting.
-                        int left=PER_POINT,checks=PER_POINT*2;
+                        int checks=PER_POINT*2;
                         for(var e:entry.getValue()) {
                             if(checks--==0) break;
                             if(!e.isAddedToWorld() || e.level()!=l || !e.isAlive() || e.isSpectator() || e.isInvisible()
-                                    || !e.getBoundingBox().contains(net.minecraft.world.phys.Vec3.atCenterOf(anchor(e)).scale(.25)))
-                                continue;
+                                    || e instanceof ItemEntity item && item.getItem().isEmpty()) continue;
+                            var point=anchor(e);
+                            if(!e.getBoundingBox().contains(net.minecraft.world.phys.Vec3.atCenterOf(point).scale(.25))) continue;
+                            if(!point.equals(cell)) {
+                                int a=(point.getX()>>2)-x,b=(point.getY()>>2)-y,c=(point.getZ()>>2)-z;
+                                if(Math.abs(a)>radius || Math.abs(b)>radius || Math.abs(c)>radius) continue;
+                                int d=squareGap(a)+squareGap(b)+squareGap(c);
+                                if(d>radius*radius || d>25 && ((a+5*b+7*c-phase)&15)!=0) continue;
+                            }
+                            int used=quotas.getOrDefault(point,0);
+                            if(used>=PER_POINT) continue;
+                            quotas.put(point,used+1);
                             accept.accept(e);
-                            if(--left==0) break;
                         }
                     }
                 }

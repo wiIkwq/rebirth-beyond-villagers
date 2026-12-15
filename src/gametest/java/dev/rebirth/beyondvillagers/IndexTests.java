@@ -59,6 +59,7 @@ public class IndexTests {
         h.assertTrue(l.addFreshEntity(item),"item");
         target.setPos(p.getX()+3.5,p.getY(),p.getZ()+.5);
         item.setPos(p.getX()+3.5,p.getY(),p.getZ()+.5);
+        h.assertTrue(!query(h,p.west(3),1,0).contains(item),"stale item spent optical quota");
         h.runAfterDelay(3,()->{
             var now=query(h,p.east(3),1,0);
             h.assertTrue(now.containsAll(List.of(target,item)),"cross-cell move lost");
