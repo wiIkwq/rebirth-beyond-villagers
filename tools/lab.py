@@ -1,5 +1,5 @@
 """Dedicated Forge probes. Only operate in a marked disposable workspace on loopback."""
-import subprocess, sys, time
+import shutil, subprocess, sys, time
 from pathlib import Path
 
 root=Path("run/lab")
@@ -24,7 +24,47 @@ def archive(label):
     for p in [root/"world",root/"operation.intent",*root.glob(".inject-*")]:
         if p.exists(): p.rename(folder/p.name)
 
+    return folder
+
+
+def integrity():
+    # Only copy the world we just produced. Archive each run, including the original.
+    archive("before-integrity")
+    initial=run("guardNormal","integrity-initial")
+    restart=run("guardRestart","integrity-restart")
+    assert "restart=false stock=1" in initial and "restart=true stock=2" in restart
+    source=archive("integrity-source")/"world"
+    world=root/"world"
+    for case in ("missing","corrupt"):
+        shutil.copytree(source,world)
+        clock=world/"data/rebirth_beyond_villagers_clock.dat"
+        pending=clock.parent/"rebirth_beyond_villagers"
+        def journals():
+            return {p.name:p.read_bytes() for p in pending.glob("*.pending")}
+        before=journals()
+        assert len(before)==1
+        clock.rename(world/"clock-original.dat")
+        if case=="corrupt":
+            clock.write_bytes(b"invalid-clock")
+        result=run("clockRejected","clock-"+case)
+        assert "clock rejected active=false nbt=unchanged stock=2" in result
+        assert (not clock.exists()) if case=="missing" else clock.read_bytes()==b"invalid-clock"
+        assert journals()==before
+        print("LAB_CHECK",case,"file=unchanged pending=unchanged",flush=True)
+        archive("clock-"+case)
+
+    pack=world/"datapacks/integrity"
+    pack.mkdir(parents=True)
+    (pack/".fixture").touch()
+    (pack/"pack.mcmeta").write_text('{"pack":{"description":"Disposable integrity trial","pack_format":15}}')
+    result=run("lootReload","loot-reload")
+    assert "loot baseline=3 changed=2 dirt=unsupported failed_reload_retained=true" in result
+    archive("loot-reload")
+
+
 if __name__=="__main__":
+    if not __debug__:
+        raise RuntimeError("lab safety checks require assertions")
     if sys.argv[1:]==["terrain"]:
         root=Path("run/terrain")
     assert (root/".disposable").is_file() and not root.is_symlink()
@@ -34,6 +74,9 @@ if __name__=="__main__":
         run("terrain","terrain")
         sys.exit()
     for mode in sys.argv[1:]:
+        if mode=="integrity":
+            integrity()
+            continue
         if mode=="guardNormal":
             archive(mode)
             assert "restart=false stock=1" in run(mode,mode)
