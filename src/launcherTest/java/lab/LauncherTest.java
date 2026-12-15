@@ -16,13 +16,16 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Separate automation mod. Only drives the ordinary game UI and player commands. */
+/** Separate automation mod. Drives the ordinary UI, player commands and a tagged physical stimulus. */
 @Mod("rebirth_local_driver")
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean walkingControl=scenario.equals("walking-control");
     private final boolean angles=scenario.equals("angles");
     private final boolean walking=walkingControl || scenario.equals("walking") || angles;
+    private final boolean watching=scenario.equals("observe") || scenario.equals("recall");
+    private int demonstration;
+    private volatile boolean centerStudent;
     private final boolean upgrade=scenario.equals("upgrade");
     private int walkGoal,walkStep,walkSamples,alignedWalkSamples;
     private float maxBodyError,maxHeadError,maxPitch;
@@ -42,6 +45,7 @@ public final class LauncherTest {
         MinecraftForge.EVENT_BUS.addListener(this::tick);
         MinecraftForge.EVENT_BUS.addListener(this::pickup);
         if(walking) MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
+        if(watching) MinecraftForge.EVENT_BUS.addListener(this::demonstrate);
     }
     private void pickup(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent event) {
         if(!probe) return;
@@ -93,7 +97,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || walking || probe) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || scenario.equals("observe") || walking || probe) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -127,10 +131,11 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(walking) walking(mc);
+            if(watching) observation(mc);
+            else if(walking) walking(mc);
             else if(quantities) stock(mc);
             else if(play && !witness) exercise(mc);
-            if((quantities || walking)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if((quantities || walking || watching)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -212,6 +217,70 @@ public final class LauncherTest {
         maxPitch=Math.max(maxPitch,Math.abs(pitch));
         System.out.printf(java.util.Locale.ROOT,"WALK_CLIENT,%d,%d,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f%n",
                 walkGoal,v.tickCount,partial,direction,yaw,body,head,pitch);
+    }
+
+    // Physical stimulus only. No access to the observer's decisions or memory.
+    private void demonstrate(TickEvent.ServerTickEvent event) {
+        if(event.phase!=TickEvent.Phase.START || !event.getServer().isSingleplayer()) return;
+        var l=event.getServer().overworld();
+        if(centerStudent) {
+            centerStudent=false;
+            var pupils=l.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new net.minecraft.world.phys.AABB(-6,-61,-2,6,-57,10),v->v.getTags().contains("ol_student"));
+            require(pupils.size()==1,"student fixture");
+            var student=pupils.get(0);
+            // Test reset before training or recall. Establish ground by real collision.
+            student.moveTo(.5,-60,4.5,0,0);
+            student.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            student.move(net.minecraft.world.entity.MoverType.SELF,new net.minecraft.world.phys.Vec3(0,-.01,0));
+            System.out.println("OL_START,"+scenario+","+student.position()+","+student.onGround());
+        }
+        if(!scenario.equals("observe")) return;
+        for(var v:l.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                new net.minecraft.world.phys.AABB(-4,-61,6,4,-57,9),v->v.getTags().contains("ol_demo"))) {
+            int t=demonstration++;
+            if(t/45<6 && t%45>=18 && t%45<39)
+                v.move(net.minecraft.world.entity.MoverType.SELF,new net.minecraft.world.phys.Vec3(t/45%2==0?.14:-.14,-.08,0));
+            if(t%45==40) System.out.println("DEMO_POSE,"+t+","+v.position());
+            if(t==280) v.discard();
+        }
+    }
+    private void observation(Minecraft mc) {
+        var link=mc.player.connection;
+        boolean recall=scenario.equals("recall");
+        if(age==25) {
+            link.sendCommand("difficulty peaceful");
+            link.sendCommand("time set day");
+            link.sendCommand("tp @s 0.5 -60 0.5 0 0");
+            if(!recall) link.sendCommand("summon villager 0.5 -59.9 4.5 {Tags:[\"ol_student\"]}");
+        }
+        if(age==32) link.sendCommand("rebirth on @e[type=villager,tag=ol_student,limit=1]");
+        if(age==35) centerStudent=true;
+        if(age==38) link.sendCommand("rebirth observation "+(recall?"frozen":"on"));
+        if(age==55 && !recall) link.sendCommand("summon villager -0.5 -60 7.5 {NoAI:1b,Tags:[\"ol_demo\"]}");
+        var hud=DebugFrame.received.hud();
+        if(age%50==0) System.out.println("OL_CLIENT,"+scenario+","+age+","+hud.stream().filter(v->v.contains("OL ")).toList());
+        if(age==(recall?75:360)) {
+            require(hud.stream().anyMatch(v->v.contains("OL "+(recall?"FROZEN":"ON")) && v.contains("OBSERVED 8t")),"no transfer "+hud);
+            if(!recall) {
+                link.sendCommand("rebirth off");
+                finishAt=age+15;
+            } else {
+                link.sendCommand("rebirth area 6");
+                link.sendCommand("execute at @e[type=villager,tag=ol_student,limit=1] run summon item ~2 ~0.03 ~ {Item:{id:\"minecraft:dirt\",Count:1b},Motion:[0d,0d,0d]}");
+                link.sendCommand("execute at @e[type=villager,tag=ol_student,limit=1] run setblock ~ ~ ~1 dirt");
+                link.sendCommand("rebirth goal minecraft:dirt 1");
+            }
+        }
+        if(recall && age>75 && finishAt==0) {
+            require(age<270,"no held-out pickup "+hud);
+            if(hud.stream().anyMatch(v->v.contains("minecraft:dirt 1/1 COMPLETED"))) {
+                System.out.println("OL_HELD_OUT,"+age+","+hud.stream().filter(v->v.startsWith("◆")).toList());
+                require(hud.stream().anyMatch(v->v.contains("смена источника") && v.contains("8t")),"unexpected choice "+hud);
+                link.sendCommand("rebirth off");
+                finishAt=age+20;
+            }
+        }
     }
 
     private void stock(Minecraft mc) {
