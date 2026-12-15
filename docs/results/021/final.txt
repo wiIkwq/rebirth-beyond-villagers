@@ -1,0 +1,5 @@
+[02:51:19] [Server thread/INFO] [minecraft/GameTestServer]: ========= 90 GAME TESTS COMPLETE ======================
+[02:51:19] [Server thread/INFO] [minecraft/GameTestServer]: All 90 required tests passed :)
+BUILD SUCCESSFUL in 22s
+51 JUnit passed
+046f1506eefc522cad22a26e7de7e0f7aed04f8db89f9544798093c1bd28414e  rebirth_beyond_villagers-0.2.1-alpha.jar

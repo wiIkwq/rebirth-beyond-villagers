@@ -51,31 +51,98 @@ public class QuantityTests {
 
     @GameTest(template="lab",timeoutTicks=1500)
     public static void oneFourEight(GameTestHelper h) {
+        sequence(h,false);
+    }
+
+    @GameTest(template="lab",batch="exact",timeoutTicks=1500)
+    public static void exactSupply(GameTestHelper h) {
+        sequence(h,true);
+    }
+
+    private static void sequence(GameTestHelper h,boolean staged) {
         var a=start(h);
         var area=zone(a);
         var p=area.center().south(2).west();
-        for(int y=0;y<4;y++) { log(h,p.above(y)); log(h,p.east(2).above(y)); }
+        var columns=java.util.List.of(p,p.east(2),area.center().west(2).south());
+        String name=staged?"exact-":"A-";
+        if(staged) log(h,columns.get(2));
+        else for(int y=0;y<4;y++) { log(h,p.above(y)); log(h,p.east(2).above(y)); }
         int[] targets={1,4,8};
         int[] stage={0},steps={0};
         a.mind=new Awakening(a,area,LOG,1);
         h.onEachTick(()->{
             var m=a.mind;
             if(m.actions!=steps[0]) {
-                trace("A-step",h,m);
+                trace(name+"step",h,m);
                 steps[0]=m.actions;
             }
             if(m.phase==FAILED || m.reason.startsWith("BUDGET_") || h.getTick()>1450) {
-                trace("A-stop",h,m);
+                trace(name+"stop",h,m);
                 h.fail("sequence "+Observer.diagnostics(a));
             }
             if(m.phase!=COMPLETED) return;
-            trace("A-"+targets[stage[0]],h,m);
-            h.assertTrue(m.count()==targets[stage[0]] && a.body.getY()==p.getY(),"stock on ground");
+            int target=targets[stage[0]];
+            trace(name+target,h,m);
+            int blocks=0;
+            for(var base:columns) for(int y=0;y<4;y++) {
+                var state=h.getLevel().getBlockState(base.above(y));
+                if(state.is(Blocks.OAK_LOG)) blocks++;
+                else h.assertTrue(state.isAir(),"unexpected block in supply");
+            }
+            int loose=h.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(area.center()).inflate(6)).stream()
+                    .filter(it->it.getItem().is(Items.OAK_LOG)).mapToInt(it->it.getItem().getCount()).sum();
+            int stock=m.count();
+            System.out.println("BALANCE,"+name+target+","+h.getTick()+","+stock+","+blocks+","+loose);
+            h.assertTrue(stock+blocks+loose==(staged?target:8),"log conservation");
+            h.assertTrue(stock>=target && a.body.getY()==p.getY(),"stock on ground");
+            if(stock>target) {
+                h.assertTrue(!staged,"exceeded staged supply");
+                checkSurplus(h,m,target);
+            }
             if(++stage[0]==targets.length) {
-                for(int y=0;y<4;y++) h.assertTrue(h.getLevel().isEmptyBlock(p.above(y))
-                        && h.getLevel().isEmptyBlock(p.east(2).above(y)),"two trunks");
+                h.assertTrue(stock==8 && blocks==0 && loose==0,"all eight accounted for");
                 a.disable(); h.succeed();
-            } else a.mind=new Awakening(a,area,LOG,targets[stage[0]]);
+            } else {
+                if(staged) {
+                    var base=columns.get(2-stage[0]);
+                    for(int y=0;y<targets[stage[0]]-target;y++) {
+                        h.assertTrue(!a.body.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(base.above(y))),"occupied supply");
+                        log(h,base.above(y));
+                    }
+                }
+                a.mind=new Awakening(a,area,LOG,targets[stage[0]]);
+            }
+        });
+    }
+
+    // Pickup on server END, goal verified on next END, sampled by GameTest the following tick.
+    private static void checkSurplus(GameTestHelper h,Awakening m,int target) {
+        var last=m.feedback.peekLast();
+        h.assertTrue(last!=null && last.step().action()==Definition.PICKUP_ITEM
+                && last.execution()==State.COMPLETED && m.count()-last.delta()<target
+                && last.tick()+2==WorldClock.of(h.getLevel().getServer()).tick().value(),"unexplained surplus");
+    }
+
+    @GameTest(template="lab",batch="exact",timeoutTicks=150)
+    public static void stackCrossesMinimum(GameTestHelper h) {
+        var a=start(h);
+        var v=a.body;
+        var area=zone(a);
+        var item=new ItemEntity(h.getLevel(),v.getX()+2,v.getY()+.02,v.getZ()+1,new ItemStack(Items.OAK_LOG,2));
+        item.setDeltaMovement(0,0,0);
+        h.getLevel().addFreshEntity(item);
+        log(h,area.center().west());
+        var m=a.mind=new Awakening(a,area,LOG,1);
+        h.onEachTick(()->{
+            if(m.phase!=COMPLETED) return;
+            checkSurplus(h,m,1);
+            var last=m.feedback.getLast();
+            h.assertTrue(item.isRemoved() && m.count()==2 && last.step().action()==Definition.PICKUP_ITEM
+                    && last.delta()==2 && h.getLevel().getBlockState(area.center().west()).is(Blocks.OAK_LOG),
+                    "one stack, no extra mining");
+            System.out.println("STACK_MINIMUM,"+h.getTick()+","+last.delta()+","+m.count());
+            a.disable(); h.succeed();
         });
     }
 
