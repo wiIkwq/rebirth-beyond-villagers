@@ -44,6 +44,8 @@ final class Awakening {
     int baseline,forecast;
     Experience.Estimate submittedWalk,planWalk;
     long learningNs,motorNs;
+    final Conversation conversation=new Conversation();
+    Plan beforeQuestion;
 
     Awakening(Residents owner,BodyAction.Area area,Ref item,int count) {
         this.owner=owner;
@@ -93,6 +95,7 @@ final class Awakening {
         learningNs+=System.nanoTime()-start;
     }
     void stop(Phase end,String why) {
+        conversation.cancel();
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(current!=null) {
             current.cancel();
@@ -209,6 +212,11 @@ final class Awakening {
         }
         rules=catalog.revision();
 
+        if(conversation.waiting()) {
+            conversation.advance(owner,t);
+            if(conversation.waiting()) return true;
+            reason="refresh after question";
+        }
         if(plan!=null) return execute(now,catalog);
         if(pending!=null && t>pending.request.deadline().value()) {
             stale++;
@@ -256,12 +264,18 @@ final class Awakening {
         }
         sight=latest;
         routeNs+=answer.value().routeNs();
-        plan=answer.value().plan();
+        var proposal=answer.value().plan();
+        paths+=proposal.paths();
+        nodes+=proposal.expanded();
+        if(conversation.start(owner,proposal,submittedWalk,goalId,t)) {
+            beforeQuestion=proposal;
+            reason="asking MOVE_TO active ticks";
+            return true;
+        }
+        plan=proposal;
         planWalk=submittedWalk;
         planLatency=t-submittedAt;
         planNumber++;
-        paths+=plan.paths();
-        nodes+=plan.expanded();
         if(history.size()==12) history.removeFirst();
         history.addLast(plan);
         reason=plan.status().name();

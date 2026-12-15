@@ -50,6 +50,16 @@ final class Perception {
         due=inspected.observedAt().value();
         return inspected.occupied(cell)!=Rcm.Truth.UNKNOWN;
     }
+    Cell interlocutor(Residents a) {
+        // One fresh, local optical sample on information need, independent of structural jobs.
+        var scan=VoxelSensor.scan(a.body,a.id,NEAR,4,256,false,true);
+        var view=scan.view();
+        if(scan.truncated() || view.sightings().size()>=32) return null;
+        long now=view.observedAt().value();
+        var addresses=new Tracks();
+        addresses.observe(view.sightings(),now);
+        return attention.study(addresses.recent(),now,view.pose()).map(t->t.last().cell()).orElse(null);
+    }
     void fast(Residents a,long tick,int radius) {
         long sampleStart=System.nanoTime();
         physical=SelfSensor.read(a.body);

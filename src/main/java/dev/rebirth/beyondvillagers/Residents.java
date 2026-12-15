@@ -2,6 +2,7 @@ package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.foundation.Identity.AgentId;
 import java.util.*;
+import dev.rebirth.beyondvillagers.awake.Communication;
 import dev.rebirth.beyondvillagers.foundation.*;
 import dev.rebirth.beyondvillagers.foundation.Clocks.*;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,10 @@ public final class Residents {
     final IndividualMemory experience;
     Awakening mind;
     Demand demand;
+    long listeningUntil=-1;
+    Communication.Reply answer(Communication.Question question,long tick) {
+        return experience.reply(question,tick);
+    }
     void cancelGoal() {
         if(mind!=null && mind.phase!=Awakening.Phase.COMPLETED)
             mind.stop(Awakening.Phase.ABANDONED,"session ended");

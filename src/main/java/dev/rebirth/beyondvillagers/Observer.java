@@ -31,6 +31,11 @@ public final class Observer {
     private static final class Session {
         final Residents resident;
         BodyAction.Area area;
+        Residents peer;
+        void releasePeer() {
+            if(peer!=null) peer.disable();
+            peer=null;
+        }
         boolean visible=true;
         long sent=-1,lastFast=-1,nextPacket,nextReview;
         Session(Residents resident) { this.resident=resident; }
@@ -51,10 +56,14 @@ public final class Observer {
                         open(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
         for(String mode:List.of("hide","show","off")) root.then(Commands.literal(mode)
                 .executes(c->control(c.getSource().getPlayerOrException(),mode)));
-        for(String source:List.of("learning","observation")) {
+        root.then(Commands.literal("peer")
+                .then(Commands.literal("off").executes(c->peer(c.getSource().getPlayerOrException(),null)))
+                .then(Commands.argument("target",EntityArgument.entity()).executes(c->
+                        peer(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
+        for(String source:List.of("learning","observation","communication")) {
             var learning=Commands.literal(source);
             for(var mode:Experience.Mode.values()) learning.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
-                    .executes(c->learning(c.getSource().getPlayerOrException(),mode,source.equals("observation"))));
+                    .executes(c->learning(c.getSource().getPlayerOrException(),mode,source)));
             root.then(learning);
         }
         root.then(Commands.literal("area").then(Commands.argument("radius",IntegerArgumentType.integer(1,12))
@@ -97,13 +106,34 @@ public final class Observer {
         }
         return message(p,String.join("\n",diagnostics(a)),1);
     }
-    private static int learning(ServerPlayer p,Experience.Mode mode,boolean observed) {
+    // Optional second ordinary, idle resident for a single operator. Its address is never sent to GOAP.
+    private static int peer(ServerPlayer p,Entity target) {
+        var s=sessions.get(p.getUUID());
+        if(s==null || !allowed(p,s.resident.body)) return message(p,"Сначала выберите жителя.",0);
+        if(target==null) {
+            s.releasePeer();
+            return message(p,"Вторая сессия отключена.",1);
+        }
+        if(s.peer!=null || !allowed(p,target) || p.distanceToSqr(target)>144 || !p.hasLineOfSight(target))
+            return message(p,"Нужен свободный видимый житель в пределах 12 блоков.",0);
+        var other=Residents.enable((Villager)target);
+        if(other==null) return message(p,"Житель недоступен.",0);
+        other.experience.mode=Experience.Mode.FROZEN;
+        other.experience.communication=Experience.Mode.ON;
+        s.peer=other;
+        return message(p,"Вторая сессия · EL FROZEN · CL ON",1);
+    }
+    private static int learning(ServerPlayer p,Experience.Mode mode,String source) {
         var session=sessions.get(p.getUUID());
         if(session==null || !allowed(p,session.resident.body)) return message(p,"Нет доступного жителя.",0);
         var a=session.resident;
         if(a.demand!=null || a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
             return message(p,"Смените режим после завершения цели или /rebirth cancel.",0);
-        if(observed) {
+        if(source.equals("communication")) {
+            a.experience.communication=mode;
+            return message(p,"Communication "+mode+" "+a.experience.reportError(),1);
+        }
+        if(source.equals("observation")) {
             a.perception.watch.reset();
             a.experience.observation(mode);
             return message(p,"Observation "+mode+" "+a.experience.observationError(),1);
@@ -168,6 +198,12 @@ public final class Observer {
             var selected=el.snapshot(now,context);
             lines.add("OL "+el.observation()+" n="+hypothesis.count()+"/"+el.observed().total()
                     +" "+hypothesis.basis()+" · выбор "+selected.basis()+" "+selected.ticks()+"t "+el.observationError());
+        }
+        if(el.communication!=Experience.Mode.OFF || !el.reports().entries().isEmpty() || !el.reportError().isEmpty()) {
+            var report=el.reports().estimate(now);
+            lines.add("CL "+el.communication+" n="+el.reports().entries().size()+" "+report.basis()+" "+report.ticks()+"t"
+                    +(m==null?"":" Q="+(m.conversation.asked()?1:0)+" R="+m.conversation.delivered+" X="+m.conversation.rejected)
+                    +" · выбор "+el.snapshot(now,context).basis()+" "+el.reportError());
         }
         if(lastPlan!=null) {
             var walk=lastPlan.steps().stream().filter(s->s.action()==Definition.MOVE_TO).findFirst();
@@ -269,6 +305,7 @@ public final class Observer {
     private static void close(ServerPlayer p) {
         var s=sessions.remove(p.getUUID());
         if(s!=null) {
+            s.releasePeer();
             s.resident.disable();
             clear(p);
         }
@@ -305,8 +342,11 @@ public final class Observer {
             var p=e.getServer().getPlayerList().getPlayer(entry.getKey());
             var s=entry.getValue();
             var a=s.resident;
+            if(s.peer!=null && (!allowed(p,s.peer.body) || Residents.active.get(s.peer.id.id())!=s.peer))
+                s.releasePeer();
             if(!allowed(p,a.body) || Residents.active.get(a.id.id())!=a) {
                 it.remove();
+                s.releasePeer();
                 a.disable();
                 if(p!=null) clear(p);
                 continue;
@@ -331,7 +371,7 @@ public final class Observer {
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
         if(e.getEntity() instanceof ServerPlayer p) {
             var s=sessions.remove(p.getUUID());
-            if(s!=null) s.resident.disable();
+            if(s!=null) { s.releasePeer(); s.resident.disable(); }
         }
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { sessions.clear(); }

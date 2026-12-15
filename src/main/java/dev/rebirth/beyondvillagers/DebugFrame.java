@@ -113,6 +113,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         hud.add("Гипотезы   "+labels.size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
         if(resident.mind!=null || resident.demand!=null ||
+                resident.experience.communication!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF ||
                 resident.experience.observation()!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF) {
             for(var line:Observer.diagnostics(resident)) hud.add("◆ "+line);
             var mind=resident.mind;
@@ -126,6 +127,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
                 }
             }
         }
+        if(hud.size()>23) hud.subList(6,6+hud.size()-23).clear();
         hud.add("Pool "+Residents.jobs.size()+"  P2 "+Residents.served+"/"+Residents.limits.structural()+"  Ждут "+Residents.backlog+"  Gap "+p.age+"t");
         hud.add("Server "+p.total/1000+" us   Worker "+p.workerNs/1000+" us  L"+Residents.limits.pressure());
         for(int i=0;i<p.ns.length;i+=2) hud.add(Perception.STAGES[i]+" "+p.ns[i]/1000+"   "+Perception.STAGES[i+1]+" "+p.ns[i+1]/1000+" us");

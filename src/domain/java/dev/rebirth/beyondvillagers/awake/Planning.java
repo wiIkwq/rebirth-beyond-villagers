@@ -55,9 +55,9 @@ public final class Planning {
         }
     }
     public record Plan(Status status,List<Step> steps,Source source,long deficit,int cost,int expanded,int paths,int alternatives,
-                       int walkTicks,boolean changedSource) {
+                       int walkTicks,boolean changedSource,boolean priceSensitive) {
         Plan(Status status,List<Step> steps,Source source,long deficit,int cost,int expanded,int paths,int alternatives) {
-            this(status,steps,source,deficit,cost,expanded,paths,alternatives,MOVE_TO.ticks,false);
+            this(status,steps,source,deficit,cost,expanded,paths,alternatives,MOVE_TO.ticks,false,false);
         }
         public int prefixCost() {
             return cost-(!steps.isEmpty() && steps.get(steps.size()-1).action()==BREAK_BLOCK?PICKUP_ITEM.ticks:0);
@@ -235,6 +235,9 @@ public final class Planning {
         relevant(Predicate.STOCK,actions);
         Branch best=null;
         Source selected=null,priorSource=null;
+        // Compare both ends of the transferable price interval on the same bindings.
+        Source fast=null,slow=null;
+        int fastCost=Integer.MAX_VALUE,slowCost=Integer.MAX_VALUE;
         int priorCost=Integer.MAX_VALUE,selectedWalk=MOVE_TO.ticks;
         for(var source:s.sources) {
             if(input.avoid.contains(source)) continue;
@@ -252,11 +255,17 @@ public final class Planning {
                 ordinary=c.y()==s.start.y() && !s.slabs.contains(c) && Motor.leg(s.start,path,i,s.slabs).ordinary();
             }
             int walk=ordinary && (input.walk.basis()==Experience.Basis.SUPPORTED ||
-                    input.walk.basis()==Experience.Basis.OBSERVED)?input.walk.ticks():MOVE_TO.ticks;
+                    input.walk.basis()==Experience.Basis.OBSERVED ||
+                    input.walk.basis()==Experience.Basis.REPORTED)?input.walk.ticks():MOVE_TO.ticks;
             var candidate=new Binding(source,path,rule,desired.item(),s,walk).search(actions,budget);
             if(candidate==null) continue;
             budget.alternatives++;
             int original=candidate.cost+path.size()*(MOVE_TO.ticks-walk);
+            int units=ordinary?path.size():0;
+            int low=original+units*(Communication.MIN-MOVE_TO.ticks);
+            int high=original+units*(Communication.MAX-MOVE_TO.ticks);
+            if(low<fastCost) { fast=source; fastCost=low; }
+            if(high<slowCost) { slow=source; slowCost=high; }
             if(original<priorCost) { priorCost=original; priorSource=source; }
             if(best==null || best.cost>candidate.cost) { best=candidate; selected=source; selectedWalk=walk; }
         }
@@ -268,7 +277,7 @@ public final class Planning {
             }
             return new Plan(deficit==1 && prefix.size()==best.steps.size()?Status.FOUND:Status.PARTIAL,
                     prefix,selected,deficit,best.cost,budget.expanded,budget.paths,budget.alternatives,
-                    selectedWalk,!selected.equals(priorSource));
+                    selectedWalk,!selected.equals(priorSource),!Objects.equals(fast,slow));
         }
         var frontier=stand.stream().filter(c->!c.equals(s.start))
                 .sorted(Comparator.comparingInt((Cell c)->distance(c,s.start)).thenComparing(Avs.ORDER))

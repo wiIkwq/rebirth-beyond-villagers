@@ -1,6 +1,9 @@
 package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.Communication;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Quantity;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Unit;
 import dev.rebirth.beyondvillagers.awake.ObservedMotion;
 import dev.rebirth.beyondvillagers.awake.ObservedMotion.*;
 import dev.rebirth.beyondvillagers.awake.Experience.*;
@@ -31,6 +34,52 @@ final class IndividualMemory {
     Evidence observed() { return observed; }
     String observationError() { return observationError; }
 
+    static final String CL_KEY=KEY+"_reports";
+    private static final byte[] REPORTS=GuardFile.digest().digest(Communication.RULE.getBytes(StandardCharsets.UTF_8));
+    private Communication.Evidence reports=new Communication.Evidence(List.of());
+    private final String reportError;
+    Mode communication=Mode.OFF;
+    String reportError() { return reportError; }
+    Communication.Evidence reports() { return reports; }
+    Communication.Reply reply(Communication.Question question,long now) {
+        if(communication!=Mode.ON || mode==Mode.OFF || !error.isEmpty()) return null;
+        return Communication.answer(question,memory,now);
+    }
+    boolean receive(Communication.Question q,Communication.Reply response,long now) {
+        if(communication!=Mode.ON || !reportError.isEmpty()) return false;
+        var next=reports.receive(q,response,now);
+        if(next==reports) return false;
+        var out=ByteBuffer.allocate(512);
+        out.putInt(SCHEMA).put(REPORTS);
+        put(out,memory.owner().world());
+        put(out,memory.owner().id());
+        out.putInt(next.entries().size());
+        for(var r:next.entries()) {
+            var c=r.claim();
+            put(out,c.origin());
+            out.putLong(c.first()).putLong(c.last()).putInt(c.support()).putLong(c.price().value())
+                    .putDouble(c.spread()).putLong(r.learned());
+        }
+        data.putByteArray(CL_KEY,seal(out));
+        reports=next;
+        return true;
+    }
+    private static Communication.Evidence readReports(byte[] bytes,AgentId owner,long now) {
+        var in=verified(bytes,owner,REPORTS,512);
+        int count=in.getInt();
+        if(count<1 || count>Communication.LIMIT) throw new IllegalArgumentException("size");
+        var records=new ArrayList<Communication.Report>();
+        for(int i=0;i<count;i++) {
+            var claim=new Communication.Claim(uuid(in),in.getLong(),in.getLong(),in.getInt(),
+                    new Quantity(in.getLong(),Unit.TICKS),in.getDouble());
+            long learned=in.getLong();
+            if(learned>now) throw new IllegalArgumentException("future");
+            records.add(new Communication.Report(claim,learned));
+        }
+        if(in.hasRemaining()) throw new IllegalArgumentException("length");
+        return new Communication.Evidence(records);
+    }
+
     IndividualMemory(CompoundTag data,AgentId owner,long now) {
         this.data=data;
         memory=Memory.empty(owner);
@@ -55,6 +104,16 @@ final class IndividualMemory {
             }
         }
         observationError=issue;
+        issue="";
+        if(data.contains(CL_KEY)) {
+            try {
+                if(!data.contains(CL_KEY,Tag.TAG_BYTE_ARRAY)) throw new IllegalArgumentException("type");
+                reports=readReports(data.getByteArray(CL_KEY),owner,now);
+            } catch(IllegalArgumentException | java.nio.BufferUnderflowException invalid) {
+                issue="invalid "+Objects.toString(invalid.getMessage(),"payload");
+            }
+        }
+        reportError=issue;
     }
     String error() { return error; }
     Memory state() { return memory; }
@@ -88,6 +147,18 @@ final class IndividualMemory {
         return observation==Mode.OFF?Estimate.prior(Basis.OFF):observed.estimate(now);
     }
     Estimate snapshot(long now,Context context) {
+        var local=withoutCommunication(now,context);
+        if(communication==Mode.OFF || !reportError.isEmpty() || !Communication.needsPrice(true,local,context)) return local;
+        if(observation!=Mode.OFF && observationEstimate(now).basis()==Basis.DISPUTED)
+            return Estimate.prior(Basis.DISPUTED);
+        var report=reports.estimate(now);
+        if(report.basis()==Basis.SPARSE) return local;
+        if(mode!=Mode.OFF && report.basis()==Basis.REPORTED) for(var sample:memory.recent())
+            if(now-sample.tick()<=Experience.FRESH && Math.abs(sample.ticks()-report.ticks())>1)
+                return Estimate.prior(Basis.DISPUTED);
+        return report;
+    }
+    Estimate withoutCommunication(long now,Context context) {
         var own=ownEstimate(now,context);
         if(observation==Mode.OFF || own.basis()==Basis.INCOMPATIBLE) return own;
         if(context!=Context.FLAT_EMPTY) return Estimate.prior(Basis.CONTEXT);

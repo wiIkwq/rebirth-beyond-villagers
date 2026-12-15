@@ -10,7 +10,7 @@ public final class Experience {
     private Experience() {}
     public enum Mode { OFF, ON, FROZEN }
     public enum Context { FLAT_EMPTY, OTHER }
-    public enum Basis { OFF, INCOMPATIBLE, CONTEXT, SPARSE, STALE, DISPUTED, SUPPORTED, OBSERVED }
+    public enum Basis { OFF, INCOMPATIBLE, CONTEXT, SPARSE, STALE, DISPUTED, SUPPORTED, OBSERVED, REPORTED }
     // Stable semantic dependency, independent of the process-local catalog counter.
     public static final String RULE="move/1:ground:empty:cardinal:active_ticks:"+Actions.WALK_CAP+":"+Actions.WALK_FACTOR+":"+Actions.ARRIVAL+":"+MOVE_TO.ticks;
     public static final int WINDOW=12, FRESH=24000;
