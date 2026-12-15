@@ -21,10 +21,12 @@ import net.minecraftforge.fml.common.Mod;
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean walkingControl=scenario.equals("walking-control");
-    private final boolean walking=walkingControl || scenario.equals("walking");
+    private final boolean angles=scenario.equals("angles");
+    private final boolean walking=walkingControl || scenario.equals("walking") || angles;
+    private final boolean upgrade=scenario.equals("upgrade");
     private int walkGoal,walkStep,walkSamples,alignedWalkSamples;
     private float maxBodyError,maxHeadError,maxPitch;
-    private final boolean quantities=scenario.equals("quantities") || scenario.equals("resume");
+    private final boolean quantities=scenario.equals("quantities") || scenario.equals("resume") || upgrade;
     private int target,finishAt;
     private final boolean probe=java.util.Set.of("baseline","first","third").contains(scenario);
     private int villagerPackets,playerPackets,missing,cracks,clears;
@@ -173,7 +175,16 @@ public final class LauncherTest {
     private void nextWalk(ClientPacketListener link,String body,String offset,int goal) {
         walkGoal=goal;
         walkStep=0;
-        link.sendCommand("execute at "+body+" run setblock "+offset+" oak_log");
+        if(angles) {
+            String delta=switch(goal) {
+                case 1 -> "~3 ~0.05 ~2";
+                case 2 -> "~-2 ~0.05 ~3";
+                case 3 -> "~-3 ~0.05 ~-2";
+                default -> "~2 ~0.05 ~-3";
+            };
+            link.sendCommand("execute at "+body+" run summon item "+delta+
+                    " {Item:{id:\"minecraft:oak_log\",Count:1b},Motion:[0d,0d,0d]}");
+        } else link.sendCommand("execute at "+body+" run setblock "+offset+" oak_log");
         link.sendCommand("rebirth area 6");
         link.sendCommand("rebirth goal minecraft:oak_log "+goal);
     }
@@ -193,8 +204,8 @@ public final class LauncherTest {
         walkSamples++;
         float bodyError=Math.abs(Mth.wrapDegrees(body-direction));
         float headError=Math.abs(Mth.wrapDegrees(head-direction));
-        float expected=270-90*walkGoal;
-        if(Math.abs(Mth.wrapDegrees(direction-expected))<20 && bodyError<8 && headError<8
+        float expected=angles?-56.31f+90*(walkGoal-1):270-90*walkGoal;
+        if(Math.abs(Mth.wrapDegrees(direction-expected))<(angles?6:20) && bodyError<8 && headError<8
                 && Math.abs(Mth.wrapDegrees(yaw-direction))<8 && Math.abs(pitch)<8) alignedWalkSamples++;
         maxBodyError=Math.max(maxBodyError,bodyError);
         maxHeadError=Math.max(maxHeadError,headError);
@@ -205,7 +216,7 @@ public final class LauncherTest {
 
     private void stock(Minecraft mc) {
         var link=mc.player.connection;
-        boolean resume=scenario.equals("resume");
+        boolean resume=scenario.equals("resume") || upgrade;
         var body="@e[type=villager,tag=quantity,limit=1]";
         if(age==25) {
             link.sendCommand("difficulty peaceful");
@@ -226,7 +237,7 @@ public final class LauncherTest {
             link.sendCommand("rebirth area 6");
         }
         if(age==60) {
-            target=resume?9:1;
+            target=upgrade?10:resume?9:1;
             link.sendCommand("rebirth goal minecraft:oak_log "+target);
         }
         if(target==0 || finishAt>0) return;
