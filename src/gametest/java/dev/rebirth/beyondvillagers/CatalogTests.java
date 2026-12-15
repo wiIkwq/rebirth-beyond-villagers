@@ -16,6 +16,20 @@ public class CatalogTests {
         var absent=new Ref(Kind.ITEM,"rebirth_beyond_villagers:missing");
         h.assertTrue(active.stackLimits().get(pick)==1,"registry import");
         h.assertTrue(active.definition(absent)==Evidence.UNSUPPORTED,"unsupported");
+        h.assertTrue(active.harvest().size()==3,"unexpected loot profile "+active.harvest());
+        var dirt=new Ref(Kind.ITEM,"minecraft:dirt");
+        var test=new Fundamentals();
+        test.publish(manager,List.of(dirt),VanillaHarvest.DEFINITIONS);
+        var verified=test.forResources(manager);
+        test.publish(manager,List.of(dirt),VanillaHarvest.DEFINITIONS);
+        h.assertTrue(verified.harvest().size()==1 && test.forResources(manager)==verified,"unstable semantics");
+        try {
+            var changed=new java.io.ByteArrayInputStream("{\"pools\":[]}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            h.assertTrue(!VanillaHarvest.DEFINITIONS.get(1).matches(changed),"changed loot accepted");
+        } catch(java.io.IOException ex) { throw new AssertionError(ex); }
+        test.publish(manager,List.of(dirt),List.of());
+        h.assertTrue(test.forResources(manager).harvest().isEmpty() && test.forResources(manager).revision()>verified.revision(),
+                "stale prediction");
         var copy=new Fundamentals();
         copy.publish(manager,List.of(pick));
         var before=copy.forResources(manager);

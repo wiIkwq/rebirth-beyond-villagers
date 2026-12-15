@@ -76,7 +76,7 @@ public final class Rcm {
         public Action {
             id.require(Kind.ACTION);
             Objects.requireNonNull(precondition);
-            if (predictedCost.unit != Unit.ITEMS || revision < 1) throw new IllegalArgumentException();
+            if (predictedCost.unit != Unit.TICKS || revision < 1) throw new IllegalArgumentException();
         }
     }
 }

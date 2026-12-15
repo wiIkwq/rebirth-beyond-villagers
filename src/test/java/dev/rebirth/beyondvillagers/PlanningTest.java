@@ -1,6 +1,7 @@
 package dev.rebirth.beyondvillagers;
 
 import java.util.*;
+import dev.rebirth.beyondvillagers.awake.Harvest;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.rebirth.beyondvillagers.awake.Planning;
@@ -23,6 +24,27 @@ class PlanningTest {
         var rules=Map.of(block,new Harvest(block,item,null,duration));
         return Planning.solve(view,new Input(goal,scene,rules,Set.of(),Set.of(),limit));
     }
+    @Test void inspectWithoutMovingAndStopAtExhaustion() {
+        var area=new Planning.Scene(start,Set.of(start),List.of(),0,4,null,Set.of());
+        var plan=Planning.solve(view,new Input(goal,area,Map.of(),Set.of(),Set.of(),16));
+        assertEquals(List.of(LOOK_AT,OBSERVE),plan.steps().stream().map(x->x.action()).toList());
+        assertEquals(3,plan.cost());
+        assertTrue(Planning.solve(view,new Input(goal,area,Map.of(),Set.of(),Set.of(),0)).steps().isEmpty());
+    }
+
+    @Test void expensiveFirstDoesNotStarveLaterBindings() {
+        var sources=new ArrayList<Source>();
+        for(int i=0;i<31;i++) sources.add(new Source(Scene.p(10+i,1,0),block));
+        var drop=new Source(start,item);
+        sources.add(drop);
+        for(int i=0;i<2;i++) {
+            var result=solve(2,3,48,60,sources.toArray(Source[]::new));
+            assertEquals(drop,result.source());
+            assertTrue(result.expanded()+result.paths()<=48);
+            Collections.reverse(sources);
+        }
+    }
+
     @Test void recedingHorizon() {
         var source=new Source(far,block);
         var p=solve(1,2,100,60,source);

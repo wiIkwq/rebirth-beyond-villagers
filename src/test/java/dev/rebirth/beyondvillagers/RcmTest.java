@@ -29,7 +29,8 @@ class RcmTest {
         var ref = new Ref(Kind.ITEM, "minecraft:stone");
         var one = new Quantity(1, Unit.ITEMS);
         var goal = new Goal(new Ref(Kind.GOAL,"rebirth_beyond_villagers:inventory"), new HasAtLeast(ref,one));
-        var action = new Action(new Ref(Kind.ACTION,"rebirth_beyond_villagers:place"),goal.desired(),one,1);
+        var action = new Action(new Ref(Kind.ACTION,"rebirth_beyond_villagers:place"),goal.desired(),new Quantity(1,Unit.TICKS),1);
+        assertThrows(IllegalArgumentException.class,()->new Action(action.id(),goal.desired(),one,1));
         for (var evidence : Evidence.values()) {
             if (evidence != Evidence.OBSERVED)
                 assertEquals(UNKNOWN, action.precondition().evaluate(one, evidence, true));

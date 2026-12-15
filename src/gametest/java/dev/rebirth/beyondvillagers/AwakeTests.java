@@ -29,7 +29,7 @@ public class AwakeTests {
         int loose=h.getLevel().getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(center).inflate(5))
                 .stream().filter(i->i.getItem().is(Items.DIRT)).mapToInt(i->i.getItem().getCount()).sum();
         int solid=block!=null && h.getLevel().getBlockState(block).is(Blocks.DIRT)?1:0;
-        int gained=goal.feedback.stream().filter(f->f.step().action()==PICKUP_ITEM).mapToInt(Awakening.Feedback::delta).sum();
+        int gained=goal.feedback.stream().filter(f->f.step().action()==PICKUP_ITEM).mapToInt(dev.rebirth.beyondvillagers.awake.Feedback::delta).sum();
         System.out.println(scenario+","+bag+","+gained+","+loose+","+solid);
         h.assertTrue(bag+loose+solid==(block==null?1:2) && gained==bag,"dirt balance "+scenario);
     }

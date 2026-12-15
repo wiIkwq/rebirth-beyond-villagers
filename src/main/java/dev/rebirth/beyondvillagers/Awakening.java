@@ -10,6 +10,7 @@ import dev.rebirth.beyondvillagers.foundation.Clocks.SimulationTick;
 import dev.rebirth.beyondvillagers.foundation.ObservationJobs.*;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 import java.util.*;
+import dev.rebirth.beyondvillagers.awake.Feedback;
 
 /** Mutable session owned by the logical server. All worker inputs are values. */
 final class Awakening {
@@ -30,10 +31,6 @@ final class Awakening {
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
     long planLatency,submittedAt;
-    record Feedback(Identity.AgentId agent,UUID goal,int plan,UUID operation,Step step,Ref hand,
-                    Experience.Context context,boolean uninterrupted,String semantics,int baseline,int prediction,
-                    long planLatency,int guardWait,int ticks,double distance,State execution,
-                    ActionResult result,int delta,boolean achieved,long tick,long revision) {}
     final Deque<Feedback> feedback=new ArrayDeque<>();
     final Deque<Scene> memory=new ArrayDeque<>();
     int actions,planNumber,stale;
@@ -101,7 +98,7 @@ final class Awakening {
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(current!=null) {
             current.cancel();
-            if(feedback.isEmpty() || !feedback.peekLast().operation.equals(current.operation))
+            if(feedback.isEmpty() || !feedback.peekLast().operation().equals(current.operation))
                 recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
         }

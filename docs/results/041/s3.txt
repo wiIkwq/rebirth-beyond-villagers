@@ -1,0 +1,35 @@
+> Task :test FAILED
+PlanningTest > expensiveFirstDoesNotStarveLaterBindings() FAILED
+66 tests completed, 1 failed
+GT_PASS,invalidknowledge
+GT_PASS,catalog
+MEMORY_MATRIX,108
+GT_PASS,reportownership
+[16:34:39] [Server thread/INFO] [minecraft/GameTestServer]: ========= 102 GAME TESTS COMPLETE ======================
+[16:34:39] [Server thread/INFO] [minecraft/GameTestServer]: All 102 required tests passed :)
+BUILD SUCCESSFUL in 36s
+67 JUnit passed, 102 Forge successes
+tmp.ghHgzfYSCX
+conserved 66 whole pairs 0
+A initial 39 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [] ns 0
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [49, 50, 47, 50, 54, 39, 47, 46] mean 47.75 worker us 1322.84
+B initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 67043
+  steps 8 MAE 0 picked/switched/done 8 8 8 times [23, 24, 23, 24, 24, 24, 24, 24] mean 23.75 worker us 632.76
+C initial 44 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 47792
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [47, 54, 55, 47, 50, 55, 47, 55] mean 51.25 worker us 1298.11
+D initial 23 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 24, 23, 24, 24, 24, 24, 24] mean 23.875 worker us 644.61
+E initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 67251
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 24, 24, 23, 23, 24, 24, 23] mean 23.5 worker us 594.21
+F initial 51 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [2] ns 32082
+peak queue 1 max persisted 164
+OFF thread ns mean/median/max (620, 1000.0, 2000)
+OFF allocated bytes mean/median/max (32, 32.0, 32)
+FROZEN thread ns mean/median/max (1000, 1000.0, 3000)
+FROZEN allocated bytes mean/median/max (96, 96.0, 96)
+address thread ns mean/median/max (3740, 4000.0, 13000)
+address allocated bytes mean/median/max (11472, 11472.0, 11472)
+codec thread ns mean/median/max (4600, 4000.0, 15000)
+codec allocated bytes mean/median/max (2120.16, 2120.0, 2136)
+paired benefit True time reduction % initial 28.21 repeat 50.26
+a7ac5316076c09a536a6564e320a24b6aa0004a8cc7bc19fc3264d78e03b316e  rebirth_beyond_villagers-0.4.0-alpha.jar

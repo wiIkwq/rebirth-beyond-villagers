@@ -1,6 +1,6 @@
 package dev.rebirth.beyondvillagers;
 
-import dev.rebirth.beyondvillagers.awake.Planning.Harvest;
+import dev.rebirth.beyondvillagers.awake.Harvest;
 import com.google.gson.stream.*;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 import java.io.*;
@@ -28,15 +28,17 @@ final class Fundamentals {
     private final Map<ReloadableServerResources,Catalog> versions=new WeakHashMap<>();
     private long revision;
 
+    private record Prepared(List<Ref> items,List<VanillaHarvest> harvest) {}
+
     void register(AddReloadListenerEvent event) {
         var owner=event.getServerResources();
-        event.addListener(new SimplePreparableReloadListener<List<Ref>>() {
-            @Override protected List<Ref> prepare(ResourceManager files,ProfilerFiller profiler) {
-                try (var stream=files.open(FILE)) { return parse(stream); }
+        event.addListener(new SimplePreparableReloadListener<Prepared>() {
+            @Override protected Prepared prepare(ResourceManager files,ProfilerFiller profiler) {
+                try (var stream=files.open(FILE)) { return new Prepared(parse(stream),VanillaHarvest.verified(files)); }
                 catch (IOException e) { throw new UncheckedIOException("Unable to load "+FILE,e); }
             }
-            @Override protected void apply(List<Ref> ids,ResourceManager files,ProfilerFiller profiler) {
-                publish(owner,ids);
+            @Override protected void apply(Prepared ids,ResourceManager files,ProfilerFiller profiler) {
+                publish(owner,ids.items(),ids.harvest());
             }
         });
     }
@@ -87,6 +89,10 @@ final class Fundamentals {
     }
 
     synchronized void publish(ReloadableServerResources owner,List<Ref> ids) {
+        publish(owner,ids,List.of());
+    }
+
+    synchronized void publish(ReloadableServerResources owner,List<Ref> ids,List<VanillaHarvest> verified) {
         Objects.requireNonNull(owner);
         if(ids.isEmpty()) throw new IllegalArgumentException("Required FKB has no definitions");
         var limits=new HashMap<Ref,Integer>();
@@ -98,19 +104,22 @@ final class Fundamentals {
             if (limits.put(id,item.getMaxStackSize())!=null) throw new IllegalArgumentException("Duplicate "+id);
         }
         var rules=new HashMap<Ref,Harvest>();
-        for(String name:List.of("oak_log","dirt","stone")) {
+        for(var prediction:verified) {
+            String name=prediction.name();
             var block=new Ref(Kind.BLOCK,"minecraft:"+name);
-            var item=new Ref(Kind.ITEM,name.equals("stone")?"minecraft:cobblestone":block.key());
+            var item=new Ref(Kind.ITEM,"minecraft:"+prediction.output());
             if(!limits.containsKey(item)) continue;
             var b=Objects.requireNonNull(ForgeRegistries.BLOCKS.getValue(ResourceLocation.tryParse(block.key())));
             var tool=b.defaultBlockState().requiresCorrectToolForDrops()?new Ref(Kind.ITEM,"minecraft:iron_pickaxe"):null;
             if(tool!=null && !limits.containsKey(tool)) continue;
-            rules.put(block,new Harvest(block,item,tool,name.equals("dirt")?15:name.equals("stone")?8:60));
+            rules.put(block,new Harvest(block,item,tool,prediction.ticks()));
         }
         var recipes=new TreeSet<String>();
         for(var id:List.of("oak_planks","iron_pickaxe","furnace"))
             owner.getRecipeManager().byKey(ResourceLocation.tryParse("minecraft:"+id))
                     .ifPresent(recipe->recipes.add(recipe.getId().toString()));
+        var old=versions.get(owner);
+        if(old!=null && old.stackLimits.equals(limits) && old.harvest.equals(rules) && old.recipes.equals(recipes)) return;
         var next=new Catalog(Math.incrementExact(revision),limits,rules,recipes);
         versions.put(owner,next);
         revision=next.revision();

@@ -54,6 +54,30 @@ public class CommunicationTests {
         memory.communication=Mode.ON;
         h.assertTrue(memory.receive(q,reply,104) && !memory.receive(q,reply,104),"duplicate");
         var key=IndividualMemory.CL_KEY;
+        var channels=data.copy();
+        var training=new IndividualMemory(channels,owner,1000);
+        training.observation(Mode.ON);
+        for(int i=0;i<4;i++) training.observe(owner,new dev.rebirth.beyondvillagers.awake.ObservedMotion.Episode(
+                i*40+1,i*40+15,0,i%2==0?2:-2),1000);
+        for(int mask=0;mask<4;mask++) {
+            var raw=channels.copy();
+            raw.putByteArray(IndividualMemory.KEY,new byte[]{1});
+            if((mask&1)!=0) raw.putByteArray(IndividualMemory.OBS_KEY,new byte[]{2});
+            if((mask&2)!=0) raw.putByteArray(IndividualMemory.CL_KEY,new byte[]{3});
+            var before=raw.copy();
+            for(var el:Mode.values()) for(var ol:Mode.values()) for(var cl:Mode.values()) {
+                var test=new IndividualMemory(raw,owner,1000);
+                test.mode=el;
+                test.observation(ol);
+                test.communication=cl;
+                var basis=test.snapshot(1000,Context.FLAT_EMPTY).basis();
+                if(ol!=Mode.OFF && (mask&1)==0) h.assertTrue(basis==Basis.OBSERVED,"lost OL "+basis);
+                else if(cl!=Mode.OFF && (mask&2)==0) h.assertTrue(basis==Basis.REPORTED,"lost CL "+basis);
+                else h.assertTrue(basis!=Basis.REPORTED && basis!=Basis.OBSERVED,"corrupt evidence");
+                h.assertTrue(test.reply(q,102)==null && before.equals(raw),"rewrite or relay");
+            }
+        }
+        System.out.println("MEMORY_MATRIX,108");
         var conflict=new IndividualMemory(data.copy(),owner,104);
         conflict.communication=Mode.ON;
         var slower=Memory.empty(sender);

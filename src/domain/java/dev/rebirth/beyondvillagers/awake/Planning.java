@@ -13,14 +13,6 @@ public final class Planning {
     private Planning() {}
     public enum Status { FOUND, PARTIAL, NEEDS_INFORMATION, NO_PLAN_WITHIN_BUDGET, UNSUPPORTED,
         INFEASIBLE_UNDER_MODEL, CANCELLED, STALE }
-    public record Harvest(Ref block,Ref output,Ref tool,int ticks) {
-        public Harvest {
-            block.require(Kind.BLOCK);
-            output.require(Kind.ITEM);
-            if(tool!=null) tool.require(Kind.ITEM);
-            if(ticks<1) throw new IllegalArgumentException();
-        }
-    }
     public record Source(Cell cell,Ref form) {}
     public record Scene(Cell start,Set<Cell> floor,List<Source> sources,int stock,int capacity,Ref hand,Set<Ref> tools,
                         Cell center,int radius,Set<Cell> slabs,Motor.Body body) {
@@ -64,16 +56,17 @@ public final class Planning {
         }
         public Plan { steps=List.copyOf(steps); }
     }
-    private static final Map<Predicate,Definition> producers=new EnumMap<>(Predicate.class);
+    private static final Map<Predicate,List<Definition>> producers=new EnumMap<>(Predicate.class);
     static {
-        for(var action:Definition.values()) producers.put(action.effect,action);
+        for(var action:Definition.values()) producers.computeIfAbsent(action.effect,key->new ArrayList<>()).add(action);
     }
     private static final class Budget {
-        int left,expanded,paths,alternatives;
+        int left,expanded,paths,alternatives,reserve;
+        boolean truncated;
         long routeNs;
         Budget(int limit) { left=limit; }
         boolean spend(boolean route) {
-            if(left==0) return false;
+            if(left<=reserve) { truncated=true; return false; }
             left--;
             if(route) paths++; else expanded++;
             return true;
@@ -140,15 +133,17 @@ public final class Planning {
     }
     // Regress only the relevant predicates, then search forward over their finite bindings.
     private static void relevant(Predicate goal,Set<Definition> result) {
-        var producer=producers.get(goal);
-        if(producer!=null && result.add(producer))
-            for(var p:producer.requires) relevant(p,result);
+        relevant(goal,result,producers);
+    }
+    static void relevant(Predicate goal,Set<Definition> result,Map<Predicate,List<Definition>> index) {
+        for(var producer:index.getOrDefault(goal,List.of())) if(result.add(producer))
+            for(var p:producer.requires) relevant(p,result,index);
     }
     private record World(int position,boolean facing,boolean equipped,boolean loose,int stock) {}
     private record Branch(World world,List<Step> steps,int cost) {}
     private record Binding(Source source,List<Cell> path,Harvest rule,Ref item,Scene scene,int walkTicks) {
         World initial() {
-            return new World(0,false,rule==null || rule.tool==null || rule.tool.equals(scene.hand),rule==null,scene.stock);
+            return new World(0,false,rule==null || rule.tool()==null || rule.tool().equals(scene.hand),rule==null,scene.stock);
         }
         boolean holds(World w,Predicate p) {
             return switch(p) {
@@ -158,7 +153,7 @@ public final class Planning {
                 case BLOCK -> rule!=null && !w.loose;
                 case LOOSE -> w.loose;
                 case EQUIPPED -> w.equipped;
-                case OWNED -> rule!=null && rule.tool!=null && scene.tools.contains(rule.tool);
+                case OWNED -> rule!=null && rule.tool()!=null && scene.tools.contains(rule.tool());
                 case CAPACITY -> scene.capacity>0;
                 default -> false;
             };
@@ -178,9 +173,9 @@ public final class Planning {
             var steps=new ArrayList<>(b.steps);
             var leg=a==MOVE_TO?Motor.leg(scene.start,path,w.position,scene.slabs):Motor.Leg.UNIT;
             steps.add(new Step(a,a==MOVE_TO?path.get(w.position):source.cell,
-                    a==EQUIP_ITEM?rule.tool:a==PICKUP_ITEM?item:source.form,
+                    a==EQUIP_ITEM?rule.tool():a==PICKUP_ITEM?item:source.form,
                     a==MOVE_TO && scene.slabs.contains(path.get(w.position)),leg));
-            int ticks=a==BREAK_BLOCK?rule.ticks:a.ticks;
+            int ticks=a==BREAK_BLOCK?rule.ticks():a.ticks;
             if(a==MOVE_TO) {
                 ticks=leg.ordinary()?walkTicks:leg.baseline();
                 if(!b.steps.isEmpty() && b.steps.get(b.steps.size()-1).action()==MOVE_TO) ticks--;
@@ -239,17 +234,24 @@ public final class Planning {
         Source fast=null,slow=null;
         int fastCost=Integer.MAX_VALUE,slowCost=Integer.MAX_VALUE;
         int priorCost=Integer.MAX_VALUE,selectedWalk=MOVE_TO.ticks;
-        for(var source:s.sources) {
+        int remaining=s.sources.size();
+        var ordered=remaining<8?s.sources:s.sources.stream().sorted(
+                Comparator.comparingInt((Source x)->distance(x.cell,s.start))
+                    .thenComparing(Source::cell,Avs.ORDER).thenComparing(x->x.form.key())).toList();
+        for(var source:ordered) {
+            // Reserve an equal share for later bindings. Unused work rolls forward.
+            budget.reserve=Math.max(0,budget.left-Math.max(4,budget.left/remaining--));
+
             if(input.avoid.contains(source)) continue;
             var rule=input.rules.get(source.form);
-            if(!(rule==null?source.form:rule.output).equals(desired.item())) continue;
+            if(!(rule==null?source.form:rule.output()).equals(desired.item())) continue;
             var path=route(s.start,source.cell,terrain,budget,rule!=null?Approach.MINE:
                     stand.contains(source.cell)?Approach.EXACT:
                     source.equals(input.reposition)?Approach.REPOSITION:Approach.CONTACT);
             if(path==null) continue;
             // A whole flat route, no tool switch. All solutions for this binding
             // traverse exactly this path, so the prior ranking needs no second search.
-            boolean ordinary=!path.isEmpty() && s.hand==null && (rule==null || rule.tool==null) && !s.slabs.contains(s.start);
+            boolean ordinary=!path.isEmpty() && s.hand==null && (rule==null || rule.tool()==null) && !s.slabs.contains(s.start);
             for(int i=0;i<path.size() && ordinary;i++) {
                 var c=path.get(i);
                 ordinary=c.y()==s.start.y() && !s.slabs.contains(c) && Motor.leg(s.start,path,i,s.slabs).ordinary();
@@ -275,11 +277,12 @@ public final class Planning {
                 prefix.add(step);
                 if(step.action()==BREAK_BLOCK) break; // conditional loose item requires new evidence
             }
-            return new Plan(deficit==1 && prefix.size()==best.steps.size()?Status.FOUND:Status.PARTIAL,
+            return new Plan(!budget.truncated && deficit==1 && prefix.size()==best.steps.size()?Status.FOUND:Status.PARTIAL,
                     prefix,selected,deficit,best.cost,budget.expanded,budget.paths,budget.alternatives,
                     selectedWalk,!selected.equals(priorSource),!Objects.equals(fast,slow));
         }
-        var frontier=stand.stream().filter(c->!c.equals(s.start))
+        budget.reserve=0;
+        var frontier=stand.stream()
                 .sorted(Comparator.comparingInt((Cell c)->distance(c,s.start)).thenComparing(Avs.ORDER))
                 .flatMap(c->java.util.stream.IntStream.of(0,2,3,5).mapToObj(i->new Frontier(c,Avs.next(c,i))))
                 .filter(f->distance(f.face,s.center)<=s.radius && !input.visited.contains(f.face)

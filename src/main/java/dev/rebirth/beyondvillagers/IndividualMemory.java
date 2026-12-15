@@ -148,12 +148,14 @@ final class IndividualMemory {
         return evidence;
     }
     Estimate observationEstimate(long now) {
+        if(observation==Mode.OFF) return Estimate.prior(Basis.OFF);
         if(!observationError.isEmpty()) return Estimate.prior(Basis.INCOMPATIBLE);
-        return observation==Mode.OFF?Estimate.prior(Basis.OFF):observed.estimate(now);
+        return observed.estimate(now);
     }
     Estimate snapshot(long now,Context context) {
         var local=withoutCommunication(now,context);
-        if(communication==Mode.OFF || !reportError.isEmpty() || !Communication.needsPrice(true,local,context)) return local;
+        if(communication==Mode.OFF || !reportError.isEmpty() || !(Communication.needsPrice(true,local,context)
+                || local.basis()==Basis.INCOMPATIBLE && context==Context.FLAT_EMPTY)) return local;
         if(observation!=Mode.OFF && observationEstimate(now).basis()==Basis.DISPUTED)
             return Estimate.prior(Basis.DISPUTED);
         var report=reports.estimate(now);
@@ -165,10 +167,11 @@ final class IndividualMemory {
     }
     Estimate withoutCommunication(long now,Context context) {
         var own=ownEstimate(now,context);
-        if(observation==Mode.OFF || own.basis()==Basis.INCOMPATIBLE) return own;
+        if(observation==Mode.OFF) return own;
         if(context!=Context.FLAT_EMPTY) return Estimate.prior(Basis.CONTEXT);
         if(own.basis()==Basis.SUPPORTED || own.basis()==Basis.DISPUTED) return own;
         var other=observationEstimate(now);
+        if(other.basis()==Basis.DISPUTED) return other;
         if(other.basis()!=Basis.OBSERVED) return own.basis()==Basis.OFF?other:own;
         if(mode!=Mode.OFF) for(var sample:memory.recent())
             if(now-sample.tick()<=Experience.FRESH && Math.abs(sample.ticks()-other.ticks())>1)
@@ -176,12 +179,12 @@ final class IndividualMemory {
         return other;
     }
     Estimate ownEstimate(long now,Context context) {
-        if(!error.isEmpty()) return Estimate.prior(Basis.INCOMPATIBLE);
         if(mode==Mode.OFF) return Estimate.prior(Basis.OFF);
+        if(!error.isEmpty()) return Estimate.prior(Basis.INCOMPATIBLE);
         if(context!=Context.FLAT_EMPTY) return Estimate.prior(Basis.CONTEXT);
         return memory.estimate(now);
     }
-    void accept(Awakening.Feedback f) {
+    void accept(dev.rebirth.beyondvillagers.awake.Feedback f) {
         if(mode!=Mode.ON || !error.isEmpty() || !Experience.RULE.equals(f.semantics())
                 || !Experience.eligible(f.step().action(),f.context(),f.execution(),f.result(),f.uninterrupted())) return;
         var next=memory.observe(f.agent(),new Sample(f.operation(),f.goal(),f.plan(),f.tick(),f.prediction(),f.ticks()));
