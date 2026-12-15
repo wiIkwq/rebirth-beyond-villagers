@@ -4,6 +4,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.rebirth.beyondvillagers.awake.Planning;
+import dev.rebirth.beyondvillagers.awake.Experience;
 import dev.rebirth.beyondvillagers.awake.Planning.*;
 import dev.rebirth.beyondvillagers.foundation.*;
 import dev.rebirth.beyondvillagers.foundation.AgentView.*;
@@ -78,5 +79,26 @@ class PlanningTest {
             samples.removeIf(o->o.cell().equals(Scene.p(1,3,0)));
             if(i==1) samples.add(Scene.solid(1,3,0));
         }
+    }
+
+    @Test void learnedPriceCannotGrantCapabilityOrChangeTheHorizon() {
+        var raw=new Source(far,block);
+        var rules=Map.of(block,new Harvest(block,item,null,15));
+        var scene=new Planning.Scene(start,Set.of(near),List.of(raw),2,1,null,Set.of());
+        var prior=Planning.solve(view,new Input(goal,scene,rules,Set.of(),Set.of(),128));
+        var sparse=Experience.Memory.empty(view.owner()).estimate(0);
+        assertEquals(prior,Planning.solve(view,new Input(goal,scene,rules,Set.of(),Set.of(),128,null,sparse)));
+        var learned=new Experience.Estimate(8,12,0,
+                Experience.Basis.SUPPORTED);
+        var plan=Planning.solve(view,new Input(goal,scene,rules,Set.of(),Set.of(),128,null,learned));
+        assertEquals(prior.steps(),plan.steps());
+        assertEquals(25,plan.prefixCost());
+        assertEquals(26,plan.cost());
+        var tool=new Ref(Kind.ITEM,"test:tool");
+        var missing=Map.of(block,new Harvest(block,item,tool,15));
+        assertNull(Planning.solve(view,new Input(goal,scene,missing,Set.of(),Set.of(),128,null,learned)).source());
+        var held=new Planning.Scene(start,Set.of(near),List.of(raw),2,1,tool,Set.of());
+        assertEquals(prior,Planning.solve(view,new Input(goal,held,rules,Set.of(),Set.of(),128,null,learned)));
+        assertNull(Planning.solve(view,new Input(goal,scene,rules,Set.of(),Set.of(),0,null,learned)).source());
     }
 }

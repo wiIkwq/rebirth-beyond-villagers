@@ -215,6 +215,7 @@ public final class LauncherTest {
             link.sendCommand("rebirth on "+body);
         }
         if(age==40) {
+            link.sendCommand("rebirth learning "+(resume?"frozen":"on"));
             if(resume) {
                 link.sendCommand("rebirth reconcile");
                 link.sendCommand("execute at "+body+" run setblock ~ ~ ~2 oak_log");
@@ -234,6 +235,7 @@ public final class LauncherTest {
         require(age<1700,"quantities "+hud);
         if(hud.stream().noneMatch(row->row.contains("minecraft:oak_log "+target+"/"+target+" COMPLETED"))) return;
         System.out.println("STOCK_CONFIRMED,"+scenario+","+age+","+target);
+        System.out.println("EL_CLIENT,"+scenario+","+target+","+hud.stream().filter(line->line.contains("EL ")).toList());
         link.sendCommand("rebirth status");
         if(target>=8) {
             link.sendCommand("rebirth off");

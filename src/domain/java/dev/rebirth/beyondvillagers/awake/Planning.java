@@ -36,7 +36,10 @@ public final class Planning {
         }
     }
     public record Input(Goal goal,Scene scene,Map<Ref,Harvest> rules,Set<Cell> visited,
-                        Set<Source> avoid,int budget,Source reposition) {
+                        Set<Source> avoid,int budget,Source reposition,Experience.Estimate walk) {
+        public Input(Goal goal,Scene scene,Map<Ref,Harvest> rules,Set<Cell> visited,Set<Source> avoid,int budget,Source reposition) {
+            this(goal,scene,rules,visited,avoid,budget,reposition,Experience.Estimate.prior(Experience.Basis.OFF));
+        }
         public Input(Goal goal,Scene scene,Map<Ref,Harvest> rules,Set<Cell> visited,Set<Source> avoid,int budget) {
             this(goal,scene,rules,visited,avoid,budget,null);
         }
@@ -47,7 +50,14 @@ public final class Planning {
             if(budget<0 || budget>2048) throw new IllegalArgumentException();
         }
     }
-    public record Plan(Status status,List<Step> steps,Source source,long deficit,int cost,int expanded,int paths,int alternatives) {
+    public record Plan(Status status,List<Step> steps,Source source,long deficit,int cost,int expanded,int paths,int alternatives,
+                       int walkTicks,boolean changedSource) {
+        Plan(Status status,List<Step> steps,Source source,long deficit,int cost,int expanded,int paths,int alternatives) {
+            this(status,steps,source,deficit,cost,expanded,paths,alternatives,MOVE_TO.ticks,false);
+        }
+        public int prefixCost() {
+            return cost-(!steps.isEmpty() && steps.get(steps.size()-1).action()==BREAK_BLOCK?PICKUP_ITEM.ticks:0);
+        }
         public Plan { steps=List.copyOf(steps); }
     }
     private static final Map<Predicate,Definition> producers=new EnumMap<>(Predicate.class);
@@ -132,7 +142,7 @@ public final class Planning {
     }
     private record World(int position,boolean facing,boolean equipped,boolean loose,int stock) {}
     private record Branch(World world,List<Step> steps,int cost) {}
-    private record Binding(Source source,List<Cell> path,Harvest rule,Ref item,Scene scene) {
+    private record Binding(Source source,List<Cell> path,Harvest rule,Ref item,Scene scene,int walkTicks) {
         World initial() {
             return new World(0,false,rule==null || rule.tool==null || rule.tool.equals(scene.hand),rule==null,scene.stock);
         }
@@ -165,7 +175,7 @@ public final class Planning {
             steps.add(new Step(a,a==MOVE_TO?path.get(w.position):source.cell,
                     a==EQUIP_ITEM?rule.tool:a==PICKUP_ITEM?item:source.form,
                     a==MOVE_TO && scene.slabs.contains(path.get(w.position))));
-            return new Branch(next,steps,b.cost+(a==BREAK_BLOCK?rule.ticks:a.ticks));
+            return new Branch(next,steps,b.cost+(a==BREAK_BLOCK?rule.ticks:a==MOVE_TO?walkTicks:a.ticks));
         }
         Branch search(Set<Definition> actions,Budget budget) {
             var open=new PriorityQueue<Branch>(Comparator.comparingInt(Branch::cost));
@@ -214,7 +224,8 @@ public final class Planning {
         var actions=EnumSet.noneOf(Definition.class);
         relevant(Predicate.STOCK,actions);
         Branch best=null;
-        Source selected=null;
+        Source selected=null,priorSource=null;
+        int priorCost=Integer.MAX_VALUE,selectedWalk=MOVE_TO.ticks;
         for(var source:s.sources) {
             if(input.avoid.contains(source)) continue;
             var rule=input.rules.get(source.form);
@@ -223,10 +234,17 @@ public final class Planning {
                     stand.contains(source.cell)?Approach.EXACT:
                     source.equals(input.reposition)?Approach.REPOSITION:Approach.CONTACT);
             if(path==null) continue;
-            var candidate=new Binding(source,path,rule,desired.item(),s).search(actions,budget);
+            // A whole flat route, no tool switch. All solutions for this binding
+            // traverse exactly this path, so the prior ranking needs no second search.
+            boolean flat=s.hand==null && (rule==null || rule.tool==null) && !s.slabs.contains(s.start)
+                    && path.stream().allMatch(c->c.y()==s.start.y() && !s.slabs.contains(c));
+            int walk=flat && input.walk.basis()==Experience.Basis.SUPPORTED?input.walk.ticks():MOVE_TO.ticks;
+            var candidate=new Binding(source,path,rule,desired.item(),s,walk).search(actions,budget);
             if(candidate==null) continue;
             budget.alternatives++;
-            if(best==null || best.cost>candidate.cost) { best=candidate; selected=source; }
+            int original=candidate.cost+path.size()*(MOVE_TO.ticks-walk);
+            if(original<priorCost) { priorCost=original; priorSource=source; }
+            if(best==null || best.cost>candidate.cost) { best=candidate; selected=source; selectedWalk=walk; }
         }
         if(best!=null) {
             var prefix=new ArrayList<Step>();
@@ -235,7 +253,8 @@ public final class Planning {
                 if(step.action()==BREAK_BLOCK) break; // conditional loose item requires new evidence
             }
             return new Plan(deficit==1 && prefix.size()==best.steps.size()?Status.FOUND:Status.PARTIAL,
-                    prefix,selected,deficit,best.cost,budget.expanded,budget.paths,budget.alternatives);
+                    prefix,selected,deficit,best.cost,budget.expanded,budget.paths,budget.alternatives,
+                    selectedWalk,!selected.equals(priorSource));
         }
         var frontier=stand.stream().filter(c->!c.equals(s.start))
                 .sorted(Comparator.comparingInt((Cell c)->distance(c,s.start)).thenComparing(Avs.ORDER))

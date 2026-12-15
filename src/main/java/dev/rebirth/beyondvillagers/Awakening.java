@@ -42,6 +42,8 @@ final class Awakening {
     Plan plan;
     BodyAction current;
     int baseline,forecast;
+    Experience.Estimate submittedWalk,planWalk;
+    long learningNs;
 
     Awakening(Residents owner,BodyAction.Area area,Ref item,int count) {
         this.owner=owner;
@@ -86,7 +88,9 @@ final class Awakening {
                 planLatency,current.guardWait,current.age,state,
                 ActionResult.classify(step.action(),state,current.rejection),current.gained,satisfied(),t,rules);
         feedback.addLast(f);
+        long start=System.nanoTime();
         owner.experience.accept(f);
+        learningNs+=System.nanoTime()-start;
     }
     void stop(Phase end,String why) {
         if(pending!=null) Residents.jobs.cancel(owner.id);
@@ -224,7 +228,7 @@ final class Awakening {
             }
             if(current==null) {
                 baseline=step.action()==Definition.BREAK_BLOCK?catalog.harvest().get(step.object()).ticks():step.action().ticks;
-                forecast=baseline;
+                forecast=step.action()==Definition.MOVE_TO?plan.walkTicks():baseline;
                 current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
                 if(step.action().material()) {
                     current.guard=OperationGuard.begin(current,now,rules,goalId);
@@ -276,7 +280,8 @@ final class Awakening {
             Source reposition=last!=null && last.step().action()==Definition.PICKUP_ITEM
                     && last.result().detail()==Detail.NO_EVIDENCE?
                     new Source(last.step().target(),last.step().object()):null;
-            var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512,reposition);
+            submittedWalk=owner.experience.snapshot(t,BodyAction.startContext(v));
+            var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512,reposition,submittedWalk);
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,346,4,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
@@ -301,13 +306,14 @@ final class Awakening {
         workerNs+=answer.nanos();
         if(answer.state()!=Result.ACCEPTED) { retry(answer.state().name(),t); return false; }
         var latest=WorkSight.read(owner,area,catalog,item);
-        if(!sight.equivalent(latest)) {
+        if(!sight.equivalent(latest) || !submittedWalk.equals(owner.experience.snapshot(t,BodyAction.startContext(v)))) {
             stale++;
             retry("STALE observations",t); return true;
         }
         sight=latest;
         routeNs+=answer.value().routeNs();
         plan=answer.value().plan();
+        planWalk=submittedWalk;
         planLatency=t-submittedAt;
         planNumber++;
         paths+=plan.paths();

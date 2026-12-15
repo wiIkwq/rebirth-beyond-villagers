@@ -33,12 +33,17 @@ public class LearningTests {
             var first=m.feedback.getFirst();
             h.assertTrue(first.baseline()==10 && first.prediction()==10 && !first.achieved()
                     && first.step().action()==Definition.MOVE_TO && first.guardWait()==0,"credit");
+            h.assertTrue(Observer.diagnostics(a).toString().contains("SUPPORTED"),"support in observer");
+            v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
+            h.assertTrue(BodyAction.startContext(v)==Context.OTHER,"nonempty hand");
+            v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,ItemStack.EMPTY);
             a.disable();
             var again=Residents.enable(v);
             h.assertTrue(again.experience.state().equals(learned),"deactivation");
             again.disable();
             var tag=v.saveWithoutId(new CompoundTag());
             var restored=EntityType.VILLAGER.create(level);
+            v.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
             restored.load(tag);
             var raw=restored.getPersistentData();
             long now=WorldClock.of(level.getServer()).tick().value();

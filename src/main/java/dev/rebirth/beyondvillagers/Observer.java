@@ -4,6 +4,8 @@ import java.util.*;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
+import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.Actions.Definition;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -49,6 +51,10 @@ public final class Observer {
                         open(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
         for(String mode:List.of("hide","show","off")) root.then(Commands.literal(mode)
                 .executes(c->control(c.getSource().getPlayerOrException(),mode)));
+        var learning=Commands.literal("learning");
+        for(var mode:Experience.Mode.values()) learning.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
+                .executes(c->learning(c.getSource().getPlayerOrException(),mode)));
+        root.then(learning);
         root.then(Commands.literal("area").then(Commands.argument("radius",IntegerArgumentType.integer(1,12))
                 .executes(c->area(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"radius")))));
         root.then(Commands.literal("goal").then(Commands.argument("item",ResourceLocationArgument.id())
@@ -89,6 +95,15 @@ public final class Observer {
         }
         return message(p,String.join("\n",diagnostics(a)),1);
     }
+    private static int learning(ServerPlayer p,Experience.Mode mode) {
+        var session=sessions.get(p.getUUID());
+        if(session==null || !allowed(p,session.resident.body)) return message(p,"Нет доступного жителя.",0);
+        var a=session.resident;
+        if(a.demand!=null || a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
+            return message(p,"Смените режим после завершения цели или /rebirth cancel.",0);
+        a.experience.mode=mode;
+        return message(p,"Learning "+mode+(a.experience.error().isEmpty()?"":" · "+a.experience.error()),1);
+    }
     private static int area(ServerPlayer p,int radius) {
         var s=sessions.get(p.getUUID());
         if(s==null || !allowed(p,s.resident.body)) return message(p,"Сначала выберите жителя.",0);
@@ -127,6 +142,19 @@ public final class Observer {
         }
         lines.add("Сумка "+shorten(slots.toString()));
         if(d!=null) lines.add("Maintenance "+d.item.key()+" "+d.low+" → "+d.target+"  #"+d.generated);
+        var el=a.experience;
+        var estimate=el.snapshot(WorldClock.of(a.body.getServer()).tick().value(),BodyAction.startContext(a.body));
+        var lastPlan=m==null?null:m.history.peekLast();
+        String impact="";
+        if(lastPlan!=null) {
+            boolean walked=lastPlan.steps().stream().anyMatch(s->s.action()==Definition.MOVE_TO);
+            impact=lastPlan.changedSource()?"смена источника":!walked?"без шага":
+                    lastPlan.walkTicks()!=Definition.MOVE_TO.ticks?"цена изменена":
+                    m.planWalk.basis()==Experience.Basis.SUPPORTED?"исходная цена маршрута":m.planWalk.basis().name();
+        }
+        lines.add("EL "+el.mode+" шаг по ровному, рука пуста · n="+estimate.count()+"/"+el.state().total()
+                +" "+Definition.MOVE_TO.ticks+"→"+estimate.ticks()+"t "+estimate.basis()+" "+el.error());
+        if(lastPlan!=null) lines.add("Последний план · "+impact+" · шаг "+lastPlan.walkTicks()+"t");
         if(m==null) return lines;
         var want=m.goal.desired();
         lines.add((d==null?"Operator ":"Demand ")+want.item().key()+" "+m.count()+"/"+want.minimum().value()+" "+m.phase);
@@ -137,7 +165,7 @@ public final class Observer {
         }
         if(m.plan!=null) {
             var plan=m.plan;
-            lines.add(plan.status()+" ≈"+plan.cost()+"t  Варианты "+plan.alternatives());
+            lines.add(plan.status()+" участок "+plan.prefixCost()+"t, прогноз "+plan.cost()+"t  Варианты "+plan.alternatives());
             lines.add(shorten(plan.steps().stream().skip(m.index).map(step->step.action().name()).toList().toString()));
             var step=plan.steps().get(m.index);
             lines.add(DebugFrame.xyz(step.target())+" → "+step.action().effect+"? "+
