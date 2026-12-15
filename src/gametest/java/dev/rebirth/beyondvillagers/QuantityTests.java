@@ -305,6 +305,9 @@ public class QuantityTests {
             if(a.mind.phase==COMPLETED || h.getTick()==320) {
                 trace("impulse",h,a.mind);
                 int spent=a.mind.failures;
+                for(var feedback:a.mind.feedback)
+                    System.out.println("IMPULSE_STEP,"+feedback.step().action()+","+feedback.execution()+","+
+                            feedback.result().detail()+","+feedback.delta()+","+feedback.ticks());
                 System.out.println("IMPULSE,"+spent+","+a.body.getDeltaMovement().horizontalDistance());
                 h.assertTrue(a.mind.wakes>0 && spent==0 && a.body.getDeltaMovement().horizontalDistance()<.06 &&
                         a.mind.phase==COMPLETED && a.mind.count()==1,"impulse "+a.mind.reason);

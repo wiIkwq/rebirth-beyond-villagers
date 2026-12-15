@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the current Master Plan structure, Skills, and local links."""
 import hashlib
+import subprocess
 import re
 from collections import Counter
 from pathlib import Path
@@ -81,7 +82,26 @@ def check_plan(plan, specifications, scenarios):
     return owners
 
 
+def hygiene():
+    # Only tracked inputs. Never echo file contents or matched credentials.
+    records = subprocess.check_output(["git", "ls-files", "-s", "-z"], cwd=ROOT).split(b"\0")
+    secret = re.compile(rb"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{70,}|AKIA[A-Z0-9]{16}")
+    for record in filter(None, records):
+        meta, name = record.split(b"\t", 1)
+        path = Path(name.decode())
+        file = ROOT / path
+        if meta.startswith(b"120000") or file.is_symlink() or ROOT not in file.resolve().parents:
+            raise ValueError("tracked symlink or path escape")
+        if path.parts[0] in {"run","build",".work",".gradle","saves","mods","logs"} or (
+                path.suffix.lower() in {".pem",".keystore",".key",".p12",".jks",".hprof",".pending",".mca",".zip",".dat",".jar"}
+                and name != b"gradle/wrapper/gradle-wrapper.jar") or path.name.startswith(".env"):
+            raise ValueError(f"unsafe tracked path {path}")
+        if file.is_file() and secret.search(file.read_bytes()):
+            raise ValueError("potential credential in tracked data")
+
+
 def main():
+    hygiene()
     assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == BASE_SHA256, "v10 changed"
     plan = DOCS / "MASTER_PLAN.md"
     acceptance = DOCS / "testing/ACCEPTANCE.md"
@@ -100,7 +120,7 @@ def main():
         DOCS / "HANDOFF.md", DOCS / "LOG.md", DOCS / "OPEN.md", DOCS / "REPORT.md",
         DOCS / "proposals/MASTER_PLAN_V11_PROPOSED_CHANGES.md",
     ]
-    links = check_links(paths)
+    links = check_links(list(dict.fromkeys([*paths, *sorted((DOCS / "results/041").glob("*.md"))])))
     print(f"v10 unchanged; {len(owners)} plan entries; {links} local links; {len(skills)} skills")
 
 

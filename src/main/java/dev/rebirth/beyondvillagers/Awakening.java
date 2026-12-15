@@ -52,35 +52,11 @@ final class Awakening {
         if(count<1 || count>64) throw new IllegalArgumentException();
         goal=new Goal(new Ref(Kind.GOAL,"rebirth:stock"),new HasAtLeast(item,new Quantity(count,Unit.ITEMS)));
     }
-    static final String KEY=RebirthBeyondVillagers.ID+"_awakening";
-    void persist(UUID operation,String result) {
-        var data=owner.body.getPersistentData();
-        var tag=data.getCompound(KEY);
-        tag.putInt("schema",1);
-        tag.putUUID("world",owner.id.world());
-        tag.putUUID("agent",owner.id.id());
-        tag.putLong("generation",owner.perception.generation);
-        tag.putUUID("goal",goalId);
-        tag.putInt("low",owner.demand==null?0:owner.demand.low);
-        tag.putString("item",goal.desired().item().key());
-        tag.putLong("target",goal.desired().minimum().value());
-        tag.putLong("catalog",rules);
-        tag.putString("phase",phase.name());
-        tag.putInt("observed",count());
-        if(operation!=null) {
-            tag.putUUID("operation",operation);
-            tag.putString("outcome",result);
-        }
-        data.put(KEY,tag);
-    }
-    boolean compatible() {
-        var data=owner.body.getPersistentData();
-        if(!data.contains(KEY)) return true;
-        var tag=data.getCompound(KEY);
-        return tag.getInt("schema")==1 && tag.hasUUID("world") && owner.id.world().equals(tag.getUUID("world"))
-                && tag.hasUUID("agent") && owner.id.id().equals(tag.getUUID("agent"))
-                && !tag.getString("outcome").equals("OUTCOME_UNCERTAIN");
-    }
+    void persist(UUID operation,String result) { GoalCheckpoint.persist(this,operation,result); }
+    boolean compatible() { return GoalCheckpoint.compatible(owner); }
+
+    record Decision(int plan,long job,Status reason,String source,long rules,Experience.Basis basis) {}
+    final Deque<Decision> decisions=new ArrayDeque<>();
     private void recordFeedback(State state,long t) {
         if(feedback.size()==24) feedback.removeFirst();
         var step=current.step;
@@ -270,6 +246,9 @@ final class Awakening {
         sight=latest;
         routeNs+=answer.value().routeNs();
         var proposal=answer.value().plan();
+        if(decisions.size()==12) decisions.removeFirst();
+        decisions.addLast(new Decision(attempt.number(),attempt.job(),proposal.status(),
+                proposal.source()==null?"—":proposal.source().form().key(),rules,submittedWalk.basis()));
         paths+=proposal.paths();
         nodes+=proposal.expanded();
         if(conversation.start(owner,proposal,submittedWalk,goalId,t)) {

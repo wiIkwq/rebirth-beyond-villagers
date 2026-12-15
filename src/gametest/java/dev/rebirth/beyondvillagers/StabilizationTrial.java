@@ -57,7 +57,7 @@ final class StabilizationTrial {
             long now=WorldClock.of(l.getServer()).tick().value();
             peak=Math.max(peak,Residents.jobs.size());
             age=Math.max(age,(int)Residents.jobs.oldest(now));
-            ms[step-31]=l.getServer().tickTimes[(tick-1)%100];
+            ms[step-31]=System.nanoTime()-Lab.tickStart;
             cycle[step-31]=Residents.elapsed;
             sensor+=Residents.criticalNs;
             brain+=Residents.mindNs;

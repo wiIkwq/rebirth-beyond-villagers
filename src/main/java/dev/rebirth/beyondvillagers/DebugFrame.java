@@ -7,12 +7,28 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 
 /** Server -> operator only. No handles, hidden NBT, private IDs or world queries. */
-public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mark> marks,List<String> hud) {
+public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mark> marks,List<String> hud,UUID body,long serial) {
     public enum Layer { RAYS, BLOCKS, FREE, UNKNOWN, MEMORY, AVS, SOLID, VOID, UNIFIED, STRUCTURE, MEANING, FOCUS, LOD, COST }
     public record Mark(Layer layer,Vec3 a,Vec3 b,float size,int rgb) {}
     private static final int LIMIT=2400;
-    public static final DebugFrame CLEAR=new DebugFrame(-1,0,"",Vec3.ZERO,List.of(),List.of());
+    public static final DebugFrame CLEAR=new DebugFrame(-1,0,"",Vec3.ZERO,List.of(),List.of(),new UUID(0,0),0);
     public static volatile DebugFrame received=CLEAR;
+    private static long receivedAt,lastSerial;
+    private static long sequence;
+    static DebugFrame resetPacket() {
+        return new DebugFrame(-1,0,"",Vec3.ZERO,List.of(),List.of(),CLEAR.body,++sequence);
+    }
+    static void receive(DebugFrame frame,long now) {
+        if(frame.serial<=lastSerial) return;
+        lastSerial=frame.serial;
+        receivedAt=now;
+        received=frame.entity<0?CLEAR:frame;
+    }
+    public static void disconnect() { received=CLEAR; receivedAt=lastSerial=0; }
+    public static void expire(long now) {
+        if(now-receivedAt>=2_000_000_000L) received=CLEAR;
+    }
+    public boolean matches(UUID uuid) { return entity>=0 && body.equals(uuid); }
     private static Vec3 center(Cell c) { return new Vec3(c.x()+.5,c.y()+.5,c.z()+.5); }
     private static int color(Cell a) { return (a.hashCode()*0x9e3779b9 & 0xbfbfbf)|0x404040; }
 
@@ -109,9 +125,9 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         hud.add("Сенсор "+(p.criticalAt<0?"—":(now-p.criticalAt)+"t")+"  Память "+p.delta.past().size()+" ≤"+oldest+"t  L1 "+p.structures.records().size());
         hud.add(f.focus().map(a->"Фокус   "+a.reason()+"   "+xyz(a.cell())+"   LOD "+f.levels().get(a.cell()).ordinal()).orElse("Фокус   —"));
         var labels=new ArrayList<String>();
-        f.meanings().entrySet().stream().sorted(Map.Entry.comparingByKey(dev.rebirth.beyondvillagers.perception.Avs.ORDER))
-            .forEach(e->e.getValue().forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));
-        hud.add("Гипотезы   "+labels.size());
+        f.meanings().entrySet().stream().limit(3)
+            .forEach(e->e.getValue().stream().limit(3).forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));
+        hud.add("Ячейки с гипотезами   "+f.meanings().size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
         if(resident.mind!=null || resident.demand!=null ||
                 resident.experience.communication!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF ||
@@ -133,7 +149,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         hud.add("Server "+p.total/1000+" us   Worker "+p.workerNs/1000+" us  L"+Residents.limits.pressure());
         for(int i=0;i<p.ns.length;i+=2) hud.add(Perception.STAGES[i]+" "+p.ns[i]/1000+"   "+Perception.STAGES[i+1]+" "+p.ns[i+1]/1000+" us");
         return new DebugFrame(resident.body.getId(),view.observedAt().value(),view.space().dimension(),eye,
-                plot.sample(),List.copyOf(hud));
+                plot.sample(),List.copyOf(hud),resident.body.getUUID(),++sequence);
     }
     private static String concept(dev.rebirth.beyondvillagers.perception.Semantics.Concept c) {
         return switch(c) {
@@ -157,6 +173,7 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         }
         out.writeVarInt(f.hud.size());
         for(var row:f.hud) out.writeUtf(row,256);
+        out.writeUUID(f.body).writeLong(f.serial);
     }
     private static void offset(FriendlyByteBuf out,Vec3 origin,Vec3 point) {
         var d=point.subtract(origin);
@@ -166,6 +183,12 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         return origin.add(in.readShort()/1024.,in.readShort()/1024.,in.readShort()/1024.);
     }
     static DebugFrame decode(FriendlyByteBuf in) {
+        try { return readFrame(in); }
+        catch(IndexOutOfBoundsException | io.netty.handler.codec.DecoderException malformed) {
+            throw new IllegalArgumentException("malformed frame",malformed);
+        }
+    }
+    private static DebugFrame readFrame(FriendlyByteBuf in) {
         int id=in.readInt();
         long tick=in.readLong();
         String dim=in.readUtf(256);
@@ -191,9 +214,13 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         if(count<0 || count>32) throw new IllegalArgumentException("line count");
         var hud=new ArrayList<String>();
         for(int i=0;i<count;i++) hud.add(in.readUtf(256));
+        if(in.readableBytes()!=24) throw new IllegalArgumentException("frame trailer");
+        var uuid=in.readUUID();
+        long sequence=in.readLong();
+        if(sequence<0 || id>=0 && sequence==0) throw new IllegalArgumentException("sequence");
         if(in.isReadable()) throw new IllegalArgumentException("trailing frame bytes");
-        var decoded=new DebugFrame(id,tick,dim,eye,List.copyOf(marks),List.copyOf(hud));
-        if(id==-1 && !decoded.equals(CLEAR)) throw new IllegalArgumentException("invalid reset");
+        var decoded=new DebugFrame(id,tick,dim,eye,List.copyOf(marks),List.copyOf(hud),uuid,sequence);
+        if(id==-1 && (tick!=0 || !dim.isEmpty() || !eye.equals(Vec3.ZERO) || n!=0 || count!=0 || !CLEAR.body.equals(uuid))) throw new IllegalArgumentException("invalid reset");
         if(id!=-1 && (count<15 || dim.isBlank())) throw new IllegalArgumentException("incomplete HUD");
         return decoded;
     }

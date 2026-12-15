@@ -289,6 +289,7 @@ public final class Residents {
         jobs=null;
         budget=new TickBudget();
         window.clear();
+        MotorControl.broadcasts=MotorControl.payloadBytes=0;
         rotateAt=studyCursor=units=0;
         criticalNs=structuralNs=mindNs=0;
         fastCursor=fastCount=0;

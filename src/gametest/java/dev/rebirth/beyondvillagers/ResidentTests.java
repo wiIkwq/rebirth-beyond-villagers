@@ -70,6 +70,16 @@ public class ResidentTests {
                 var decoded=DebugFrame.decode(buf);
                 h.assertTrue(decoded.marks().size()==packet.marks().size() && decoded.hud().equals(packet.hud()),"codec");
                 h.assertTrue(f==a.perception.frame,"observer mutation");
+                h.assertTrue(decoded.matches(v.getUUID()) && !decoded.matches(java.util.UUID.randomUUID()),"reused id");
+                DebugFrame.receive(decoded,100);
+                DebugFrame.expire(2_000_000_099L);
+                h.assertTrue(DebugFrame.received==decoded,"early expiry");
+                DebugFrame.expire(2_000_000_100L);
+                h.assertTrue(DebugFrame.received==DebugFrame.CLEAR,"stale frame");
+                DebugFrame.receive(DebugFrame.resetPacket(),101);
+                DebugFrame.receive(decoded,102);
+                h.assertTrue(DebugFrame.received==DebugFrame.CLEAR,"late delivery after clear");
+                DebugFrame.disconnect();
             } finally { buf.release(); }
             var player=new net.minecraftforge.common.util.FakePlayer(h.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"guest"));

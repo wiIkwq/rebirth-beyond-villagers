@@ -30,15 +30,18 @@ public final class ObserverClient {
     }
     private static DebugFrame visible() {
         var mc=Minecraft.getInstance();
+        DebugFrame.expire(System.nanoTime());
         var frame=DebugFrame.received;
         if(frame.entity()<0 || mc.level==null || mc.player==null || mc.options.hideGui
             || !mc.level.dimension().location().toString().equals(frame.dimension())
-            || mc.level.getEntity(frame.entity())==null) return null;
+            || mc.level.getEntity(frame.entity())==null
+            || !frame.matches(mc.level.getEntity(frame.entity()).getUUID())) return null;
         return frame;
     }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e) { DebugFrame.received=DebugFrame.CLEAR; }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e) { DebugFrame.disconnect(); }
     @SubscribeEvent public static void key(TickEvent.ClientTickEvent e) {
         if(e.phase!=TickEvent.Phase.END) return;
+        DebugFrame.expire(System.nanoTime());
         while(menu.consumeClick()) if(visible()!=null && Minecraft.getInstance().screen==null)
             Minecraft.getInstance().setScreen(new Layers());
     }

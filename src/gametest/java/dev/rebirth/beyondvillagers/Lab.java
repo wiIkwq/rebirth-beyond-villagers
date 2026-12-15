@@ -31,7 +31,7 @@ public final class Lab {
                 }
             });
         }
-        if(e.phase==TickEvent.Phase.START && mode.equals("awake")) tickStart=System.nanoTime();
+        if(e.phase==TickEvent.Phase.START && (mode.equals("awake") || mode.equals("mixed"))) tickStart=System.nanoTime();
     }
     static final String mode=System.getProperty("rebirth.lab","");
     static final Reservations locks=new Reservations(16);

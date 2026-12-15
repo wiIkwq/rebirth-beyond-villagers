@@ -15,13 +15,13 @@ import dev.rebirth.beyondvillagers.GuardFile.Snapshot;
 
 /** One outstanding file per agent. No interpretation of an old file can grant a retry. */
 final class OperationGuard {
-    private static final Reservations slots=new Reservations(2048);
+    private static Reservations slots=new Reservations(2048);
     private static final java.util.concurrent.Semaphore capacity=new java.util.concurrent.Semaphore(64);
     private static final String SEAL=RebirthBeyondVillagers.ID+"_checkpoint";
     // Disabled residents can still be saved. Never retain an unloaded body for this.
     private static final Map<Villager,Journal> journals=new WeakHashMap<>();
     static Journal journal(Villager body) { return journals.computeIfAbsent(body,k->new Journal()); }
-    static void reset() { journals.clear(); }
+    static void reset() { journals.clear(); slots=new Reservations(2048); }
     private static Snapshot snapshot(Villager v) {
         var owner=WorldClock.of(v.getServer()).world()+"/"+v.getUUID()+"/"+v.level().dimension().location();
         var data=new StringBuilder();

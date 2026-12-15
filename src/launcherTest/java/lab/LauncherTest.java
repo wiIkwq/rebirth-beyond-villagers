@@ -23,7 +23,7 @@ public final class LauncherTest {
     private final boolean walkingControl=scenario.equals("walking-control");
     private final boolean angles=scenario.equals("angles");
     private final boolean walking=walkingControl || scenario.equals("walking") || angles;
-    private final boolean talking=scenario.equals("talk") || scenario.equals("remember");
+    private final boolean talking=scenario.equals("talk") || scenario.equals("remember") || scenario.equals("upgrade40");
     private final boolean previous=scenario.equals("upgrade30");
     private final boolean watching=scenario.equals("observe") || scenario.equals("recall") || previous;
     private int demonstration;
@@ -253,7 +253,7 @@ public final class LauncherTest {
     // Only commands and HUD. The speaker learns through two ordinary goals with the pupil absent.
     private void conversation(Minecraft mc) {
         var link=mc.player.connection;
-        boolean remember=scenario.equals("remember");
+        boolean remember=scenario.equals("remember") || scenario.equals("upgrade40");
         String peer="@e[type=villager,tag=cl_peer,limit=1]";
         String student="@e[type=villager,tag=ol_student,limit=1]";
         String dirt=" {Item:{id:\"minecraft:dirt\",Count:1b},Motion:[0d,0d,0d]}";
@@ -297,7 +297,7 @@ public final class LauncherTest {
             link.sendCommand("rebirth communication "+(remember?"frozen":"on"));
             link.sendCommand("rebirth area 6");
         }
-        int wanted=remember?2:1;
+        int wanted=scenario.equals("upgrade40")?3:remember?2:1;
         if(age==base+40) {
             if(remember) require(hud.stream().anyMatch(v->v.contains("CL FROZEN n=1 REPORTED")),"lost claim "+hud);
             link.sendCommand("summon item 2.5 -59.97 4.5"+dirt);
