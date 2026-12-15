@@ -23,7 +23,9 @@ public final class LauncherTest {
     private final boolean walkingControl=scenario.equals("walking-control");
     private final boolean angles=scenario.equals("angles");
     private final boolean walking=walkingControl || scenario.equals("walking") || angles;
-    private final boolean watching=scenario.equals("observe") || scenario.equals("recall");
+    private final boolean talking=scenario.equals("talk") || scenario.equals("remember");
+    private final boolean previous=scenario.equals("upgrade30");
+    private final boolean watching=scenario.equals("observe") || scenario.equals("recall") || previous;
     private int demonstration;
     private volatile boolean centerStudent;
     private final boolean upgrade=scenario.equals("upgrade");
@@ -45,7 +47,7 @@ public final class LauncherTest {
         MinecraftForge.EVENT_BUS.addListener(this::tick);
         MinecraftForge.EVENT_BUS.addListener(this::pickup);
         if(walking) MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
-        if(watching) MinecraftForge.EVENT_BUS.addListener(this::demonstrate);
+        if(watching || talking) MinecraftForge.EVENT_BUS.addListener(this::demonstrate);
     }
     private void pickup(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent event) {
         if(!probe) return;
@@ -97,7 +99,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || scenario.equals("observe") || walking || probe) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || scenario.equals("observe") || scenario.equals("talk") || walking || probe) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -131,11 +133,12 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(watching) observation(mc);
+            if(talking) conversation(mc);
+            else if(watching) observation(mc);
             else if(walking) walking(mc);
             else if(quantities) stock(mc);
             else if(play && !witness) exercise(mc);
-            if((quantities || walking || watching)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if((quantities || walking || watching || talking)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -245,9 +248,77 @@ public final class LauncherTest {
             if(t==280) v.discard();
         }
     }
+    // Only commands and HUD. The speaker learns through two ordinary goals with the pupil absent.
+    private void conversation(Minecraft mc) {
+        var link=mc.player.connection;
+        boolean remember=scenario.equals("remember");
+        String peer="@e[type=villager,tag=cl_peer,limit=1]";
+        String student="@e[type=villager,tag=ol_student,limit=1]";
+        String dirt=" {Item:{id:\"minecraft:dirt\",Count:1b},Motion:[0d,0d,0d]}";
+        var hud=DebugFrame.received.hud();
+        if(age%40==0) System.out.println("CL_HUD,"+scenario+","+age+","+hud.stream().filter(v->v.startsWith("◆")).toList());
+        if(age==25) {
+            link.sendCommand("difficulty peaceful");
+            link.sendCommand("time set day");
+            link.sendCommand("tp @s 0.5 -60 0.5 0 0");
+            if(!remember) {
+                link.sendCommand("summon villager 0.5 -60 7.5 {Tags:[\"cl_peer\"]}");
+                link.sendCommand("rebirth on "+peer);
+            }
+        }
+        if(!remember) {
+            if(age==35) {
+                link.sendCommand("tp "+peer+" 0.5 -60 7.5");
+                link.sendCommand("rebirth learning on");
+                link.sendCommand("rebirth area 6");
+            }
+            if(age==45 || age==135) {
+                if(age==135) require(hud.stream().anyMatch(v->v.contains("minecraft:dirt 1/1 COMPLETED")),"practice one "+hud);
+                link.sendCommand("summon item "+(age==45?"3.5":"0.5")+" -59.97 7.5"+dirt);
+                link.sendCommand("rebirth goal minecraft:dirt "+(age==45?1:2));
+            }
+            if(age==225) {
+                require(hud.stream().anyMatch(v->v.contains("EL ON") && v.contains("SUPPORTED")),"practice two "+hud);
+                System.out.println("CL_SPEAKER,"+hud.stream().filter(v->v.contains("EL ON")).toList());
+                link.sendCommand("summon villager 0.5 -60 4.5 {Tags:[\"ol_student\"]}");
+                link.sendCommand("rebirth on "+student);
+                link.sendCommand("rebirth peer "+peer);
+            }
+        }
+        int base=remember?35:225;
+        if(remember && age==base) {
+            link.sendCommand("rebirth on "+student);
+            link.sendCommand("rebirth reconcile");
+        }
+        if(age==base+5) centerStudent=true;
+        if(age==base+10) {
+            link.sendCommand("rebirth communication "+(remember?"frozen":"on"));
+            link.sendCommand("rebirth area 6");
+        }
+        int wanted=remember?2:1;
+        if(age==base+40) {
+            if(remember) require(hud.stream().anyMatch(v->v.contains("CL FROZEN n=1 REPORTED")),"lost claim "+hud);
+            link.sendCommand("summon item 2.5 -59.97 4.5"+dirt);
+            link.sendCommand("setblock 0 -60 3 dirt");
+            link.sendCommand("rebirth goal minecraft:dirt "+wanted);
+        }
+        if(age>base+40 && finishAt==0) {
+            require(age<base+250,"communication timeout "+hud);
+            if(hud.stream().anyMatch(v->v.contains("minecraft:dirt "+wanted+"/"+wanted+" COMPLETED"))) {
+                System.out.println("CL_CLIENT,"+scenario+","+age+","+hud.stream().filter(v->v.startsWith("◆")).toList());
+                require(hud.stream().anyMatch(v->v.contains("n=1 REPORTED") && v.contains(remember?"Q=0 R=0":"Q=1 R=1"))
+                        && hud.stream().anyMatch(v->v.contains("смена источника")),"choice "+hud);
+                link.sendCommand("setblock 0 -60 3 air");
+                link.sendCommand("rebirth off");
+                finishAt=age+18;
+            }
+        }
+    }
+
     private void observation(Minecraft mc) {
         var link=mc.player.connection;
-        boolean recall=scenario.equals("recall");
+        boolean recall=scenario.equals("recall") || previous;
+        int wanted=previous?2:1;
         if(age==25) {
             link.sendCommand("difficulty peaceful");
             link.sendCommand("time set day");
@@ -255,6 +326,7 @@ public final class LauncherTest {
             if(!recall) link.sendCommand("summon villager 0.5 -59.9 4.5 {Tags:[\"ol_student\"]}");
         }
         if(age==32) link.sendCommand("rebirth on @e[type=villager,tag=ol_student,limit=1]");
+        if(previous && age==34) link.sendCommand("rebirth reconcile");
         if(age==35) centerStudent=true;
         if(age==38) link.sendCommand("rebirth observation "+(recall?"frozen":"on"));
         if(age==55 && !recall) link.sendCommand("summon villager -0.5 -60 7.5 {NoAI:1b,Tags:[\"ol_demo\"]}");
@@ -269,12 +341,12 @@ public final class LauncherTest {
                 link.sendCommand("rebirth area 6");
                 link.sendCommand("execute at @e[type=villager,tag=ol_student,limit=1] run summon item ~2 ~0.03 ~ {Item:{id:\"minecraft:dirt\",Count:1b},Motion:[0d,0d,0d]}");
                 link.sendCommand("execute at @e[type=villager,tag=ol_student,limit=1] run setblock ~ ~ ~1 dirt");
-                link.sendCommand("rebirth goal minecraft:dirt 1");
+                link.sendCommand("rebirth goal minecraft:dirt "+wanted);
             }
         }
         if(recall && age>75 && finishAt==0) {
             require(age<270,"no held-out pickup "+hud);
-            if(hud.stream().anyMatch(v->v.contains("minecraft:dirt 1/1 COMPLETED"))) {
+            if(hud.stream().anyMatch(v->v.contains("minecraft:dirt "+wanted+"/"+wanted+" COMPLETED"))) {
                 System.out.println("OL_HELD_OUT,"+age+","+hud.stream().filter(v->v.startsWith("◆")).toList());
                 require(hud.stream().anyMatch(v->v.contains("смена источника") && v.contains("8t")),"unexpected choice "+hud);
                 link.sendCommand("rebirth off");
