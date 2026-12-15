@@ -1,6 +1,7 @@
 package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Actions.*;
+import dev.rebirth.beyondvillagers.awake.Experience;
 import dev.rebirth.beyondvillagers.awake.Planning;
 import dev.rebirth.beyondvillagers.awake.Planning.*;
 import dev.rebirth.beyondvillagers.foundation.*;
@@ -26,7 +27,10 @@ final class Awakening {
     int workTicks;
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
-    record Feedback(UUID goal,int plan,UUID operation,Step step,int ticks,State execution,
+    long planLatency,submittedAt;
+    record Feedback(Identity.AgentId agent,UUID goal,int plan,UUID operation,Step step,Ref hand,
+                    Experience.Context context,boolean uninterrupted,String semantics,int baseline,int prediction,
+                    long planLatency,int guardWait,int ticks,State execution,
                     ActionResult result,int delta,boolean achieved,long tick,long revision) {}
     final Deque<Feedback> feedback=new ArrayDeque<>();
     final Deque<Scene> memory=new ArrayDeque<>();
@@ -37,6 +41,7 @@ final class Awakening {
     int wakes;
     Plan plan;
     BodyAction current;
+    int baseline,forecast;
 
     Awakening(Residents owner,BodyAction.Area area,Ref item,int count) {
         this.owner=owner;
@@ -76,8 +81,12 @@ final class Awakening {
     private void recordFeedback(State state,long t) {
         if(feedback.size()==24) feedback.removeFirst();
         var step=current.step;
-        feedback.addLast(new Feedback(goalId,planNumber,current.operation,step,current.age,state,
-                ActionResult.classify(step.action(),state,current.rejection),current.gained,satisfied(),t,rules));
+        var f=new Feedback(owner.id,goalId,planNumber,current.operation,step,current.initialHand,
+                current.context,current.uninterrupted,Experience.RULE,baseline,forecast,
+                planLatency,current.guardWait,current.age,state,
+                ActionResult.classify(step.action(),state,current.rejection),current.gained,satisfied(),t,rules);
+        feedback.addLast(f);
+        owner.experience.accept(f);
     }
     void stop(Phase end,String why) {
         if(pending!=null) Residents.jobs.cancel(owner.id);
@@ -214,6 +223,8 @@ final class Awakening {
                 }
             }
             if(current==null) {
+                baseline=step.action()==Definition.BREAK_BLOCK?catalog.harvest().get(step.object()).ticks():step.action().ticks;
+                forecast=baseline;
                 current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
                 if(step.action().material()) {
                     current.guard=OperationGuard.begin(current,now,rules,goalId);
@@ -221,7 +232,7 @@ final class Awakening {
                 }
             }
             if(current.guard!=null) {
-                if(current.guard.waiting()) return false;
+                if(current.guard.waiting()) { current.guardWait++; return false; }
                 if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
             }
             var running=current;
@@ -270,6 +281,7 @@ final class Awakening {
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
             if(pending==null) return false;
+            submittedAt=t;
             attempts++;
             attempt=new Attempt(goalId,attempts,rules,pending.id,req.generation());
             if(memory.size()==8) memory.removeFirst();
@@ -296,6 +308,7 @@ final class Awakening {
         sight=latest;
         routeNs+=answer.value().routeNs();
         plan=answer.value().plan();
+        planLatency=t-submittedAt;
         planNumber++;
         paths+=plan.paths();
         nodes+=plan.expanded();

@@ -29,6 +29,7 @@ public final class Residents {
     static long elapsed;
 
     final OperationGuard.Journal journal;
+    final IndividualMemory experience;
     Awakening mind;
     Demand demand;
     void cancelGoal() {
@@ -45,6 +46,7 @@ public final class Residents {
         clock=new AgentTime(0,WorldClock.of(v.getServer()).tick());
         perception.generation=++serial;
         id=new AgentId(WorldClock.of(v.getServer()).world(),v.getUUID());
+        experience=new IndividualMemory(v.getPersistentData(),id,WorldClock.of(v.getServer()).tick().value());
     }
 
     static Residents enable(Villager v) {

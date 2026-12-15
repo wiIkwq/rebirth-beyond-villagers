@@ -2,6 +2,8 @@ package dev.rebirth.beyondvillagers;
 
 import com.mojang.authlib.GameProfile;
 import dev.rebirth.beyondvillagers.awake.Actions.*;
+import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.Experience.Context;
 import dev.rebirth.beyondvillagers.foundation.Rcm.Ref;
 import java.util.*;
 import java.util.function.BooleanSupplier;
@@ -55,7 +57,22 @@ final class BodyAction {
     private long last=-1;
     private int walkingRotationTicks=-1;
     private boolean entered;
-    int age,gained;
+    int age,gained,guardWait;
+    final Context context;
+    final Ref initialHand;
+    boolean uninterrupted=true;
+    private Vec3 expected;
+    static Context walkingContext(Villager v) {
+        double speed=v.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        return v.onGround() && !v.isInWater() && !moving(v) && v.getMainHandItem().isEmpty()
+                && speed*Experience.FACTOR>=Experience.SPEED
+                && v.getActiveEffects().stream().allMatch(e->e.getEffect()==net.minecraft.world.effect.MobEffects.NIGHT_VISION)
+                ?Context.FLAT_EMPTY:Context.OTHER;
+    }
+    static Context startContext(Villager v) {
+        return v.position().distanceToSqr(Vec3.atBottomCenterOf(v.blockPosition()))<=Experience.ARRIVAL*Experience.ARRIVAL
+                ?walkingContext(v):Context.OTHER;
+    }
     Detail rejection=Detail.UNVERIFIED;
     private State reject(Detail reason) {
         rejection=reason;
@@ -70,6 +87,10 @@ final class BodyAction {
         var p=step.target();
         target=new BlockPos(p.x(),p.y(),p.z());
         this.loose=loose;
+        initialHand=WorkSight.item(body.getMainHandItem());
+        expected=body.position();
+        context=step.action()==Definition.MOVE_TO && !step.half() && target.getY()==body.blockPosition().getY()
+                && target.distManhattan(body.blockPosition())==1?startContext(body):Context.OTHER;
     }
     static boolean moving(Villager body) {
         return body.getDeltaMovement().horizontalDistance()>.06;
@@ -140,6 +161,8 @@ final class BodyAction {
     }
     private State walk() {
         var level=area.level;
+        if(context==Context.FLAT_EMPTY && (walkingContext(body)!=context || expected.distanceToSqr(body.position())>1e-8))
+            uninterrupted=false;
         var surface=level.getBlockState(target);
         boolean slab=bottomSlab(surface);
         if(slab!=step.half() || !slab && !surface.isAir()) return FAILED;
@@ -150,12 +173,15 @@ final class BodyAction {
         if(!body.onGround()) { body.move(MoverType.SELF,new Vec3(0,-.08,0)); return EXECUTING; }
         if(!slab && !level.getBlockState(target.below()).isCollisionShapeFullBlock(level,target.below())
                 || !level.noCollision(body,body.getBoundingBox().move(d))) return FAILED;
-        if(dist<.15) return Math.abs(d.y)<.02?COMPLETED:FAILED;
+        if(dist<Experience.ARRIVAL) return Math.abs(d.y)<.02?COMPLETED:FAILED;
         var heading=new Vec3(d.x,0,d.z).normalize();
-        double speed=Math.min(.14,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*.35);
+        double speed=Math.min(Experience.SPEED,body.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*Experience.FACTOR);
         var before=body.position();
         body.move(MoverType.SELF,heading.scale(Math.min(speed,dist)).add(0,-.08,0));
-        var actual=body.position().subtract(before);
+        expected=body.position();
+        var actual=expected.subtract(before);
+        if(Math.abs(actual.y)>1e-5 || Math.abs(actual.horizontalDistance()-Math.min(speed,dist))>1e-5)
+            uninterrupted=false;
         if(actual.horizontalDistanceSqr()>1e-8) {
             // Vanilla tracks entity yaw and head yaw separately. Align both with the
             // physical step, leaving deliberate aiming to the next action.
