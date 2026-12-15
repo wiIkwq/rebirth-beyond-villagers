@@ -1,0 +1,2 @@
+QUANTITY,A-stop,1451,SUSPENDED,NEEDS_INFORMATION,7,11,2,0,90,113,0,OBSERVE COMPLETED +0 OK
+[01:13:08] [Server thread/ERROR] [minecraft/LogTestReporter]: onefoureight failed! sequence [Agent SUSPENDED, Сумка [0 minecraft:oak_log ×7], Operator minecraft:oak_log 7/8 SUSPENDED, NEEDS_INFORMATION  Попытки 11/32   Сбои 2 (пауза 5, предел 8), В области цель не замечена. Жду новые сведения, Область 6 от 95, -58, 16  Работа 436/1600 т, OBSERVE COMPLETED CONFIRMED +0 OK, GOAP 90 RAP 113 / 5632   10560 µs (RAP 498) FKB 1]

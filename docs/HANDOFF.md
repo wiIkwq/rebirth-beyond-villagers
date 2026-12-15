@@ -1,3 +1,11 @@
+# D-078 · ориентация ходьбы · передача
+
+- Исправление для следующей игровой сборки готово. [BodyAction](../src/main/java/dev/rebirth/beyondvillagers/BodyAction.java) использует реальное смещение и поддерживает штатную клиентскую интерполяцию углов во время ходьбы. Отдельное прицеливание сохранено. [Сервер и клиент](REPORT.md#d-078--ориентация-жителя-при-ходьбе--15-декабря-2026).
+- На клиенте Forge 47.4.28 подтверждены отрисованные углы в четырёх направлениях. В регрессии прошли 44 JUnit и 77 GameTest. Первый полный прогон дал единичный недобор 7/8; причина остаётся открытой. [Следы и SHA-256 кандидата](results/walking/check.txt) · [первый прогон](results/walking/quantity-retry.txt).
+- Автор подтвердил штатный перезапуск 0.1.2-alpha с `CLEAN_MATCH` и девять брёвен в инвентаре. Аварийные сценарии этим ручным прогоном не подтверждались. Learning на паузе.
+
+---
+
 # Development Foundation · завершение
 
 - Автор утвердил [Master Plan v11](MASTER_PLAN.md) после независимого ревью. [R-01](architecture/FOUNDATION.md#r-01) закрепляет инженерные полномочия Codex и решения, требующие согласования автора. Mod ID записан в [D-116](decisions/HISTORY.md#d-116). D-111–D-115 остаются предложениями.
@@ -7,6 +15,8 @@
 ---
 
 # Передача 0.1.2-alpha · 14 декабря 2026
+
+**Ручная приёмка.** Автор подтвердил успешный штатный перезапуск с `CLEAN_MATCH` и девять брёвен в инвентаре жителя. При приёмке замечено боковое движение. Результат ручного прогона относится к штатному выходу и повторному входу.
 
 1. **Итог.** В двух профилях Minecraft 1.20.1 житель довёл запас до 1, 4 и 8, после штатного перезапуска получил девятое бревно. Это готовая к ручной проверке сборка экспериментального Awakening. Learning не начинался.
 2. **Изменения.** [Planning.searchRoute](../src/domain/java/dev/rebirth/beyondvillagers/awake/Planning.java), [WorkSight.read](../src/main/java/dev/rebirth/beyondvillagers/WorkSight.java), [BodyAction.mine и pickup](../src/main/java/dev/rebirth/beyondvillagers/BodyAction.java), [Awakening.tick](../src/main/java/dev/rebirth/beyondvillagers/Awakening.java), [Observer.diagnostics](../src/main/java/dev/rebirth/beyondvillagers/Observer.java), [OperationGuard.checkpoint](../src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java), [GuardFile.review](../src/main/java/dev/rebirth/beyondvillagers/GuardFile.java) и [ActionResult.classify](../src/domain/java/dev/rebirth/beyondvillagers/awake/Actions.java).
