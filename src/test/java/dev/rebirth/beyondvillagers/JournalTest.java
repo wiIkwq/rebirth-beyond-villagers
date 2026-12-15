@@ -47,6 +47,29 @@ class JournalTest {
         assertFalse(new OperationGuard.Journal().append(path,"retry").join());
     }
 
+    @Test void fullJournalKeepsEveryUnsealedTail() throws IOException {
+        String id=java.util.UUID.randomUUID().toString();
+        String intent="3 INTENT world/agent/dim goal "+id+" 1 dim/item 0 inventory PICKUP_ITEM minecraft:oak_log\n";
+        var owner=new GuardFile.Snapshot("world/agent/dim","nonce","inventory");
+        for(String state:java.util.List.of("OPEN","CLOSED","UNCERTAIN")) {
+            Path file=folder.resolve(state+".pending");
+            String tail=intent+switch(state) {
+                case "CLOSED" -> "CLOSED "+id+" inventory COMPLETED\n";
+                case "UNCERTAIN" -> "UNCERTAIN "+id+" inventory OUTCOME_UNCERTAIN\n";
+                default -> "";
+            };
+            String full="x".repeat((1<<20)-tail.length()-1)+"\n"+tail;
+            Files.writeString(file,full);
+            var review=GuardFile.review(file,owner);
+            assertFalse(review.clean());
+            assertTrue(review.summary().startsWith(state+" "),review.summary());
+            assertFalse(GuardFile.write(file,false,"more\n",null));
+            assertFalse(GuardFile.checkpoint(file,owner,GuardFile.hash(full)));
+            assertFalse(GuardFile.write(file,true,"retry\n",owner));
+            assertEquals(full,Files.readString(file));
+        }
+    }
+
     @Test void onlyMatchingSealedHistoryAdmitsNewIntent() throws IOException {
         var file=folder.resolve("a.pending");
         var state=new GuardFile.Snapshot("world/agent/dim","nonce","inventory");
