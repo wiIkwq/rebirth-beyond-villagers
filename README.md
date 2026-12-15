@@ -15,6 +15,9 @@ Minecraft Java 1.20.1 · Forge 47.4.28 · Java 17 · All Rights Reserved
 
 ## Проверки в игре
 
+[Пошаговая приёмка 0.4.1-alpha](docs/testing/MANUAL_041.md) · [Результаты пяти расследований](docs/results/041/final/review.md)
+
+
 <a id="cl"></a>
 - [Общение и перенос цены шага](GUIDE.md#cl)
 <a id="обучение-через-наблюдение--030-alpha"></a>

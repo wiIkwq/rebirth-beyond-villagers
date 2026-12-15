@@ -1,5 +1,11 @@
 # 0.4.1-alpha · стабилизация
 
+## Final Review от aaebe58
+
+[Расследования и ограничения](results/041/final/review.md) · [70 JUnit и 104 GameTest](results/041/final/repeat.txt) · [10 внешних запусков](results/041/final/external.txt) · [Окна OL](results/041/final/windows.csv) · [Первый прогон CL](results/041/final/communication.csv) · [Повтор](results/041/final/repeat.csv).
+
+## Исходный кандидат S0–S5
+
 [Реестр 103 записей](results/041/register.md) · [матрица](results/041/matrix.md) · [контрольные точки](results/041/checkpoints.md) · [решения автора](results/041/decisions.md) · [предыдущий отчёт 0.4.0](#cl040)
 
 В локальном профиле на 762cdba прошли [69 JUnit и 103 обязательных теста Forge](results/041/check.txt). Списки [JUnit](results/041/junit.txt) и [GameTest](results/041/integration.txt) сверены с реестром. Ранее чистая сборка на 57d7360 дала тот же SHA-256. Базовая сумма b9ef3a2 подтверждена [побайтным хешированием](results/041/baseline.txt).

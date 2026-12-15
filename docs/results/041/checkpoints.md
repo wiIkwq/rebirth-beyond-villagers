@@ -23,7 +23,7 @@ S5 после 57d7360. Контроль кода 762cdba. [69 JUnit и 103 GameT
 | S2 | 36f6f0e | python3 tools/lab.py mixed |
 | S3 | fd9eeed | ./gradlew --offline test --tests '*PlanningTest' |
 | S4 | 57d7360 | tools/check clean --offline launcherTestJar |
-| S5 | 762cdba | python3 tools/communication.py docs/results/041/learning.csv |
+| S5 | 762cdba | python3 tools/communication.py --preflight docs/results/041/learning.csv |
 
 Воспроизведение логов из Git проверяет только анализатор. Полная игровая приёмка получает данные из нового запуска. Внешний профиль использует отдельный драйвер в одноразовой установке Forge. Драйвер, миры и архив пользователя не включаются в мод или Git.
 

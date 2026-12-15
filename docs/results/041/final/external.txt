@@ -1,0 +1,57 @@
+Minecraft 1.20.1 / Forge 47.4.28 / Java 17 / external isolated launcher with separate driver
+SHA-256 1c3fcee3844f40ed74898db8d45739f150201eea4beaf9266ae9f83b9ba79bdf
+--- quantities
+STOCK_CONFIRMED,quantities,173,1
+EL_CLIENT,quantities,1,[◆ EL ON шаг по ровному, рука пуста · n=1/1 10→10t SPARSE ]
+STOCK_CONFIRMED,quantities,458,4
+EL_CLIENT,quantities,4,[◆ EL ON шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+STOCK_CONFIRMED,quantities,843,8
+EL_CLIENT,quantities,8,[◆ EL ON шаг по ровному, рука пуста · n=8/8 10→8t SUPPORTED ]
+DRIVER_OK quantities
+--- resume
+Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,resume,178,9
+EL_CLIENT,resume,9,[◆ EL FROZEN шаг по ровному, рука пуста · n=8/8 10→8t SUPPORTED ]
+DRIVER_OK resume
+--- talk
+CL_SPEAKER,[◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+CL_CLIENT,talk,292,[◆ Agent acea600e-0519-4028-af73-97ae17e24c50 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=1 REPORTED 8t Q=1 R=1 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 132t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 2/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 2 · job 29 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 16 RAP 8 / 1024   1533 µs (RAP 53) FKB 2]
+DRIVER_OK talk
+--- remember
+Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+CL_CLIENT,remember,97,[◆ Agent acea600e-0519-4028-af73-97ae17e24c50 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 254t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 8 RAP 4 / 512   5099 µs (RAP 433) FKB 2]
+DRIVER_OK remember
+--- observe
+OL_CLIENT,observe,50,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,100,[◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,150,[◆ OL ON n=2/2 SPARSE · выбор SPARSE 10t ]
+OL_CLIENT,observe,200,[◆ OL ON n=3/3 OBSERVED · выбор OBSERVED 8t ]
+OL_CLIENT,observe,250,[◆ OL ON n=4/4 OBSERVED · выбор OBSERVED 8t ]
+OL_CLIENT,observe,300,[◆ OL ON n=5/5 OBSERVED · выбор OBSERVED 8t ]
+OL_CLIENT,observe,350,[◆ OL ON n=6/6 OBSERVED · выбор OBSERVED 8t ]
+DRIVER_OK observe
+--- recall
+OL_CLIENT,recall,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,99,[◆ Agent 22ae6eb2-39a7-4baa-8325-8f4d9f202529 COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · OBSERVED, ◆ GOAP 8 RAP 4 / 512   3740 µs (RAP 336) FKB 2]
+OL_CLIENT,recall,100,[]
+DRIVER_OK recall
+--- walking
+WALK_CLIENT_LEG,1,36,8,153.99983,164.3999,56.25
+WALK_CLIENT_LEG,2,27,16,57.59729,59.20941,56.25
+WALK_CLIENT_LEG,3,34,22,85.70029,85.70053,56.25
+WALK_CLIENT_LEG,4,27,10,79.70166,82.90212,56.25
+DRIVER_OK walking
+--- angles
+WALK_CLIENT_LEG,1,11,4,51.69742,51.69742,36.22499
+WALK_CLIENT_LEG,2,27,21,83.34442,86.72965,0.6600616
+WALK_CLIENT_LEG,3,27,21,91.039444,91.03606,2.70412E-5
+WALK_CLIENT_LEG,4,27,21,80.176636,84.57361,9.92357E-10
+DRIVER_OK angles
+--- screen
+OL_SCREEN,250,◆ OL ON n=0/0 SPARSE · выбор SPARSE 10t
+OL_SCREEN,550,◆ OL ON n=6/6 OBSERVED · выбор OBSERVED 8t
+DRIVER_OK screen
+--- talk-wall
+CL_SPEAKER,[◆ EL ON шаг по ровному, рука пуста · n=6/6 10→8t SUPPORTED ]
+CL_CLIENT,talk-wall,322,[◆ Agent 84e002c5-02de-4b15-8b55-27513c31f2ad COMPLETED, ◆ Сумка [0 minecraft:dirt ×1], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL ON n=0 SPARSE 10t Q=1 R=0 X=0 · выбор OFF , ◆ CL FLAT_EMPTY · первичный опыт · возраст — · SPARSE, ◆ Последний план · OFF · отрезок 11t, ◆ Operator minecraft:dirt 1/1 COMPLETED, ◆ verified stock  Попытки 3/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 3 · job 33 · FOUND · minecraft:dirt · FKB 2 · OFF, ◆ GOAP 23 RAP 14 / 1536   1848 µs (RAP 96) FKB 2]
+DRIVER_OK talk-wall

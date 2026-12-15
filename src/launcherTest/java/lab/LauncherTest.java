@@ -23,9 +23,11 @@ public final class LauncherTest {
     private final boolean walkingControl=scenario.equals("walking-control");
     private final boolean angles=scenario.equals("angles");
     private final boolean walking=walkingControl || scenario.equals("walking") || angles;
-    private final boolean talking=scenario.equals("talk") || scenario.equals("remember") || scenario.equals("upgrade40");
+    private final boolean screen=scenario.equals("screen");
+    private final boolean blocked=scenario.equals("talk-wall");
+    private final boolean talking=blocked || scenario.equals("talk") || scenario.equals("remember") || scenario.equals("upgrade40");
     private final boolean previous=scenario.equals("upgrade30");
-    private final boolean watching=scenario.equals("observe") || scenario.equals("recall") || previous;
+    private final boolean watching=screen || scenario.equals("observe") || scenario.equals("recall") || previous;
     private int demonstration;
     private volatile boolean centerStudent;
     private final boolean upgrade=scenario.equals("upgrade");
@@ -113,7 +115,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || scenario.equals("observe") || scenario.equals("talk") || walking || probe) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || screen || blocked || scenario.equals("observe") || scenario.equals("talk") || walking || probe) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -344,6 +346,7 @@ public final class LauncherTest {
         int wanted=scenario.equals("upgrade40")?3:remember?2:1;
         if(age==base+40) {
             if(remember) require(hud.stream().anyMatch(v->v.contains("CL FROZEN n=1 REPORTED")),"lost claim "+hud);
+            if(blocked) link.sendCommand("fill -3 -60 6 3 -57 6 stone");
             link.sendCommand("summon item 2.5 -59.97 4.5"+dirt);
             link.sendCommand("setblock 0 -60 3 dirt");
             link.sendCommand("rebirth goal minecraft:dirt "+wanted);
@@ -352,7 +355,8 @@ public final class LauncherTest {
             require(age<base+250,"communication timeout "+hud);
             if(hud.stream().anyMatch(v->v.contains("minecraft:dirt "+wanted+"/"+wanted+" COMPLETED"))) {
                 System.out.println("CL_CLIENT,"+scenario+","+age+","+hud.stream().filter(v->v.startsWith("◆")).toList());
-                require(hud.stream().anyMatch(v->v.contains("n=1 REPORTED") && v.contains(remember?"Q=0 R=0":"Q=1 R=1"))
+                if(blocked) require(hud.stream().anyMatch(v->v.contains("CL ON n=0") && v.contains("R=0")),"wall "+hud);
+                else require(hud.stream().anyMatch(v->v.contains("n=1 REPORTED") && v.contains(remember?"Q=0 R=0":"Q=1 R=1"))
                         && hud.stream().anyMatch(v->v.contains("смена источника")),"choice "+hud);
                 link.sendCommand("setblock 0 -60 3 air");
                 link.sendCommand("rebirth off");
@@ -375,6 +379,10 @@ public final class LauncherTest {
         if(previous && age==34) link.sendCommand("rebirth reconcile");
         if(age==35) centerStudent=true;
         if(age==38) link.sendCommand("rebirth observation "+(recall?"frozen":"on"));
+        if(screen && age>=50) {
+            screenTrial(link);
+            return;
+        }
         if(age==55 && !recall) link.sendCommand("summon villager -0.5 -60 7.5 {NoAI:1b,Tags:[\"ol_demo\"]}");
         var hud=DebugFrame.received.hud();
         if(age%50==0) System.out.println("OL_CLIENT,"+scenario+","+age+","+hud.stream().filter(v->v.contains("OL ")).toList());
@@ -399,6 +407,35 @@ public final class LauncherTest {
                 finishAt=age+20;
             }
         }
+    }
+
+    // Manual single-player stimulus. Only the separate, inactive demonstration dummy moves.
+    private void screenTrial(ClientPacketListener link) {
+        if(age==50) {
+            link.sendCommand("gamemode creative");
+            link.sendCommand("gamerule commandBlockOutput false");
+            link.sendCommand("fill -3 -60 6 3 -57 6 stone");
+            link.sendCommand("summon villager -0.5 -60 7.5 {NoAI:1b,Tags:[\"demo\"]}");
+        }
+        if(age==250 || age==550) {
+            var ol=DebugFrame.received.hud().stream().filter(v->v.contains("OL ON")).findFirst().orElseThrow();
+            System.out.println("OL_SCREEN,"+age+","+ol);
+            require(ol.contains(age==250?"n=0/0":"OBSERVED 8t"),"OL screen "+ol);
+            if(age==250) link.sendCommand("fill -3 -60 6 3 -57 6 air");
+            else {
+                link.sendCommand("rebirth off");
+                finishAt=age+18;
+            }
+        }
+        int t=age<250?age-70:age-270;
+        if(t<0 || t>=(age<250?180:270)) return;
+        if(t%45==0) {
+            boolean east=t/45%2==0;
+            link.sendCommand("setblock 6 -60 0 repeating_command_block{auto:1b,Command:\"execute positioned "+
+                    (east?"2.5":"-0.5")+" -60 7.5 as @e[type=villager,tag=demo,distance=0.1..5,limit=1] at @s run tp @s ~"+
+                    (east?"0.14":"-0.14")+" ~ ~\"}");
+        }
+        if(t%45==32) link.sendCommand("setblock 6 -60 0 air");
     }
 
     private void stock(Minecraft mc) {

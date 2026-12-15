@@ -13,6 +13,10 @@
 | Competition | T-05, T-06, T-27 | LeaseTest, AwakeTests.constrainedTransfer, QuantityTests.contestedDrop, AwakeLoad | Реальное ограниченное предложение, полный инвентарь, конкурирующий захват и отмена. Суммарный запас и отсутствие дублей важнее одного успеха агента. |
 | Learning | T-14, T-15 | [CL-01–13](#cl-040), [OL-01–12](#ol-030), ObservationTrial, ObservationTests, ObservedMotionTest, HiddenDestination, [EL-01–10](#el-020), ExperienceTest, LearningTests, ExperienceTrial, PlanningTest | Контроль без опыта, сохранность свидетельств, перенос и качество в независимых условиях. EL проверяет узкую часть T-14. Проверка T-15 с произвольным новым требованием открыта. |
 
+## Final Review 0.4.1
+
+[Ручная проверка](MANUAL_041.md) · [Условия и результаты](../results/041/final/review.md). В подготовленном одноразовом стенде выполнить `python3 tools/lab.py windows optics`. Для CL полный профиль требует CL_INPUT и подтверждённые цели во всех группах. Выполнить `python3 tools/check_communication.py build/check.log` для отрицательных контролей. Старый формат без CL_INPUT только для исторического разбора с `--preflight`.
+
 ## Выбор проверки
 
 | Объём | Команда | Назначение |
