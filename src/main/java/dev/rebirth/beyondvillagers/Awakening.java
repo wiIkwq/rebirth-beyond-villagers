@@ -16,6 +16,7 @@ import dev.rebirth.beyondvillagers.awake.Feedback;
 final class Awakening {
     enum Phase { PROPOSED, EVALUATED, COMMITTED, ACTIVE, SUSPENDED, COMPLETED, FAILED, ABANDONED }
     final Residents owner;
+    final Supply supply;
     final BodyAction.Area area;
     final Goal goal;
     final UUID goalId=UUID.randomUUID();
@@ -48,6 +49,7 @@ final class Awakening {
 
     Awakening(Residents owner,BodyAction.Area area,Ref item,int count) {
         this.owner=owner;
+        supply=new Supply(this);
         this.area=area;
         if(count<1 || count>64) throw new IllegalArgumentException();
         goal=new Goal(new Ref(Kind.GOAL,"rebirth:stock"),new HasAtLeast(item,new Quantity(count,Unit.ITEMS)));
@@ -67,6 +69,7 @@ final class Awakening {
         feedback.addLast(f);
         long start=System.nanoTime();
         owner.experience.accept(f);
+        supply.feedback(f);
         learningNs+=System.nanoTime()-start;
     }
     void stop(Phase end,String why) {
@@ -78,6 +81,7 @@ final class Awakening {
                 recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
         }
+        supply.stop(why);
         current=null;
         pending=null;
         plan=null;
@@ -224,7 +228,8 @@ final class Awakening {
             var valid=routes==null?null:new dev.rebirth.beyondvillagers.awake.RouteEvidence.Book(
                     routes.pairs().stream().filter(pair->t+20-pair.first().end()<=
                             dev.rebirth.beyondvillagers.awake.RouteEvidence.FRESH).toList());
-            pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input,valid));
+            var policy=supply.policy(capture,t);
+            pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input,valid,policy));
             if(pending==null) return true; // capture consumed an admission
             submittedAt=t;
             attempts++;
@@ -263,6 +268,7 @@ final class Awakening {
             reason="asking MOVE_TO active ticks";
             return true;
         }
+        supply.accept(answer.value().choice(),proposal,latest,t);
         plan=proposal;
         planWalk=submittedWalk;
         planLatency=t-submittedAt;
@@ -343,7 +349,7 @@ final class Awakening {
             if(++index==plan.steps().size()) {
                 plan=null;
                 sight=null;
-                next=t+(step.action()==Definition.BREAK_BLOCK?12:1);
+                next=t+(step.action()==Definition.BREAK_BLOCK?dev.rebirth.beyondvillagers.awake.Acquisition.SETTLE:1);
             } else if(step.action()==Definition.MOVE_TO && plan.steps().get(index).action()==Definition.MOVE_TO) {
                 continue;
             }

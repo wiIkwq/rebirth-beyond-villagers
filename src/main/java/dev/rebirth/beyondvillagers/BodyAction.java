@@ -41,6 +41,18 @@ final class BodyAction {
     final ItemEntity loose;
     final UUID operation=UUID.randomUUID();
     State state=REQUESTED;
+    // Verify only an already completed pickup against this synchronous destruction.
+    // This handle is never part of the planner's input or used for target selection.
+    private static final ThreadLocal<BodyAction> destroying=new ThreadLocal<>();
+    private boolean ambiguous;
+    private ItemEntity emitted;
+    static void joined(ItemEntity item) {
+        var current=destroying.get();
+        if(current==null || item.level()!=current.area.level() || !item.blockPosition().equals(current.target)) return;
+        if(current.emitted!=null) current.ambiguous=true;
+        current.emitted=item;
+    }
+    ItemEntity soleEmission() { return ambiguous?null:emitted; }
     private FakePlayer hand;
     private BlockState original;
     private ItemStack tool;
@@ -273,7 +285,11 @@ final class BodyAction {
             if(age%6==1) body.swing(net.minecraft.world.InteractionHand.MAIN_HAND,true);
             if(progress<1) return EXECUTING;
             if(l.getBlockState(target)!=b || !commit()) return FAILED;
-            boolean ok=hand.gameMode.destroyBlock(target);
+            boolean ok;
+            var outer=destroying.get();
+            destroying.set(this);
+            try { ok=hand.gameMode.destroyBlock(target); }
+            finally { if(outer==null) destroying.remove(); else destroying.set(outer); }
             if(!borrowedIntact(held) || !ok && !ItemStack.matches(before,held)) return OUTCOME_UNCERTAIN;
             if(ok && l.isEmptyBlock(target)) return COMPLETED;
             return !ok && l.getBlockState(target)==b?FAILED:OUTCOME_UNCERTAIN;

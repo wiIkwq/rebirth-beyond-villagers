@@ -18,6 +18,11 @@ import net.minecraftforge.fml.common.Mod;
 /** Server thread only. The villager remains the sole owner of all vanilla data. */
 @Mod.EventBusSubscriber(modid=RebirthBeyondVillagers.ID)
 public final class Residents {
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void verifyDrop(EntityJoinLevelEvent event) {
+        if(!event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item)
+            BodyAction.joined(item);
+    }
     static final Map<UUID,Residents> active=new LinkedHashMap<>();
     private static final String GUARD=RebirthBeyondVillagers.ID+"_temporary_pause";
     final Villager body;

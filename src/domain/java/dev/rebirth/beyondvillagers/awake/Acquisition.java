@@ -1,0 +1,106 @@
+package dev.rebirth.beyondvillagers.awake;
+
+import java.util.*;
+import dev.rebirth.beyondvillagers.awake.Planning.Source;
+import dev.rebirth.beyondvillagers.foundation.Rcm.*;
+
+/** One comparable function: acquire a unit on level ground with an empty hand. */
+public final class Acquisition {
+    private Acquisition() {}
+    public static final int LIMIT=32, MARGIN=2, SETTLE=12;
+    public static final String RULE="acquire/1:empty-flat:items:active+settle="+SETTLE;
+    public enum Outcome { VERIFIED, INCOMPLETE, UNCERTAIN, REJECTED }
+    public record Context(Ref output,Ref block,int breakTicks) {
+        public Context {
+            output.require(Kind.ITEM);
+            block.require(Kind.BLOCK);
+            if(breakTicks<1 || breakTicks>240) throw new IllegalArgumentException("duration");
+        }
+        public boolean matches(Harvest h) {
+            return h!=null && h.block().equals(block) && h.output().equals(output) && h.tool()==null && h.ticks()==breakTicks;
+        }
+    }
+    public record Offer(Source mined,Source loose,Context context,int moveA,int moveB) {
+        public int a() { return moveA+context.breakTicks+Actions.Definition.LOOK_AT.ticks+Actions.Definition.PICKUP_ITEM.ticks; }
+        public int b() { return moveB+Actions.Definition.PICKUP_ITEM.ticks; }
+        public int span() { return moveB-moveA; }
+    }
+    public record Fact(UUID goal,UUID study,UUID attempt,UUID operation,UUID broken,Context context,
+                       boolean mined,int span,int forecast,int handling,int movement,int guard,
+                       int delta,long at,long revision,Outcome outcome) {
+        public Fact {
+            Objects.requireNonNull(goal);
+            Objects.requireNonNull(attempt);
+            Objects.requireNonNull(operation);
+            if(at<0 || revision<1 || Math.abs((long)span)>1600 || forecast<1 || forecast>1600 ||
+                    handling<0 || movement<0 || guard<0 || handling>1600 || movement>1600 || guard>1600 ||
+                    outcome==Outcome.VERIFIED && (delta!=1 || handling<1 || mined!=(broken!=null)))
+                throw new IllegalArgumentException("evidence");
+        }
+        public boolean usable(Context c,long now) {
+            return context.equals(c) && outcome==Outcome.VERIFIED && at<=now && now-at<=Experience.FRESH;
+        }
+    }
+    public record Book(List<Fact> facts) {
+        public static final Book EMPTY=new Book(List.of());
+        public Book {
+            facts=List.copyOf(facts);
+            if(facts.size()>LIMIT) throw new IllegalArgumentException("capacity");
+            var seen=new HashSet<UUID>();
+            long last=-1;
+            for(var f:facts) {
+                if(f.at<=last || !seen.add(f.attempt) || !seen.add(f.operation) || f.broken!=null && !seen.add(f.broken))
+                    throw new IllegalArgumentException("duplicate");
+                last=f.at;
+            }
+        }
+        public Book append(List<Fact> batch) {
+            if(batch.isEmpty() || facts.size()+batch.size()>LIMIT) return this;
+            var all=new ArrayList<>(facts);
+            all.addAll(batch);
+            try { return new Book(all); }
+            catch(IllegalArgumentException duplicate) { return this; }
+        }
+        public int pairs(Context c,long now) {
+            return pairs(c,now,null).size();
+        }
+        private List<List<Fact>> pairs(Context c,long now,Integer span) {
+            var byGoal=new LinkedHashMap<UUID,List<Fact>>();
+            for(var f:facts) if(f.study!=null && f.usable(c,now) && (span==null || span==f.span))
+                byGoal.computeIfAbsent(f.goal,k->new ArrayList<>()).add(f);
+            return byGoal.values().stream().filter(p->p.size()==2 && p.get(0).mined!=p.get(1).mined &&
+                    p.get(0).study.equals(p.get(1).study) && p.get(0).span==p.get(1).span).toList();
+        }
+        public Price experimental(Offer offer,long now) {
+            var pairs=pairs(offer.context,now,offer.span());
+            if(pairs.size()<2) return null;
+            int order=0,sign=0,a=0,b=0;
+            var studies=new HashSet<UUID>();
+            for(var pair:pairs) {
+                var first=pair.get(0);
+                if(!studies.add(first.study)) return null;
+                order|=first.mined?1:2;
+                int x=pair.get(first.mined?0:1).handling,y=pair.get(first.mined?1:0).handling;
+                if(Math.abs(x-y)<MARGIN || sign!=0 && Integer.signum(x-y)!=sign) return null;
+                sign=Integer.signum(x-y);
+                a+=x; b+=y;
+            }
+            return order==3?new Price(a/pairs.size(),b/pairs.size(),"PAIRED"):null;
+        }
+    }
+    public record Price(int a,int b,String basis) {
+        public int cost(boolean mine,Offer o) { return mine?a+o.moveA:b+o.moveB; }
+    }
+    public record Policy(Book experiments,boolean explore,Source required,long now) {}
+    public record Choice(Offer offer,Price price,boolean train,boolean firstMine,String reason) {}
+    public static Choice choose(Offer o,Policy p,long deficit) {
+        var price=p.experiments.experimental(o,p.now);
+        int n=p.experiments.pairs(o.context,p.now);
+        // Two useful units, no speculative extra mining. With a wider cost gap
+        // the known compulsory wait cannot affect the choice.
+        boolean learn=price==null && p.explore && p.required==null && n<2 && deficit>=2 &&
+                p.experiments.facts.size()<=LIMIT-2 && Math.abs(o.a()-o.b())<=SETTLE &&
+                o.a()+o.b()+SETTLE+40<Routes.LIMIT;
+        return new Choice(o,price,learn,n%2==0,learn?"COMPARE":price!=null?"PAIRED":"PRIOR");
+    }
+}

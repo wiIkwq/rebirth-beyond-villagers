@@ -77,6 +77,7 @@ public final class Lab {
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
         if(mode.equals("loan") || mode.equals("loanRestart") || mode.equals("veto") || mode.equals("vetoRestart")) { ToolTrial.tick(level,t,BASE); return; }
         if(mode.equals("maintenance") || mode.equals("maintenanceRestart")) { MaintenanceTrial.tick(level,t); return; }
+        if(mode.equals("resource")) { ResourceTrial.tick(level,t); return; }
         if(mode.equals("routeProbe")) { RouteTrial.tick(level,t); return; }
         if(mode.equals("routeNegative")) { RouteNegative.tick(level,t); return; }
         if(mode.startsWith("route")) { RouteStudy.tick(level,t); return; }

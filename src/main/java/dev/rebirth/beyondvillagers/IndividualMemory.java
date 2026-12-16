@@ -2,6 +2,12 @@ package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Experience;
 import dev.rebirth.beyondvillagers.awake.Routes;
+import dev.rebirth.beyondvillagers.awake.Acquisition.Book;
+import dev.rebirth.beyondvillagers.awake.Acquisition.Fact;
+import dev.rebirth.beyondvillagers.awake.Acquisition.Outcome;
+import dev.rebirth.beyondvillagers.awake.Acquisition;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Ref;
+import dev.rebirth.beyondvillagers.foundation.Rcm.Kind;
 import dev.rebirth.beyondvillagers.awake.RouteEvidence;
 import dev.rebirth.beyondvillagers.awake.Communication;
 import dev.rebirth.beyondvillagers.foundation.Rcm.Quantity;
@@ -116,6 +122,7 @@ final class IndividualMemory {
             }
         }
         reportError=issue;
+        supply=new Ledger("_supply",owner,now);
         loadRoutes(owner,now);
         if(data.contains(CHECK_KEY)) try {
             var in=verified(data.getByteArray(CHECK_KEY),owner,CHECK_RULE,2048);
@@ -130,6 +137,82 @@ final class IndividualMemory {
             if(in.hasRemaining()) throw new IllegalArgumentException("tail");
         } catch(IllegalArgumentException | java.nio.BufferUnderflowException ex) {
             routeError="invalid revalidation";
+        }
+    }
+    final Ledger supply;
+    // Channel-specific seals keep independent OFF and FROZEN projections byte-stable.
+    final class Ledger {
+        final String key;
+        final byte[] signature;
+        Book book=Book.EMPTY;
+        String error="";
+        Ledger(String suffix,AgentId owner,long now) {
+            key=KEY+suffix;
+            signature=GuardFile.digest().digest((Acquisition.RULE+suffix).getBytes(StandardCharsets.UTF_8));
+            if(!data.contains(key)) return;
+            try {
+                var in=verified(data.getByteArray(key),owner,signature,32768);
+                int size=in.getInt();
+                if(size<1 || size>Acquisition.LIMIT) throw new IllegalArgumentException("capacity");
+                var all=new ArrayList<Fact>();
+                for(int i=0;i<size;i++) {
+                    var goal=uuid(in);
+                    var study=flag(in)?uuid(in):null;
+                    var trial=uuid(in);
+                    var operation=uuid(in);
+                    var broken=flag(in)?uuid(in):null;
+                    var context=new Acquisition.Context(ref(in,Kind.ITEM),ref(in,Kind.BLOCK),in.getInt());
+                    var fact=new Fact(goal,study,trial,operation,broken,context,flag(in),in.getInt(),in.getInt(),
+                            in.getInt(),in.getInt(),in.getInt(),in.getInt(),in.getLong(),in.getLong(),Outcome.values()[in.get()]);
+                    if(fact.at()>now) throw new IllegalArgumentException("future");
+                    all.add(fact);
+                }
+                if(in.hasRemaining()) throw new IllegalArgumentException("tail");
+                book=new Book(all);
+            } catch(IllegalArgumentException | java.nio.BufferUnderflowException | IndexOutOfBoundsException ex) {
+                error="invalid "+Objects.toString(ex.getMessage(),"ledger");
+            }
+        }
+        private static boolean flag(ByteBuffer in) {
+            int v=in.get();
+            if(v!=0 && v!=1) throw new IllegalArgumentException("flag");
+            return v==1;
+        }
+        private static Ref ref(ByteBuffer in,Kind kind) {
+            int n=in.getShort();
+            if(n<1 || n>256) throw new IllegalArgumentException("key");
+            var bytes=new byte[n];
+            in.get(bytes);
+            return new Ref(kind,new String(bytes,StandardCharsets.US_ASCII));
+        }
+        boolean record(List<Fact> batch) {
+            if(!error.isEmpty() || experimental!=Mode.ON) return false;
+            var next=book.append(batch);
+            if(next==book) return false;
+            var out=ByteBuffer.allocate(32768);
+            out.putInt(SCHEMA).put(signature);
+            put(out,memory.owner().world());
+            put(out,memory.owner().id());
+            out.putInt(next.facts().size());
+            for(var f:next.facts()) {
+                put(out,f.goal());
+                out.put((byte)(f.study()==null?0:1));
+                if(f.study()!=null) put(out,f.study());
+                put(out,f.attempt());
+                put(out,f.operation());
+                out.put((byte)(f.broken()==null?0:1));
+                if(f.broken()!=null) put(out,f.broken());
+                for(var r:List.of(f.context().output(),f.context().block())) {
+                    var bytes=r.key().getBytes(StandardCharsets.US_ASCII);
+                    out.putShort((short)bytes.length).put(bytes);
+                }
+                out.putInt(f.context().breakTicks()).put((byte)(f.mined()?1:0))
+                    .putInt(f.span()).putInt(f.forecast()).putInt(f.handling()).putInt(f.movement())
+                    .putInt(f.guard()).putInt(f.delta()).putLong(f.at()).putLong(f.revision()).put((byte)f.outcome().ordinal());
+            }
+            data.putByteArray(key,seal(out));
+            book=next;
+            return true;
         }
     }
     private static final String CHECK_KEY=KEY+"_route_checks";

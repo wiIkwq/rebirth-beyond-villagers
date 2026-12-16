@@ -64,6 +64,7 @@ public final class Planning {
         int left,expanded,paths,alternatives,reserve;
         boolean truncated;
         long routeNs;
+        Acquisition.Choice choice;
         Budget(int limit) { left=limit; }
         boolean spend(boolean route) {
             if(left<=reserve) { truncated=true; return false; }
@@ -273,7 +274,7 @@ public final class Planning {
         return best;
     }
 
-    public record Computation(Plan plan,long routeNs) {}
+    public record Computation(Plan plan,long routeNs,Acquisition.Choice choice) {}
     public static Computation measure(AgentView view,Input input) {
         return measure(view,input,null);
     }
@@ -283,14 +284,17 @@ public final class Planning {
         return claim.status()==RouteEvidence.Status.SUPPORTED && claim.meanA()-claim.meanB()>=Routes.MIN_GAIN;
     }
     public static Computation measure(AgentView view,Input input,RouteEvidence.Book book) {
+        return measure(view,input,book,null);
+    }
+    public static Computation measure(AgentView view,Input input,RouteEvidence.Book book,Acquisition.Policy policy) {
         var budget=new Budget(input.budget);
-        var plan=solve(view,input,budget,book);
-        return new Computation(plan,budget.routeNs);
+        var plan=solve(view,input,budget,book,policy);
+        return new Computation(plan,budget.routeNs,budget.choice);
     }
     public static Plan solve(AgentView view,Input input) {
         return measure(view,input).plan;
     }
-    private static Plan solve(AgentView view,Input input,Budget budget,RouteEvidence.Book book) {
+    private static Plan solve(AgentView view,Input input,Budget budget,RouteEvidence.Book book,Acquisition.Policy policy) {
         var s=input.scene;
         var desired=input.goal.desired();
         long deficit=Math.max(0,desired.minimum().value()-s.stock);
@@ -301,6 +305,7 @@ public final class Planning {
         var actions=EnumSet.noneOf(Definition.class);
         relevant(Predicate.STOCK,actions);
         Branch best=null;
+        var bids=new LinkedHashMap<Source,Branch>();
         Source selected=null,priorSource=null;
         // Compare both ends of the transferable price interval on the same bindings.
         Source fast=null,slow=null;
@@ -334,6 +339,8 @@ public final class Planning {
             var candidate=new Binding(source,path,rule,desired.item(),s,walk).search(actions,budget);
             if(candidate==null) continue;
             budget.alternatives++;
+            if(policy!=null && s.hand==null && s.slabs.isEmpty() && source.cell.y()==s.start.y()
+                    && (rule==null || rule.tool()==null) && flat(s,path)) bids.put(source,candidate);
             int original=candidate.cost+path.size()*(MOVE_TO.ticks-walk);
             int units=ordinary?path.size():0;
             int low=original+units*(Communication.MIN-MOVE_TO.ticks);
@@ -342,6 +349,41 @@ public final class Planning {
             if(high<slowCost) { slow=source; slowCost=high; }
             if(original<priorCost) { priorCost=original; priorSource=source; }
             if(best==null || best.cost>candidate.cost) { best=candidate; selected=source; selectedWalk=walk; }
+        }
+        if(policy!=null && best!=null && !budget.truncated) {
+            var required=policy.required();
+            if(required!=null && bids.containsKey(required)) {
+                best=bids.get(required);
+                selected=required;
+            } else if(required==null && bids.size()==2 && s.sources.size()==2) {
+                var block=bids.keySet().stream().filter(x->x.form.kind()==Kind.BLOCK).findFirst().orElse(null);
+                var item=bids.keySet().stream().filter(x->x.form.kind()==Kind.ITEM).findFirst().orElse(null);
+                if(block!=null && item!=null && !block.cell.equals(item.cell)) {
+                    var rule=input.rules.get(block.form);
+                    var context=new Acquisition.Context(desired.item(),block.form,rule.ticks());
+                    var offer=new Acquisition.Offer(block,item,context,
+                            bids.get(block).cost-rule.ticks()-LOOK_AT.ticks-PICKUP_ITEM.ticks,
+                            bids.get(item).cost-PICKUP_ITEM.ticks);
+                    var choice=budget.choice=Acquisition.choose(offer,policy,deficit);
+                    if(choice.train()) {
+                        selected=choice.firstMine()?block:item;
+                        best=bids.get(selected);
+                    } else if(choice.price()!=null) {
+                        var price=choice.price();
+                        int x=price.cost(true,offer),y=price.cost(false,offer);
+                        if(Math.abs(x-y)>=Acquisition.MARGIN) {
+                            selected=x<y?block:item;
+                            best=bids.get(selected);
+                            best=new Branch(best.world,best.steps,Math.min(x,y));
+                        }
+                    }
+                }
+            }
+            if(bids.containsKey(selected)) {
+                var walks=best.steps.stream().filter(s1->s1.action()==MOVE_TO).toList();
+                selectedWalk=walks.isEmpty() || walks.stream().anyMatch(s1->!s1.leg().ordinary())?
+                        MOVE_TO.ticks:input.walk.ticks();
+            }
         }
         if(best!=null) {
             var prefix=new ArrayList<Step>();

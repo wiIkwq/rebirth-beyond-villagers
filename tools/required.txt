@@ -182,3 +182,4 @@ Forge adaptivetravel
 JUnit dev.rebirth.beyondvillagers.RouteTest.utility()
 JUnit dev.rebirth.beyondvillagers.ExperimentTest.contracts()
 JUnit dev.rebirth.beyondvillagers.ExperimentTest.related()
+JUnit dev.rebirth.beyondvillagers.AcquisitionTest.support()
