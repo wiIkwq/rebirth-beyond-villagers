@@ -1,6 +1,6 @@
 # Rebirth: Beyond Villagers · Master Plan v11
 
-[D-123](decisions/HISTORY.md#d-123) утверждает [дополнение к RCM и контрактам знаний](architecture/KNOWLEDGE_MEMORY.md#cognitive) для §01, 03, 04, 06 и 08. Граница реализации 8.4 сохраняется. [Спецификация проверки времени](results/cognitive/time.md) уточняет INV-12, R-11, Q-04 и §17.
+[D-123](decisions/HISTORY.md#d-123) утверждает [дополнение к RCM и контрактам знаний](architecture/KNOWLEDGE_MEMORY.md#cognitive) для §01, 03, 04, 06 и 08. [D-124](decisions/HISTORY.md#d-124) разрешает первый [маршрутный MVP](architecture/EXPERIMENTAL.md). [Спецификация проверки времени](results/cognitive/time.md) уточняет INV-12, R-11, Q-04 и §17.
 
 **Действующая редакция.** Автор утвердил структуру v11 после независимого ревью архитектора. [Master Plan v10](Rebirth_Master_Plan_v10.md) сохранён как историческая база.
 
@@ -16,7 +16,7 @@ Rebirth — проект автономных самообучающихся ж�
 
 **Независимые измерения готовности:** Concept (🟢/🟡/🔴), Technical Design (OPEN / SPECIFIED / VALIDATED), Implementation (NOT_STARTED / PROTOTYPE / IMPLEMENTED), Verification (NOT_RUN / PASS / FAIL / BLOCKED).
 
-Концептуально согласованы 75 компонентов §01–07 и отдельно 11.11 (D-008) и [8.1](architecture/LEARNING.md#v10-08) ([D-117](decisions/HISTORY.md#d-117)), [8.2](architecture/LEARNING.md#ol) ([D-120](decisions/HISTORY.md#d-120)) и [8.3](architecture/LEARNING.md#cl) ([D-121](decisions/HISTORY.md#d-121)). Для 🟡 [8.4](architecture/LEARNING.md#experimental) приняты лишь принципы [D-122](decisions/HISTORY.md#d-122). Для INV-03/06 действует [D-118](decisions/HISTORY.md#d-118). Актуальные Implementation и Verification ведутся в [PROJECT_STATE](PROJECT_STATE.md). [Открытые вопросы Q-01–Q-30](architecture/FOUNDATION.md#r-17) и вопросы записей решений сохраняются.
+Концептуально согласованы 75 компонентов §01–07 и отдельно 11.11 (D-008) и [8.1](architecture/LEARNING.md#v10-08) ([D-117](decisions/HISTORY.md#d-117)), [8.2](architecture/LEARNING.md#ol) ([D-120](decisions/HISTORY.md#d-120)) и [8.3](architecture/LEARNING.md#cl) ([D-121](decisions/HISTORY.md#d-121)). Для 🟢 [8.4](architecture/LEARNING.md#experimental) согласованы 8.4.1–10. Для INV-03/06 действует [D-118](decisions/HISTORY.md#d-118). Актуальные Implementation и Verification ведутся в [PROJECT_STATE](PROJECT_STATE.md). [Открытые вопросы Q-01–Q-30](architecture/FOUNDATION.md#r-17) и вопросы записей решений сохраняются.
 
 Утверждённые автором концепции уточняют соответствующие контракты v11. [D-111](decisions/HISTORY.md#d-111) закрепляет независимость пространственных квот, [D-112](decisions/HISTORY.md#d-112) — условность планирования, [D-113](decisions/HISTORY.md#d-113) — доказательность восстановления, [D-114](decisions/HISTORY.md#d-114) — совместную оценку затрат и качества, [D-115](decisions/HISTORY.md#d-115) — разделение потребности и обязательства. [Разделение статусов](PROJECT_STATE.md#readiness) обязательно и для этих решений.
 
