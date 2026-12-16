@@ -3,7 +3,7 @@ import shutil, subprocess, sys, time
 from pathlib import Path
 
 root=Path("run/lab")
-schedules=("rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
+schedules=("fair64","hybrid64","fair100","hybrid100","rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
 
 def run(mode, label):
     log=root/(label+".log")

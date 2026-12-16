@@ -35,7 +35,7 @@ public final class Lab {
         if(e.phase==TickEvent.Phase.START && (schedule || mode.equals("awake") || mode.equals("mixed"))) tickStart=System.nanoTime();
     }
     static final String mode=System.getProperty("rebirth.lab","");
-    static final boolean schedule=mode.startsWith("rotate") || mode.startsWith("need");
+    static final boolean schedule=mode.startsWith("fair") || mode.startsWith("hybrid") || mode.startsWith("rotate") || mode.startsWith("need");
     static final Reservations locks=new Reservations(16);
     private static final BlockPos BASE=new BlockPos(1608,-60,1608);
     private static final BlockPos SUPPORT=BASE.south(3).above();
