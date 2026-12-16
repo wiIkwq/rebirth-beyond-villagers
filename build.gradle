@@ -108,9 +108,14 @@ check.dependsOn checkBoundaries
 // Optional isolated dedicated-server experiments. Never add probes to the mod jar.
 if (project.hasProperty('lab')) {
     def mode=project.property('lab')
-    if (!(mode in ['before','after','saved','recover','unload','load','vision','rpe','motion','terrain','clockRejected','lootReload','soak','windows','loan','loanRestart','veto','vetoRestart','maintenance','maintenanceRestart','rotateProbe64','needProbe64','fair64','hybrid64','fair100','hybrid100','rotate64','need64','rotate100','need100','optics','mixed','awake','reliability','guardBefore','guardAfter','guardSaved','guardPublished','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner', 'guardUncertain','guardFresh', 'guardCheck','guardNormal','guardRestart'])) throw new GradleException('Unknown lab mode')
+    if (!(mode in ['before','after','saved','recover','unload','load','vision','rpe','motion','terrain','clockRejected','lootReload','soak','windows','loan','loanRestart','veto','vetoRestart','maintenance','maintenanceRestart','rotateProbe64','needProbe64','benchIdle','benchActive','fair64','hybrid64','fair100','hybrid100','rotate64','need64','rotate100','need100','optics','mixed','awake','reliability','guardBefore','guardAfter','guardSaved','guardPublished','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner', 'guardUncertain','guardFresh', 'guardCheck','guardNormal','guardRestart'])) throw new GradleException('Unknown lab mode')
     minecraft.runs.server {
-        workingDirectory project.file(mode=='terrain'?'run/terrain':'run/lab')
+        workingDirectory project.file(mode.startsWith('bench')?'run/hardware':mode=='terrain'?'run/terrain':'run/lab')
+        if(mode.startsWith('bench')) {
+            property 'rebirth.population', project.property('population')
+            property 'rebirth.seconds', project.property('seconds')
+            jvmArgs '-Xms1G','-Xmx2G'
+        }
         property 'rebirth.lab', mode
         mods."${mod_id}".source sourceSets.gametest
     }

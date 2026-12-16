@@ -46,6 +46,7 @@ Forge fixedarea
 Forge focusedray
 Forge fullcycle
 Forge fulltoolreturn
+Forge hardwaresample
 Forge maintenancedebt
 Forge halfstep
 Forge hearandapply

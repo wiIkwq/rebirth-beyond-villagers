@@ -1,0 +1,15 @@
+{
+  "cpu": "Apple M4",
+  "os": "Darwin",
+  "release": "27.0.0",
+  "git": "2cf6a7b + P3 (3edd753)",
+  "hardware_memory": 17179869184,
+  "minecraft": "1.20.1",
+  "mod_sha256": "860e95e9419e5bfbe75871b8804358cb3efd388dfa8d956d2a08e57bc9e0c0c6",
+  "forge": "47.4.28",
+  "jvm": "Azul Zulu 17.0.16",
+  "arch": "aarch64",
+  "seed": 23456,
+  "world": "integrated flat, peaceful, render=4 simulation=5, vsync=false",
+  "flags": "-XstartOnFirstThread -Xmx2304m -XX:+UnlockExperimentalVMOptions -XX:+UnlockDiagnosticVMOptions"
+}

@@ -48,6 +48,7 @@ jobs:
         run: |
           python3 tools/prepare.py
           tools/check clean --no-daemon
+          python3 tools/benchmark.py ci --out build/benchmark
           echo "VERSION=$(sed -n 's/^mod_version=//p' gradle.properties)" >> "$GITHUB_ENV"
       - name: Save diagnostics
         if: always() && steps.scope.outputs.full == 'true'
@@ -57,6 +58,7 @@ jobs:
           retention-days: 7
           path: |
             build/check.log
+            build/benchmark/
             build/test-results/test/*.xml
             build/reports/tests/test/
             run/gameTestServer/logs/latest.log

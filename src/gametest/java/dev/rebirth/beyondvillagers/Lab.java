@@ -19,7 +19,12 @@ import net.minecraftforge.fml.common.Mod;
 /** Test-only lifecycle controlled by tools/lab.py. Never attached to a normal server. */
 @Mod.EventBusSubscriber(modid=RebirthBeyondVillagers.ID)
 public final class Lab {
-    static long tickStart;
+    static long tickStart,previousTick;
+    // Vanilla tickTimes stops BEFORE Forge dispatches END, which includes Residents.
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void endTiming(TickEvent.ServerTickEvent e) {
+        if(e.phase==TickEvent.Phase.END && tickStart!=0) previousTick=System.nanoTime()-tickStart;
+    }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void timing(TickEvent.ServerTickEvent e) {
         if(e.phase==TickEvent.Phase.START && e.getServer() instanceof net.minecraft.gametest.framework.GameTestServer
@@ -32,7 +37,8 @@ public final class Lab {
             });
         }
         if(schedule && e.phase==TickEvent.Phase.END && !done) ScheduleTrial.before();
-        if(e.phase==TickEvent.Phase.START && (schedule || mode.equals("awake") || mode.equals("mixed"))) tickStart=System.nanoTime();
+        if(e.phase==TickEvent.Phase.START && (schedule || mode.equals("awake") || mode.equals("mixed")
+                || mode.startsWith("bench") || e.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) tickStart=System.nanoTime();
     }
     static final String mode=System.getProperty("rebirth.lab","");
     static final boolean schedule=mode.startsWith("fair") || mode.startsWith("hybrid") || mode.startsWith("rotate") || mode.startsWith("need");
@@ -59,9 +65,9 @@ public final class Lab {
         var server=e.getServer();
         var level=server.overworld();
         int t=server.getTickCount();
-        if (t>((schedule || mode.equals("awake") || mode.equals("reliability"))?4800:3000)) throw new IllegalStateException("lab timeout");
+        if (!mode.startsWith("bench") && t>((schedule || mode.equals("awake") || mode.equals("reliability"))?4800:3000)) throw new IllegalStateException("lab timeout");
         if (t==1) {
-            require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith(mode.equals("terrain")?"run/terrain":"run/lab")
+            require(server.isDedicatedServer() && Path.of("").toAbsolutePath().endsWith(mode.startsWith("bench")?"run/hardware":mode.equals("terrain")?"run/terrain":"run/lab")
                     && Files.isRegularFile(Path.of(".disposable")), "unsafe fixture");
             if(!mode.equals("terrain")) level.setChunkForced(100,100,true);
         }
@@ -69,6 +75,7 @@ public final class Lab {
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
         if(mode.equals("loan") || mode.equals("loanRestart") || mode.equals("veto") || mode.equals("vetoRestart")) { ToolTrial.tick(level,t,BASE); return; }
         if(mode.equals("maintenance") || mode.equals("maintenanceRestart")) { MaintenanceTrial.tick(level,t); return; }
+        if(mode.startsWith("bench")) { BenchTrial.tick(level,t); return; }
         if(schedule) { ScheduleTrial.tick(level,t); return; }
         if(mode.equals("optics")) {
             if(t==60) {
