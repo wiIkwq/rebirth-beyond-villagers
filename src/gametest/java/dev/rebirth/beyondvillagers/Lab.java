@@ -54,6 +54,8 @@ public final class Lab {
     private static boolean done;
 
     @SubscribeEvent public static void drop(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if(mode.startsWith("route") && RouteStudy.restart && e.getEntity() instanceof net.minecraft.world.entity.npc.Villager v
+                && v.getTags().stream().anyMatch(s->s.startsWith("study"))) v.setNoAi(true);
         if(mode.equals("reliability") && e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity it) ReliabilityTrial.spawned(it);
     }
     @SubscribeEvent public static void leave(EntityLeaveLevelEvent e) {
@@ -75,7 +77,9 @@ public final class Lab {
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
         if(mode.equals("loan") || mode.equals("loanRestart") || mode.equals("veto") || mode.equals("vetoRestart")) { ToolTrial.tick(level,t,BASE); return; }
         if(mode.equals("maintenance") || mode.equals("maintenanceRestart")) { MaintenanceTrial.tick(level,t); return; }
-        if(mode.startsWith("route")) { RouteTrial.tick(level,t); return; }
+        if(mode.equals("routeProbe")) { RouteTrial.tick(level,t); return; }
+        if(mode.equals("routeNegative")) { RouteNegative.tick(level,t); return; }
+        if(mode.startsWith("route")) { RouteStudy.tick(level,t); return; }
         if(mode.startsWith("bench")) { BenchTrial.tick(level,t); return; }
         if(schedule) { ScheduleTrial.tick(level,t); return; }
         if(mode.equals("optics")) {

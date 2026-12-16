@@ -259,6 +259,9 @@ public final class Planning {
             if(!clear(s.start,pivot,terrain) || !clear(pivot,target,terrain)) continue;
             var trial=List.of(pivot,target);
             if(trial.equals(path)) continue;
+            // Splitting one straight line into more actions is not another route.
+            if(path.size()==1 && (pivot.x()-s.start.x())*(target.z()-s.start.z())==
+                    (pivot.z()-s.start.z())*(target.x()-s.start.x())) continue;
             var estimate=Routes.predict(s.start,trial);
             if(estimate.ticks()<bestTicks || estimate.ticks()==bestTicks && (estimate.length()<shortest ||
                     estimate.length()==shortest && distance(s.start,pivot)<distance(s.start,best.get(0)))) {

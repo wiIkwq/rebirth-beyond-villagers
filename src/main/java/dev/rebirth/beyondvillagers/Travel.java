@@ -46,6 +46,7 @@ final class Travel {
     private double measured;
     private int ticks;
     private boolean alternative;
+    private UUID trialId;
 
     Travel(Residents a,BodyAction.Area area,Cell target) {
         this.owner=a;
@@ -193,7 +194,7 @@ final class Travel {
             var old=memory.routes().claim(key,t);
             status=old.status();
             if(mode==Experience.Mode.ON && !old.resolved() && status!=RouteEvidence.Status.CONFLICT &&
-                    old.count()<4 && memory.routes().pairs().size()<=RouteEvidence.CAP-4) {
+                    old.count()<4 && memory.routes().pairs().stream().filter(p->t-p.first().end()<=RouteEvidence.FRESH).count()<=RouteEvidence.CAP-4) {
                 boolean enough=count==4 || count==8;
                 if(enough) {
                     var batch=RouteEvidence.series(id,design,runs);
@@ -217,6 +218,7 @@ final class Travel {
         begin(Phase.APPLY,design.question().start(),design.predict(chosenB).path());
     }
     private void begin(Phase next,Cell start,List<Cell> steps) {
+        if(next==Phase.TRIAL) trialId=UUID.randomUUID();
         phase=next;
         from=start;
         path=steps;
@@ -252,7 +254,7 @@ final class Travel {
         if(++index<path.size()) return;
         switch(phase) {
             case TRIAL -> {
-                runs.add(new Attempt(UUID.randomUUID(),alternative,operations,ticks,measured,t));
+                runs.add(new Attempt(trialId,alternative,operations,ticks,measured,t));
                 begin(Phase.RETURN,target,design.back());
             }
             case RETURN -> phase=Phase.ALIGN;

@@ -3,7 +3,7 @@ import shutil, subprocess, sys, time
 from pathlib import Path
 
 root=Path("run/lab")
-schedules=("routeProbe","fair64","hybrid64","fair100","hybrid100","rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
+schedules=("routeNegative","routeProbe","fair64","hybrid64","fair100","hybrid100","rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
 
 def run(mode, label):
     log=root/(label+".log")
@@ -90,6 +90,15 @@ if __name__=="__main__":
             assert "loan blocked" in run(mode+"Restart",mode+"Restart")
             assert before==journals[0].read_bytes()
             print("LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical")
+            continue
+        if mode=="routeStudy":
+            archive(mode)
+            run(mode,mode)
+            source=archive("study-source")/"world"
+            for arm in ("routeRestart","routeControl","routeTransfer","routeMirror"):
+                shutil.copytree(source,root/"world")
+                run(arm,arm)
+                archive(arm)
             continue
         if mode=="maintenance":
             archive(mode)

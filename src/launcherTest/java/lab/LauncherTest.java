@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean walkingControl=scenario.equals("walking-control");
+    private final boolean experimental=scenario.equals("experimental");
     private final boolean angles=scenario.equals("angles");
     private final ShortSteps extra=scenario.equals("crowd")?new ShortSteps():null;
     private final boolean walking=extra!=null || walkingControl || scenario.equals("walking") || angles;
@@ -146,7 +147,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || screen || blocked || scenario.equals("observe") || scenario.equals("talk") || walking || probe) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || screen || blocked || scenario.equals("observe") || scenario.equals("talk") || walking || probe || experimental) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -181,12 +182,13 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(talking) conversation(mc);
+            if(experimental) experiment(mc);
+            else if(talking) conversation(mc);
             else if(watching) observation(mc);
             else if(walking) walking(mc);
             else if(quantities) stock(mc);
             else if(play && !witness) exercise(mc);
-            if((quantities || walking || watching || talking)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if((quantities || walking || watching || talking || experimental)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -226,6 +228,28 @@ public final class LauncherTest {
         }
     }
 
+    private void experiment(Minecraft mc) {
+        var link=mc.player.connection;
+        if(age==25) {
+            link.sendCommand("difficulty peaceful");
+            link.sendCommand("time set day");
+            link.sendCommand("tp @s 5.5 -60 -3.5 42 13");
+            link.sendCommand("summon villager 0.5 -60 0.5 {Tags:[\"route_student\"]}");
+            link.sendCommand("rebirth on @e[type=villager,tag=route_student,limit=1]");
+            link.sendCommand("rebirth area 10");
+            link.sendCommand("rebirth experimental on");
+            link.sendCommand("rebirth go 3 4");
+        }
+        if(age<30 || finishAt!=0) return;
+        var hud=String.join(" | ",DebugFrame.received.hud());
+        if(age%80==0) System.out.println("DRIVER_ROUTE "+age+" "+hud);
+        require(age<1700 && !hud.contains("STOPPED"),"route "+hud);
+        if(!hud.contains("DONE") || !hud.contains("ARRIVED")) return;
+        require(hud.contains("SUPPORTED") && hud.contains("движение B"),"application "+hud);
+        System.out.println("DRIVER_APPLIED "+hud);
+        link.sendCommand("rebirth off");
+        finishAt=age+25;
+    }
     private void walking(Minecraft mc) {
         if(age==20) {
             replayWalking(mc,true);
