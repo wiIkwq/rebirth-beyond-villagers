@@ -125,10 +125,12 @@ def fields(line):
     return record
 
 def parse(text,kind):
-    row,=[fields(line.split(" ",2)[2]) for line in text.splitlines() if line.startswith("BENCH "+kind+" ")]
+    prefix="BENCH "+kind+" "
+    lines=[line.partition("[STDOUT]: ")[2] if "[STDOUT]: " in line else line for line in text.splitlines()]
+    row,=[fields(line[len(prefix):]) for line in lines if line.startswith(prefix)]
     if kind!="vanilla":
         tag="BENCH_SMOKE " if kind=="gametest" else "QUALITY "
-        quality,=[fields(line[len(tag):]) for line in text.splitlines() if line.startswith(tag)]
+        quality,=[fields(line[len(tag):]) for line in lines if line.startswith(tag)]
         row.update(quality)
     if row["ticks"]<50 or not 0<row["p50_ns"]<=row["p95_ns"]<=row["p99_ns"]:
         raise ValueError("missing timing samples")
