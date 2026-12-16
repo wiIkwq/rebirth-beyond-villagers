@@ -47,6 +47,8 @@ final class OperationGuard {
     static final class Journal {
         private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
         private boolean started,open;
+        boolean started() { return started; }
+        boolean idle() { return !open && tail.getNow(false); }
         private final java.security.MessageDigest history=GuardFile.digest();
         private Path path;
         private Snapshot previous;

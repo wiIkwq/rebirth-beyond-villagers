@@ -86,6 +86,7 @@ final class Awakening {
         phase=end;
         reason=why;
         if(compatible()) persist(null,why);
+        if(owner.demand!=null) owner.demand.stopped(this,why);
     }
     private void retry(String why,long tick) {
         stop(++failures>=5?Phase.SUSPENDED:Phase.ACTIVE,why);

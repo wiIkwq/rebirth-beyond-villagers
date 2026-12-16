@@ -18,7 +18,12 @@ final class ResidentProjection {
             if(!stack.isEmpty()) slots.add(i+" "+WorkSight.item(stack).key()+" ×"+stack.getCount());
         }
         lines.add("Сумка "+shorten(slots.toString()));
-        if(d!=null) lines.add("Maintenance "+d.item.key()+" "+d.low+" → "+d.target+"  #"+d.generated);
+        if(d!=null) {
+            var debt=a.body.getPersistentData().getCompound(d.key);
+            lines.add("Maintenance "+d.item.key()+" "+d.low+" → "+d.target+"  #"+d.generated+
+                    " retry="+(debt.getBoolean("spent")?1:0)+"/1 failures="+debt.getInt("failures")+
+                    " "+debt.getString("reason"));
+        }
         var el=a.experience;
         long now=WorldClock.of(a.body.getServer()).tick().value();
         var context=BodyAction.startContext(a.body);

@@ -91,6 +91,11 @@ if __name__=="__main__":
             assert before==journals[0].read_bytes()
             print("LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical")
             continue
+        if mode=="maintenance":
+            archive(mode)
+            assert "bounded maintenance" in run(mode,mode)
+            assert "explicit regrant spent" in run("maintenanceRestart","maintenanceRestart")
+            continue
         if mode=="guardNormal":
             archive(mode)
             assert "restart=false stock=1" in run(mode,mode)

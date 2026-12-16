@@ -220,9 +220,18 @@ public final class Residents {
             var p=a.perception;
             try {
                 if(p.busy()) p.poll(a,now,jobs);
-                if(a.demand!=null) a.demand.evaluate(a,tick);
+                boolean admit=submitted<limits.structural() && (submitted==0 || System.nanoTime()-start<limits.nanos());
+                if(a.demand!=null) {
+                    long began=System.nanoTime();
+                    if(a.demand.evaluate(a,tick,admit)) {
+                        structuralNs+=System.nanoTime()-began;
+                        units++;
+                        submitted++;
+                        offset=index+1;
+                        continue;
+                    }
+                }
                 if(a.mind!=null) {
-                    boolean admit=submitted<limits.structural() && (submitted==0 || System.nanoTime()-start<limits.nanos());
                     // Only work actually admitted can move the round-robin cursor.
                     // Every owner still ticks its current physical action.
                     var mind=a.mind;

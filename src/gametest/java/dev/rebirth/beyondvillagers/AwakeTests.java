@@ -13,6 +13,32 @@ import static dev.rebirth.beyondvillagers.awake.Actions.Definition.*;
 @GameTestHolder(RebirthBeyondVillagers.ID)
 @PrefixGameTestTemplate(false)
 public class AwakeTests {
+    @GameTest(template="lab",timeoutTicks=380)
+    public static void maintenanceDebt(GameTestHelper h) {
+        var a=start(h);
+        var policy=a.demand=new Demand(zone(a),LOG,1,2);
+        long[] at={-1};
+        h.onEachTick(()->{
+            if(a.mind==null) return;
+            if(at[0]<0) {
+                at[0]=h.getTick();
+                a.mind.stop(Awakening.Phase.SUSPENDED,"BUDGET_TIME");
+            }
+            long elapsed=h.getTick()-at[0];
+            if(elapsed==45) h.getLevel().setBlockAndUpdate(a.body.blockPosition().south(),Blocks.OAK_LOG.defaultBlockState());
+            if(elapsed<Demand.COOLDOWN) h.assertTrue(policy.generated==1,"early renewal");
+            if(elapsed==180) {
+                h.assertTrue(policy.generated==2 && a.body.getPersistentData().getCompound(policy.key).getBoolean("spent"),"renewal");
+                a.mind.stop(Awakening.Phase.SUSPENDED,"BUDGET_TIME");
+                h.getLevel().setBlockAndUpdate(a.body.blockPosition().east(),Blocks.OAK_LOG.defaultBlockState());
+            }
+            if(elapsed==315) {
+                h.assertTrue(policy.generated==2,"episode reset");
+                a.disable();
+                h.succeed();
+            }
+        });
+    }
     static final Ref LOG=new Ref(Kind.ITEM,"minecraft:oak_log");
     static Residents start(GameTestHelper h) {
         return resident(h,h.absolutePos(new BlockPos(4,2,2)));
