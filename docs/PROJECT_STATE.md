@@ -1,8 +1,12 @@
 # Состояние проекта
 
+## 0.6.0-alpha · [D-125](decisions/HISTORY.md#d-125)
+
+Concept 🟢 8.5.1–7. Technical Design SPECIFIED для [ограниченного случая](results/concept/protocol.md). Implementation NOT_STARTED. Verification NOT_RUN.
+
 ## 0.5.0-alpha · первый маршрутный эксперимент
 
-[Протокол](results/experimental/protocol.md) · [измерения](results/experimental/README.md) · [проверка автором](testing/MANUAL_050.md). Цель движения, ограниченное сравнение двух видимых путей, личное свидетельство и перенос на совместимую конфигурацию. Управление через Observer 4. Новая сессия начинается с OFF. Независимая проверка и решение автора впереди.
+[Протокол](results/experimental/protocol.md) · [измерения](results/experimental/README.md) · [проверка автором](testing/MANUAL_050.md). Цель движения, ограниченное сравнение двух видимых путей, личное свидетельство и перенос на совместимую конфигурацию. Управление через Observer 4. Новая сессия начинается с OFF. Автор принял этот ограниченный MVP по проверке Codex через Modrinth, без утверждения о личном повторе всех сценариев.
 
 ## Историческая база Cognitive Foundation от 4a3fe4f
 
