@@ -129,7 +129,8 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
             .forEach(e->e.getValue().stream().limit(3).forEach(h->labels.add(xyz(e.getKey())+"   "+concept(h.concept())+" ? балл "+Math.round(h.support()*100))));
         hud.add("Ячейки с гипотезами   "+f.meanings().size());
         hud.addAll(labels.subList(0,Math.min(3,labels.size())));
-        if(resident.mind!=null || resident.demand!=null ||
+        if(resident.travel!=null || resident.experience.experimental!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF ||
+                resident.mind!=null || resident.demand!=null ||
                 resident.experience.communication!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF ||
                 resident.experience.observation()!=dev.rebirth.beyondvillagers.awake.Experience.Mode.OFF) {
             for(var line:Observer.diagnostics(resident)) hud.add("◆ "+line);

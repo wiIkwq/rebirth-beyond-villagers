@@ -10,7 +10,7 @@ final class ResidentProjection {
         var lines=new ArrayList<String>();
         var m=a.mind;
         var d=a.demand;
-        lines.add("Agent "+a.id.id()+" "+(m==null?"IDLE":m.phase));
+        lines.add("Agent "+a.id.id()+" "+(m==null?a.travel==null?"IDLE":a.travel.phase:m.phase));
         var bag=a.body.getInventory();
         var slots=new ArrayList<String>();
         for(int i=0;i<bag.getContainerSize();i++) {
@@ -58,6 +58,21 @@ final class ResidentProjection {
             String price=walk.map(s->s.leg().ordinary()?" · шаг "+lastPlan.walkTicks()+"t":
                     " · отрезок "+s.leg().baseline()+"t").orElse("");
             lines.add("Последний план · "+impact+price);
+        }
+        if(a.travel!=null || el.experimental!=Experience.Mode.OFF || !el.routeError().isEmpty()) {
+            lines.add("Experimental "+el.experimental+" · пары "+el.routes().pairs().size()+"/16 "+el.routeError());
+            var x=a.travel;
+            if(x!=null) {
+                lines.add("Дойти "+DebugFrame.xyz(x.target)+" · "+x.phase+" · "+x.reason+" · осталось "+Math.max(0,1600-x.elapsed)+"t");
+                if(x.design!=null) {
+                    lines.add("A "+x.design.a().summary());
+                    if(x.design.comparable()) {
+                        lines.add("B "+x.design.b().summary()+" · B быстрее A ≥2t?");
+                        lines.add("Пробы "+x.runs.stream().map(r->(r.b()?"B":"A")+r.ticks()).toList()+" · "+x.status);
+                    }
+                }
+                lines.add("Возврат "+x.returnTicks+"t · ожидание "+x.waitingTicks+"t · движение "+(x.chosenB?"B":"A")+" "+x.applicationTicks+"t");
+            }
         }
         if(m==null) return lines;
         var want=m.goal.desired();

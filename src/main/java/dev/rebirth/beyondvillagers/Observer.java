@@ -64,12 +64,17 @@ public final class Observer {
                 .then(Commands.literal("off").executes(c->peer(c.getSource().getPlayerOrException(),null)))
                 .then(Commands.argument("target",EntityArgument.entity()).executes(c->
                         peer(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
-        for(String source:List.of("learning","observation","communication")) {
+        for(String source:List.of("learning","observation","communication","experimental")) {
             var learning=Commands.literal(source);
             for(var mode:Experience.Mode.values()) learning.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
                     .executes(c->learning(c.getSource().getPlayerOrException(),mode,source)));
             root.then(learning);
         }
+        root.then(Commands.literal("go")
+                .then(Commands.argument("dx",IntegerArgumentType.integer(-5,5))
+                .then(Commands.argument("dz",IntegerArgumentType.integer(-5,5)).executes(c->
+                        travel(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"dx"),
+                                IntegerArgumentType.getInteger(c,"dz"))))));
         root.then(Commands.literal("area").then(Commands.argument("radius",IntegerArgumentType.integer(1,12))
                 .executes(c->area(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"radius")))));
         root.then(Commands.literal("goal").then(Commands.argument("item",ResourceLocationArgument.id())
@@ -131,8 +136,12 @@ public final class Observer {
         var session=sessions.get(p.getUUID());
         if(session==null || !allowed(p,session.resident.body)) return message(p,"Нет доступного жителя.",0);
         var a=session.resident;
-        if(a.demand!=null || a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
+        if(a.travel!=null && !a.travel.terminal() || a.demand!=null || a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
             return message(p,"Смените режим после завершения цели или /rebirth cancel.",0);
+        if(source.equals("experimental")) {
+            a.experience.experimental=mode;
+            return message(p,"Experimental "+mode+" "+a.experience.routeError(),1);
+        }
         if(source.equals("communication")) {
             a.experience.communication=mode;
             return message(p,"Communication "+mode+" "+a.experience.reportError(),1);
@@ -144,6 +153,20 @@ public final class Observer {
         }
         a.experience.mode=mode;
         return message(p,"Learning "+mode+(a.experience.error().isEmpty()?"":" · "+a.experience.error()),1);
+    }
+    private static int travel(ServerPlayer p,int dx,int dz) {
+        var s=sessions.get(p.getUUID());
+        if(s==null || s.area==null || !allowed(p,s.resident.body)) return message(p,"Нужны /rebirth on и area.",0);
+        var a=s.resident;
+        var end=a.body.blockPosition().offset(dx,0,dz);
+        if(dx*dx+dz*dz>25 || dx==0 && dz==0 || !s.area.permits(a.body,end))
+            return message(p,"Задайте ненулевое смещение до 5 блоков в разрешённой области.",0);
+        if(a.demand!=null || a.travel!=null && !a.travel.terminal() ||
+                a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
+            return message(p,"Занят. Дождитесь завершения или отмените цель.",0);
+        a.cancelGoal();
+        a.travel=new Travel(a,s.area,VoxelSensor.cell(end));
+        return message(p,"Перемещение "+end.toShortString()+" · "+a.experience.experimental,1);
     }
     private static int area(ServerPlayer p,int radius) {
         var s=sessions.get(p.getUUID());
