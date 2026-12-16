@@ -55,6 +55,9 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         return null;
     }
 
+    static WorkSight travel(Residents a,BodyAction.Area area) {
+        return read(a,area,RebirthBeyondVillagers.FKB.active(a.body.getServer()),null);
+    }
     static WorkSight read(Residents a,BodyAction.Area area,Fundamentals.Catalog catalog,Ref wanted) {
         var v=a.body;
         var l=area.level();
@@ -100,7 +103,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
             }
             if(!state.isCollisionShapeFullBlock(l,p)) continue;
             if((dy==-1 || dy==0) && area.contains(p.above())) floor.add(Avs.next(c,1));
-            if(dy<0 || dy>4) continue;
+            if(wanted==null || dy<0 || dy>4) continue;
             var key=appearance(state);
             if(key==null) continue;
             for(var rule:catalog.harvest().values()) if(rule.output().equals(wanted) && rule.block().key().equals(key)) {
@@ -108,6 +111,10 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
                 else outside=true;
             }
         }
+        var body=new Motor.Body(v.getBbWidth(),v.getBbHeight(),
+                floor.contains(VoxelSensor.cell(origin)) && v.position().distanceToSqr(Vec3.atBottomCenterOf(origin))<=Actions.ARRIVAL*Actions.ARRIVAL);
+        if(wanted==null) return new WorkSight(view,new Scene(VoxelSensor.cell(origin),floor,List.of(),0,0,
+                item(v.getMainHandItem()),Set.of(),VoxelSensor.cell(area.center()),area.radius(),slabs,body),Map.of(),scan.truncated(),false);
         var handles=new HashMap<Source,ItemEntity>();
         SilhouetteIndex.candidates(l,BlockPos.containing(eye),5,0,e->{
             if(!(e instanceof ItemEntity it) || !area.contains(it.blockPosition()) ||
@@ -136,9 +143,7 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
             }
         }
         var scene=new Scene(VoxelSensor.cell(origin),floor,sources.stream().limit(32).toList(),
-                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius(),slabs,
-                new Motor.Body(v.getBbWidth(),v.getBbHeight(),
-                        floor.contains(VoxelSensor.cell(origin)) && v.position().distanceToSqr(Vec3.atBottomCenterOf(origin))<=Actions.ARRIVAL*Actions.ARRIVAL));
+                count,space,item(v.getMainHandItem()),tools,VoxelSensor.cell(area.center()),area.radius(),slabs,body);
         handles.keySet().retainAll(scene.sources());
         return new WorkSight(view,scene,handles,scan.truncated() || sources.size()>32,outside);
     }

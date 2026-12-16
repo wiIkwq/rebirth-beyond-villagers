@@ -8,6 +8,13 @@ public final class Routes {
     private Routes() {}
     public static final String RULE="route/1 flat-empty walk=.14 arrival=.15 sequential";
     public static final int MIN_GAIN=2, LIMIT=1600;
+    public record Attempt(UUID id,boolean b,List<UUID> operations,int ticks,double distance,long end) {
+        public Attempt {
+            operations=List.copyOf(operations);
+            if(operations.isEmpty() || operations.size()>6 || ticks<1 || ticks>216 ||
+                    !(distance>0 && distance<32) || end<ticks) throw new IllegalArgumentException("trial");
+        }
+    }
     public record Question(Cell start,Cell end) {}
     public record Prediction(List<Cell> path,double length,int turns,int ticks) {
         public Prediction { path=List.copyOf(path); }

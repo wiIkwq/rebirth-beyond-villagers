@@ -49,6 +49,7 @@ public final class Residents {
 
     final OperationGuard.Journal journal;
     final IndividualMemory experience;
+    Travel travel;
     Awakening mind;
     Demand demand;
     long listeningUntil=-1;
@@ -56,6 +57,8 @@ public final class Residents {
         return experience.reply(question,tick);
     }
     void cancelGoal() {
+        if(travel!=null) travel.stop("CANCELLED");
+        travel=null;
         if(mind!=null && mind.phase!=Awakening.Phase.COMPLETED)
             mind.stop(Awakening.Phase.ABANDONED,"session ended");
         demand=null;
@@ -221,6 +224,19 @@ public final class Residents {
             try {
                 if(p.busy()) p.poll(a,now,jobs);
                 boolean admit=submitted<limits.structural() && (submitted==0 || System.nanoTime()-start<limits.nanos());
+                if(a.travel!=null && !a.travel.terminal()) {
+                    if(a.mind!=null || a.demand!=null) a.travel.stop("CONFLICT");
+                    else {
+                        long began=System.nanoTime();
+                        if(a.travel.tick(now,admit)) {
+                            structuralNs+=System.nanoTime()-began;
+                            units++;
+                            submitted++;
+                            offset=index+1;
+                        }
+                        if(a.travel.waiting()) continue;
+                    }
+                }
                 if(a.demand!=null) {
                     long began=System.nanoTime();
                     if(a.demand.evaluate(a,tick,admit)) {

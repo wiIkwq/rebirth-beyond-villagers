@@ -89,7 +89,7 @@ public final class Motor {
         }
         return result;
     }
-    static Leg leg(Cell start,List<Cell> path,int i,Set<Cell> slabs) {
+    public static Leg leg(Cell start,List<Cell> path,int i,Set<Cell> slabs) {
         var from=i==0?start:path.get(i-1);
         var to=path.get(i);
         int dx=to.x()-from.x(),dz=to.z()-from.z();
