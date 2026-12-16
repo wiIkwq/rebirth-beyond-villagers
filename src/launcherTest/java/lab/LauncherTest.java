@@ -31,6 +31,11 @@ public final class LauncherTest {
     private int demonstration;
     private volatile boolean centerStudent;
     private final boolean upgrade=scenario.equals("upgrade");
+    // Opt-in matrix for the disposable integrated client. No changes to sent traffic.
+    private final int delayMs=Integer.getInteger("rebirth.delayMs",-1);
+    private int rendered,firstRender,lastStationary=-1;
+    private long legStart;
+    private boolean missedThreshold;
     private int walkGoal,walkStep,walkSamples,alignedWalkSamples;
     private float maxBodyError,maxHeadError,maxPitch;
     private final boolean quantities=scenario.equals("quantities") || scenario.equals("resume") || upgrade;
@@ -49,6 +54,10 @@ public final class LauncherTest {
         MinecraftForge.EVENT_BUS.addListener(this::tick);
         MinecraftForge.EVENT_BUS.addListener(this::pickup);
         if(walking) {
+            if(delayMs>=0) {
+                require(delayMs<=250,"delay range");
+                MinecraftForge.EVENT_BUS.addListener(this::renderTime);
+            }
             MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
             MinecraftForge.EVENT_BUS.addListener(this::serverWalking);
         }
@@ -59,6 +68,9 @@ public final class LauncherTest {
         var p=event.getEntity();
         System.out.println("SERVER_PICKUP,"+event.getOriginalEntity().getId()+","+p.getId()+","+
                 (p instanceof net.minecraftforge.common.util.FakePlayer)+","+event.getStack().getCount());
+    }
+    private void renderTime(TickEvent.RenderTickEvent event) {
+        if(event.phase==TickEvent.Phase.END) rendered++;
     }
     private void trace(Minecraft mc) {
         mc.player.connection.getConnection().channel().pipeline().addBefore("packet_handler","audit_take",
@@ -90,6 +102,23 @@ public final class LauncherTest {
                 super.channelRead(ctx,msg);
             }
         });
+        if(walking && delayMs>0) {
+            // One event loop, same delay for the entire inbound play stream. Never sleep a tick.
+            mc.player.connection.getConnection().channel().pipeline().addBefore("audit_take","audit_delay",
+                    new io.netty.channel.ChannelInboundHandlerAdapter() {
+                private int in,out;
+                @Override public void channelRead(io.netty.channel.ChannelHandlerContext ctx,Object msg) {
+                    long begin=System.nanoTime();
+                    int order=++in;
+                    ctx.executor().schedule(()->{
+                        require(++out==order,"delivery order");
+                        if(msg instanceof net.minecraft.network.protocol.game.ClientboundMoveEntityPacket)
+                            System.out.println("WALK_DELAY,"+delayMs+","+order+","+(System.nanoTime()-begin));
+                        ctx.fireChannelRead(msg);
+                    },delayMs,java.util.concurrent.TimeUnit.MILLISECONDS);
+                }
+            });
+        }
     }
     private static void require(boolean ok,String reason) {
         if(!ok) throw new IllegalStateException("Driver failed: "+reason);
@@ -211,8 +240,15 @@ public final class LauncherTest {
         if(DebugFrame.received.hud().stream().noneMatch(row->row.contains("minecraft:oak_log "+walkGoal+"/"+walkGoal+" COMPLETED"))) return;
         System.out.println("WALK_CLIENT_LEG,"+walkGoal+","+walkSamples+","+alignedWalkSamples+","+
                 maxBodyError+","+maxHeadError+","+maxPitch);
-        if(!walkingControl) require(alignedWalkSamples>=3,"renderer never settled on leg "+walkGoal);
-        require(walkSamples>=5,"missing rendered movement on leg "+walkGoal);
+        if(delayMs>=0) {
+            System.out.println("WALK_CLOCK,"+walkGoal+","+delayMs+","+(rendered-firstRender)+","+(System.nanoTime()-legStart));
+            // Preserve all failures, collect the remaining legs before raising the same gate.
+            missedThreshold|=alignedWalkSamples<3 || walkSamples<5;
+            if(walkGoal==4) require(!missedThreshold,"renderer threshold failed in matrix");
+        } else {
+            if(!walkingControl) require(alignedWalkSamples>=3,"renderer never settled on leg "+walkGoal);
+            require(walkSamples>=5,"missing rendered movement on leg "+walkGoal);
+        }
         walkSamples=alignedWalkSamples=0;
         maxBodyError=maxHeadError=maxPitch=0;
         switch(walkGoal) {
@@ -227,6 +263,8 @@ public final class LauncherTest {
     }
 
     private void nextWalk(ClientPacketListener link,String body,String offset,int goal) {
+        legStart=System.nanoTime();
+        firstRender=rendered;
         walkGoal=goal;
         walkStep=0;
         if(angles) {
@@ -247,7 +285,13 @@ public final class LauncherTest {
         var v=event.getEntity();
         if(walkGoal==0 || finishAt!=0 || v.getId()!=DebugFrame.received.entity() || v.tickCount==walkStep) return;
         double x=v.getX()-v.xOld,z=v.getZ()-v.zOld;
-        if(x*x+z*z<1e-4) return;
+        if(x*x+z*z<1e-4) {
+            if(delayMs>=0 && lastStationary!=v.tickCount) {
+                lastStationary=v.tickCount;
+                System.out.println("WALK_STILL,"+walkGoal+","+v.tickCount+","+v.getViewXRot(event.getPartialTick()));
+            }
+            return;
+        }
         walkStep=v.tickCount;
         float partial=event.getPartialTick();
         float direction=(float)Math.toDegrees(Math.atan2(-x,z));
@@ -259,8 +303,10 @@ public final class LauncherTest {
         float bodyError=Math.abs(Mth.wrapDegrees(body-direction));
         float headError=Math.abs(Mth.wrapDegrees(head-direction));
         float expected=angles?-56.31f+90*(walkGoal-1):270-90*walkGoal;
-        if(Math.abs(Mth.wrapDegrees(direction-expected))<(angles?6:20) && bodyError<8 && headError<8
-                && Math.abs(Mth.wrapDegrees(yaw-direction))<8 && Math.abs(pitch)<8) alignedWalkSamples++;
+        boolean aligned=Math.abs(Mth.wrapDegrees(direction-expected))<(angles?6:20) && bodyError<8 && headError<8
+                && Math.abs(Mth.wrapDegrees(yaw-direction))<8 && Math.abs(pitch)<8;
+        if(aligned) alignedWalkSamples++;
+        if(delayMs>=0) System.out.println("WALK_GATE,"+walkGoal+","+v.tickCount+","+aligned);
         maxBodyError=Math.max(maxBodyError,bodyError);
         maxHeadError=Math.max(maxHeadError,headError);
         maxPitch=Math.max(maxPitch,Math.abs(pitch));
