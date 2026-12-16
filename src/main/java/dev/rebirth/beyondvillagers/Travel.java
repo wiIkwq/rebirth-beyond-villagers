@@ -31,6 +31,7 @@ final class Travel {
     Job<Optional<Design>> pending;
     Design design;
     Utility utility;
+    Experiment study;
     Phase phase=Phase.REVIEW;
     String reason="review";
     long elapsed,jobWait,plannedAt,firstMotion,workerNs;
@@ -67,6 +68,7 @@ final class Travel {
         if(terminal()) return;
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(action!=null) action.cancel();
+        if(study!=null) study.stop(why);
         pending=null;
         action=null;
         sight=null;
@@ -202,6 +204,13 @@ final class Travel {
             status=old.status();
             if(mode==Experience.Mode.ON && utility.explore() && !old.resolved() && status!=RouteEvidence.Status.CONFLICT &&
                     old.count()<4 && memory.routes().pairs().stream().filter(p->t-p.first().end()<=RouteEvidence.FRESH).count()<=RouteEvidence.CAP-4) {
+                if(study==null) {
+                    study=new Experiment(owner.id,id,id,started,new Experiment.Design(Experiment.Domain.ROUTE,
+                            design.a().ticks(),design.b().ticks(),Routes.MIN_GAIN,8));
+                    if(!study.admit(t,true,safe(),utility.trials()+utility.returns()+design.a().ticks())) {
+                        stop(study.reason()); return;
+                    }
+                }
                 boolean enough=count==4 || count==8;
                 if(enough) {
                     var batch=RouteEvidence.series(id,design,runs);
@@ -209,7 +218,7 @@ final class Travel {
                     enough=count==8 || prospective.status()!=RouteEvidence.Status.INCONCLUSIVE ||
                             runs.stream().mapToInt(Attempt::ticks).distinct().count()==1;
                     if(enough) {
-                        published=memory.remember(batch,t);
+                        published=study.publish(t,owner.id,()->memory.remember(batch,t));
                         learningCost=elapsed;
                         status=memory.routes().claim(key,t).status();
                     }
@@ -225,7 +234,10 @@ final class Travel {
         begin(Phase.APPLY,design.question().start(),design.predict(chosenB).path());
     }
     private void begin(Phase next,Cell start,List<Cell> steps) {
-        if(next==Phase.TRIAL) trialId=UUID.randomUUID();
+        if(next==Phase.TRIAL) {
+            trialId=study.begin(started+elapsed);
+            if(trialId==null) { stop(study.reason()); return; }
+        }
         phase=next;
         from=start;
         path=steps;
@@ -261,6 +273,7 @@ final class Travel {
         if(++index<path.size()) return;
         switch(phase) {
             case TRIAL -> {
+                if(!study.observe(trialId,operations,t)) { stop(study.reason()); return; }
                 runs.add(new Attempt(trialId,alternative,operations,ticks,measured,t));
                 begin(Phase.RETURN,target,design.back());
             }
