@@ -27,8 +27,9 @@ public final class Concepts {
             if(status!=Status.SUPPORTED || !complete || !context.equals(scope)) return Set.of();
             boolean block=seen.equals(scope.block());
             if(!block && !seen.equals(scope.output())) return Set.of();
-            var labels=EnumSet.of(Label.UNIT_SOURCE,block?Label.TRANSFORMED:Label.DIRECT);
-            if((block?mined:loose).separates(block?loose:mined)) labels.add(Label.LOWER_HANDLING);
+            var method=block?Label.TRANSFORMED:Label.DIRECT;
+            var labels=EnumSet.of(method);
+            labels.addAll(ConceptGraph.project(this).parents(method,context));
             return Set.copyOf(labels);
         }
     }

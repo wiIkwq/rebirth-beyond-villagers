@@ -4,6 +4,9 @@ import dev.rebirth.beyondvillagers.awake.Acquisition.*;
 import dev.rebirth.beyondvillagers.awake.Concepts;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 import java.util.*;
+import dev.rebirth.beyondvillagers.awake.ConceptGraph;
+import dev.rebirth.beyondvillagers.awake.ConceptGraph.*;
+import static dev.rebirth.beyondvillagers.awake.Concepts.Label.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,6 +23,19 @@ class AcquisitionTest {
     }
     final dev.rebirth.beyondvillagers.foundation.Identity.AgentId owner=
             new dev.rebirth.beyondvillagers.foundation.Identity.AgentId(UUID.randomUUID(),UUID.randomUUID());
+    @Test void inheritance() {
+        var c=Concepts.derive(owner,data(),context,200).orElseThrow();
+        var graph=ConceptGraph.project(c);
+        assertEquals(Set.of(UNIT_SOURCE,LOWER_HANDLING),graph.parents(DIRECT,context));
+        assertTrue(graph.parents(DIRECT,new Context(context.output(),context.block(),20)).isEmpty());
+        assertTrue(graph.alternatives(TRANSFORMED,DIRECT,context));
+        assertFalse(graph.alternatives(TRANSFORMED,UNIT_SOURCE,context));
+        assertThrows(IllegalArgumentException.class,()->new ConceptGraph(c,Set.of(
+                new Edge(DIRECT,Relation.IS_A,TRANSFORMED),new Edge(TRANSFORMED,Relation.IS_A,DIRECT))));
+        assertThrows(IllegalArgumentException.class,()->new ConceptGraph(c,Set.of(
+                new Edge(TRANSFORMED,Relation.IS_A,LOWER_HANDLING))));
+        assertThrows(IllegalArgumentException.class,()->new Edge(TRANSFORMED,Relation.ENABLES,DIRECT));
+    }
     @Test void formation() {
         var b=data();
         assertTrue(Concepts.derive(owner,Book.EMPTY,context,180).isEmpty());
