@@ -21,7 +21,27 @@ public final class BenchTrial {
     private static final BlockPos base=new BlockPos(1590,-60,1590);
     private static final int n=Integer.getInteger("rebirth.population",0);
     private static final int seconds=Integer.getInteger("rebirth.seconds",0);
-    private static final boolean active=Lab.mode.equals("benchActive");
+    private static final boolean paired=Lab.mode.equals("benchOff") || Lab.mode.equals("benchOn");
+    private static final boolean active=paired || Lab.mode.equals("benchActive");
+    private static final int travelers=paired?Math.min(6,(n+24)/25):0;
+    private static final List<Travel> journeys=new ArrayList<>();
+    private static String routeStats() {
+        return " travel="+journeys.size()+" arrived="+journeys.stream().filter(x->x.phase==Travel.Phase.DONE).count()+
+                " assigned="+journeys.stream().filter(x->x.mode==Mode.ON).count()+
+                " began="+journeys.stream().filter(x->x.firstMotion>0 && x.trialTicks>0).count()+
+                " studies="+journeys.stream().filter(x->x.published).count()+
+                " trials="+journeys.stream().mapToInt(x->x.runs.size()).sum()+
+                " learningTicks="+journeys.stream().mapToLong(x->x.learningCost).sum()+
+                " trialTicks="+journeys.stream().mapToInt(x->x.trialTicks).sum()+
+                " returnTicks="+journeys.stream().mapToInt(x->x.returnTicks).sum()+
+                " travelElapsed="+journeys.stream().mapToLong(x->x.elapsed).sum()+
+                " applyTicks="+journeys.stream().mapToInt(x->x.applicationTicks).sum()+
+                " changed="+journeys.stream().filter(x->x.chosenB).count()+
+                " maxPlanWait="+journeys.stream().mapToLong(x->x.jobWait).max().orElse(0)+
+                " workerNs="+journeys.stream().mapToLong(x->x.workerNs).sum()+
+                " travelWait="+journeys.stream().mapToInt(x->x.waitingTicks).sum()+
+                " outcomes="+journeys.stream().map(x->x.phase+"-"+x.reason).collect(java.util.stream.Collectors.joining(","));
+    }
     private static BenchMeter meter;
     private static BodyAction walk;
     private static int goals,completed,peakQueue,peakBacklog;
@@ -35,7 +55,7 @@ public final class BenchTrial {
         long bytes=0;
         for(var a:agents) {
             var tag=a.body.getPersistentData();
-            for(String key:List.of(IndividualMemory.KEY,IndividualMemory.OBS_KEY,IndividualMemory.CL_KEY))
+            for(String key:List.of(IndividualMemory.KEY,IndividualMemory.OBS_KEY,IndividualMemory.CL_KEY,IndividualMemory.ROUTE_KEY))
                 bytes+=tag.getByteArray(key).length;
         }
         return bytes;
@@ -55,18 +75,27 @@ public final class BenchTrial {
                 for(int y=-60;y<-58;y++) l.setBlockAndUpdate(new BlockPos(x,y,z),Blocks.STONE.defaultBlockState());
         for(int i=0;i<n;i++) {
             var p=i==0?base:i==1?base.offset(-1,0,3):new BlockPos(1588+(i-2)%25*3,-60,1600+(i-2)/25*3);
+            if(paired) p=i<travelers?base.offset(i*12,0,0):
+                    new BlockPos(1588+(i-travelers)%25*3,-60,1600+(i-travelers)/25*3);
             var v=BoundaryTests.spawn(l,p);
             bodies.add(v);
             if(active) {
                 var a=Residents.enable(v);
                 Lab.require(a!=null,"missing agent");
-                a.experience.observation(Mode.ON);
+                if(paired) a.experience.experimental=Lab.mode.equals("benchOn")?Mode.ON:Mode.OFF;
+                else a.experience.observation(Mode.ON);
                 agents.add(a);
             }
         }
     }
     private static void work(ServerLevel l,int step) {
-        if(agents.size()>=2) {
+        if(paired && step==1) for(int i=0;i<travelers;i++) {
+            var a=agents.get(i);
+            var p=a.body.blockPosition();
+            a.travel=new Travel(a,new BodyAction.Area(l,p,10,()->true),VoxelSensor.cell(p.offset(3,0,4)));
+            journeys.add(a.travel);
+        }
+        if(!paired && agents.size()>=2) {
             var actor=agents.get(1);
             if(step%45==20 && walk==null) walk=new BodyAction(actor,AwakeTests.zone(actor),
                     new Step(Definition.MOVE_TO,VoxelSensor.cell(base.offset(step%90==20?2:-1,0,3)),null,false,
@@ -77,7 +106,7 @@ public final class BenchTrial {
                 if(result==State.COMPLETED) walk=null;
             }
         }
-        for(int i=n==1?0:2;i<agents.size();i+=10) {
+        for(int i=paired?travelers:n==1?0:2;i<agents.size();i+=10) {
             var a=agents.get(i);
             if(a.mind!=null && a.mind.phase==Awakening.Phase.COMPLETED) {
                 completed++;
@@ -116,7 +145,7 @@ public final class BenchTrial {
         if(tick>121) meter.add(Lab.previousTick);
         if(active) { statistics(l); work(l,tick-120); }
         if(meter.elapsed()<seconds*1_000_000_000L) return;
-        meter.print(active?"active":"idle");
+        meter.print(paired?Lab.mode.substring(5).toLowerCase(Locale.ROOT):active?"active":"idle");
         Lab.require(bodies.size()==n && bodies.stream().allMatch(Villager::isAlive)
                 && Residents.active.size()==agents.size(),"population changed");
         int stock=bodies.stream().mapToInt(v->v.getInventory().countItem(Items.DIRT)).sum();
@@ -128,7 +157,7 @@ public final class BenchTrial {
                 " backlog="+peakBacklog+" maxJobWait="+longest+" starvedAgentTicks="+(Residents.starved-starved)+
                 " lag="+lag+" frames="+frames+" episodes="+agents.stream().mapToLong(a->a.experience.observed().total()).sum()+
                 " applicable="+agents.stream().filter(a->a.experience.observationEstimate(now).basis()==Basis.OBSERVED).count()+
-                " memory_start="+memory0+" memory_end="+memory()+" world_start="+world0+" world_end="+size());
+                " memory_start="+memory0+" memory_end="+memory()+" world_start="+world0+" world_end="+size()+(paired?routeStats():""));
         Lab.finish(l,"bench "+n);
     }
 }

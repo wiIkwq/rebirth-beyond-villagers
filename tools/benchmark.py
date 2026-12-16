@@ -184,7 +184,7 @@ def export(rows,out):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("profile",choices=("short","long","ci","combine","client"))
+    parser.add_argument("profile",choices=("short","long","ci","combine","client","routes"))
     parser.add_argument("--sizes",type=int,nargs="+",choices=SIZES,default=SIZES)
     parser.add_argument("--modes",nargs="+",choices=("vanilla","idle","active"),default=("vanilla","idle","active"))
     parser.add_argument("--out",type=Path,required=True)
@@ -210,8 +210,11 @@ def main():
         return
     rows=[]
     for n in args.sizes:
-        seconds=LONG[n] if args.profile=="long" else 10
-        for kind in args.modes:
+        seconds=LONG[n] if args.profile=="long" else 23 if args.profile=="routes" else 10
+        modes=args.modes
+        if args.profile=="routes":
+            modes=("off","on") if SIZES.index(n)%2==0 else ("on","off")
+        for kind in modes:
             prepare(kind)
             extra={}
             print("Running",kind,n,seconds,flush=True)
