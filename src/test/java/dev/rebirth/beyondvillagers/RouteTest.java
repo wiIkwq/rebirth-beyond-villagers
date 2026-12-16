@@ -47,4 +47,30 @@ class RouteTest {
         assertTrue(Planning.travel(scan(end),scene(),end,true).isEmpty());
         assertEquals(d,Planning.travel(scan(new Cell(-2,1,0)),scene(),end,true).orElseThrow());
     }
+    private Routes.Attempt run(boolean b,int time,long end) {
+        return new Routes.Attempt(UUID.randomUUID(),b,List.of(UUID.randomUUID()),time,5,end);
+    }
+    private List<RouteEvidence.Pair> batch(int a,int b,long offset) {
+        return RouteEvidence.series(UUID.randomUUID(),design(),List.of(run(false,a,offset+60),run(true,b,offset+120),
+                run(true,b,offset+180),run(false,a,offset+240)));
+    }
+    @Test void revision() {
+        var key=Routes.dependency(design());
+        var empty=new RouteEvidence.Book(List.of());
+        var evidence=batch(40,36,0);
+        var win=empty.append(evidence,240);
+        assertEquals(RouteEvidence.Status.SUPPORTED,win.claim(key,240).status());
+        assertSame(win,win.append(evidence,240));
+        assertThrows(IllegalArgumentException.class,()->new RouteEvidence.Book(List.of(evidence.get(0),evidence.get(0))));
+        assertEquals(RouteEvidence.Status.STALE,win.claim(key,25000).status());
+        assertEquals(RouteEvidence.Status.INCONCLUSIVE,empty.append(batch(37,36,0),240).claim(key,240).status());
+        var contrary=batch(36,40,240);
+        assertEquals(RouteEvidence.Status.REFUTED,empty.append(contrary,480).claim(key,480).status());
+        var revised=win.append(contrary,480);
+        assertEquals(RouteEvidence.Status.CONFLICT,revised.claim(key,480).status());
+        assertEquals(RouteEvidence.Status.UNKNOWN,revised.claim(new Routes.Dependency(1,2,.6,1.95),480).status());
+        for(int i=2;i<=8;i++) revised=revised.append(batch(40,36,240*i),240*(i+1));
+        assertEquals(16,revised.pairs().size());
+        assertEquals(RouteEvidence.Status.CONFLICT,revised.claim(key,2400).status());
+    }
 }

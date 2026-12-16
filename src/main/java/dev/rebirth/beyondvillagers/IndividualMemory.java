@@ -1,6 +1,8 @@
 package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Experience;
+import dev.rebirth.beyondvillagers.awake.Routes;
+import dev.rebirth.beyondvillagers.awake.RouteEvidence;
 import dev.rebirth.beyondvillagers.awake.Communication;
 import dev.rebirth.beyondvillagers.foundation.Rcm.Quantity;
 import dev.rebirth.beyondvillagers.foundation.Rcm.Unit;
@@ -114,6 +116,76 @@ final class IndividualMemory {
             }
         }
         reportError=issue;
+        loadRoutes(owner,now);
+    }
+    static final String ROUTE_KEY=KEY+"_routes";
+    private static final byte[] ROUTES=GuardFile.digest().digest(Routes.RULE.getBytes(StandardCharsets.UTF_8));
+    private static final int ROUTE_LIMIT=16384;
+    private RouteEvidence.Book routes=new RouteEvidence.Book(List.of());
+    private String routeError="";
+    Experience.Mode experimental=Mode.OFF;
+    RouteEvidence.Book routes() { return routes; }
+    String routeError() { return routeError; }
+
+    private static void writeTrial(ByteBuffer out,Routes.Attempt a) {
+        put(out,a.id());
+        out.putInt(a.ticks()).putLong(a.end()).putDouble(a.distance()).putInt(a.operations().size());
+        for(var id:a.operations()) put(out,id);
+    }
+    private static Routes.Attempt trial(ByteBuffer in,boolean b) {
+        var id=uuid(in);
+        int ticks=in.getInt();
+        long end=in.getLong();
+        double distance=in.getDouble();
+        int count=in.getInt();
+        if(count<1 || count>6) throw new IllegalArgumentException("operations");
+        List<UUID> ids=new ArrayList<>();
+        for(int i=0;i<count;i++) ids.add(uuid(in));
+        return new Routes.Attempt(id,b,ids,ticks,distance,end);
+    }
+    private void loadRoutes(AgentId owner,long now) {
+        if(!data.contains(ROUTE_KEY)) return;
+        try {
+            var in=verified(data.getByteArray(ROUTE_KEY),owner,ROUTES,ROUTE_LIMIT);
+            int count=in.getInt();
+            if(count<1 || count>RouteEvidence.CAP) throw new IllegalArgumentException("count");
+            List<RouteEvidence.Pair> pairs=new ArrayList<>();
+            for(int i=0;i<count;i++) {
+                var study=uuid(in);
+                var key=new Routes.Dependency(in.getLong(),in.getLong(),in.getDouble(),in.getDouble());
+                int a=in.getInt(),b=in.getInt();
+                byte order=in.get();
+                if(order<0 || order>1) throw new IllegalArgumentException("order");
+                var pair=new RouteEvidence.Pair(study,key,a,b,trial(in,order==1),trial(in,order==0));
+                if(pair.second().end()>now) throw new IllegalArgumentException("future");
+                pairs.add(pair);
+            }
+            if(in.hasRemaining()) throw new IllegalArgumentException("tail");
+            routes=new RouteEvidence.Book(pairs);
+        } catch(IllegalArgumentException | java.nio.BufferUnderflowException e) {
+            routeError="invalid "+Objects.toString(e.getMessage(),"payload");
+        }
+    }
+    boolean remember(List<RouteEvidence.Pair> batch,long now) {
+        if(experimental!=Mode.ON || !routeError.isEmpty() || batch.isEmpty()) return false;
+        var next=routes.append(batch,now);
+        if(next==routes) return false;
+        var out=ByteBuffer.allocate(ROUTE_LIMIT);
+        out.putInt(SCHEMA).put(ROUTES);
+        put(out,memory.owner().world());
+        put(out,memory.owner().id());
+        out.putInt(next.pairs().size());
+        for(var pair:next.pairs()) {
+            put(out,pair.study());
+            var k=pair.key();
+            out.putLong(k.a()).putLong(k.b()).putDouble(k.width()).putDouble(k.height());
+            out.putInt(pair.forecastA()).putInt(pair.forecastB()).put((byte)(pair.first().b()?1:0));
+            writeTrial(out,pair.first());
+            writeTrial(out,pair.second());
+        }
+        data.putByteArray(ROUTE_KEY,seal(out));
+        routes=next;
+        return true;
     }
     boolean clockConflict() {
         return List.of(error,observationError,reportError).stream()
