@@ -120,7 +120,7 @@ def main():
         DOCS / "HANDOFF.md", DOCS / "LOG.md", DOCS / "OPEN.md", DOCS / "REPORT.md",
         DOCS / "proposals/MASTER_PLAN_V11_PROPOSED_CHANGES.md",
     ]
-    links = check_links(list(dict.fromkeys([*paths, *sorted((DOCS / "results/041").glob("*.md")), *sorted((DOCS / "results/readiness").glob("*.md"))])))
+    links = check_links(list(dict.fromkeys([*paths, *sorted((DOCS / "results/041").glob("*.md")), *sorted((DOCS / "results/readiness").glob("*.md")), *sorted((DOCS / "results/cognitive").glob("*.md"))])))
     print(f"v10 unchanged; {len(owners)} plan entries; {links} local links; {len(skills)} skills")
 
 

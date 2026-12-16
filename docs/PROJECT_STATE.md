@@ -1,5 +1,7 @@
 # Состояние проекта
 
+[D-123](decisions/HISTORY.md#d-123) · концепции утверждены, общий технический дизайн OPEN. Старые форматы EL/OL/CL сохранены. [Проверки Cognitive Foundation](results/cognitive/README.md).
+
 0.4.1-alpha · стабилизация Phase 03, Java 17, Minecraft 1.20.1, Forge 47.4.28. Публичный репозиторий, All Rights Reserved. Mod ID `rebirth_beyond_villagers` принят в [D-116](decisions/HISTORY.md#d-116). Java namespace `dev.rebirth.beyondvillagers` временный. Development Foundation завершён. Нормативный источник — [Master Plan v11](MASTER_PLAN.md).
 
 | Этап | Реализация и проверка |

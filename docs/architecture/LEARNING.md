@@ -1,5 +1,7 @@
 # Learning
 
+Происхождение и независимость свидетельств EL/OL/CL и будущих экспериментов уточнены в [D-123](KNOWLEDGE_MEMORY.md#cognitive).
+
 [Master Plan v11 · карта действующих требований](../MASTER_PLAN.md).
 
 Проект сохраняет границы [R-10](MOTIVATION_BRAIN.md#r-10), [R-14](EXECUTION.md#r-14) и будущие критерии [T-14/T-15](../testing/ACCEPTANCE.md#r-16).

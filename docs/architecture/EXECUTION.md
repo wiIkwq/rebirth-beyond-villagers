@@ -1,5 +1,7 @@
 # Execution, Persistence и Observer
 
+Разделение прогноза, операции, эффекта и причинного вывода уточнены в [D-123](KNOWLEDGE_MEMORY.md#cognitive).
+
 [Master Plan v11 · карта действующих требований](../MASTER_PLAN.md).
 
 <a id="r-12"></a>

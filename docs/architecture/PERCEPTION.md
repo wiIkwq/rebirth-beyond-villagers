@@ -1,5 +1,7 @@
 # Perception
 
+Распознавание по доступным признакам и альтернативы для двойников уточнены в [D-123](KNOWLEDGE_MEMORY.md#cognitive).
+
 [Master Plan v11 · карта действующих требований](../MASTER_PLAN.md).
 
 <a id="r-05"></a>

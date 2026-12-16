@@ -1,5 +1,7 @@
 # Foundation, Core и интеграция
 
+Единоличное владение приобретённым знанием в Individual Memory уточнены в [D-123](KNOWLEDGE_MEMORY.md#cognitive).
+
 [Master Plan v11 · карта действующих требований](../MASTER_PLAN.md).
 
 <a id="r-01"></a>
