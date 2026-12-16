@@ -22,6 +22,7 @@ public final class RebirthBeyondVillagers {
     public RebirthBeyondVillagers(FMLJavaModLoadingContext context) {
         var config = new ForgeConfigSpec.Builder();
         Observer.register();
+        Stride.register();
         hearingRange=config.defineInRange("hearingRange",32,1,32);
         diagnostics = config.comment("Log the size of the active server knowledge catalog at startup.")
                 .define("logCatalog", false);

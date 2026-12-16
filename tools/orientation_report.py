@@ -113,7 +113,21 @@ def analyze(key, data):
         print("leg", leg, good+"/"+count, "PASS" if ok else "FAIL", "first3",
               str(sum(g[2] == "true" for g in transition))+"/"+str(len(transition)),
               "movingPitch", sum(abs(float(s[-1])) >= 8 for s in samples))
-    if scenario == "walking":
+    if stride:
+        hints = data["HINT"]
+        assert hints and all(18 <= int(row[1]) <= 22 for row in hints)
+        actor = data["SERVER"][0][0]
+        primary = [int(size) for entity, size in hints if entity == actor]
+        assert primary
+        print("primary hints / payload bytes / old PosRot estimate", len(primary), sum(primary),
+              moving*(primary[0]-8), "all hints / bytes", len(hints), sum(int(row[1]) for row in hints))
+        if scenario == "crowd":
+            assert len({s[0] for s in data["SHORT"]}) == 2
+            for entity, count, good in data["SHORT"]:
+                assert entity != actor and any(h[0] == entity for h in hints)
+                print("short", entity, good+"/"+count)
+                passed &= int(count) >= 5 and int(good) >= 3
+    elif scenario == "walking":
         straight(data)
     phases = [.5]*13
     print("detached interrupted/continuous of 13",
@@ -127,8 +141,14 @@ if __name__ == "__main__":
     runs = collections.defaultdict(lambda: collections.defaultdict(list))
     with open(sys.argv[1], newline="") as source:
         for scenario, fps, delay, event, *row in csv.reader(source):
-            runs[scenario, fps, delay][event.removeprefix("WALK_")].append(row)
-    assert set(runs) == {("walking", f, d) for f in ("30", "90") for d in ("0", "100")} | {
+            data = runs[scenario, fps, delay]
+            # Server logging continues after /rebirth off. Do not bill vanilla AI to MotorControl.
+            if event == "WALK_SERVER" and len(data["CLOCK"]) == 4:
+                data["AFTER_OFF"].append(row)
+            else:
+                data[event.removeprefix("WALK_")].append(row)
+    stride = sys.argv[2:] == ["--stride"]
+    assert set(runs) == ({("crowd","90","100")} if stride else set()) | {("walking", f, d) for f in ("30", "90") for d in ("0", "100")} | {
         ("angles", "30", "100"), ("angles", "90", "0")}
     results = [analyze(key, rows) for key, rows in runs.items()]
     sys.exit(0 if all(results) else 1)

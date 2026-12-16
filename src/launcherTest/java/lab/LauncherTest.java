@@ -22,7 +22,8 @@ public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean walkingControl=scenario.equals("walking-control");
     private final boolean angles=scenario.equals("angles");
-    private final boolean walking=walkingControl || scenario.equals("walking") || angles;
+    private final ShortSteps extra=scenario.equals("crowd")?new ShortSteps():null;
+    private final boolean walking=extra!=null || walkingControl || scenario.equals("walking") || angles;
     private final boolean screen=scenario.equals("screen");
     private final boolean blocked=scenario.equals("talk-wall");
     private final boolean talking=blocked || scenario.equals("talk") || scenario.equals("remember") || scenario.equals("upgrade40");
@@ -58,6 +59,7 @@ public final class LauncherTest {
                 require(delayMs<=250,"delay range");
                 MinecraftForge.EVENT_BUS.addListener(this::renderTime);
             }
+            MinecraftForge.EVENT_BUS.addListener(this::stride);
             MinecraftForge.EVENT_BUS.addListener(this::renderWalking);
             MinecraftForge.EVENT_BUS.addListener(this::serverWalking);
         }
@@ -195,8 +197,12 @@ public final class LauncherTest {
             }
         }
     }
+    private void stride(dev.rebirth.beyondvillagers.Stride hint) {
+        System.out.println("WALK_HINT,"+hint.id+","+(17+net.minecraft.network.FriendlyByteBuf.getVarIntSize(hint.id)));
+    }
     private void serverWalking(TickEvent.ServerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END) return;
+        if(extra!=null) extra.server(event.getServer().overworld());
         for(var v:event.getServer().overworld().getAllEntities())
             if(v instanceof net.minecraft.world.entity.npc.Villager body && body.getTags().contains("walking"))
                 System.out.println("WALK_SERVER,"+body.getId()+","+body.tickCount+","+body.getX()+","+body.getZ()+","+
@@ -233,6 +239,8 @@ public final class LauncherTest {
             link.sendCommand("tp @s 5.5 -58 -0.5 42 13");
             link.sendCommand("summon villager 0.5 -60 4.5 {Tags:[\"walking\"],Rotation:[0f,40f]}");
             link.sendCommand("rebirth on "+body);
+            if(extra!=null) for(int x:new int[]{-2,1})
+                link.sendCommand("summon villager "+(x+.5)+" -60 9.5 {NoAI:1b,Tags:[\"short_step\"],Rotation:[0f,40f]}");
             nextWalk(link,body,"~ ~ ~-3",1);
         }
         if(walkGoal==0 || finishAt!=0) return;
@@ -244,6 +252,7 @@ public final class LauncherTest {
             System.out.println("WALK_CLOCK,"+walkGoal+","+delayMs+","+(rendered-firstRender)+","+(System.nanoTime()-legStart));
             // Preserve all failures, collect the remaining legs before raising the same gate.
             missedThreshold|=alignedWalkSamples<3 || walkSamples<5;
+            if(extra!=null && walkGoal==4) extra.verify();
             if(walkGoal==4) require(!missedThreshold,"renderer threshold failed in matrix");
         } else {
             if(!walkingControl) require(alignedWalkSamples>=3,"renderer never settled on leg "+walkGoal);
@@ -283,6 +292,7 @@ public final class LauncherTest {
 
     private void renderWalking(RenderLivingEvent.Post<?,?> event) {
         var v=event.getEntity();
+        if(extra!=null && v instanceof net.minecraft.world.entity.npc.Villager actor) extra.sample(actor,event.getPartialTick());
         if(walkGoal==0 || finishAt!=0 || v.getId()!=DebugFrame.received.entity() || v.tickCount==walkStep) return;
         double x=v.getX()-v.xOld,z=v.getZ()-v.zOld;
         if(x*x+z*z<1e-4) {
