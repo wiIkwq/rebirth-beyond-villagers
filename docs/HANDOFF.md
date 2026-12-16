@@ -1,5 +1,11 @@
 # 0.4.1-alpha · кандидат на ревью
 
+## Cognitive Foundation от 4a3fe4f · 16 декабря 2026
+
+[Результаты и команды](results/cognitive/README.md) · [ограничения](OPEN.md) · [сценарии](testing/SCENARIOS.md). Последнее изменение игрового кода в 3edd753. Стенд матрицы ee01508. Кандидат rebirth_beyond_villagers-0.4.1-alpha.jar имеет SHA-256 `860e95e9419e5bfbe75871b8804358cb3efd388dfa8d956d2a08e57bc9e0c0c6`. Для совместимости канала Stride использовать одинаковую сборку сервера и клиента.
+
+Дальше требуется независимая проверка D-123, долга обязательства, поведения при запрете выброса, поворотов и допустимого предела просрочки. Публичная [проверка Actions](https://github.com/wiIkwq/rebirth-beyond-villagers/actions/workflows/check.yml) привязана к SHA передачи. Полный SHA и результат CI фиксируются во внешней передаче после push. Переход к 8.4, Time Skip и игровая приёмка не объявлены.
+
 ## P0–P5 · 16 декабря 2026
 
 База 37e1aa8. [Результаты и команды](results/readiness/README.md) · [технические предпосылки 8.4](results/readiness/evidence.md) · [открытые вопросы](OPEN.md) · [ручная приёмка](testing/MANUAL_041.md). Этапы 66b42f3, 1e01a89, d3f49ad, 9ebaade и 9bad78d. SHA передачи P5 доступен через `git log -1 --format=%H -- docs/results/readiness/evidence.md`.

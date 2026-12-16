@@ -1,5 +1,9 @@
 # Состояние проекта
 
+## Кандидат Cognitive Foundation от 4a3fe4f
+
+[Проверка P0–P7](results/cognitive/README.md) охватывает возврат инструмента, ограниченное повторное назначение D-115 и визуальное сопровождение шага. Сервер и клиент используют одну версию с каналом Stride. Рабочая ротация OL сохранена. Гибрид и аппаратная матрица доступны на стенде. Для времени подготовлена [карта зависимостей](results/cognitive/time.md). Выполняется только LIVE. 8.4 остаётся за пределами реализации.
+
 [D-123](decisions/HISTORY.md#d-123) · концепции утверждены, общий технический дизайн OPEN. Старые форматы EL/OL/CL сохранены. [Проверки Cognitive Foundation](results/cognitive/README.md).
 
 0.4.1-alpha · стабилизация Phase 03, Java 17, Minecraft 1.20.1, Forge 47.4.28. Публичный репозиторий, All Rights Reserved. Mod ID `rebirth_beyond_villagers` принят в [D-116](decisions/HISTORY.md#d-116). Java namespace `dev.rebirth.beyondvillagers` временный. Development Foundation завершён. Нормативный источник — [Master Plan v11](MASTER_PLAN.md).
