@@ -1,0 +1,43 @@
+package dev.rebirth.beyondvillagers.awake;
+
+import dev.rebirth.beyondvillagers.foundation.AgentView.Cell;
+import java.util.*;
+
+/** Comparison of two complete trajectories, without a claim about an isolated cause. */
+public final class Routes {
+    private Routes() {}
+    public static final String RULE="route/1 flat-empty walk=.14 arrival=.15 sequential";
+    public static final int MIN_GAIN=2, LIMIT=1600;
+    public record Question(Cell start,Cell end) {}
+    public record Prediction(List<Cell> path,double length,int turns,int ticks) {
+        public Prediction { path=List.copyOf(path); }
+        public String summary() {
+            return String.format(Locale.ROOT,"%.2fb %d legs %d turns ~%dt ±?",length,path.size(),turns,ticks);
+        }
+    }
+    public record Design(Question question,Prediction a,Prediction b,Motor.Body body) {
+        public boolean comparable() { return b!=null; }
+        public Prediction predict(boolean alternative) { return alternative?Objects.requireNonNull(b):a; }
+        public List<Cell> back() {
+            var points=new ArrayList<>(a.path);
+            Collections.reverse(points);
+            points.remove(0);
+            points.add(question.start);
+            return List.copyOf(points);
+        }
+    }
+    static Design design(Cell start,List<Cell> a,List<Cell> b,Motor.Body body) {
+        return new Design(new Question(start,a.get(a.size()-1)),predict(start,a),b.isEmpty()?null:predict(start,b),body);
+    }
+    static Prediction predict(Cell start,List<Cell> path) {
+        double length=0;
+        int turns=0,ticks=0;
+        for(int i=0;i<path.size();i++) {
+            var leg=Motor.leg(start,path,i,Set.of());
+            length+=leg.length();
+            if(leg.exit()!=null) turns++;
+            ticks+=leg.baseline();
+        }
+        return new Prediction(path,length,turns,ticks);
+    }
+}

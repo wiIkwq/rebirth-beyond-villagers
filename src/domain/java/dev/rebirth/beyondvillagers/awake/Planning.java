@@ -203,6 +203,59 @@ public final class Planning {
         }
     }
 
+    private static Terrain terrain(AgentView view,Scene s) {
+        var solid=Avs.segment(view.samples()).membership();
+        var air=VoidGraph.build(view.samples()).regions();
+        var stand=new TreeSet<Cell>(Avs.ORDER);
+        for(var c:s.floor) if(solid.containsKey(Avs.next(c,4)) && air.containsKey(c)
+                && air.containsKey(Avs.next(c,1))) stand.add(c);
+        for(var c:s.slabs) if(solid.containsKey(c) && air.containsKey(Avs.next(c,1))
+                && air.containsKey(Avs.next(Avs.next(c,1),1))) stand.add(c);
+        return new Terrain(stand,s.slabs,air.keySet(),s.body);
+    }
+
+    /** Same observed stance graph and A* tie-break as acquisition. Only the destination is supplied. */
+    public static Optional<Routes.Design> travel(AgentView view,Scene s,Cell goal,boolean alternatives) {
+        if(!s.body.centered() || !s.floor.contains(s.start) || s.hand!=null ||
+                s.start.y()!=goal.y() || s.start.equals(goal) || s.slabs.contains(s.start)) return Optional.empty();
+        var terrain=terrain(view,s);
+        var budget=new Budget(512);
+        var path=route(s.start,goal,terrain,budget,Approach.EXACT);
+        if(path==null || path.size()>6 || !flat(s,path)) return Optional.empty();
+        List<Cell> other=alternatives?alternative(s,path,terrain,budget):List.of();
+        return Optional.of(Routes.design(s.start,path,other,s.body));
+    }
+
+    private static boolean flat(Scene s,List<Cell> path) {
+        return path.stream().allMatch(c->c.y()==s.start.y() && !s.slabs.contains(c));
+    }
+    private static boolean clear(Cell a,Cell b,Terrain terrain) {
+        if(a.equals(b) || a.y()!=b.y() || terrain.slabs.contains(b) || !terrain.stand.contains(b)) return false;
+        return distance(a,b)==1 || Motor.clear(a,b,terrain.stand,terrain.slabs,terrain.body);
+    }
+
+    private static List<Cell> alternative(Scene s,List<Cell> path,Terrain terrain,Budget budget) {
+        Cell target=path.get(path.size()-1);
+        List<Cell> best=List.of();
+        int bestTicks=Integer.MAX_VALUE,checked=0;
+        double shortest=Double.MAX_VALUE;
+        for(var pivot:terrain.stand) {
+            if(pivot.y()!=s.start.y() || distance(pivot,s.start)>8) continue;
+            if(++checked>81 || !budget.spend(true)) break;
+            if(!clear(s.start,pivot,terrain) || !clear(pivot,target,terrain)) continue;
+            var trial=List.of(pivot,target);
+            if(trial.equals(path)) continue;
+            var estimate=Routes.predict(s.start,trial);
+            if(estimate.ticks()<bestTicks || estimate.ticks()==bestTicks && (estimate.length()<shortest ||
+                    estimate.length()==shortest && distance(s.start,pivot)<distance(s.start,best.get(0)))) {
+                bestTicks=estimate.ticks();
+                shortest=estimate.length();
+                best=trial;
+            }
+        }
+        return best;
+    }
+
     public record Computation(Plan plan,long routeNs) {}
     public static Computation measure(AgentView view,Input input) {
         var budget=new Budget(input.budget);
@@ -218,14 +271,8 @@ public final class Planning {
         long deficit=Math.max(0,desired.minimum().value()-s.stock);
         if(deficit==0) return new Plan(Status.FOUND,List.of(),null,0,0,0,0,0);
         if(deficit>s.capacity) return new Plan(Status.INFEASIBLE_UNDER_MODEL,List.of(),null,deficit,0,0,0,0);
-        var solid=Avs.segment(view.samples()).membership();
-        var air=VoidGraph.build(view.samples()).regions();
-        var stand=new TreeSet<Cell>(Avs.ORDER);
-        for(var c:s.floor) if(solid.containsKey(Avs.next(c,4)) && air.containsKey(c)
-                && air.containsKey(Avs.next(c,1))) stand.add(c);
-        for(var c:s.slabs) if(solid.containsKey(c) && air.containsKey(Avs.next(c,1))
-                && air.containsKey(Avs.next(Avs.next(c,1),1))) stand.add(c);
-        var terrain=new Terrain(stand,s.slabs,air.keySet(),s.body);
+        var terrain=terrain(view,s);
+        var stand=terrain.stand;
         var actions=EnumSet.noneOf(Definition.class);
         relevant(Predicate.STOCK,actions);
         Branch best=null;
