@@ -1,6 +1,6 @@
 # Rebirth: Beyond Villagers · Master Plan v11
 
-[D-123](decisions/HISTORY.md#d-123) утверждает [дополнение к RCM и контрактам знаний](architecture/KNOWLEDGE_MEMORY.md#cognitive) для §01, 03, 04, 06 и 08. Граница реализации 8.4 сохраняется.
+[D-123](decisions/HISTORY.md#d-123) утверждает [дополнение к RCM и контрактам знаний](architecture/KNOWLEDGE_MEMORY.md#cognitive) для §01, 03, 04, 06 и 08. Граница реализации 8.4 сохраняется. [Спецификация проверки времени](results/cognitive/time.md) уточняет INV-12, R-11, Q-04 и §17.
 
 **Действующая редакция.** Автор утвердил структуру v11 после независимого ревью архитектора. [Master Plan v10](Rebirth_Master_Plan_v10.md) сохранён как историческая база.
 
