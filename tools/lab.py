@@ -91,6 +91,15 @@ if __name__=="__main__":
             assert before==journals[0].read_bytes()
             print("LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical")
             continue
+        if mode=="conceptTrain":
+            archive(mode)
+            run(mode,mode)
+            source=archive("concept-source")/"world"
+            for arm in ['conceptOff', 'conceptFrozen', 'conceptPair', 'conceptBoth', 'conceptShiftOff', 'conceptShift', 'conceptOther', 'conceptRevise']:
+                shutil.copytree(source,root/"world")
+                run(arm,arm)
+                archive(arm)
+            continue
         if mode=="routeStudy":
             archive(mode)
             run(mode,mode)

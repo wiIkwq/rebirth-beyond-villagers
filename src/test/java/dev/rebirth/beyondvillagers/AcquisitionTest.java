@@ -52,6 +52,22 @@ class AcquisitionTest {
         assertTrue(c.classify(new Ref(Kind.ITEM,"test:c"),context,true).isEmpty());
         assertEquals(Concepts.Status.STALE,Concepts.derive(owner,b,context,25000).orElseThrow().status());
     }
+    @Test void revise() {
+        var b=data();
+        var d=Concepts.derive(owner,b,context,210).orElseThrow();
+        var extra=b.append(List.of(fact(UUID.randomUUID(),false,1,220)));
+        var newer=Concepts.derive(owner,extra,context,230).orElseThrow();
+        assertEquals(newer,Concepts.merge(d,newer).orElseThrow());
+        assertEquals(d,Concepts.merge(d,d).orElseThrow());
+        assertTrue(Concepts.merge(d,Concepts.derive(owner,data(),context,210).orElseThrow()).isEmpty());
+        var next=extra.append(List.of(fact(UUID.randomUUID(),false,22,250)));
+        var revised=Concepts.derive(owner,next,context,251).orElseThrow();
+        assertEquals(d.id(),revised.id());
+        assertEquals(Concepts.Status.CONFLICT,revised.status());
+        assertEquals(1,revised.exceptions().size());
+        assertTrue(Concepts.merge(d,revised).isEmpty());
+        assertTrue(ConceptGraph.project(revised).parents(DIRECT,context).isEmpty());
+    }
     @Test void support() {
         var b=data();
         assertEquals(2,b.pairs(context,200));

@@ -33,6 +33,34 @@ public final class Concepts {
             return Set.copyOf(labels);
         }
     }
+    public enum Revision { EQUIVALENT, REFINED, REVALIDATE, UNSUPPORTED }
+    public static Revision compare(Definition old,Definition next) {
+        if(!old.owner.equals(next.owner) || !old.scope.equals(next.scope) || !old.id.equals(next.id))
+            return Revision.UNSUPPORTED;
+        if(old.equals(next)) return Revision.EQUIVALENT;
+        if(old.revision>=next.revision || !next.history.subList(0,old.history.size()).equals(old.history)
+                || next.status!=Status.SUPPORTED) return Revision.REVALIDATE;
+        return Revision.REFINED;
+    }
+    /** The only safe merge here is a replay of the same lineage or an exact extension. */
+    public static Optional<Definition> merge(Definition first,Definition second) {
+        return switch(compare(first,second)) {
+            case EQUIVALENT -> Optional.of(first);
+            case REFINED -> Optional.of(second);
+            default -> Optional.empty();
+        };
+    }
+    public static Price apply(Definition d,Offer o) {
+        if(!ConceptGraph.project(d).alternatives(Label.DIRECT,Label.TRANSFORMED,o.context())) return null;
+        var block=d.classify(o.mined().form(),o.context(),true);
+        var direct=d.classify(o.loose().form(),o.context(),true);
+        if(!block.contains(Label.UNIT_SOURCE) || !direct.contains(Label.UNIT_SOURCE)) return null;
+        // Require dominance for every observed handling price, not just the mean.
+        boolean a=d.mined.max+o.moveA()+Acquisition.MARGIN<=d.loose.min+o.moveB();
+        boolean b=d.loose.max+o.moveB()+Acquisition.MARGIN<=d.mined.min+o.moveA();
+        if(!a && !b) return null;
+        return new Price(d.mined.max,d.loose.max,"CONCEPT");
+    }
     private static Band band(List<Fact> verified,boolean mine) {
         var examples=verified.stream().filter(f->f.mined()==mine).toList();
         if(examples.isEmpty()) return null;

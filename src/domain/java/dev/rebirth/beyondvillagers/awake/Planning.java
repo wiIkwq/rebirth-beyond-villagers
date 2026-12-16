@@ -65,6 +65,7 @@ public final class Planning {
         boolean truncated;
         long routeNs;
         Acquisition.Choice choice;
+        long reasoningNs;
         Budget(int limit) { left=limit; }
         boolean spend(boolean route) {
             if(left<=reserve) { truncated=true; return false; }
@@ -274,7 +275,7 @@ public final class Planning {
         return best;
     }
 
-    public record Computation(Plan plan,long routeNs,Acquisition.Choice choice) {}
+    public record Computation(Plan plan,long routeNs,Acquisition.Choice choice,long reasoningNs) {}
     public static Computation measure(AgentView view,Input input) {
         return measure(view,input,null);
     }
@@ -289,7 +290,7 @@ public final class Planning {
     public static Computation measure(AgentView view,Input input,RouteEvidence.Book book,Acquisition.Policy policy) {
         var budget=new Budget(input.budget);
         var plan=solve(view,input,budget,book,policy);
-        return new Computation(plan,budget.routeNs,budget.choice);
+        return new Computation(plan,budget.routeNs,budget.choice,budget.reasoningNs);
     }
     public static Plan solve(AgentView view,Input input) {
         return measure(view,input).plan;
@@ -364,7 +365,9 @@ public final class Planning {
                     var offer=new Acquisition.Offer(block,item,context,
                             bids.get(block).cost-rule.ticks()-LOOK_AT.ticks-PICKUP_ITEM.ticks,
                             bids.get(item).cost-PICKUP_ITEM.ticks);
+                    long begin=System.nanoTime();
                     var choice=budget.choice=Acquisition.choose(offer,policy,deficit);
+                    budget.reasoningNs+=System.nanoTime()-begin;
                     if(choice.train()) {
                         selected=choice.firstMine()?block:item;
                         best=bids.get(selected);

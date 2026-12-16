@@ -22,15 +22,17 @@ final class Supply {
     final List<Fact> samples=new ArrayList<>();
     String reason="IDLE";
     boolean closed;
+    long reasoningNs;
 
     Supply(Awakening goal) {
         this.goal=goal;
         memory=goal.owner.experience;
         start=WorldClock.of(goal.owner.body.getServer()).tick().value();
     }
+    boolean waitingForDrop() { return !closed && broken!=null && emitted!=null; }
     Policy policy(WorkSight sight,long t) {
         if(closed || memory.experimental==Experience.Mode.OFF && memory.concept==Experience.Mode.OFF ||
-                sight.limited() || sight.scene().hand()!=null || goal.failures!=0) return null;
+                sight.limited() || sight.scene().hand()!=null || goal.failures!=0 && !waitingForDrop()) return null;
         Source required=null;
         if(choice!=null) {
             var offer=choice.offer();
@@ -42,7 +44,8 @@ final class Supply {
         }
         boolean available=memory.experimental!=Experience.Mode.OFF && memory.supply.error.isEmpty();
         return new Policy(available?memory.supply.book:Book.EMPTY,
-                available && memory.experimental==Experience.Mode.ON && choice==null,required,t+20);
+                available && memory.experimental==Experience.Mode.ON && choice==null,required,t+20,
+                memory.concept==Experience.Mode.OFF?Book.EMPTY:memory.concepts.book,goal.owner.id);
     }
     void accept(Choice proposal,Plan plan,WorkSight sight,long now) {
         if(closed) return;
@@ -57,11 +60,11 @@ final class Supply {
                 if(memory.concept!=Experience.Mode.ON) { closed=true; return; }
                 mine=offer.mined().equals(plan.source());
             } else {
-            study=new Experiment(goal.owner.id,UUID.randomUUID(),goal.goalId,start,
+                study=new Experiment(goal.owner.id,UUID.randomUUID(),goal.goalId,start,
                     new Experiment.Design(Experiment.Domain.STOCK,offer.a(),offer.b(),Acquisition.MARGIN,2));
-            if(!study.admit(now,true,original!=null && goal.compatible() && goal.owner.journal.idle(),
+                if(!study.admit(now,true,original!=null && goal.compatible() && goal.owner.journal.idle(),
                     offer.a()+offer.b()+Acquisition.SETTLE+40)) { stop(study.reason()); return; }
-            mine=proposal.firstMine();
+                mine=proposal.firstMine();
             }
         }
         if(sight.limited() || rules!=goal.rules || plan.source()==null || sight.scene().hand()!=null ||

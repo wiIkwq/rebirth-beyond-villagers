@@ -64,7 +64,7 @@ public final class Observer {
                 .then(Commands.literal("off").executes(c->peer(c.getSource().getPlayerOrException(),null)))
                 .then(Commands.argument("target",EntityArgument.entity()).executes(c->
                         peer(c.getSource().getPlayerOrException(),EntityArgument.getEntity(c,"target")))));
-        for(String source:List.of("learning","observation","communication","experimental")) {
+        for(String source:List.of("learning","observation","communication","experimental","concept")) {
             var learning=Commands.literal(source);
             for(var mode:Experience.Mode.values()) learning.then(Commands.literal(mode.name().toLowerCase(Locale.ROOT))
                     .executes(c->learning(c.getSource().getPlayerOrException(),mode,source)));
@@ -138,6 +138,10 @@ public final class Observer {
         var a=session.resident;
         if(a.travel!=null && !a.travel.terminal() || a.demand!=null || a.mind!=null && a.mind.phase!=Awakening.Phase.COMPLETED)
             return message(p,"Смените режим после завершения цели или /rebirth cancel.",0);
+        if(source.equals("concept")) {
+            a.experience.concept=mode;
+            return message(p,"Concept "+mode+" "+a.experience.concepts.error,1);
+        }
         if(source.equals("experimental")) {
             a.experience.experimental=mode;
             return message(p,"Experimental "+mode+" "+a.experience.routeError(),1);

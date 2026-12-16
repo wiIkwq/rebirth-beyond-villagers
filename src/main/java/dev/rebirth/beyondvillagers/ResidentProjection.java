@@ -75,7 +75,27 @@ final class ResidentProjection {
                 lines.add("Возврат "+x.returnTicks+"t · ожидание "+x.waitingTicks+"t · движение "+(x.chosenB?"B":"A")+" "+x.applicationTicks+"t");
             }
         }
+        if(el.concept!=Experience.Mode.OFF || !el.concepts.error.isEmpty() || !el.concepts.book.facts().isEmpty()) {
+            var book=el.concepts.book;
+            lines.add("Concept "+el.concept+" · свои попытки "+book.facts().size()+"/32 "+el.concepts.error);
+            book.facts().stream().map(f->f.context()).distinct().limit(2).forEach(scope->
+                dev.rebirth.beyondvillagers.awake.Concepts.derive(a.id,book,scope,now).ifPresent(c->{
+                    lines.add("Запас +1 "+shorten(scope.output().key())+" #"+c.id().toString().substring(0,8)+
+                            " r"+c.revision()+" "+c.status()+" · исключения "+c.exceptions().size());
+                    lines.add("Ровно, рука пуста · правило "+scope.breakTicks()+"t · добыча "+c.mined()+" · подбор "+c.loose());
+                }));
+        }
         if(m==null) return lines;
+        if(m.supply.choice!=null || el.experimental!=Experience.Mode.OFF || el.concept!=Experience.Mode.OFF) {
+            var study=m.supply;
+            lines.add("Получение "+study.reason+" · анализ "+study.reasoningNs/1000+" µs · опыты "+
+                    el.supply.book.facts().size()+" "+el.supply.error);
+            if(study.choice!=null) {
+                var o=study.choice.offer();
+                lines.add("Блок "+o.a()+"t / предмет "+o.b()+"t · "+study.choice.reason()+" · "+study.choice.price());
+                lines.add("Факт без ходьбы "+study.samples.stream().map(f->f.handling()+"t "+f.outcome()).toList());
+            }
+        }
         var want=m.goal.desired();
         lines.add((d==null?"Operator ":"Demand ")+want.item().key()+" "+m.count()+"/"+want.minimum().value()+" "+m.phase);
         lines.add(m.reason+"  Попытки "+m.attempts+"/32   Сбои "+m.failures+" (пауза 5, предел 8)");

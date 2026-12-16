@@ -81,7 +81,10 @@ final class Awakening {
                 recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
         }
-        supply.stop(why);
+        // Only the pending view was rejected. No action from it was started.
+        // Keep the same in-flight trial and deadline while reacquiring the drop.
+        if(!(end==Phase.ACTIVE && current==null && pending==null &&
+                why.equals("STALE observations") && supply.waitingForDrop())) supply.stop(why);
         current=null;
         pending=null;
         plan=null;
@@ -268,6 +271,7 @@ final class Awakening {
             reason="asking MOVE_TO active ticks";
             return true;
         }
+        supply.reasoningNs+=answer.value().reasoningNs();
         supply.accept(answer.value().choice(),proposal,latest,t);
         plan=proposal;
         planWalk=submittedWalk;

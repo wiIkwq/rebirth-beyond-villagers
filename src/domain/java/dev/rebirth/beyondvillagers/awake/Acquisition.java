@@ -91,10 +91,24 @@ public final class Acquisition {
     public record Price(int a,int b,String basis) {
         public int cost(boolean mine,Offer o) { return mine?a+o.moveA:b+o.moveB; }
     }
-    public record Policy(Book experiments,boolean explore,Source required,long now) {}
+    public record Policy(Book experiments,boolean explore,Source required,long now,Book concepts,
+                         dev.rebirth.beyondvillagers.foundation.Identity.AgentId owner) {}
     public record Choice(Offer offer,Price price,boolean train,boolean firstMine,String reason) {}
     public static Choice choose(Offer o,Policy p,long deficit) {
         var price=p.experiments.experimental(o,p.now);
+        var definition=Concepts.derive(p.owner,p.concepts,o.context,p.now);
+        if(definition.isPresent()) {
+            var d=definition.get();
+            if(d.status()==Concepts.Status.CONFLICT) return new Choice(o,null,false,false,"CONFLICT");
+            var abstracted=Concepts.apply(d,o);
+            if(abstracted!=null) {
+                if(price!=null && Integer.compare(price.cost(true,o),price.cost(false,o))!=
+                        Integer.compare(abstracted.cost(true,o),abstracted.cost(false,o)))
+                    return new Choice(o,null,false,false,"DISAGREE");
+                // Overlapping operations do not increase the support or discount twice.
+                return new Choice(o,abstracted,false,false,price==null?"CONCEPT":"AGREEMENT");
+            }
+        }
         int n=p.experiments.pairs(o.context,p.now);
         // Two useful units, no speculative extra mining. With a wider cost gap
         // the known compulsory wait cannot affect the choice.
