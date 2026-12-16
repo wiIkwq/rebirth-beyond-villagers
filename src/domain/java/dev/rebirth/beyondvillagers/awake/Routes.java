@@ -26,6 +26,28 @@ public final class Routes {
             return List.copyOf(points);
         }
     }
+    // Ordered squared lengths alone would conflate distinct bends. Transform both
+    // polylines together under each symmetry of a square and keep the least pair.
+    public record Dependency(long a,long b,double width,double height) {}
+    private static long shape(Cell from,List<Cell> path,int symmetry) {
+        long value=0;
+        for(var point:path) {
+            int x=point.x()-from.x(),z=point.z()-from.z();
+            if((symmetry&1)!=0) x=-x;
+            if((symmetry&2)!=0) z=-z;
+            value=value*81+40+((symmetry&4)==0?x*9+z:z*9+x);
+            from=point;
+        }
+        return value;
+    }
+    public static Dependency dependency(Design d) {
+        long a=Long.MAX_VALUE,b=Long.MAX_VALUE;
+        for(int i=0;i<8;i++) {
+            long x=shape(d.question.start,d.a.path,i),z=shape(d.question.start,d.b.path,i);
+            if(x<a || x==a && z<b) { a=x; b=z; }
+        }
+        return new Dependency(a,b,d.body.width(),d.body.height());
+    }
     static Design design(Cell start,List<Cell> a,List<Cell> b,Motor.Body body) {
         return new Design(new Question(start,a.get(a.size()-1)),predict(start,a),b.isEmpty()?null:predict(start,b),body);
     }

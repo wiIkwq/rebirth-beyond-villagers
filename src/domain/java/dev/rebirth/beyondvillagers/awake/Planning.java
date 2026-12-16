@@ -226,6 +226,20 @@ public final class Planning {
         return Optional.of(Routes.design(s.start,path,other,s.body));
     }
 
+    // Only the dependencies of the already selected polylines. No additional search.
+    public static boolean stillClear(AgentView view,Scene s,Routes.Design design) {
+        if(!s.start.equals(design.question().start()) || !s.body.equals(design.body()) ||
+                !s.floor.contains(s.start) || s.hand!=null || s.slabs.contains(s.start)) return false;
+        var graph=terrain(view,s);
+        for(var path:List.of(design.a().path(),design.comparable()?design.b().path():List.<Cell>of())) {
+            Cell from=s.start;
+            for(var next:path) {
+                if(!clear(from,next,graph)) return false;
+                from=next;
+            }
+        }
+        return true;
+    }
     private static boolean flat(Scene s,List<Cell> path) {
         return path.stream().allMatch(c->c.y()==s.start.y() && !s.slabs.contains(c));
     }

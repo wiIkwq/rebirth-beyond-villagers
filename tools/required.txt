@@ -175,3 +175,5 @@ JUnit dev.rebirth.beyondvillagers.awake.MotorTest.noUnknownCornerOrSlabShortcut(
 JUnit dev.rebirth.beyondvillagers.awake.MotorTest.normalisedCommandsAndBoundedIntensity()
 JUnit dev.rebirth.beyondvillagers.awake.MotorTest.sweptWidthIncludesColumnsMissedByTheCentre()
 JUnit dev.rebirth.beyondvillagers.awake.ProducerTest.alternativesAndCycle()
+JUnit dev.rebirth.beyondvillagers.RouteTest.alternatives()
+JUnit dev.rebirth.beyondvillagers.RouteTest.coverage()
