@@ -23,6 +23,9 @@ final class Travel {
     final float health;
     final double speed;
     final Experience.Mode mode;
+    RouteEvidence.Status status=RouteEvidence.Status.UNKNOWN;
+    long learningCost;
+    boolean published;
     private CompletableFuture<GuardFile.Review> review;
     private WorkSight sight;
     Job<Optional<Design>> pending;
@@ -44,11 +47,11 @@ final class Travel {
     private int ticks;
     private boolean alternative;
 
-    Travel(Residents a,BodyAction.Area area,Cell target,Experience.Mode mode) {
+    Travel(Residents a,BodyAction.Area area,Cell target) {
         this.owner=a;
         this.area=area;
         this.target=target;
-        this.mode=mode;
+        this.mode=a.experience.experimental;
         generation=a.perception.generation;
         started=WorldClock.of(a.body.getServer()).tick().value();
         rules=RebirthBeyondVillagers.FKB.active(a.body.getServer()).revision();
@@ -92,6 +95,7 @@ final class Travel {
             stop("STALE"); return false;
         }
         if(!GoalCheckpoint.compatible(owner) || !owner.journal.idle()) { stop("NEEDS_RECONCILIATION"); return false; }
+        if(mode!=owner.experience.experimental) { stop("MODE_CHANGED"); return false; }
         if(!safe()) { stop("INTERRUPTED"); return false; }
         switch(phase) {
             case REVIEW -> {
@@ -147,7 +151,7 @@ final class Travel {
             if(sight.limited()) { stop("COVERAGE"); return true; }
             var scene=sight.scene();
             var destination=target;
-            boolean compare=mode!=Experience.Mode.OFF;
+            boolean compare=mode!=Experience.Mode.OFF && owner.experience.routeError().isEmpty();
             var request=new Request(sight.view(),generation,new Scope(6,346,5,false),Priority.P4,512,new SimulationTick(t+20));
             pending=Residents.jobs.offer(request,512,v->Planning.travel(v,scene,destination,compare));
             if(pending==null) waitTick();
@@ -183,10 +187,34 @@ final class Travel {
     }
     private void nextRun(long t) {
         int count=runs.size();
-        if(mode==Experience.Mode.ON && design.comparable() && count<4) {
-            alternative=count%4==1 || count%4==2;
-            begin(Phase.TRIAL,design.question().start(),design.predict(alternative).path());
-        } else begin(Phase.APPLY,design.question().start(),design.predict(chosenB).path());
+        if(design.comparable()) {
+            var memory=owner.experience;
+            var key=Routes.dependency(design);
+            var old=memory.routes().claim(key,t);
+            status=old.status();
+            if(mode==Experience.Mode.ON && !old.resolved() && status!=RouteEvidence.Status.CONFLICT &&
+                    old.count()<4 && memory.routes().pairs().size()<=RouteEvidence.CAP-4) {
+                boolean enough=count==4 || count==8;
+                if(enough) {
+                    var batch=RouteEvidence.series(id,design,runs);
+                    var prospective=memory.routes().append(batch,t).claim(key,t);
+                    enough=count==8 || prospective.status()!=RouteEvidence.Status.INCONCLUSIVE ||
+                            runs.stream().mapToInt(Attempt::ticks).distinct().count()==1;
+                    if(enough) {
+                        published=memory.remember(batch,t);
+                        learningCost=elapsed;
+                        status=memory.routes().claim(key,t).status();
+                    }
+                }
+                if(!enough) {
+                    alternative=count%4==1 || count%4==2;
+                    begin(Phase.TRIAL,design.question().start(),design.predict(alternative).path());
+                    return;
+                }
+            }
+            chosenB=Planning.preferAlternative(design,memory.routes(),t);
+        }
+        begin(Phase.APPLY,design.question().start(),design.predict(chosenB).path());
     }
     private void begin(Phase next,Cell start,List<Cell> steps) {
         phase=next;

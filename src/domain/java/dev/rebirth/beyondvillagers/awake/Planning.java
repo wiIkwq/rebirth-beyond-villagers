@@ -272,14 +272,22 @@ public final class Planning {
 
     public record Computation(Plan plan,long routeNs) {}
     public static Computation measure(AgentView view,Input input) {
+        return measure(view,input,null);
+    }
+    public static boolean preferAlternative(Routes.Design design,RouteEvidence.Book book,long now) {
+        if(!design.comparable()) return false;
+        var claim=book.claim(Routes.dependency(design),now);
+        return claim.status()==RouteEvidence.Status.SUPPORTED && claim.meanA()-claim.meanB()>=Routes.MIN_GAIN;
+    }
+    public static Computation measure(AgentView view,Input input,RouteEvidence.Book book) {
         var budget=new Budget(input.budget);
-        var plan=solve(view,input,budget);
+        var plan=solve(view,input,budget,book);
         return new Computation(plan,budget.routeNs);
     }
     public static Plan solve(AgentView view,Input input) {
         return measure(view,input).plan;
     }
-    private static Plan solve(AgentView view,Input input,Budget budget) {
+    private static Plan solve(AgentView view,Input input,Budget budget,RouteEvidence.Book book) {
         var s=input.scene;
         var desired=input.goal.desired();
         long deficit=Math.max(0,desired.minimum().value()-s.stock);
@@ -337,6 +345,21 @@ public final class Planning {
             for(var step:best.steps) {
                 prefix.add(step);
                 if(step.action()==BREAK_BLOCK) break; // conditional loose item requires new evidence
+            }
+            // Refine the locomotion prefix only after stock/source selection. No extra
+            // search at the expense of a stock binding, no change to EL or CL prices.
+            if(book!=null && !book.pairs().isEmpty() && budget.left>=81 && s.body.centered()
+                    && s.hand==null && !s.slabs.contains(s.start) && selectedWalk==MOVE_TO.ticks) {
+                var original=prefix.stream().takeWhile(step->step.action()==MOVE_TO).map(Step::target).toList();
+                if(original.size()==2 && flat(s,original)) {
+                    var other=alternative(s,original,terrain,budget);
+                    var design=Routes.design(s.start,original,other,s.body);
+                    if(preferAlternative(design,book,view.observedAt().value())) {
+                        for(int i=0;i<2;i++) prefix.set(i,new Step(MOVE_TO,other.get(i),null,false,
+                                Motor.leg(s.start,other,i,s.slabs)));
+                        best=new Branch(best.world,best.steps,best.cost+design.b().ticks()-design.a().ticks());
+                    }
+                }
             }
             return new Plan(!budget.truncated && deficit==1 && prefix.size()==best.steps.size()?Status.FOUND:Status.PARTIAL,
                     prefix,selected,deficit,best.cost,budget.expanded,budget.paths,budget.alternatives,

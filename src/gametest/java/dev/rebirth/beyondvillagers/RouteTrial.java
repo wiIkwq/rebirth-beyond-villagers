@@ -15,7 +15,8 @@ final class RouteTrial {
             var p=base.offset(i*14,0,0);
             var a=Residents.enable(BoundaryTests.spawn(l,p));
             var goal=VoxelSensor.cell(i==3?p.offset(-4,0,3):p.offset(3,0,4));
-            a.travel=new Travel(a,new BodyAction.Area(l,p,10,()->true),goal,i==0?Mode.OFF:Mode.ON);
+            a.experience.experimental=i==0?Mode.OFF:Mode.ON;
+            a.travel=new Travel(a,new BodyAction.Area(l,p,10,()->true),goal);
             all.add(a.travel);
         }
         if(t%10==0 || all.stream().allMatch(x->x.terminal())) for(var x:all) {

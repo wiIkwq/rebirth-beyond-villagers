@@ -23,7 +23,7 @@ class RouteTest {
             samples.add(new Observation(c,Truth.FALSE));
             samples.add(new Observation(new Cell(x,2,z),Truth.FALSE));
         }
-        return new AgentView(owner,new Identity.Space(world,"test:lab"),new Clocks.SimulationTick(1),1,
+        return new AgentView(owner,new Identity.Space(world,"test:lab"),new Clocks.SimulationTick(240),1,
                 new Pose(.5,2,.5,0,0),samples);
     }
     Planning.Scene scene() { return new Planning.Scene(start,floor,List.of(),0,0,null,Set.of()); }
@@ -60,6 +60,13 @@ class RouteTest {
         var evidence=batch(40,36,0);
         var win=empty.append(evidence,240);
         assertEquals(RouteEvidence.Status.SUPPORTED,win.claim(key,240).status());
+        assertTrue(Planning.preferAlternative(design(),win,240));
+        var input=new Planning.Input(new Rcm.Goal(new Rcm.Ref(Rcm.Kind.GOAL,"test:collect"),
+                new Rcm.HasAtLeast(new Rcm.Ref(Rcm.Kind.ITEM,"test:chip"),new Rcm.Quantity(1,Rcm.Unit.ITEMS))),
+                new Planning.Scene(start,floor,List.of(new Planning.Source(end,new Rcm.Ref(Rcm.Kind.ITEM,"test:chip"))),
+                        0,1,null,Set.of()),Map.of(),Set.of(),Set.of(),512);
+        assertEquals(design().a().path().get(0),Planning.solve(scan(null),input).steps().get(0).target());
+        assertEquals(design().b().path().get(0),Planning.measure(scan(null),input,win).plan().steps().get(0).target());
         assertSame(win,win.append(evidence,240));
         assertThrows(IllegalArgumentException.class,()->new RouteEvidence.Book(List.of(evidence.get(0),evidence.get(0))));
         assertEquals(RouteEvidence.Status.STALE,win.claim(key,25000).status());
@@ -68,6 +75,7 @@ class RouteTest {
         assertEquals(RouteEvidence.Status.REFUTED,empty.append(contrary,480).claim(key,480).status());
         var revised=win.append(contrary,480);
         assertEquals(RouteEvidence.Status.CONFLICT,revised.claim(key,480).status());
+        assertFalse(Planning.preferAlternative(design(),revised,480));
         assertEquals(RouteEvidence.Status.UNKNOWN,revised.claim(new Routes.Dependency(1,2,.6,1.95),480).status());
         for(int i=2;i<=8;i++) revised=revised.append(batch(40,36,240*i),240*(i+1));
         assertEquals(16,revised.pairs().size());

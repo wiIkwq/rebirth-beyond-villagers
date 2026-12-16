@@ -218,7 +218,12 @@ final class Awakening {
             var input=new Input(goal,capture.scene(),catalog.harvest(),visited,avoid,512,reposition,submittedWalk);
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,346,4,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
-            pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input));
+            var routes=owner.experience.experimental==Experience.Mode.OFF || capture.limited() ||
+                    BodyAction.startContext(v)!=Experience.Context.FLAT_EMPTY?null:owner.experience.routes();
+            // No evidence used by this immutable job may expire before publication.
+            var valid=routes!=null && routes.pairs().stream().allMatch(pair->
+                    t+20-pair.first().end()<=dev.rebirth.beyondvillagers.awake.RouteEvidence.FRESH)?routes:null;
+            pending=Residents.jobs.offer(req,input.budget(),view->Planning.measure(view,input,valid));
             if(pending==null) return true; // capture consumed an admission
             submittedAt=t;
             attempts++;
