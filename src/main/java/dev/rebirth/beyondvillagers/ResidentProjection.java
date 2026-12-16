@@ -64,6 +64,7 @@ final class ResidentProjection {
             var x=a.travel;
             if(x!=null) {
                 lines.add("Дойти "+DebugFrame.xyz(x.target)+" · "+x.phase+" · "+x.reason+" · осталось "+Math.max(0,1600-x.elapsed)+"t");
+                if(x.utility!=null) lines.add("Разведка "+x.utility.explore()+" Δ"+x.utility.gain()+"t · окупаемость "+(x.utility.breakEven()==0?"—":x.utility.breakEven()));
                 if(x.design!=null) {
                     lines.add("A "+x.design.a().summary());
                     if(x.design.comparable()) {

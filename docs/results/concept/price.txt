@@ -1,0 +1,6 @@
+e57bee4 + RouteTest.revision price assertion
+./gradlew --offline test --tests '*RouteTest'
+3 tests completed, 1 failed
+org.opentest4j.AssertionFailedError: expected: <36> but was: <37>
+prefix B: measured 36, shared boundary -1, pickup +1
+after replacement: 4 tests, 0 failures

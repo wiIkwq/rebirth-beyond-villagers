@@ -41,6 +41,14 @@ class RouteTest {
         assertEquals(Routes.dependency(d),Routes.dependency(transfer));
         assertNotEquals(Routes.dependency(d),Routes.dependency(Planning.travel(v,scene(),new Cell(2,1,1),true).orElseThrow()));
     }
+    @Test void utility() {
+        var d=design();
+        var u=Routes.assess(d,9,1);
+        assertTrue(u.explore() && u.breakEven()>1);
+        assertFalse(Routes.assess(d,1500,1).explore());
+        var shortTrip=Planning.travel(scan(null),scene(),new Cell(1,1,0),true).orElseThrow();
+        assertFalse(Routes.assess(shortTrip,9,1).explore());
+    }
     @Test void coverage() {
         var d=design();
         assertFalse(Planning.stillClear(scan(d.b().path().get(0)),scene(),d));
@@ -67,6 +75,8 @@ class RouteTest {
                         0,1,null,Set.of()),Map.of(),Set.of(),Set.of(),512);
         assertEquals(design().a().path().get(0),Planning.solve(scan(null),input).steps().get(0).target());
         assertEquals(design().b().path().get(0),Planning.measure(scan(null),input,win).plan().steps().get(0).target());
+        // Travel times sequential actions. Stock shares one boundary tick.
+        assertEquals(36-1+Actions.Definition.PICKUP_ITEM.ticks,Planning.measure(scan(null),input,win).plan().cost());
         assertSame(win,win.append(evidence,240));
         assertThrows(IllegalArgumentException.class,()->new RouteEvidence.Book(List.of(evidence.get(0),evidence.get(0))));
         assertEquals(RouteEvidence.Status.STALE,win.claim(key,25000).status());

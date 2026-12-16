@@ -117,6 +117,51 @@ final class IndividualMemory {
         }
         reportError=issue;
         loadRoutes(owner,now);
+        if(data.contains(CHECK_KEY)) try {
+            var in=verified(data.getByteArray(CHECK_KEY),owner,CHECK_RULE,2048);
+            int n=in.getInt();
+            if(n<1 || n>RouteEvidence.CAP) throw new IllegalArgumentException("count");
+            for(int i=0;i<n;i++) {
+                var key=new Routes.Dependency(in.getLong(),in.getLong(),in.getDouble(),in.getDouble());
+                var anomaly=new Anomaly(uuid(in),in.getInt(),in.getLong());
+                if(anomaly.at<0 || anomaly.at>now || anomaly.ticks<1 || anomalies.put(key,anomaly)!=null)
+                    throw new IllegalArgumentException("anomaly");
+            }
+            if(in.hasRemaining()) throw new IllegalArgumentException("tail");
+        } catch(IllegalArgumentException | java.nio.BufferUnderflowException ex) {
+            routeError="invalid revalidation";
+        }
+    }
+    private static final String CHECK_KEY=KEY+"_route_checks";
+    private static final byte[] CHECK_RULE=GuardFile.digest().digest(("checks/1 "+Routes.RULE).getBytes(StandardCharsets.UTF_8));
+    private record Anomaly(UUID operation,int ticks,long at) {}
+    private final Map<Routes.Dependency,Anomaly> anomalies=new LinkedHashMap<>();
+    boolean disputed(Routes.Dependency key) {
+        return !routeError.isEmpty() || anomalies.size()>=RouteEvidence.CAP || anomalies.containsKey(key);
+    }
+    RouteEvidence.Book applicableRoutes() {
+        if(!routeError.isEmpty()) return null;
+        if(anomalies.isEmpty()) return routes;
+        return new RouteEvidence.Book(routes.pairs().stream().filter(p->!disputed(p.key())).toList());
+    }
+    boolean checkRoute(Routes.Dependency key,UUID operation,int ticks,long now) {
+        if(experimental!=Mode.ON || disputed(key)) return false;
+        var range=routes.pairs().stream().filter(p->p.key().equals(key) && now-p.first().end()<=RouteEvidence.FRESH)
+                .mapToInt(p->(p.first().b()?p.first():p.second()).ticks()).summaryStatistics();
+        if(range.getCount()<2 || ticks>range.getMin()-Routes.MIN_GAIN && ticks<range.getMax()+Routes.MIN_GAIN) return false;
+        anomalies.put(key,new Anomaly(operation,ticks,now));
+        var out=ByteBuffer.allocate(2048);
+        out.putInt(SCHEMA).put(CHECK_RULE);
+        put(out,memory.owner().world());
+        put(out,memory.owner().id());
+        out.putInt(anomalies.size());
+        anomalies.forEach((k,v)->{
+            out.putLong(k.a()).putLong(k.b()).putDouble(k.width()).putDouble(k.height());
+            put(out,v.operation);
+            out.putInt(v.ticks).putLong(v.at);
+        });
+        data.putByteArray(CHECK_KEY,seal(out));
+        return true;
     }
     static final String ROUTE_KEY=KEY+"_routes";
     private static final byte[] ROUTES=GuardFile.digest().digest(Routes.RULE.getBytes(StandardCharsets.UTF_8));

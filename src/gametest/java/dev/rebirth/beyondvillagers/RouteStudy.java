@@ -69,6 +69,10 @@ final class RouteStudy {
                     " "+x.status+" "+x.chosenB+" "+x.applicationTicks+" "+x.elapsed+" "+x.learningCost+" "+x.trialTicks+
                     " "+x.returnTicks+" "+x.waitingTicks+" "+x.preparation+" "+x.jobWait+" "+x.plannedAt+" "+x.firstMotion+
                     " "+x.runs.size()+" "+hash(a.body)+" "+x.id);
+            if(i==6) {
+                Lab.require(x.utility!=null && !x.utility.explore() && !x.published && x.runs.isEmpty(),"negative utility");
+                System.out.println("LAB_DECLINE "+x.id+" "+x.utility.gain());
+            }
             System.out.println("LAB_DESIGN "+x.id+" "+x.design);
             for(var r:x.runs) System.out.println("LAB_TRIAL "+x.id+" "+r);
             Lab.require(a.body.getInventory().isEmpty() && a.body.getMainHandItem().isEmpty(),"stock");

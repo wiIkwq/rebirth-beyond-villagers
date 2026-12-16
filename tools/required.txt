@@ -179,3 +179,4 @@ JUnit dev.rebirth.beyondvillagers.RouteTest.alternatives()
 JUnit dev.rebirth.beyondvillagers.RouteTest.coverage()
 JUnit dev.rebirth.beyondvillagers.RouteTest.revision()
 Forge adaptivetravel
+JUnit dev.rebirth.beyondvillagers.RouteTest.utility()

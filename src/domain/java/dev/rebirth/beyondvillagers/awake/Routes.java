@@ -15,6 +15,17 @@ public final class Routes {
                     !(distance>0 && distance<32) || end<ticks) throw new IllegalArgumentException("trial");
         }
     }
+    public record Utility(int preparation,int trials,int returns,int gain,int breakEven,boolean explore) {}
+    public static Utility assess(Design d,long elapsed,int uses) {
+        int a=d.a.ticks,b=d.b.ticks;
+        int prepare=Math.toIntExact(elapsed)+4*(Actions.Definition.LOOK_AT.ticks+1);
+        int trials=2*(a+b),back=4*a,price=prepare+trials+back,gain=a-b;
+        // Unknown future demand. Permit a bounded information purchase only for
+        // a meaningful predicted gain, with room for the reverse-order replication.
+        boolean possible=gain>=MIN_GAIN && 2L*price+a<=LIMIT;
+        boolean useful=gain*(long)uses>=price || gain>=2*MIN_GAIN;
+        return new Utility(prepare,trials,back,gain,gain<=0?0:(price+gain-1)/gain,possible && useful);
+    }
     public record Question(Cell start,Cell end) {}
     public record Prediction(List<Cell> path,double length,int turns,int ticks) {
         public Prediction { path=List.copyOf(path); }

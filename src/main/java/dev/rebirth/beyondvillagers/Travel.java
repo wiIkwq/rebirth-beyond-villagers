@@ -30,6 +30,7 @@ final class Travel {
     private WorkSight sight;
     Job<Optional<Design>> pending;
     Design design;
+    Utility utility;
     Phase phase=Phase.REVIEW;
     String reason="review";
     long elapsed,jobWait,plannedAt,firstMotion,workerNs;
@@ -191,9 +192,15 @@ final class Travel {
         if(design.comparable()) {
             var memory=owner.experience;
             var key=Routes.dependency(design);
+            if(memory.disputed(key)) {
+                status=RouteEvidence.Status.CONFLICT;
+                begin(Phase.APPLY,design.question().start(),design.a().path());
+                return;
+            }
+            if(utility==null) utility=Routes.assess(design,elapsed,1);
             var old=memory.routes().claim(key,t);
             status=old.status();
-            if(mode==Experience.Mode.ON && !old.resolved() && status!=RouteEvidence.Status.CONFLICT &&
+            if(mode==Experience.Mode.ON && utility.explore() && !old.resolved() && status!=RouteEvidence.Status.CONFLICT &&
                     old.count()<4 && memory.routes().pairs().stream().filter(p->t-p.first().end()<=RouteEvidence.FRESH).count()<=RouteEvidence.CAP-4) {
                 boolean enough=count==4 || count==8;
                 if(enough) {
@@ -258,7 +265,13 @@ final class Travel {
                 begin(Phase.RETURN,target,design.back());
             }
             case RETURN -> phase=Phase.ALIGN;
-            case APPLY -> { phase=Phase.DONE; reason="ARRIVED"; }
+            case APPLY -> {
+                if(chosenB && mode==Experience.Mode.ON && owner.experience.checkRoute(
+                        Routes.dependency(design),operations.get(operations.size()-1),ticks,t))
+                    status=RouteEvidence.Status.CONFLICT;
+                phase=Phase.DONE;
+                reason="ARRIVED";
+            }
             default -> throw new IllegalStateException();
         }
     }

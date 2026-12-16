@@ -219,7 +219,7 @@ final class Awakening {
             var req=new Request(capture.view(),owner.perception.generation,new Scope(6,346,4,false),
                     Priority.P3,input.budget(),new SimulationTick(t+20));
             var routes=owner.experience.experimental==Experience.Mode.OFF || capture.limited() ||
-                    BodyAction.startContext(v)!=Experience.Context.FLAT_EMPTY?null:owner.experience.routes();
+                    BodyAction.startContext(v)!=Experience.Context.FLAT_EMPTY?null:owner.experience.applicableRoutes();
             // No evidence used by this immutable job may expire before publication.
             var valid=routes==null?null:new dev.rebirth.beyondvillagers.awake.RouteEvidence.Book(
                     routes.pairs().stream().filter(pair->t+20-pair.first().end()<=

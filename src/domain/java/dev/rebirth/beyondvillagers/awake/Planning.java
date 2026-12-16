@@ -360,7 +360,10 @@ public final class Planning {
                     if(preferAlternative(design,book,view.observedAt().value())) {
                         for(int i=0;i<2;i++) prefix.set(i,new Step(MOVE_TO,other.get(i),null,false,
                                 Motor.leg(s.start,other,i,s.slabs)));
-                        best=new Branch(best.world,best.steps,best.cost+design.b().ticks()-design.a().ticks());
+                        // Replace the entire prefix. Awakening shares adjacent acknowledgements.
+                        int measured=book.claim(Routes.dependency(design),view.observedAt().value()).meanB();
+                        int rest=best.cost-(design.a().ticks()-original.size()+1);
+                        best=new Branch(best.world,best.steps,rest+measured-other.size()+1);
                     }
                 }
             }

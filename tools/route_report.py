@@ -38,6 +38,9 @@ def check(path):
         trials[r[0]].append((b=="true",int(duration),int(end)))
     designs=records("DESIGN")
     require(Counter(r[0] for r in designs)==Counter(r[-1] for r in moves),"designs")
+    declined=records("DECLINE")
+    if declined:
+        require(len(declined)==1 and int(declined[0][1])<0,"uneconomic")
     for r in moves:
         group,index,agent,mode,state,reason,claim,b,*rest=r
         i=int(index)
@@ -48,7 +51,9 @@ def check(path):
         times[group,i]=run
         samples=trials[uid]
         require(count==len(samples) and active==sum(s[1] for s in samples),"trial duration")
-        if group in ("B","SHORT"):
+        if group=="SHORT" and declined:
+            require(declined[0][0]==uid and mode=="ON" and not count and not study and not back and claim=="UNKNOWN","refusal")
+        elif group in ("B","SHORT"):
             require(mode=="ON" and count in (4,8) and study+run==elapsed and study>=active+back>active,"cost")
             require([x[0] for x in samples]==[False,True,True,False]*(count//4),"order")
             last=plan
@@ -68,7 +73,7 @@ def check(path):
     require(Counter(int(r[0]) for r in restored)==Counter({i:4 for i in range(8)}),"restore coverage")
     for index,agent,digest,pairs in restored:
         i=int(index)
-        require((i==7 or ids[i]==(agent,digest)) and (int(pairs)==0 if i<3 or i==7 else int(pairs)>=2),"restore")
+        require((i==7 or ids[i]==(agent,digest)) and (int(pairs)==0 if i<3 or i==7 or i==6 and declined else int(pairs)>=2),"restore")
     for test,control,arm,other in (("C1","CX","routeRestart","routeControl"),("T1","TX","routeTransfer","routeMirror")):
         for i in range(3,6):
             actor=ids[i][0]
