@@ -1,0 +1,44 @@
+LAB_DEMAND WALL BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND REMOVED BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND NOTHING BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND FLICKER BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND PARTIAL BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND REVOKE BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND SPENT BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND ALTERNATIVE BUDGET_FAILURES attempts=8 stale=8 tick=131
+LAB_DEMAND revoked
+LAB_DEMAND WALL phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND REMOVED phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_DEMAND NOTHING phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND FLICKER phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND PARTIAL phase=COMPLETED stock=2 generated=2 oldFailures=8 debt=false
+LAB_DEMAND SPENT phase=ACTIVE stock=1 generated=2 oldFailures=8 debt=true
+LAB_DEMAND ALTERNATIVE phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_RESULT bounded maintenance
+LAB_RESULT restart no authority, explicit regrant spent, stock=1
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_LIMIT veto no physical destination, original absent from saved slots, no replacement
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_LIMIT veto no physical destination, original absent from saved slots, no replacement
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK missing file=unchanged pending=unchanged
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK corrupt file=unchanged pending=unchanged
+LAB_RESULT loot baseline=3 changed=2 dirt=unsupported failed_reload_retained=true
+LAB_FAULT_READY guardBefore
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardAfter
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_RESULT unload elapsed=6 last=5 resumed=5

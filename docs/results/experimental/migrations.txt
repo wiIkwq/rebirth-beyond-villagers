@@ -1,0 +1,38 @@
+MEMORY EX050Aupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+EX050Aupgrade20 upgrade20 e32c20638dd16c1f15bc7713ca544d63bdb605c223f7b1661c66ebdf3a2b61a7
+[18:18:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,163,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+CLOCK EX050Aupgrade20 after 148 1303
+MEMORY EX050Aupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+MEMORY EX050Aupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+EX050Aupgrade21 upgrade21 e32c20638dd16c1f15bc7713ca544d63bdb605c223f7b1661c66ebdf3a2b61a7
+[18:19:13] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,172,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+CLOCK EX050Aupgrade21 after 162 1227
+MEMORY EX050Aupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+MEMORY EX050Aupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+EX050Aupgrade30 upgrade30 e32c20638dd16c1f15bc7713ca544d63bdb605c223f7b1661c66ebdf3a2b61a7
+[18:19:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+OL_CLIENT,upgrade30,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,98,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · OBSERVED, ◆ GOAP 8 RAP 4 / 512   18486 µs (RAP 2044) FKB 2]
+OL_CLIENT,upgrade30,100,[]
+DRIVER_OK upgrade30
+CLOCK EX050Aupgrade30 after 75 615
+MEMORY EX050Aupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+MEMORY EX050Aupgrade40 before [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+EX050Aupgrade40 upgrade40 e32c20638dd16c1f15bc7713ca544d63bdb605c223f7b1661c66ebdf3a2b61a7
+[18:20:25] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+CL_CLIENT,upgrade40,99,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 COMPLETED, ◆ Сумка [0 minecraft:dirt ×3], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 380t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 3/3 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 8 RAP 4 / 512   6742 µs (RAP 518) FKB 2]
+DRIVER_OK upgrade40
+CLOCK EX050Aupgrade40 after 78 547
+MEMORY EX050Aupgrade40 after [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+EX050Awalking walking e32c20638dd16c1f15bc7713ca544d63bdb605c223f7b1661c66ebdf3a2b61a7
+WALK_CLIENT_LEG,1,20,6,172.00027,172.00027,56.25
+WALK_CLIENT_LEG,2,27,22,105.0627,105.0627,57.65625
+WALK_CLIENT_LEG,3,27,14,84.19333,84.19333,56.25
+WALK_CLIENT_LEG,4,30,14,47.165443,47.165443,56.25
+DRIVER_OK walking

@@ -1,0 +1,43 @@
+learning.csv
+conserved 66 whole pairs 0
+A initial 46 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [2] ns 0
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [46, 55, 47, 38, 47, 45, 49, 46] mean 46.625 worker us 1555.89
+B initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 80375
+  steps 8 MAE 0 picked/switched/done 8 8 8 times [23, 23, 23, 23, 23, 23, 24, 23] mean 23.125 worker us 719.31
+C initial 59 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 49541
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [50, 53, 46, 49, 49, 46, 46, 46] mean 48.125 worker us 1446.72
+D initial 23 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 23, 23, 24, 24, 23, 24, 23] mean 23.375 worker us 719.37
+E initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 90334
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 23, 23, 23, 23, 23, 24, 23] mean 23.125 worker us 745.43
+F initial 59 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 51250
+incident A 9 COMPLETED verified stock 1
+peak queue 1 max persisted 164
+OFF thread ns mean/median/max (780, 1000.0, 5000)
+OFF allocated bytes mean/median/max (32, 32.0, 32)
+FROZEN thread ns mean/median/max (1290, 1000.0, 11000)
+FROZEN allocated bytes mean/median/max (96, 96.0, 96)
+address thread ns mean/median/max (4570, 5000.0, 7000)
+address allocated bytes mean/median/max (11432, 11432.0, 11432)
+codec thread ns mean/median/max (7350, 7000.0, 25000)
+codec allocated bytes mean/median/max (2120.16, 2120.0, 2136)
+paired benefit True time reduction % initial 39.13 repeat 50.4
+missing CL_BALANCE rejected
+missing CL_CPU rejected
+missing CL_TRAIN rejected
+missing CL_INPUT rejected
+duplicate goal rejected
+different initial plan C rejected
+different prior E rejected
+unsuccessful F rejected
+zero stock F rejected
+unrelated training price rejected
+negative loose and two blocks rejected
+timeout D rejected
+lost pickup rejected
+unearned report rejected
+queue overflow rejected
+no ablation rejected
+no repeat time benefit rejected
+unequal scene rejected
+unequal samples rejected

@@ -1,0 +1,8 @@
+learning.csv training observations [3, 6, 9, 12] bytes [368, 524, 680, 836]
+mean record ns/training goal 174833.5
+incident 16 COMPLETED verified stock 1 LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+incident 27 COMPLETED verified stock 1 LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:FAILED:UNVERIFIED:16:16:13:0:1:false|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+transfer steps 8 MAE prior/issued 2 0
+ablation BLOCK to ITEM 16 / 16
+OFF finished 8 of 8 ITEM 0 ticks [38, 46, 59, 53, 38, 38, 38, 58] mean 46 mean worker ns 2611526.25
+FROZEN finished 8 of 8 ITEM 8 ticks [23, 23, 23, 23, 23, 23, 23, 23] mean 23 mean worker ns 1252390.5
