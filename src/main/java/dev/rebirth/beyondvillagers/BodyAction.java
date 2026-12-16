@@ -302,8 +302,12 @@ final class BodyAction {
             // A second mutation consumed even the spare slot. Transfer only the original stack.
             else {
                 var drop=body.spawnAtLocation(returned);
-                if(drop==null || !drop.isAddedToWorld())
-                    throw new IllegalStateException("Forge rejected physical tool return");
+                if(drop==null || !drop.isAddedToWorld()) {
+                    // Keep the normal feedback and journal path alive. A cancelled join
+                    // cannot establish ownership and cannot justify creating a replacement.
+                    state=OUTCOME_UNCERTAIN;
+                    com.mojang.logging.LogUtils.getLogger().warn("Tool return unverified for operation {}",operation);
+                }
             }
         }
     }

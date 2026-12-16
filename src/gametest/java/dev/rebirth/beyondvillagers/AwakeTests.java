@@ -178,11 +178,12 @@ public class AwakeTests {
         var a=start(h);
         var p=a.body.blockPosition().south(2);
         h.getLevel().setBlockAndUpdate(p,Blocks.STONE.defaultBlockState());
-        a.body.getInventory().setItem(0,new ItemStack(Items.IRON_PICKAXE));
+        var originalTool=new ItemStack(Items.IRON_PICKAXE);
+        a.body.getInventory().setItem(0,originalTool);
         var m=a.mind=new Awakening(a,zone(a),new Ref(Kind.ITEM,"minecraft:cobblestone"),1);
         h.onEachTick(()->{
             if(m.phase==Awakening.Phase.COMPLETED) {
-                h.assertTrue(a.body.getMainHandItem().getDamageValue()==1 && m.count()==1,"tool wear");
+                h.assertTrue(a.body.getMainHandItem()==originalTool && originalTool.getDamageValue()==1 && m.count()==1,"tool wear");
                 a.disable();
                 h.succeed();
             } else if(m.phase==Awakening.Phase.SUSPENDED) h.fail(m.reason+" "+m.feedback);

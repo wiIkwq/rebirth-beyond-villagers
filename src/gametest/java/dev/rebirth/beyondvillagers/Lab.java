@@ -67,7 +67,7 @@ public final class Lab {
         }
         if(mode.equals("clockRejected")) { IntegrityTrial.clock(level,t,BASE); return; }
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
-        if(mode.equals("loan") || mode.equals("loanRestart")) { ToolTrial.tick(level,t,BASE); return; }
+        if(mode.equals("loan") || mode.equals("loanRestart") || mode.equals("veto") || mode.equals("vetoRestart")) { ToolTrial.tick(level,t,BASE); return; }
         if(mode.equals("maintenance")) { MaintenanceTrial.tick(level,t); return; }
         if(schedule) { ScheduleTrial.tick(level,t); return; }
         if(mode.equals("optics")) {

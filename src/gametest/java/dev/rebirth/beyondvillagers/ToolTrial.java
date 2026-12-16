@@ -17,6 +17,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /** Normal GOAP and journal, including an actual server restart. */
 final class ToolTrial {
+    static final boolean veto=Lab.mode.startsWith("veto");
     static final Ref COBBLE=new Ref(Kind.ITEM,"minecraft:cobblestone");
     static final class Interference {
         final Residents a;
@@ -24,7 +25,13 @@ final class ToolTrial {
         final ItemStack tool=new ItemStack(Items.IRON_PICKAXE);
         final ItemStack apple=new ItemStack(Items.APPLE);
         FakePlayer proxy;
-        int calls;
+        int calls,denied;
+        @SubscribeEvent public void deny(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+            if(veto && event.getEntity() instanceof ItemEntity item && item.getItem()==tool) {
+                denied++;
+                event.setCanceled(true);
+            }
+        }
         Interference(Residents a,BlockPos target) {
             this.a=a;
             this.target=target;
@@ -42,6 +49,7 @@ final class ToolTrial {
             // External fixture supplies the last unit and fills the vacated hand.
             a.body.getInventory().getItem(0).grow(1);
             a.body.setItemSlot(EquipmentSlot.MAINHAND,apple);
+            if(veto) a.body.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.STICK));
             event.setCanceled(true);
         }
     }
@@ -52,7 +60,7 @@ final class ToolTrial {
     static void tick(ServerLevel level,int t,BlockPos base) {
         if(t<50) return;
         Lab.require(t<320,"tool timeout "+(agent==null?"absent":Observer.diagnostics(agent)));
-        boolean restart=Lab.mode.equals("loanRestart");
+        boolean restart=Lab.mode.endsWith("Restart");
         var target=base.south();
         if(agent==null) {
             Villager v;
@@ -74,6 +82,7 @@ final class ToolTrial {
             return;
         }
         var m=agent.mind;
+        Lab.require(m!=null,"session lost during return");
         if(m.phase!=Awakening.Phase.SUSPENDED) return;
         var v=agent.body;
         if(stopped==0) stopped=t;
@@ -98,7 +107,11 @@ final class ToolTrial {
         Lab.require(v.getMainHandItem().is(Items.APPLE) && v.getMainHandItem().getCount()==1
                 && bag.countItem(Items.DIRT)==448 && bag.countItem(Items.COBBLESTONE)==64 && drops==0
                 && level.getBlockState(target).is(Blocks.STONE) && m.wakes==0,"balance");
-        Lab.require(off.is(Items.IRON_PICKAXE) && off.getCount()==1 && off.getDamageValue()==11
+        if(veto) {
+            Lab.require(off.is(Items.STICK) && off.getCount()==1 && (restart || hook.denied==1 && hook.tool.getDamageValue()==11),
+                    "drop veto or overwrite");
+            System.out.println("LAB_LIMIT veto no physical destination, original absent from saved slots, no replacement");
+        } else Lab.require(off.is(Items.IRON_PICKAXE) && off.getCount()==1 && off.getDamageValue()==11
                 && (restart || off==hook.tool),"missing original pickaxe");
         Lab.finish(level,restart?"loan blocked":"loan stopped");
     }

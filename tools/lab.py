@@ -78,7 +78,7 @@ if __name__=="__main__":
         if mode=="integrity":
             integrity()
             continue
-        if mode=="loan":
+        if mode in ("loan","veto"):
             archive(mode)
             assert "loan stopped" in run(mode,mode)
             journals=list((root/"world/data/rebirth_beyond_villagers").glob("*.pending"))
@@ -87,7 +87,7 @@ if __name__=="__main__":
             lines=before.decode().splitlines()
             assert len(lines)==2 and lines[0].startswith("3 INTENT ") and lines[1].startswith("UNCERTAIN ")
             assert lines[0].split()[4]==lines[1].split()[1] and lines[1].endswith(" OUTCOME_UNCERTAIN")
-            assert "loan blocked" in run("loanRestart","loanRestart")
+            assert "loan blocked" in run(mode+"Restart",mode+"Restart")
             assert before==journals[0].read_bytes()
             print("LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical")
             continue
