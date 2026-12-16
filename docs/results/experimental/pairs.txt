@@ -1,0 +1,7 @@
+C1 3 41 38 saved 3
+C1 4 41 38 saved 3
+C1 5 41 38 saved 3
+T1 3 40 37 saved 3
+T1 4 40 37 saved 3
+T1 5 40 37 saved 3
+complete 37 goals 46 distinct trial/operation ids
