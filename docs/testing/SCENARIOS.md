@@ -1,5 +1,7 @@
 # Поведенческие сценарии и регрессия
 
+[0.5.0-alpha · контрольные группы, перенос и отрицательные сценарии](../results/experimental/README.md) · [шаги в игре](MANUAL_050.md). Для изменений стоимости движения, допуска, контекста и памяти повторить RouteTest, adaptiveTravel, routeNegative и routeStudy. Сохранить ранние неудачи и проверить соответствие пар через tools/route_report.py.
+
 [Матрица до реализации Adaptive Route Discovery](../results/experimental/protocol.md) · [технические пределы](../architecture/EXPERIMENTAL.md).
 
 ## Cognitive Foundation · 0.4.1-alpha

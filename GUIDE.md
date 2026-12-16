@@ -1,6 +1,8 @@
 # Rebirth: Beyond Villagers
 
-Minecraft Java 1.20.1 · Forge 47.4.28 · Java 17 · 0.4.1-alpha
+Minecraft Java 1.20.1 · Forge 47.4.28 · Java 17 · 0.5.0-alpha
+
+[Маршрутное обучение и перенос](docs/testing/MANUAL_050.md). В разрешённой области команда `/rebirth go 3 4` задаёт цель по смещениям X и Z. Режим `/rebirth experimental on` разрешает сравнение, `frozen` разрешает применение, `off` оставляет исходный поиск. Устанавливать режим до назначения цели. Для отмены и отзыва области использовать `/rebirth cancel`.
 
 Публичный репозиторий мода `rebirth_beyond_villagers`. Рабочее пространство Java
 `dev.rebirth.beyondvillagers` временное. Сборка через Gradle Wrapper 8.8.
@@ -22,7 +24,7 @@ Mod ID `rebirth_beyond_villagers` закреплён в [D-116](docs/decisions/H
 1. В Minecraft Launcher выбрать Java Edition. Один раз запустить обычный Minecraft 1.20.1 и закрыть игру. Использовать Java 17 подходящей архитектуры.
 2. Скачать Installer для 1.20.1 с [сайта Forge](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html). Проверены Forge 47.4.28 и 47.4.29. Закрыть лаунчер, в установщике выбрать Install client, затем снова открыть лаунчер.
 3. В «Установках» включить модифицированные версии, выбрать профиль Forge 1.20.1. Для безопасного теста задать отдельную папку игры. Открыть её кнопкой с папкой. Для стандартного пути macOS это `~/Library/Application Support/minecraft`, для других лаунчеров нужна папка конкретной сборки.
-4. При закрытой игре убрать прежний JAR Rebirth из `mods`. Поместить туда только `rebirth_beyond_villagers-0.4.1-alpha.jar`. Драйвер проверок и файл суммы в mods не нужны. На выделенном сервере установить тот же мод и согласовать версию Forge.
+4. При закрытой игре убрать прежний JAR Rebirth из `mods`. Поместить туда только `rebirth_beyond_villagers-0.5.0-alpha.jar`. Драйвер проверок и файл суммы в mods не нужны. На выделенном сервере установить тот же мод и согласовать версию Forge.
 5. Запустить профиль Forge. В Mods проверить название и версию. Создать новый мир с разрешёнными командами. Для существующего мира использовать резервную копию. На сервере требуется уровень прав 2 или выше.
 
 <a id="cl"></a>
@@ -159,7 +161,7 @@ tools/check clean
 
 `tools/check` выполняет build, JUnit и GameTest и проверяет обнаружение тестов, изоляцию домена через jdeps, ресурсы, метаданные, SRG и состав JAR. Сумма записывается рядом в .jar.sha256. В каталоге build/libs проверить командой `shasum -a 256 -c *.jar.sha256`.
 Отчёты Gradle лежат в `build/reports/tests/test/` и `build/check.log`. Готовый мод находится
-в `build/libs/rebirth_beyond_villagers-0.4.1-alpha.jar`. Массовая замена выключена.
+в `build/libs/rebirth_beyond_villagers-0.5.0-alpha.jar`. Массовая замена выключена.
 Для проверки выделенного сервера использовать `./gradlew runServer`. Локальные серверы
 используют собственные каталоги и требуют принятой владельцем Minecraft EULA.
 Файлы согласия, миры, ключи и библиотеки Minecraft не входят в Git.
