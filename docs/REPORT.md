@@ -1,5 +1,11 @@
 # 0.4.1-alpha · стабилизация
 
+## Подготовка 8.4 от 37e1aa8
+
+[Протокол P0–P5](results/readiness/README.md) · [70 JUnit, 105 GameTest и строгий CL](results/readiness/check.txt) · [восстановление](results/readiness/recovery.txt) · [AUD-034](results/readiness/maintenance.txt).
+
+За [четыре серии по 4 000 тиков](results/readiness/schedules-summary.txt) при 100 жителях приоритет по запросу дал 8/8 применимых оценок против 0/8 при обычной ротации. Максимум ожидания первого окна вырос с 1 920 до 2 320 тиков. При 64 оба режима дали 8/8, но приоритетная серия потеряла прогресс фоновых целей. [Внешний клиент](results/readiness/orientation-summary.txt) прошёл 20 из 24 отрезков. RV-004 остаётся блокером приёмки ориентации.
+
 ## Final Review от aaebe58
 
 [Расследования и ограничения](results/041/final/review.md) · [70 JUnit и 104 GameTest](results/041/final/repeat.txt) · [10 внешних запусков](results/041/final/external.txt) · [Окна OL](results/041/final/windows.csv) · [Первый прогон CL](results/041/final/communication.csv) · [Повтор](results/041/final/repeat.csv).

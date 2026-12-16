@@ -1,6 +1,14 @@
 # 0.4.1-alpha · кандидат на ревью
 
-База aaebe58. [Пять контрольных точек и вопросы архитектору](results/041/final/review.md) · [инструкция автора](testing/MANUAL_041.md). Текущий локальный JAR имеет SHA-256 `1c3fcee3844f40ed74898db8d45739f150201eea4beaf9266ae9f83b9ba79bdf`. Обе приёмки открыты. Для сверки запустите `python3 tools/communication.py docs/results/041/final/repeat.csv`.
+## P0–P5 · 16 декабря 2026
+
+База 37e1aa8. [Результаты и команды](results/readiness/README.md) · [технические предпосылки 8.4](results/readiness/evidence.md) · [открытые вопросы](OPEN.md) · [ручная приёмка](testing/MANUAL_041.md). Этапы 66b42f3, 1e01a89, d3f49ad, 9ebaade и 9bad78d. SHA передачи P5 доступен через `git log -1 --format=%H -- docs/results/readiness/evidence.md`.
+
+Игровой код 1e01a89. Локальный `rebirth_beyond_villagers-0.4.1-alpha.jar` имеет SHA-256 `d253ababf197f67aa218be9c357cf7de570e4bfc44eb9477f786a7d64b666e08`. Не распространять драйвер. Локальный полный профиль прошёл, во внешней матрице воспроизведён отказ поворота на первой прямой. Предложенные изменения планировщика и повторов существуют только на стенде. 8.4 не начат. Независимое ревью и авторская приёмка открыты.
+
+## Предыдущий Final Review
+
+База aaebe58. [Пять контрольных точек и вопросы архитектору](results/041/final/review.md) · [инструкция автора](testing/MANUAL_041.md). Предыдущий локальный JAR имеет SHA-256 `1c3fcee3844f40ed74898db8d45739f150201eea4beaf9266ae9f83b9ba79bdf`. Обе приёмки открыты. Для сверки запустите `python3 tools/communication.py docs/results/041/final/repeat.csv`.
 
 ## Предыдущий кандидат S0–S5
 

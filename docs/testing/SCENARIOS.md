@@ -13,6 +13,10 @@
 | Competition | T-05, T-06, T-27 | LeaseTest, AwakeTests.constrainedTransfer, QuantityTests.contestedDrop, AwakeLoad | Реальное ограниченное предложение, полный инвентарь, конкурирующий захват и отмена. Суммарный запас и отсутствие дублей важнее одного успеха агента. |
 | Learning | T-14, T-15 | [CL-01–13](#cl-040), [OL-01–12](#ol-030), ObservationTrial, ObservationTests, ObservedMotionTest, HiddenDestination, [EL-01–10](#el-020), ExperienceTest, LearningTests, ExperienceTrial, PlanningTest | Контроль без опыта, сохранность свидетельств, перенос и качество в независимых условиях. EL проверяет узкую часть T-14. Проверка T-15 с произвольным новым требованием открыта. |
 
+## Проверка предпосылок 8.4
+
+В [протоколе P0–P5](../results/readiness/README.md) даны начальные условия и критерии. Использовать только отмеченный одноразовый run/lab. После подготовки Forge выполнить `python3 tools/lab.py loan guardNormal maintenance`. Проверить исходную кирку, журнал и четыре состояния обязательства. Аварийный профиль `python3 tools/lab.py guardBefore guardAfter` намеренно прерывает отдельный процесс. Для OL запустить режимы rotate64, need64, need100, rotate100 последовательно в отдельных процессах через tools/lab.py. Для диагностики первого назначения доступны needProbe64 и rotateProbe64. Для P4 требуется внешний клиент с отдельным тестовым драйвером. Ожидаемый результат регрессии RV-004 на сохранённых данных — ненулевой код анализатора.
+
 ## Final Review 0.4.1
 
 [Ручная проверка](MANUAL_041.md) · [Условия и результаты](../results/041/final/review.md). В подготовленном одноразовом стенде выполнить `python3 tools/lab.py windows optics`. Для CL полный профиль требует CL_INPUT и подтверждённые цели во всех группах. Выполнить `python3 tools/check_communication.py build/check.log` для отрицательных контролей. Старый формат без CL_INPUT только для исторического разбора с `--preflight`.
