@@ -29,18 +29,20 @@ final class Supply {
         start=WorldClock.of(goal.owner.body.getServer()).tick().value();
     }
     Policy policy(WorkSight sight,long t) {
-        if(closed || memory.experimental==Experience.Mode.OFF || !memory.supply.error.isEmpty() ||
+        if(closed || memory.experimental==Experience.Mode.OFF && memory.concept==Experience.Mode.OFF ||
                 sight.limited() || sight.scene().hand()!=null || goal.failures!=0) return null;
         Source required=null;
         if(choice!=null) {
             var offer=choice.offer();
-            if(broken!=null) {
+            if(broken!=null && study!=null) {
                 // Only a newly visible candidate can complete the conditional plan.
                 var seen=sight.bindings().keySet().stream().filter(s->!s.equals(offer.loose())).toList();
                 if(seen.size()==1) required=seen.get(0);
             } else if(study!=null) required=mine?offer.mined():offer.loose();
         }
-        return new Policy(memory.supply.book,memory.experimental==Experience.Mode.ON && choice==null,required,t+20);
+        boolean available=memory.experimental!=Experience.Mode.OFF && memory.supply.error.isEmpty();
+        return new Policy(available?memory.supply.book:Book.EMPTY,
+                available && memory.experimental==Experience.Mode.ON && choice==null,required,t+20);
     }
     void accept(Choice proposal,Plan plan,WorkSight sight,long now) {
         if(closed) return;
@@ -51,12 +53,16 @@ final class Supply {
             var offer=proposal.offer();
             original=sight.bindings().get(offer.loose());
             rules=goal.rules;
-            if(!proposal.train()) { closed=true; return; }
+            if(!proposal.train()) {
+                if(memory.concept!=Experience.Mode.ON) { closed=true; return; }
+                mine=offer.mined().equals(plan.source());
+            } else {
             study=new Experiment(goal.owner.id,UUID.randomUUID(),goal.goalId,start,
                     new Experiment.Design(Experiment.Domain.STOCK,offer.a(),offer.b(),Acquisition.MARGIN,2));
             if(!study.admit(now,true,original!=null && goal.compatible() && goal.owner.journal.idle(),
                     offer.a()+offer.b()+Acquisition.SETTLE+40)) { stop(study.reason()); return; }
             mine=proposal.firstMine();
+            }
         }
         if(sight.limited() || rules!=goal.rules || plan.source()==null || sight.scene().hand()!=null ||
                 !sight.scene().slabs().isEmpty() || now-start>=Routes.LIMIT) { stop("CONTEXT"); return; }
@@ -73,7 +79,7 @@ final class Supply {
             return;
         }
         initial=goal.count();
-        trial=study.begin(now);
+        trial=study==null?UUID.randomUUID():study.begin(now);
         if(trial==null) stop(study.reason());
     }
     void stop(String why) {
@@ -102,9 +108,17 @@ final class Supply {
         var offer=choice.offer();
         var outcome=ok?Outcome.VERIFIED:f.execution()==State.OUTCOME_UNCERTAIN?Outcome.UNCERTAIN:
                 f.execution()==State.FAILED?Outcome.REJECTED:Outcome.INCOMPLETE;
-        var fact=new Fact(goal.goalId,study.id,trial,f.operation(),broken,offer.context(),mine,offer.span(),
+        var fact=new Fact(goal.goalId,study==null?null:study.id,trial,f.operation(),broken,offer.context(),mine,offer.span(),
                 mine?offer.a():offer.b(),handling,walk,guard,f.delta(),f.tick(),rules,outcome);
         samples.add(fact);
+        if(memory.concept==Experience.Mode.ON) memory.concepts.record(List.of(fact));
+        if(study==null) {
+            if(!ok || samples.size()>=2 || goal.satisfied()) { closed=true; return; }
+            mine=!mine;
+            trial=broken=null;
+            handling=walk=guard=0;
+            return;
+        }
         if(!ok) {
             memory.supply.record(samples);
             stop(outcome.name());

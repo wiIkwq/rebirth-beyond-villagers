@@ -1,6 +1,7 @@
 package dev.rebirth.beyondvillagers;
 
 import dev.rebirth.beyondvillagers.awake.Acquisition.*;
+import dev.rebirth.beyondvillagers.awake.Concepts;
 import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,24 @@ class AcquisitionTest {
         var a=UUID.randomUUID();
         var b=UUID.randomUUID();
         return new Book(List.of(fact(a,true,29,50),fact(a,false,1,80),fact(b,false,1,110),fact(b,true,29,160)));
+    }
+    final dev.rebirth.beyondvillagers.foundation.Identity.AgentId owner=
+            new dev.rebirth.beyondvillagers.foundation.Identity.AgentId(UUID.randomUUID(),UUID.randomUUID());
+    @Test void formation() {
+        var b=data();
+        assertTrue(Concepts.derive(owner,Book.EMPTY,context,180).isEmpty());
+        var one=Concepts.derive(owner,new Book(b.facts().subList(0,2)),context,180).orElseThrow();
+        assertEquals(Concepts.Status.HYPOTHESIS,one.status());
+        assertTrue(one.classify(context.output(),context,true).isEmpty());
+        var c=Concepts.derive(owner,b,context,180).orElseThrow();
+        assertEquals(one.id(),c.id());
+        assertEquals(Concepts.Status.SUPPORTED,c.status());
+        assertEquals(3,c.classify(context.output(),context,true).size());
+        assertEquals(2,c.classify(context.block(),context,true).size());
+        assertTrue(c.classify(context.block(),context,false).isEmpty());
+        assertTrue(c.classify(context.block(),new Context(context.output(),context.block(),16),true).isEmpty());
+        assertTrue(c.classify(new Ref(Kind.ITEM,"test:c"),context,true).isEmpty());
+        assertEquals(Concepts.Status.STALE,Concepts.derive(owner,b,context,25000).orElseThrow().status());
     }
     @Test void support() {
         var b=data();

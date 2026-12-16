@@ -122,6 +122,7 @@ final class IndividualMemory {
             }
         }
         reportError=issue;
+        concepts=new Ledger("_concepts",owner,now);
         supply=new Ledger("_supply",owner,now);
         loadRoutes(owner,now);
         if(data.contains(CHECK_KEY)) try {
@@ -139,7 +140,8 @@ final class IndividualMemory {
             routeError="invalid revalidation";
         }
     }
-    final Ledger supply;
+    Experience.Mode concept=Mode.OFF;
+    final Ledger supply,concepts;
     // Channel-specific seals keep independent OFF and FROZEN projections byte-stable.
     final class Ledger {
         final String key;
@@ -186,7 +188,7 @@ final class IndividualMemory {
             return new Ref(kind,new String(bytes,StandardCharsets.US_ASCII));
         }
         boolean record(List<Fact> batch) {
-            if(!error.isEmpty() || experimental!=Mode.ON) return false;
+            if(!error.isEmpty() || (this==concepts?concept:experimental)!=Mode.ON) return false;
             var next=book.append(batch);
             if(next==book) return false;
             var out=ByteBuffer.allocate(32768);
