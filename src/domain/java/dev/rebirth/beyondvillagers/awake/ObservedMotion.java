@@ -81,8 +81,20 @@ public final class ObservedMotion {
             if(!owner.equals(id) || total==Long.MAX_VALUE || now<e.last || now-e.last<REST-1 ||
                     latest()>=0 && e.first-latest()<=REST) return this;
             var window=new ArrayList<>(recent);
-            if(window.size()==LIMIT) window.remove(0);
             window.add(e);
+            if(window.size()>LIMIT) {
+                // Preserve the two actual witnesses of a disjoint pace interval
+                // while both remain applicable. Keep chronological replay fencing.
+                Episode low=null,high=null;
+                for(var candidate:window) if(now-candidate.last<=Experience.FRESH) {
+                    if(low==null || candidate.pace()+candidate.uncertainty()<=low.pace()+low.uncertainty()) low=candidate;
+                    if(high==null || candidate.pace()-candidate.uncertainty()>=high.pace()-high.uncertainty()) high=candidate;
+                }
+                int evict=0;
+                if(low!=null && high.pace()-high.uncertainty()>low.pace()+low.uncertainty())
+                    while(window.get(evict)==low || window.get(evict)==high) evict++;
+                window.remove(evict);
+            }
             return new Evidence(id,total+1,window);
         }
         public Estimate estimate(long now) {

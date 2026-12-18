@@ -148,6 +148,8 @@ public final class Residents {
     static TickBudget.Limits limits;
     static long lag,serial,lastStart,starved,cancelled;
     static int fastCursor,fastCount;
+    static final long[] overdue=new long[5];
+    static long deniedQuota,deniedTime,deniedQueue;
     private static double cpu,tps=20;
 
     private static boolean eligible(Residents a) {
@@ -272,9 +274,16 @@ public final class Residents {
                 if(p.busy() || tick<p.due) continue;
                 if(p.due==0) p.due=tick;
                 lag=Math.max(lag,tick-p.due);
-                if(tick-p.due>100) starved++;
+                long delay=tick-p.due;
+                overdue[delay==0?0:delay<=20?1:delay<=50?2:delay<=100?3:4]++;
+                if(delay>100) starved++;
                 if(submitted>=limits.structural() || jobs.size()>=32 ||
-                        (submitted>0 && System.nanoTime()-start>limits.nanos())) { backlog++; continue; }
+                        (submitted>0 && System.nanoTime()-start>limits.nanos())) {
+                    if(submitted>=limits.structural()) deniedQuota++;
+                    else if(jobs.size()>=32) deniedQueue++;
+                    else deniedTime++;
+                    backlog++; continue;
+                }
                 offset=index+1;
                 submitted++;
                 long began=System.nanoTime();
@@ -324,6 +333,8 @@ public final class Residents {
         criticalNs=structuralNs=mindNs=0;
         fastCursor=fastCount=0;
         lag=starved=cancelled=lastStart=0;
+        Arrays.fill(overdue,0);
+        deniedQuota=deniedTime=deniedQueue=0;
         tps=20; cpu=0;
         elapsed=0;
         offset=backlog=served=0;

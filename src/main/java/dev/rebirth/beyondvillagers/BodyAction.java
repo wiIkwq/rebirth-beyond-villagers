@@ -249,6 +249,9 @@ final class BodyAction {
         var l=area.level;
         var b=l.getBlockState(target);
         var held=body.getMainHandItem();
+        // Deserialised empty hands need not be the EMPTY singleton. Keep exact
+        // identity for every real tool, including one borrowed across ticks.
+        if(held.isEmpty()) held=ItemStack.EMPTY;
         // During the admission wait vanilla body yaw can move away from LOOK_AT.
         body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,aim());
         var contact=hit();

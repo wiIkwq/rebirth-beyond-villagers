@@ -1,0 +1,3 @@
+LAB_EMPTY 64c519b6-7dcd-4ece-9ec7-b4fec7c2b265 heldEmpty=true previousEmpty=true same=false block=true facing=true hit=true
+LAB_EMPTY 3ca0b347-2db4-4531-b5f9-b74516a43e2d heldEmpty=true previousEmpty=true same=false block=true facing=true hit=true
+LAB_EMPTY 01cb57b7-4fdd-45af-b2d1-0bdc6530d7c3 heldEmpty=true previousEmpty=true same=false block=true facing=true hit=true

@@ -9,6 +9,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class JournalTest {
     @TempDir Path folder;
 
+    @Test void delayedWriteStaysInItsWorld() throws Exception {
+        var first=Files.createDirectory(folder.resolve("first")).resolve("same.pending");
+        var second=Files.createDirectory(folder.resolve("second")).resolve("same.pending");
+        var blocked=new java.util.concurrent.CompletableFuture<Void>();
+        var old=new OperationGuard.Journal();
+        var late=blocked.thenCompose(v->old.append(first,"old"));
+        var fresh=new OperationGuard.Journal();
+        assertTrue(fresh.append(second,"new").join());
+        blocked.complete(null);
+        assertTrue(late.join());
+        assertEquals("new\n",Files.readString(second));
+        assertEquals("old\n",Files.readString(first));
+    }
+
     @Test void cannotAdoptOrRecreateMarker() throws IOException {
         Path path=folder.resolve("a.pending");
         var journal=new OperationGuard.Journal();

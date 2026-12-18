@@ -35,6 +35,13 @@ final class Travel {
     Phase phase=Phase.REVIEW;
     String reason="review";
     long elapsed,jobWait,plannedAt,firstMotion,workerNs;
+    long queueNs,publicationNs;
+    int rejectedAdmission,readyBlocked;
+    String jobCause="NONE";
+    private void timing() {
+        queueNs=pending.queueNs();
+        publicationNs=pending.publishWaitNs();
+    }
     int trialTicks,returnTicks,applicationTicks,preparation,waitingTicks;
     boolean chosenB;
     private int waited,index;
@@ -66,7 +73,11 @@ final class Travel {
     boolean waiting() { return pending!=null || phase==Phase.DISCOVER || phase==Phase.CHECK; }
     void stop(String why) {
         if(terminal()) return;
-        if(pending!=null) Residents.jobs.cancel(owner.id);
+        if(pending!=null) {
+            timing();
+            if(jobCause.equals("NONE")) jobCause="CANCEL_"+why;
+            Residents.jobs.cancel(owner.id);
+        }
         if(action!=null) action.cancel();
         if(study!=null) study.stop(why);
         pending=null;
@@ -147,8 +158,15 @@ final class Travel {
     }
     private boolean discover(SimulationTick now,boolean admit) {
         long t=now.value();
-        if(pending!=null && t>pending.request.deadline().value()) { stop("STALE_JOB"); return false; }
-        if(!admit || owner.perception.busy()) { waitTick(); return false; }
+        if(pending!=null && t>pending.request.deadline().value()) {
+            jobCause=pending.finished()?"DEADLINE_READY":pending.queueNs()<0?"DEADLINE_QUEUED":"DEADLINE_RUNNING";
+            stop("STALE_JOB"); return false;
+        }
+        if(!admit || owner.perception.busy()) {
+            if(!admit) rejectedAdmission++;
+            if(pending!=null && pending.finished()) readyBlocked++;
+            waitTick(); return false;
+        }
         if(pending==null) {
             if(Residents.jobs.size()>=32) { waitTick(); return false; }
             sight=WorkSight.travel(owner,area);
@@ -163,9 +181,11 @@ final class Travel {
         }
         var output=Residents.jobs.take(pending,pending.request,now);
         if(output.isEmpty()) { waitTick(); return false; }
+        timing();
         jobWait=t-pending.request.input().observedAt().value();
         pending=null;
         var result=output.get();
+        jobCause=result.state().name();
         workerNs=result.nanos();
         if(result.state()!=Result.ACCEPTED || result.value().isEmpty()) {
             stop(result.state()==Result.ACCEPTED?"NO_ROUTE":"STALE_JOB"); return false;

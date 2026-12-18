@@ -1,0 +1,13 @@
+Frozen 01cb57b7-4fdd-45af-b2d1-0bdc6530d7c3 52 21 31
+Frozen 3ca0b347-2db4-4531-b5f9-b74516a43e2d 53 20 33
+Frozen 64c519b6-7dcd-4ece-9ec7-b4fec7c2b265 53 21 32
+Pair 01cb57b7-4fdd-45af-b2d1-0bdc6530d7c3 52 21 31
+Pair 3ca0b347-2db4-4531-b5f9-b74516a43e2d 53 20 33
+Pair 64c519b6-7dcd-4ece-9ec7-b4fec7c2b265 53 21 32
+Both 01cb57b7-4fdd-45af-b2d1-0bdc6530d7c3 52 22 30
+Both 3ca0b347-2db4-4531-b5f9-b74516a43e2d 53 21 32
+Both 64c519b6-7dcd-4ece-9ec7-b4fec7c2b265 53 22 31
+Shift 01cb57b7-4fdd-45af-b2d1-0bdc6530d7c3 47 28 19
+Shift 3ca0b347-2db4-4531-b5f9-b74516a43e2d 44 26 18
+Shift 64c519b6-7dcd-4ece-9ec7-b4fec7c2b265 56 27 29
+complete 30 goals 15 operations

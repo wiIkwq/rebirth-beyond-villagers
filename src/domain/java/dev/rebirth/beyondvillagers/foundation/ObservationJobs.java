@@ -26,15 +26,21 @@ public final class ObservationJobs implements AutoCloseable {
         public final long id;
         public final Request request;
         private volatile boolean cancelled;
+        private final long submittedNs=System.nanoTime();
+        private volatile long beganNs,endedNs;
+        public long queueNs() { return beganNs==0?-1:beganNs-submittedNs; }
+        public long publishWaitNs() { return endedNs==0?-1:System.nanoTime()-endedNs; }
         private volatile Outcome<T> done;
         private Job(long id,Request request) { this.id=id; this.request=request; }
         public boolean finished() { return done!=null; }
         private void run(Function<AgentView,T> compute) {
-            long start=System.nanoTime();
+            long start=beganNs=System.nanoTime();
             try {
                 T value=cancelled?null:Objects.requireNonNull(compute.apply(request.input));
+                endedNs=System.nanoTime();
                 done=new Outcome<>(cancelled?Result.CANCELLED:Result.ACCEPTED,value,System.nanoTime()-start);
             } catch(Throwable ex) {
+                endedNs=System.nanoTime();
                 done=new Outcome<>(Result.FAILED,null,System.nanoTime()-start);
                 if(ex instanceof Error fatal && !(fatal instanceof AssertionError)) throw fatal;
             }

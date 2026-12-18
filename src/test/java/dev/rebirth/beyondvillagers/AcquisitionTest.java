@@ -52,6 +52,23 @@ class AcquisitionTest {
         assertTrue(c.classify(new Ref(Kind.ITEM,"test:c"),context,true).isEmpty());
         assertEquals(Concepts.Status.STALE,Concepts.derive(owner,b,context,25000).orElseThrow().status());
     }
+    @Test void localSeal() {
+        var tag=new net.minecraft.nbt.CompoundTag();
+        var m=new IndividualMemory(tag,owner,300);
+        m.concept=dev.rebirth.beyondvillagers.awake.Experience.Mode.ON;
+        assertTrue(m.concepts.record(data().facts()));
+        var clean=new IndividualMemory(tag,owner,300);
+        assertEquals(m.concepts.book,clean.concepts.book);
+        assertFalse(clean.concepts.record(data().facts()));
+        var raw=tag.getByteArray(m.concepts.key).clone();
+        raw[100]^=1;
+        tag.putByteArray(m.concepts.key,raw);
+        var bad=new IndividualMemory(tag,owner,300);
+        assertFalse(bad.concepts.error.isEmpty());
+        assertTrue(bad.supply.error.isEmpty());
+        assertEquals(Book.EMPTY,bad.concepts.book);
+        assertArrayEquals(raw,tag.getByteArray(m.concepts.key));
+    }
     @Test void revise() {
         var b=data();
         var d=Concepts.derive(owner,b,context,210).orElseThrow();

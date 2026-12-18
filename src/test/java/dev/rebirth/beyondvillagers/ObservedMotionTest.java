@@ -50,6 +50,17 @@ class ObservedMotionTest {
         assertEquals(Basis.STALE,passes(14).estimate(30000).basis());
         assertEquals(Basis.DISPUTED,passes(14).add(owner,new Episode(210,228,2,0),240).estimate(240).basis());
     }
+    @Test void conflictSurvivesOverflow() {
+        var e=Evidence.empty(owner);
+        for(int i=0;i<28;i++) {
+            var t=50L*i;
+            e=e.add(owner,new Episode(t,t+(i==0?18:14),i%2==0?2:-2,0),t+40);
+        }
+        assertEquals(Basis.DISPUTED,e.estimate(1500).basis());
+        assertEquals(12,e.recent().size());
+        assertEquals(28,e.total());
+        assertEquals(Basis.STALE,e.estimate(30000).basis());
+    }
     @Test void sameDirectionIsWeak() {
         var e=Evidence.empty(owner);
         for(int i=0;i<8;i++) e=e.add(owner,new Episode(i*40,i*40+14,0,2),360);

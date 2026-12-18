@@ -26,6 +26,30 @@ class JobsTest {
         throw new AssertionError("No result");
     }
 
+    @Test void isolateLateWorld() throws Exception {
+        var released=new java.util.concurrent.CountDownLatch(1);
+        var entered=new java.util.concurrent.CountDownLatch(1);
+        var view=view(1);
+        var req=new Request(view,1,new Scope(1,1,1,false),Priority.P3,1,new SimulationTick(10));
+        try(var old=new ObservationJobs(2);var fresh=new ObservationJobs(2)) {
+            var late=old.offer(req,1,v->{
+                entered.countDown();
+                try { released.await(3,java.util.concurrent.TimeUnit.SECONDS); }
+                catch(InterruptedException ex) { throw new AssertionError(ex); }
+                return "old";
+            });
+            assertTrue(entered.await(2,java.util.concurrent.TimeUnit.SECONDS));
+            old.cancel(agent);
+            old.close();
+            var current=fresh.offer(req,1,v->"new");
+            released.countDown();
+            for(int i=0;i<2000 && (!late.finished() || !current.finished());i++) Thread.sleep(1);
+            assertTrue(late.finished());
+            assertTrue(fresh.take(late,req,new SimulationTick(2)).isEmpty());
+            assertEquals("new",fresh.take(current,req,new SimulationTick(2)).orElseThrow().value());
+        } finally { released.countDown(); }
+    }
+
     @Test void assertionFailureTerminates() throws Exception {
         try(var jobs=new ObservationJobs(1)) {
             var req=new Request(view(1),1,new Scope(1,1,1,false),Priority.P2,2,new SimulationTick(9));
