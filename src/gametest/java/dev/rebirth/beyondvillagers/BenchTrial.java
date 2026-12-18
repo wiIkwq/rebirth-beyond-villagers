@@ -64,6 +64,22 @@ public final class BenchTrial {
         }
         return bytes;
     }
+    private static long cycleNs,criticalNs,planningNs,structuralNs;
+    private static final long[] stages=new long[Perception.STAGES.length];
+    private static final long[] pressures=new long[4];
+    private static long spatialNs,publications;
+    private static long[] seen;
+    private static long journalBytes() {
+        try(var paths=Files.walk(Path.of("world","data"))) {
+            return paths.filter(p->p.toString().endsWith(".pending")).mapToLong(p->p.toFile().length()).sum();
+        } catch(java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+    private static String costs() {
+        return " cycleNs="+cycleNs+" criticalNs="+criticalNs+" planningNs="+planningNs+
+                " structuralNs="+structuralNs+" pressures="+Arrays.toString(pressures).replace(" ","")+
+                " spatialNs="+spatialNs+" publications="+publications+
+                " stagesNs="+Arrays.toString(stages).replace(" ","");
+    }
     private static void statistics(ServerLevel l) {
         if(agents.isEmpty()) return;
         long now=WorldClock.of(l.getServer()).tick().value();
@@ -71,7 +87,20 @@ public final class BenchTrial {
         peakBacklog=Math.max(peakBacklog,Residents.backlog);
         longest=Math.max(longest,Residents.jobs.oldest(now));
         lag=Math.max(lag,Residents.lag);
-        for(var a:agents) if(a.perception.criticalAt==now) frames++;
+        cycleNs+=Residents.elapsed;
+        criticalNs+=Residents.criticalNs;
+        planningNs+=Residents.mindNs;
+        structuralNs+=Residents.structuralNs;
+        pressures[Residents.limits.pressure()]++;
+        for(int iAgent=0;iAgent<agents.size();iAgent++) {
+            var p=agents.get(iAgent).perception;
+            if(p.criticalAt==now) frames++;
+            if(p.published<0 || seen[iAgent]==p.published) continue;
+            seen[iAgent]=p.published;
+            publications++;
+            spatialNs+=p.workerNs;
+            for(int i=0;i<stages.length;i++) stages[i]+=p.ns[i];
+        }
     }
     private static void spawn(ServerLevel l) {
         for(int x=1585;x<=1662;x++) for(int z=1585;z<=1662;z++)
@@ -148,12 +177,20 @@ public final class BenchTrial {
             starved=Residents.starved;
             Arrays.fill(Residents.overdue,0);
             Residents.deniedQuota=Residents.deniedTime=Residents.deniedQueue=0;
+            seen=agents.stream().mapToLong(a->a.perception.published).toArray();
             meter=new BenchMeter();
             return;
         }
         // Sample only completed, post-flush server ticks.
         if(tick>121) meter.add(Lab.previousTick);
         if(active) { statistics(l); work(l,tick-120); }
+        if(field && seconds>=600 && (tick-120)%1200==0) {
+            System.out.println("PROGRESS elapsed_ns="+meter.elapsed()+" step="+(tick-120)+
+                    " heap="+(Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory())+
+                    " backlog="+Residents.backlog+" lag="+Residents.lag+" queue="+Residents.jobs.size()+
+                    " starved="+(Residents.starved-starved)+" goals="+goals+" completed="+completed+
+                    " memory="+memory()+FieldBench.summary(agents,WorldClock.of(server).tick().value()));
+        }
         if(meter.elapsed()<seconds*1_000_000_000L) return;
         meter.print(field || paired?Lab.mode.substring(5).toLowerCase(Locale.ROOT):active?"active":"idle");
         Lab.require(bodies.size()==n && bodies.stream().allMatch(Villager::isAlive)
@@ -167,13 +204,16 @@ public final class BenchTrial {
             solid=(int)FieldBench.sites.stream().filter(p->l.getBlockState(p).is(Blocks.DIRT)).count();
         }
         var now=WorldClock.of(server).tick().value();
+        long flush=System.nanoTime();
         server.saveEverything(true,true,true);
+        flush=System.nanoTime()-flush;
         System.out.println("QUALITY n="+n+" active="+agents.size()+" goals="+goals+" completed="+completed+
                 " stock="+stock+" loose="+loose+" solid="+solid+" balance="+(stock+loose+solid-goals-2*FieldBench.assigned)+" queue="+peakQueue+
                 " backlog="+peakBacklog+" maxJobWait="+longest+" starvedAgentTicks="+(Residents.starved-starved)+
                 " lag="+lag+" frames="+frames+" episodes="+agents.stream().mapToLong(a->a.experience.observed().total()).sum()+
                 " applicable="+agents.stream().filter(a->a.experience.observationEstimate(now).basis()==Basis.OBSERVED).count()+
                 " memory_start="+memory0+" memory_end="+memory()+" world_start="+world0+" world_end="+size()+(paired?routeStats():"")+
+                " flushNs="+flush+" journalBytes="+journalBytes()+costs()+
                 " waits="+Arrays.toString(Residents.overdue).replace(" ","")+" quotaDenied="+Residents.deniedQuota+
                 " timeDenied="+Residents.deniedTime+" queueDenied="+Residents.deniedQueue+
                 (field?FieldBench.summary(agents,now):""));

@@ -234,6 +234,10 @@ def main():
             text=(ROOT/"console.log").read_text()
             if kind!="vanilla" and "LAB_RESULT bench "+str(n) not in text: raise RuntimeError("incomplete trial")
             row=parse(text,kind)
+            if args.profile=="sustain":
+                samples=[fields(line.removeprefix("PROGRESS ")) for line in text.splitlines() if line.startswith("PROGRESS ")]
+                args.out.mkdir(exist_ok=True,parents=True)
+                (args.out/f"progress-{n}.json").write_text(json.dumps(samples,indent=2)+"\n")
             if row.get("n",n)!=n: raise ValueError("population mismatch")
             row.update(machine,**extra,n=n,seed=23456,world="flat plains 4 layers, peaceful, no structures, view=3 simulation=3",
                        requested_s=seconds,paced=True)

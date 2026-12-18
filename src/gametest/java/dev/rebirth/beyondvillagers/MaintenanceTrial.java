@@ -13,6 +13,13 @@ final class MaintenanceTrial {
     final Residents a;
     final BlockPos p;
     int attempts,exhausted;
+    private boolean knownPath;
+    private WorkSight known;
+    void pathProbe() { knownPath=true; }
+    void bridge(ServerLevel l,boolean open) {
+        for(int x=-5;x<=5;x++) for(int y=-1;y>=-3;y--)
+            l.setBlockAndUpdate(p.offset(x,y,-1),(open?Blocks.DIRT:Blocks.AIR).defaultBlockState());
+    }
     Awakening original;
     Demand policy;
     boolean authorized=true;
@@ -67,6 +74,21 @@ final class MaintenanceTrial {
             var before=read(l);
             Lab.require(before.scene().sources().isEmpty() && m.actions==0 && m.failures==8,"initial state "+scene);
             System.out.println("LAB_DEMAND "+scene+" "+m.reason+" attempts="+m.attempts+" stale="+m.stale+" tick="+tick);
+        }
+        if(knownPath && tick==exhausted) {
+            bridge(l,false);
+            l.setBlockAndUpdate(p.north(3),Blocks.OAK_LOG.defaultBlockState());
+        }
+        if(knownPath && tick==exhausted+100) {
+            known=read(l);
+            var baseline=a.body.getPersistentData().getCompound(policy.key).getCompound("baseline");
+            Lab.require(!known.limited() && known.scene().sources().size()==1 &&
+                    baseline.contains(GuardFile.hash(known.scene().sources().get(0).toString())),"known source");
+            bridge(l,true);
+            var after=read(l);
+            Lab.require(!after.limited() && known.scene().sources().equals(after.scene().sources())
+                    && !known.equivalent(after),"path only");
+            System.out.println("LAB_PATH same source, changed support, generated="+policy.generated);
         }
         if(tick==exhausted+40) {
             if(scene==Case.REMOVED) wall(l,false);

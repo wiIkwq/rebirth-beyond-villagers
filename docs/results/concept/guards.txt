@@ -1,0 +1,75 @@
+LAB_NEG WALL STOPPED FAILED/UNVERIFIED trials=0 memory=0 removed=false
+LAB_NEG PUSH STOPPED INTERRUPTED trials=0 memory=0 removed=false
+LAB_NEG CANCEL STOPPED CANCELLED trials=0 memory=0 removed=false
+LAB_NEG PERMISSION STOPPED INTERRUPTED trials=0 memory=0 removed=false
+LAB_NEG CONFLICT STOPPED CONFLICT trials=0 memory=0 removed=false
+LAB_NEG STALE STOPPED STALE trials=0 memory=0 removed=false
+LAB_NEG GAP STOPPED STALE trials=0 memory=0 removed=false
+LAB_NEG DEADLINE STOPPED BUDGET trials=0 memory=0 removed=false
+LAB_NEG UNCERTAIN STOPPED NEEDS_RECONCILIATION trials=0 memory=0 removed=false
+LAB_NEG UNLOAD STOPPED CANCELLED trials=0 memory=0 removed=true
+LAB_RESULT negative
+LAB_RESULT same optics, plan and source, physical denial intact
+LAB_DEMAND ALTERNATIVE BUDGET_FAILURES attempts=8 stale=8 tick=132
+LAB_DEMAND NOTHING BUDGET_FAILURES attempts=8 stale=8 tick=132
+LAB_DEMAND FLICKER BUDGET_FAILURES attempts=8 stale=8 tick=133
+LAB_DEMAND PARTIAL BUDGET_FAILURES attempts=8 stale=8 tick=133
+LAB_DEMAND REVOKE BUDGET_FAILURES attempts=8 stale=8 tick=133
+LAB_DEMAND WALL BUDGET_FAILURES attempts=8 stale=8 tick=134
+LAB_DEMAND REMOVED BUDGET_FAILURES attempts=8 stale=8 tick=134
+LAB_DEMAND SPENT BUDGET_FAILURES attempts=8 stale=8 tick=134
+LAB_DEMAND revoked
+LAB_DEMAND ALTERNATIVE phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_DEMAND NOTHING phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND FLICKER phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND PARTIAL phase=COMPLETED stock=2 generated=2 oldFailures=8 debt=false
+LAB_DEMAND WALL phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND REMOVED phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_DEMAND SPENT phase=ACTIVE stock=1 generated=2 oldFailures=8 debt=true
+LAB_RESULT bounded maintenance
+LAB_RESULT restart no authority, explicit regrant spent, stock=1
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_LIMIT veto no physical destination, original absent from saved slots, no replacement
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_LIMIT veto no physical destination, original absent from saved slots, no replacement
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_RESULT normal restart=false stock=1
+java.lang.IllegalStateException: stopped [Agent c32524d8-d8f2-4d02-87fe-acbb480f0c94 SUSPENDED, Сумка [0 minecraft:oak_log ×1], EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , Operator minecraft:oak_log 1/2 SUSPENDED, physical safety  Попытки 0/32   Сбои 0 (пауза 5, предел 8), Жду снижения скорости до безопасной для работы, Область 6 от 1606, -60, 1612  Время 0/1600 т, GOAP 0 RAP 0 / 0   0 µs (RAP 0) FKB 0]
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK missing file=unchanged pending=unchanged
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK corrupt file=unchanged pending=unchanged
+LAB_RESULT loot baseline=3 changed=2 dirt=unsupported failed_reload_retained=true
+LAB_FAULT_READY guardBefore 54762
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardAfter 54877
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardSaved 54995
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardPublished 55474
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+LAB_FAULT_READY guardSplitOwner 55531
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=different after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=1
+LAB_RESULT unload elapsed=7 last=5 resumed=5
+LAB_DEMAND NOTHING BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_PATH same source, changed support, generated=1
+LAB_DEMAND NOTHING phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_PATH automatic=0 explicit=1 stock=1
+LAB_INTERFERENCE CANCEL ABANDONED session ended stock=0 loose=1 solid=1 observations=[]
+LAB_INTERFERENCE CREDIT COMPLETED verified stock stock=2 loose=1 solid=1 observations=[]
+LAB_INTERFERENCE REPLACE COMPLETED CHANGED stock=2 loose=0 solid=0 observations=[VERIFIED]
+LAB_RESULT path and interference

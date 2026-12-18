@@ -4,7 +4,7 @@
 
 От e57bee4. [Протокол](results/concept/protocol.md) · [ход работ](results/concept/progress.md). P0 спецификация, P1 стабилизация, P2 общий цикл, P3 ресурсы, P4–6 понятия, P7 аудит, P8 проверки, P9 передача. Ниже история.
 
-Точка 060 · P8c · Внешний Forge, 6/6 совпадений байтов памяти, 5/5 с CONCEPT. На первом участке при 30 FPS два FAIL, RV-004 открыт. Далее аварийные разрывы.
+Точка 060 · P8d · Независимый повтор guardPublished и guardSplitOwner прошёл. Добавлены resourceFaults, известный источник и замеры этапов. Далее fair64, hybrid64, need64 и профили LIVE.
 
 ## 0.5.0-alpha · Adaptive Route Discovery
 
