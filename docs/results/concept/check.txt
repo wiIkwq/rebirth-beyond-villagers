@@ -1,0 +1,49 @@
+[10:10:00] [Server thread/INFO] [minecraft/GameTestServer]: ========= 108 GAME TESTS COMPLETE ======================
+[10:10:00] [Server thread/INFO] [minecraft/GameTestServer]: All 108 required tests passed :)
+BUILD SUCCESSFUL in 1m 45s
+84 JUnit passed, 108 Forge successes
+conserved 66 whole pairs 0
+A initial 49 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [] ns 0
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [54, 50, 50, 46, 49, 46, 49, 49] mean 49.125 worker us 2701.57
+B initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 223291
+  steps 8 MAE 0 picked/switched/done 8 8 8 times [23, 24, 23, 24, 23, 23, 23, 23] mean 23.25 worker us 1346.5
+C initial 51 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [2] ns 165915
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [38, 46, 45, 53, 50, 46, 38, 50] mean 45.75 worker us 3219.8
+D initial 23 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 24, 24, 23, 24, 23, 23, 23] mean 23.375 worker us 1398.82
+E initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 216749
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 23, 23, 23, 24, 24, 23, 24] mean 23.5 worker us 1335.03
+F initial 49 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 95875
+incident F -1 COMPLETED verified stock 1
+incident C 6 COMPLETED verified stock 1
+peak queue 1 max persisted 164
+OFF thread ns mean/median/max (1160, 1000.0, 12000)
+OFF allocated bytes mean/median/max (32, 32.0, 32)
+FROZEN thread ns mean/median/max (1990, 2000.0, 7000)
+FROZEN allocated bytes mean/median/max (96, 96.0, 96)
+address thread ns mean/median/max (8120, 8000.0, 17000)
+address allocated bytes mean/median/max (11328, 11328.0, 11328)
+codec thread ns mean/median/max (19080, 14000.0, 149000)
+codec allocated bytes mean/median/max (2120.16, 2120.0, 2136)
+paired benefit True time reduction % initial 42.86 repeat 52.67
+missing CL_BALANCE rejected
+missing CL_CPU rejected
+missing CL_TRAIN rejected
+missing CL_INPUT rejected
+duplicate goal rejected
+different initial plan C rejected
+different prior E rejected
+unsuccessful F rejected
+zero stock F rejected
+unrelated training price rejected
+negative loose and two blocks rejected
+timeout D rejected
+lost pickup rejected
+unearned report rejected
+queue overflow rejected
+no ablation rejected
+no repeat time benefit rejected
+unequal scene rejected
+unequal samples rejected
+domain dependency graph OK (3 edges)
+918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f  rebirth_beyond_villagers-0.6.0-alpha.jar

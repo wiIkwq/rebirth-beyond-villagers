@@ -1,0 +1,13 @@
+incomplete rejected missing INPUT
+duplicate rejected duplicate INPUT
+input rejected inventory and history
+balance rejected balance
+failed rejected physical goal
+mode rejected concept
+effect rejected effects
+receipt rejected invalid effect
+replay rejected duplicate or missing operation
+revision rejected revision
+owner rejected receipt owner
+other rejected incompatible
+no gain rejected benefit Frozen
