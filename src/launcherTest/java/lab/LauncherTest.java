@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean walkingControl=scenario.equals("walking-control");
+    private final boolean routeUpgrade=scenario.equals("upgrade50"),concept=scenario.equals("concept");
     private final boolean experimental=scenario.equals("experimental");
     private final boolean angles=scenario.equals("angles");
     private final ShortSteps extra=scenario.equals("crowd")?new ShortSteps():null;
@@ -147,7 +148,7 @@ public final class LauncherTest {
                 stage=2;
                 ConnectScreen.startConnecting(title,mc,ServerAddress.parseString(address),
                         new ServerData("Loopback",address,false),false);
-            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || screen || blocked || scenario.equals("observe") || scenario.equals("talk") || walking || probe || experimental) {
+            } else if((scenario.equals("sequence") && index%2==0) || scenario.equals("create") || scenario.equals("quantities") || screen || blocked || scenario.equals("observe") || scenario.equals("talk") || walking || probe || experimental || concept) {
                 require(!Files.exists(Path.of("saves",worlds[index])),"refuse existing fixture");
                 stage=1;
                 CreateWorldScreen.openFresh(mc,title);
@@ -182,13 +183,14 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(experimental) experiment(mc);
+            if(concept || routeUpgrade) acquisition(mc);
+            else if(experimental) experiment(mc);
             else if(talking) conversation(mc);
             else if(watching) observation(mc);
             else if(walking) walking(mc);
             else if(quantities) stock(mc);
             else if(play && !witness) exercise(mc);
-            if((quantities || walking || watching || talking || experimental)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if((quantities || walking || watching || talking || experimental || concept || routeUpgrade)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -228,6 +230,49 @@ public final class LauncherTest {
         }
     }
 
+    private int round;
+    private void acquisition(Minecraft mc) {
+        var link=mc.player.connection;
+        var who="@e[type=villager,tag=route_student,limit=1]";
+        if(age==25) {
+            link.sendCommand("difficulty peaceful");
+            link.sendCommand("time set day");
+            if(concept) {
+                link.sendCommand("tp @s 5.5 -60 -3.5 42 13");
+                link.sendCommand("summon villager 0.5 -60 0.5 {Tags:[\"route_student\"]}");
+            } else link.sendCommand("tp @s 6.5 -60 0.5 40 12");
+            link.sendCommand("rebirth on "+who);
+            link.sendCommand("rebirth area 10");
+            link.sendCommand("rebirth experimental "+(concept?"on":"frozen"));
+            if(concept) link.sendCommand("rebirth concept on");
+        }
+        if(age<30 || finishAt!=0) return;
+        var hud=String.join(" | ",DebugFrame.received.hud());
+        require(age<900,"acquisition "+hud);
+        if(routeUpgrade) {
+            if(!hud.contains("Experimental FROZEN") || !hud.contains("пары 2/16")) return;
+        } else {
+            if(round==0 || round<3 && hud.contains("minecraft:dirt "+(2*round)+"/"+(2*round)+" COMPLETED")) {
+                if(round==2) {
+                    require(hud.contains("SUPPORTED"),"formation "+hud);
+                    link.sendCommand("rebirth experimental off");
+                    link.sendCommand("rebirth concept frozen");
+                }
+                var at="execute at "+who+" align xyz run ";
+                link.sendCommand(at+"setblock ~1 ~ ~ minecraft:dirt");
+                link.sendCommand(at+"summon item ~0.5 ~0.02 ~-1.5 {Item:{id:\"minecraft:dirt\",Count:1b},Motion:[0.0d,0.0d,0.0d]}");
+                link.sendCommand("rebirth area 10");
+                link.sendCommand("rebirth goal minecraft:dirt "+(round==2?5:2*(round+1)));
+                round++;
+                return;
+            }
+            if(!hud.contains("minecraft:dirt 5/5 COMPLETED")) return;
+            require(hud.contains("CONCEPT") && hud.contains("FROZEN"),"reuse "+hud);
+        }
+        System.out.println("DRIVER_COGNITIVE "+hud);
+        link.sendCommand("rebirth off");
+        finishAt=age+25;
+    }
     private void experiment(Minecraft mc) {
         var link=mc.player.connection;
         if(age==25) {

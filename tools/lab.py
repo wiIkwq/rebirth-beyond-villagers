@@ -108,6 +108,10 @@ if __name__=="__main__":
                 shutil.copytree(source,root/"world")
                 run(arm,arm)
                 archive(arm)
+            for arm in ("routePlain","routeStock"):
+                shutil.copytree(source,root/"world")
+                run(arm,arm)
+                archive(arm)
             continue
         if mode=="maintenance":
             archive(mode)

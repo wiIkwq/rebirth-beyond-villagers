@@ -16,6 +16,7 @@ final class RouteStudy {
     static final boolean control=Lab.mode.equals("routeControl") || Lab.mode.equals("routeMirror");
     static final List<Residents> agents=new ArrayList<>();
     static int stage;
+    static final boolean stock=Lab.mode.equals("routeStock") || Lab.mode.equals("routePlain");
     static BlockPos base(int i) { return new BlockPos(1592+i%3*20,-60,1592+i/3*18); }
     static void assign(Residents a,int dx,int dz,Mode mode) {
         var p=a.body.blockPosition();
@@ -49,6 +50,19 @@ final class RouteStudy {
                     a.experience.communication==Mode.OFF,"default modes");
             agents.add(a);
             if(restart) {
+                if(stock) {
+                    if(i<3 || i>=6) continue;
+                    var pos=v.blockPosition();
+                    var dest=pos.offset(3,0,4);
+                    var drop=new net.minecraft.world.entity.item.ItemEntity(l,dest.getX()+.5,dest.getY()+.03,dest.getZ()+.5,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT));
+                    drop.setDeltaMovement(0,0,0);
+                    Lab.require(l.addFreshEntity(drop),"fixture");
+                    a.experience.experimental=Lab.mode.equals("routeStock")?Mode.FROZEN:Mode.OFF;
+                    a.mind=new Awakening(a,new BodyAction.Area(l,pos,10,()->true),AwakeTests.DIRT,1);
+                    System.out.println("LAB_PREFIX_START "+Lab.mode+" "+a.id.id()+" "+hash(v)+" "+v.position());
+                    continue;
+                }
                 System.out.println("LAB_RESTORE "+i+" "+v.getUUID()+" "+hash(v)+" "+a.experience.routes().pairs().size());
                 if(i>=6) continue;
                 if(direct) l.setBlockAndUpdate(v.blockPosition().east(2),Blocks.STONE.defaultBlockState());
@@ -56,6 +70,20 @@ final class RouteStudy {
                 continue;
             }
             if(i!=7) assign(a,i==6?1:3,i==6?0:4,i<3?Mode.OFF:Mode.ON);
+        }
+        if(stock) {
+            var sample=agents.subList(3,6);
+            if(t<500 && sample.stream().anyMatch(a->a.mind.phase!=Awakening.Phase.COMPLETED)) return;
+            for(var a:sample) {
+                var m=a.mind;
+                var first=m.history.peekFirst();
+                System.out.println("LAB_PREFIX "+Lab.mode+" "+a.id.id()+" "+m.phase+" "+m.count()+" "+m.elapsedTicks+
+                        " "+m.actionTicks+" "+m.queueTicks+" "+(first==null?"NONE":first.cost()+" "+first.steps())+
+                        " "+m.feedback.stream().map(f->f.execution()+"-"+f.ticks()).toList());
+                Lab.require(m.phase==Awakening.Phase.COMPLETED && m.count()==1,"physical prefix");
+            }
+            Lab.finish(l,Lab.mode);
+            return;
         }
         if(!restart && t==390) assign(agents.get(7),3,4,Mode.ON);
         if(!restart && t<411) return;

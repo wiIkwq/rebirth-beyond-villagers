@@ -16,7 +16,14 @@ def check(path):
                 D1=range(3,6),CX=range(6),T0=range(3),T1=range(3,6),TX=range(6))
     moves=records("MOVE")
     require(Counter((r[0],int(r[1])) for r in moves)==Counter((g,i) for g in groups for i in groups[g]),"groups")
-    require(records("RESULT")==[[m] for m in ("routeStudy","routeRestart","routeControl","routeTransfer","routeMirror")],"runs")
+    arms=["routeStudy","routeRestart","routeControl","routeTransfer","routeMirror"]
+    if records("PREFIX"):
+        arms.extend(["routePlain","routeStock"])
+        starts=records("PREFIX_START")
+        require(len(starts)==6 and Counter(tuple(s[1:]) for s in starts if s[0]=="routePlain")==
+                Counter(tuple(s[1:]) for s in starts if s[0]=="routeStock"),"stock start")
+        require(len(records("PREFIX"))==6 and all(r[2:4]==["COMPLETED","1"] for r in records("PREFIX")),"stock")
+    require(records("RESULT")==[[m] for m in arms],"runs")
     require(records("INTERRUPTED")==[["TRIAL","0","false"]],"interruption")
     ids={}
     times={}
