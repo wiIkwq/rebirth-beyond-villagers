@@ -1,0 +1,81 @@
+CO060Aconcept concept 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+DRIVER_COGNITIVE RPE   #41  R 15  v29  Возраст 3t  Δ 1465 | Лучи 256   Ячейки 1393   Силуэты 1   Звуки 3 | Solid 25   Void 6   Links 26   Опоры? 48 | Сенсор 0t  Память 768 ≤13t  L1 128 | Фокус   change   -4,-61,-6   LOD 3 | Ячейки с гипотезами   1 | -7,-61,0   плоскость ? балл 29 | ◆ Agent ce0df3da-6d22-4358-9b1f-a743c8b9059a COMPLETED | ◆ Сумка [0 minecraft:dirt ×5] | ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF  | ◆ Последний план · смена источника · шаг 10t | ◆ Concept FROZEN · свои попытки 4/32  | ◆ Запас +1 minecraft:dirt #296b7b59 r4 SUPPORTED · исключения 0 | ◆ Ровно, рука пуста · правило 15t · добыча Band[min=29, max=29, goals=2] · по
+DRIVER_OK concept
+INVENTORY CO060Aupgrade50 before [-113736894, -615364993, -1580390266, -283779203] []
+CLOCK CO060Aupgrade50 before 359 391
+MEMORY CO060Aupgrade50 before [-113736894, -615364993, -1580390266, -283779203] rebirth_beyond_villagers_experience_routes 506 afc5ad1c4608689bf8bcc72ad5b0c92fc0b53fa01c59ca217277b3139a9404e8
+CO060Aupgrade50 upgrade50 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+DRIVER_COGNITIVE RPE   #1  R 15  v1  Возраст 3t  Δ 2718 | Лучи 256   Ячейки 2718   Силуэты 1   Звуки 0 | Solid 32   Void 45   Links 32   Опоры? 60 | Сенсор 0t  Память 0 ≤0t  L1 32 | Фокус   change   -3,-61,-3   LOD 3 | Ячейки с гипотезами   1 | -1,-61,-1   плоскость ? балл 39 | ◆ Agent f9388342-db52-467f-a1cd-2886ef15df7d IDLE | ◆ Сумка [] | ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF  | ◆ Experimental FROZEN · пары 2/16  | Pool 0  P2 0/4  Ждут 0  Gap 0t | Server 27064 us   Worker 70243 us  L2 | voxel 18547   hearing 5 us | self 17   avs 5214 us | solid 12635   void 43206 us | unified 1765   ahf 1296 us | semantic 5206   possibility 897 us |
+DRIVER_OK upgrade50
+INVENTORY CO060Aupgrade50 after [-113736894, -615364993, -1580390266, -283779203] []
+CLOCK CO060Aupgrade50 after 365 455
+MEMORY CO060Aupgrade50 after [-113736894, -615364993, -1580390266, -283779203] rebirth_beyond_villagers_experience_routes 506 afc5ad1c4608689bf8bcc72ad5b0c92fc0b53fa01c59ca217277b3139a9404e8
+INVENTORY CO060Aupgrade41 before [1316851529, 1740393732, -1718765902, -746688537] [{'id': 'minecraft:oak_log', 'Count': 9}]
+CLOCK CO060Aupgrade41 before 990 1047
+MEMORY CO060Aupgrade41 before [1316851529, 1740393732, -1718765902, -746688537] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+CO060Aupgrade41 upgrade41 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+[10:06:54] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,165,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=5/5 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+INVENTORY CO060Aupgrade41 after [1316851529, 1740393732, -1718765902, -746688537] [{'id': 'minecraft:oak_log', 'Count': 10}]
+CLOCK CO060Aupgrade41 after 1139 1246
+MEMORY CO060Aupgrade41 after [1316851529, 1740393732, -1718765902, -746688537] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+INVENTORY CO060Aupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] [{'id': 'minecraft:oak_log', 'Count': 9}]
+MEMORY CO060Aupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+CO060Aupgrade20 upgrade20 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+[10:07:23] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,1066,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+INVENTORY CO060Aupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] [{'id': 'minecraft:oak_log', 'Count': 10}]
+CLOCK CO060Aupgrade20 after 113 1264
+MEMORY CO060Aupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+INVENTORY CO060Aupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] [{'id': 'minecraft:oak_log', 'Count': 9}]
+MEMORY CO060Aupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+CO060Aupgrade21 upgrade21 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+[10:08:46] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,252,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+INVENTORY CO060Aupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] [{'id': 'minecraft:oak_log', 'Count': 10}]
+CLOCK CO060Aupgrade21 after 89 1155
+MEMORY CO060Aupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+INVENTORY CO060Aupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] [{'id': 'minecraft:dirt', 'Count': 1}]
+MEMORY CO060Aupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+CO060Aupgrade30 upgrade30 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+[10:09:29] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+OL_CLIENT,upgrade30,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_CLIENT,upgrade30,100,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,100,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · OBSERVED, ◆ GOAP 8 RAP 4 / 512   16812 µs (RAP 1483) FKB 2]
+DRIVER_OK upgrade30
+INVENTORY CO060Aupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] [{'id': 'minecraft:dirt', 'Count': 2}]
+CLOCK CO060Aupgrade30 after 78 616
+MEMORY CO060Aupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+INVENTORY CO060Aupgrade40 before [1522937689, -1127199186, -1806830285, -836865469] [{'id': 'minecraft:dirt', 'Count': 2}]
+MEMORY CO060Aupgrade40 before [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+CO060Aupgrade40 upgrade40 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+[10:10:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+CL_CLIENT,upgrade40,97,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 COMPLETED, ◆ Сумка [0 minecraft:dirt ×3], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 376t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 3/3 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 6 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 8 RAP 4 / 512   14567 µs (RAP 1288) FKB 2]
+DRIVER_OK upgrade40
+INVENTORY CO060Aupgrade40 after [1522937689, -1127199186, -1806830285, -836865469] [{'id': 'minecraft:dirt', 'Count': 3}]
+CLOCK CO060Aupgrade40 after 83 543
+MEMORY CO060Aupgrade40 after [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+CO060Awalking walking 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+WALK_CLIENT_LEG,1,28,5,177.99971,177.99971,56.25
+WALK_CLIENT_LEG,2,34,30,91.027435,91.027435,57.65625
+WALK_CLIENT_LEG,3,30,14,86.19879,86.19879,56.25
+WALK_CLIENT_LEG,4,29,13,94.631424,94.631424,53.4375
+DRIVER_OK walking
+CO060Aangles angles 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+WALK_CLIENT_LEG,1,27,26,55.183613,55.183613,0.0
+WALK_CLIENT_LEG,2,27,26,48.17045,48.17045,0.0
+WALK_CLIENT_LEG,3,27,25,118.47332,118.47332,0.0
+WALK_CLIENT_LEG,4,27,25,173.46503,173.46503,0.0
+DRIVER_OK angles
+CO060Acrowd crowd 918a8dc50361ea96d3411e9fcab142e31910f9f8da4228f66a3dc4232b76590f
+WALK_CLIENT_LEG,1,22,5,158.00015,158.00015,56.25
+WALK_CLIENT_LEG,2,30,14,82.73517,82.73517,57.65625
+WALK_CLIENT_LEG,3,26,13,85.63202,85.63202,57.65625
+WALK_CLIENT_LEG,4,27,24,105.06222,105.06222,0.0
+DRIVER_OK crowd
