@@ -2,7 +2,7 @@
 
 ## 0.6.0-alpha · [D-125](decisions/HISTORY.md#d-125)
 
-Concept 🟢 8.5.1–7. Technical Design SPECIFIED для [ограниченного случая](results/concept/protocol.md). Implementation NOT_STARTED. Verification NOT_RUN.
+Concept 🟢 8.5.1–7. Technical Design SPECIFIED для [ограниченного случая](results/concept/protocol.md). Implementation PARTIAL для двух способов получения единицы на горизонтальной площадке. Verification PARTIAL по [физическим сравнениям](results/concept/evidence.md), [загрузке миров](results/concept/client.md) и [профилям](results/concept/performance.md). [Кандидат](results/concept/README.md) ожидает независимого ревью и приёмки автора. Полные 8.4, 8.5, T-14, T-15 и Phase 03 открыты.
 
 ## 0.5.0-alpha · первый маршрутный эксперимент
 

@@ -1,5 +1,7 @@
 # Поведенческие сценарии и регрессия
 
+[0.6.0-alpha · группы, команды и измерения](../results/concept/README.md) · [ручная проверка](MANUAL_060.md). `python3 tools/lab.py conceptTrain` создаёт обученный мир и восемь изолированных ветвей. `python3 tools/lab.py resourceFaults` проверяет отмену, внешнее пополнение, подмену и достижимость ранее известного источника. Только один lab-процесс на каталог. Воспроизводить на одноразовых мирах.
+
 [0.5.0-alpha · контрольные группы, перенос и отрицательные сценарии](../results/experimental/README.md) · [шаги в игре](MANUAL_050.md). Для изменений стоимости движения, допуска, контекста и памяти повторить RouteTest, adaptiveTravel, routeNegative и routeStudy. Сохранить ранние неудачи и проверить соответствие пар через tools/route_report.py.
 
 [Матрица до реализации Adaptive Route Discovery](../results/experimental/protocol.md) · [технические пределы](../architecture/EXPERIMENTAL.md).
