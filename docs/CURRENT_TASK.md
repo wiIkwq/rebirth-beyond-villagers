@@ -1,5 +1,11 @@
 # Текущая задача
 
+## 0.6.2-alpha · Foundation A
+
+[Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
+
+062 · A0 · Воспроизведён хвост 1048576 байт. Далее резервирование A1.
+
 ## 0.6.1-alpha · Cognitive Stability Update
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)

@@ -1,0 +1,4 @@
+183830d887825c97c7d51b1c6291010ae87b0363 + JournalTest.intentAloneDoesNotFitLifecycle
+./gradlew --offline test --tests '*JournalTest'
+org.opentest4j.AssertionFailedError: INTENT=true UNCERTAIN=false bytes=1048576
+10 tests completed, 1 failed

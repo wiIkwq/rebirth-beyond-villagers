@@ -9,6 +9,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class JournalTest {
     @TempDir Path folder;
 
+    @Test void intentAloneDoesNotFitLifecycle() throws IOException {
+        String op=java.util.UUID.randomUUID().toString();
+        String intent="3 INTENT world/agent/dim goal "+op+" 1 dim/item 0 inventory PICKUP_ITEM minecraft:oak_log\n";
+        Path file=folder.resolve("edge.pending");
+        Files.writeString(file,"x".repeat((1<<20)-intent.length()-1)+"\n");
+        long before=Files.size(file);
+        boolean began=GuardFile.write(file,false,intent,null);
+        boolean finished=began && GuardFile.write(file,false,"UNCERTAIN "+op+" inventory OUTCOME_UNCERTAIN\n",null);
+        assertFalse(began,"INTENT="+began+" UNCERTAIN="+finished+" bytes="+Files.size(file));
+        assertEquals(before,Files.size(file));
+    }
+
     @Test void samePathCannotAdoptLateAppend() throws Exception {
         var path=folder.resolve("same.pending");
         var old=new OperationGuard.Journal();
