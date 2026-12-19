@@ -4,7 +4,7 @@
 
 [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
 
-062 · A0 · Воспроизведён хвост 1048576 байт. Далее резервирование A1.
+062 · A1 · 11 JournalTest и 4 LeaseTest прошли, GameTest скомпилированы. Резерв хвоста, проверка перед прокси, освобождение по токену. Далее сегменты и общий бюджет A2.
 
 ## 0.6.1-alpha · Cognitive Stability Update
 

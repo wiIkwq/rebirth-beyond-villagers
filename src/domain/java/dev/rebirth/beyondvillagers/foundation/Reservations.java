@@ -31,11 +31,19 @@ public final class Reservations {
         return Optional.of(token);
     }
 
+    public boolean current(Token token, Map<Slot,Long> versions, SimulationTick now) {
+        return now.value()<token.deadline && versions.equals(token.revisions) && !versions.isEmpty()
+                && versions.keySet().stream().allMatch(k -> held.get(k)==token);
+    }
+
+    public void release(Token token) {
+        held.values().removeIf(t -> t==token);
+    }
+
     /** Consume before entering the callback so the same attempt cannot re-enter. */
     public boolean consume(Token token, Map<Slot,Long> current, SimulationTick now) {
-        boolean allowed=now.value()<token.deadline && current.equals(token.revisions)
-                && !current.isEmpty() && current.keySet().stream().allMatch(k -> held.get(k)==token);
-        held.values().removeIf(t -> t==token);
+        boolean allowed=current(token,current,now);
+        release(token);
         return allowed;
     }
 

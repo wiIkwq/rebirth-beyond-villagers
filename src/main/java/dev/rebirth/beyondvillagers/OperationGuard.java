@@ -156,11 +156,14 @@ final class OperationGuard {
     private final Token lease;
     private final Journal journal;
     private final UUID operation;
+    private final Snapshot initial;
+    private boolean consumed;
     private final BodyAction action;
     private final CompletableFuture<Boolean> written;
     private CompletableFuture<Boolean> closed;
 
-    private OperationGuard(Journal journal,Path file,Token lease,BodyAction action,String text) {
+    private OperationGuard(Journal journal,Path file,Token lease,BodyAction action,String text,Snapshot initial) {
+        this.initial=initial;
         this.file=file;
         this.lease=lease;
         this.journal=journal;
@@ -172,33 +175,39 @@ final class OperationGuard {
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
-        if(isolated(action.body) || session==null) return null;
+        if(isolated(action.body) || session==null || action.owner.journal.open || !action.valid()) return null;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
         var key=new AgentId(owner.world(),UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)));
         var keys=Map.of(new Slot(owner,0),revision,new Slot(key,1),revision);
+        var before=snapshot(action.body);
         if(!capacity.tryAcquire()) return null;
         var token=slots.acquire(owner,keys,now,280);
         if(token.isEmpty()) { capacity.release(); return null; }
-        var before=snapshot(action.body);
         var journal=action.owner.journal;
         if(!journal.started) journal.previous=before;
         String text="3 INTENT "+before.owner()+" "+goal+" "+action.operation+" "+revision+" "+name
                 +" "+action.target.asLong()+" "+before.inventory()+" "+action.step.action()+" "+action.step.object().key();
-        return new OperationGuard(journal,file(action.body),token.get(),action,text);
+        return new OperationGuard(journal,file(action.body),token.get(),action,text,before);
     }
 
     boolean waiting() { return !written.isDone(); }
     boolean ready(SimulationTick now) {
-        return closed==null && written.getNow(false) && now.value()<lease.deadline();
+        return closed==null && !consumed && journal.generation==session
+                && written.getNow(false) && slots.current(lease,lease.revisions(),now);
+    }
+    boolean admit(BodyAction step,SimulationTick now) {
+        return action==step && ready(now) && initial.equals(snapshot(action.body));
     }
     boolean consume(AgentId owner,SimulationTick now) {
-        return ready(now) && lease.owner().equals(owner) && slots.consume(lease,lease.revisions(),now);
+        if(!ready(now) || !lease.owner().equals(owner)) return false;
+        consumed=true; // Keep both physical locks until the callback has returned.
+        return true;
     }
     CompletableFuture<Boolean> finish(boolean uncertain) {
         if(closed==null) {
-            slots.revoke(lease.owner());
+            slots.release(lease);
             closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
                     +snapshot(action.body).inventory()+" "+action.state);
             journal.open=false;

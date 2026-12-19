@@ -24,7 +24,7 @@ import net.minecraftforge.eventbus.api.Event.Result;
 import static dev.rebirth.beyondvillagers.awake.Actions.State.*;
 
 /** Server thread. One in-flight primitive. No navigation or target discovery here. */
-final class BodyAction {
+class BodyAction {
     record Area(ServerLevel level,BlockPos center,int radius,BooleanSupplier authority) {
         Area { if(radius<1 || radius>12) throw new IllegalArgumentException(); }
         boolean contains(BlockPos p) { return center.distManhattan(p)<=radius; }
@@ -120,8 +120,13 @@ final class BodyAction {
     State tick(long tick) {
         if(!area.level.getServer().isSameThread()) throw new IllegalStateException();
         if(entered || last==tick || state!=REQUESTED && state!=EXECUTING) return state;
-        try { return advance(tick); }
-        finally { if(state!=EXECUTING) clearCracks(); }
+        try {
+            if(step.action().material() && !admitted()) return state=FAILED;
+            return advance(tick);
+        } catch(RuntimeException failure) {
+            if(step.action().material()) state=OUTCOME_UNCERTAIN;
+            throw failure;
+        } finally { if(state!=EXECUTING) clearCracks(); }
     }
     private State advance(long tick) {
         if(last>=0 && tick!=last+1 || ++age>240) return state=reject(Detail.TIME_LIMIT);
@@ -225,8 +230,11 @@ final class BodyAction {
                 ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,body));
     }
     OperationGuard guard;
-    private boolean commit() {
-        return state==EXECUTING && valid() && (guard==null || guard.consume(owner.id,WorldClock.of(body.getServer()).tick()));
+    boolean admitted() {
+        return guard!=null && guard.admit(this,WorldClock.of(body.getServer()).tick());
+    }
+    boolean commit() {
+        return state==EXECUTING && valid() && guard.consume(owner.id,WorldClock.of(body.getServer()).tick());
     }
     private State equip() {
         var bag=body.getInventory();
@@ -270,10 +278,10 @@ final class BodyAction {
             return reject(Detail.UNVERIFIED);
         original=b;
         tool=held;
-        body.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
-        hand.setItemSlot(EquipmentSlot.MAINHAND,held);
         var before=held.copy();
         try {
+            body.setItemSlot(EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+            hand.setItemSlot(EquipmentSlot.MAINHAND,held);
             if(!hand.hasCorrectToolForDrops(b) || b.getDestroySpeed(l,target)<0) return FAILED;
             if(age==1) {
                 var event=ForgeHooks.onLeftClickBlock(hand,target,contact.getDirection(),

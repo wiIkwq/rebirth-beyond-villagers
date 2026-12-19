@@ -30,6 +30,14 @@ class LeaseTest {
         assertFalse(leases.consume(next,next.revisions(),now.next()));
     }
 
+    @Test void releaseOfExpiredTokenCannotRevokeSuccessor() {
+        var old=leases.acquire(a,Map.of(x,1L),now,1).orElseThrow();
+        var live=leases.acquire(a,Map.of(x,2L),now.next(),2).orElseThrow();
+        leases.release(old);
+        assertFalse(leases.current(live,old.revisions(),now.next()));
+        assertTrue(leases.consume(live,live.revisions(),now.next()));
+    }
+
     @Test void staleSlot() {
         var old=leases.acquire(a,Map.of(x,1L),now,2).orElseThrow();
         assertFalse(leases.consume(old,Map.of(x,2L),now));

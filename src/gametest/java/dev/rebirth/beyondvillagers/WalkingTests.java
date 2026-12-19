@@ -28,7 +28,7 @@ public class WalkingTests {
         var block=new Ref(Kind.BLOCK,AwakeTests.LOG.key());
         var look=new BodyAction(a,area,new Step(LOOK_AT,VoxelSensor.cell(wood),block),null);
         var observe=new BodyAction(a,area,new Step(OBSERVE,VoxelSensor.cell(wood),block),null);
-        var mine=new BodyAction(a,area,new Step(BREAK_BLOCK,VoxelSensor.cell(wood),block),null);
+        var mine=new PhysicalProbe(a,area,new Step(BREAK_BLOCK,VoxelSensor.cell(wood),block),null);
         new Sequence(h, walks, look, observe, mine).start();
     }
 

@@ -10,7 +10,21 @@ import static java.nio.file.StandardOpenOption.*;
 
 /** File side only. A seal permits a new intent, never a replay or an inventory repair. */
 final class GuardFile {
-    private static final int LIMIT=1<<20;
+    static final int LIMIT=1<<20;
+    static int size(String line) { return line.getBytes(StandardCharsets.UTF_8).length; }
+
+    // One outstanding operation per owner. The result and shutdown seal can never
+    // be crowded out by another intent in this segment.
+    static int required(String line) {
+        if(!line.startsWith("3 INTENT ")) return size(line);
+        var fields=line.split(" ",5);
+        if(fields.length!=5) return Integer.MAX_VALUE;
+        var uuid=new UUID(0,0).toString();
+        var hash="0".repeat(64);
+        int terminal=size("UNCERTAIN "+uuid+" "+hash+" OUTCOME_UNCERTAIN\n");
+        int checkpoint=size(seal("",new Snapshot(fields[2],uuid,hash)));
+        return Math.addExact(size(line),terminal+checkpoint);
+    }
     record Snapshot(String owner,String token,String inventory) {}
     record Review(boolean clean,String summary) {}
     private GuardFile() {}
@@ -64,7 +78,7 @@ final class GuardFile {
     }
     static boolean write(Path path,boolean first,String line,Snapshot previous) {
         try {
-            int bytes=line.getBytes(StandardCharsets.UTF_8).length;
+            int bytes=required(line);
             if(bytes>LIMIT) return false;
             if(first) {
                 Files.createDirectories(path.getParent());

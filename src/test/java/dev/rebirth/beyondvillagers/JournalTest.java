@@ -21,6 +21,20 @@ class JournalTest {
         assertEquals(before,Files.size(file));
     }
 
+    @Test void reserveCoversWorstOutcomeAndSeal() throws IOException {
+        String id=java.util.UUID.randomUUID().toString(), hash="1".repeat(64);
+        String intent="3 INTENT w/a/d goal "+id+" 1 dim/item 0 "+hash+" PICKUP_ITEM minecraft:oak_log\n";
+        Path file=folder.resolve("exact.pending");
+        String prefix="x".repeat(GuardFile.LIMIT-GuardFile.required(intent)-1)+"\n";
+        Files.writeString(file,prefix);
+        assertTrue(GuardFile.write(file,false,intent,null));
+        String outcome="UNCERTAIN "+id+" "+hash+" OUTCOME_UNCERTAIN\n";
+        assertTrue(GuardFile.write(file,false,outcome,null));
+        // Measure the reserved tail without ever sealing an uncertain history.
+        assertEquals(GuardFile.size("SEALED w/a/d "+id+" "+hash+" "+hash+"\n"),GuardFile.LIMIT-Files.size(file));
+        assertFalse(GuardFile.review(file,new GuardFile.Snapshot("w/a/d",id,hash)).clean());
+    }
+
     @Test void samePathCannotAdoptLateAppend() throws Exception {
         var path=folder.resolve("same.pending");
         var old=new OperationGuard.Journal();

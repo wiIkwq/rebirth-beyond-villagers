@@ -78,7 +78,7 @@ public class AwakeTests {
         var move=new BodyAction(a,area,new Step(MOVE_TO,VoxelSensor.cell(origin.south()),null),null);
         var approach=new BodyAction(a,area,new Step(MOVE_TO,VoxelSensor.cell(p),null),null);
         var look=new BodyAction(a,area,new Step(LOOK_AT,VoxelSensor.cell(p),null),null);
-        var mine=new BodyAction(a,area,new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,LOG.key())),null);
+        var mine=new PhysicalProbe(a,area,new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,LOG.key())),null);
         h.onEachTick(()->{
             long t=h.getTick();
             if(t<4) return;
@@ -91,7 +91,7 @@ public class AwakeTests {
             var items=h.getLevel().getEntitiesOfClass(ItemEntity.class,v.getBoundingBox().inflate(2));
             if(items.isEmpty() || items.get(0).hasPickUpDelay()) return;
             var e=items.get(0);
-            var pick=new BodyAction(a,area,new Step(PICKUP_ITEM,VoxelSensor.cell(e.blockPosition()),LOG),e);
+            var pick=new PhysicalProbe(a,area,new Step(PICKUP_ITEM,VoxelSensor.cell(e.blockPosition()),LOG),e);
             var result=pick.tick(t);
             h.assertTrue(result==State.COMPLETED && pick.gained==1 && v.getInventory().countItem(Items.OAK_LOG)==1,
                     "pickup "+result+" "+e.position()+" "+v.position());
@@ -154,7 +154,7 @@ public class AwakeTests {
             var item=new ItemEntity(h.getLevel(),v.getX()+.4,v.getY()+.1,v.getZ(),new ItemStack(Items.DIRT,5));
             h.getLevel().addFreshEntity(item);
             var step=new Step(PICKUP_ITEM,VoxelSensor.cell(item.blockPosition()),DIRT);
-            h.assertTrue(new BodyAction(a,zone(a),step,item).tick(1)==State.FAILED,"full");
+            h.assertTrue(new PhysicalProbe(a,zone(a),step,item).tick(1)==State.FAILED,"full");
             bag.getItem(0).shrink(2);
             java.util.function.Consumer<net.minecraftforge.event.entity.player.EntityItemPickupEvent> veto=e->{
                 if(e.getItem()==item) e.setCanceled(true);
@@ -163,14 +163,14 @@ public class AwakeTests {
             bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL,false,
                     net.minecraftforge.event.entity.player.EntityItemPickupEvent.class,veto);
             try {
-                h.assertTrue(new BodyAction(a,zone(a),step,item).tick(2)==State.FAILED
+                h.assertTrue(new PhysicalProbe(a,zone(a),step,item).tick(2)==State.FAILED
                         && bag.getItem(0).getCount()==62 && item.getItem().getCount()==5,"pickup veto");
             } finally { bus.unregister(veto); }
-            var transfer=new BodyAction(a,zone(a),step,item);
+            var transfer=new PhysicalProbe(a,zone(a),step,item);
             h.assertTrue(transfer.tick(2)==State.COMPLETED && transfer.gained==2 && item.getItem().getCount()==3,"partial "+transfer.state+" "+transfer.gained+" "+item.getItem()+" "+v.onGround()+" "+v.getDeltaMovement());
-            h.assertTrue(new BodyAction(b,zone(b),step,item).tick(3)==State.COMPLETED && item.isRemoved(),"compete");
+            h.assertTrue(new PhysicalProbe(b,zone(b),step,item).tick(3)==State.COMPLETED && item.isRemoved(),"compete");
             h.assertTrue(b.body.getInventory().countItem(Items.DIRT)==3 && transfer.tick(4)==State.COMPLETED,"repeat");
-            h.assertTrue(new BodyAction(a,zone(a),step,item).tick(5)==State.FAILED,"vanished");
+            h.assertTrue(new PhysicalProbe(a,zone(a),step,item).tick(5)==State.FAILED,"vanished");
             a.disable();
             b.disable();
             h.succeed();
@@ -227,7 +227,9 @@ public class AwakeTests {
         v.setItemSlot(slot,shield);
         var step=new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,"minecraft:stone"));
         h.runAfterDelay(5,()->{
-            var refused=new BodyAction(a,zone(a),step,null);
+            var unguarded=new BodyAction(a,zone(a),step,null);
+            h.assertTrue(unguarded.tick(h.getTick())==State.FAILED && unguarded.age==0,"unadmitted");
+            var refused=new PhysicalProbe(a,zone(a),step,null);
             h.assertTrue(refused.tick(h.getTick())==State.FAILED && v.getOffhandItem()==shield
                     && v.getMainHandItem()==hook.tool,"no independent return slot");
             v.setItemSlot(slot,ItemStack.EMPTY);
@@ -256,7 +258,7 @@ public class AwakeTests {
         var a=start(h);
         var p=a.body.blockPosition().south(2);
         h.getLevel().setBlockAndUpdate(p,Blocks.DIRT.defaultBlockState());
-        var op=new BodyAction(a,zone(a),new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,DIRT.key())),null);
+        var op=new PhysicalProbe(a,zone(a),new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,DIRT.key())),null);
         class Change {
             @net.minecraftforge.eventbus.api.SubscribeEvent
             public void change(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
@@ -285,7 +287,7 @@ public class AwakeTests {
         var a=start(h);
         var p=a.body.blockPosition().south(2);
         h.getLevel().setBlockAndUpdate(p,Blocks.DIRT.defaultBlockState());
-        var op=new BodyAction(a,zone(a),new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,DIRT.key())),null);
+        var op=new PhysicalProbe(a,zone(a),new Step(BREAK_BLOCK,VoxelSensor.cell(p),new Ref(Kind.BLOCK,DIRT.key())),null);
         class Deny {
             boolean invoked;
             @net.minecraftforge.eventbus.api.SubscribeEvent

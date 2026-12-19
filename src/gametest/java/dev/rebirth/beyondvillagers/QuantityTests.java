@@ -208,7 +208,7 @@ public class QuantityTests {
             var item=new ItemEntity(h.getLevel(),v.getX()+.45,v.getY()+.12,v.getZ(),new ItemStack(Items.OAK_LOG));
             h.getLevel().addFreshEntity(item);
             var step=new Step(Definition.PICKUP_ITEM,VoxelSensor.cell(item.blockPosition()),LOG);
-            var op=new BodyAction(a,zone(a),step,item);
+            var op=new PhysicalProbe(a,zone(a),step,item);
             item.setPos(v.getX()+.55,v.getY()+.12,v.getZ());
             h.assertTrue(!item.blockPosition().equals(op.target) && VoxelSensor.exposed(v,item),"visible across cell");
             var result=op.tick(1);
