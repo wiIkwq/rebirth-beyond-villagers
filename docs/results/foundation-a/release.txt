@@ -1,0 +1,7 @@
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_EXTRA [{Count:2b,id:"minecraft:flint"}]
+LAB_ESCROW d0ec061d-b773-43b5-84f0-471b682751c2 {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_RESULT release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify=false
+LAB_RESULT release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify=true
+LAB_RELEASE releaseReturn prior 584 after 1009

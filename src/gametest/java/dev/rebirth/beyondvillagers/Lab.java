@@ -54,7 +54,7 @@ public final class Lab {
     private static boolean done;
 
     @SubscribeEvent public static void drop(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
-        if((mode.equals("guardRestart") || mode.equals("dependencyCheck")) &&
+        if((mode.startsWith("release") || mode.equals("guardRestart") || mode.equals("dependencyCheck")) &&
                 e.getEntity() instanceof net.minecraft.world.entity.npc.Villager saved) saved.setNoAi(true);
         if(mode.startsWith("concept") && !ConceptTrial.train && e.getEntity() instanceof net.minecraft.world.entity.npc.Villager cv
                 && cv.getTags().stream().anyMatch(s->s.startsWith("concept"))) cv.setNoAi(true);
@@ -79,6 +79,7 @@ public final class Lab {
         }
         if(mode.equals("clockRejected")) { IntegrityTrial.clock(level,t,BASE); return; }
         if(mode.equals("lootReload")) { IntegrityTrial.loot(level,t); return; }
+        if(mode.startsWith("release")) { ToolTrial.release(level,t,BASE); return; }
         if(mode.equals("loan") || mode.equals("loanRestart") || mode.equals("veto") || mode.equals("vetoRestart") || mode.equals("vetoMoved") || mode.equals("vetoMovedRestart")) { ToolTrial.tick(level,t,BASE); return; }
         if(mode.equals("maintenance") || mode.equals("maintenanceRestart")) { MaintenanceTrial.tick(level,t); return; }
         if(mode.startsWith("concept")) { ConceptTrial.tick(level,t); return; }

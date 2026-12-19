@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+out=$1
+mkdir -p "$out/classes"
+source=src/main/java/dev/rebirth/beyondvillagers
+javac --release 17 -d "$out/classes" "$source/GuardFile.java" "$source/JournalSpace.java" tools/JournalProfile.java
+java -Xmx256m -cp "$out/classes" dev.rebirth.beyondvillagers.JournalProfile "$out" "${2:-6400}" >"$out/times.csv" 2>"$out/recovery.txt"
+cat "$out/recovery.txt"

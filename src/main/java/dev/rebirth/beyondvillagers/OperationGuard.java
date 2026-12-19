@@ -92,7 +92,7 @@ final class OperationGuard {
         var tag=v.getPersistentData().getCompound(ESCROW).copy();
         var digest=tag.getString("digest");
         tag.remove("digest");
-        return tag.getInt("schema")==1 && tag.hasUUID("agent") && tag.getUUID("agent").equals(v.getUUID())
+        return (tag.getInt("schema")==1 || tag.getInt("schema")==2) && tag.hasUUID("agent") && tag.getUUID("agent").equals(v.getUUID())
                 && tag.hasUUID("world") && tag.getUUID("world").equals(world) && tag.hasUUID("operation")
                 && tag.contains("stack",10) && digest.equals(GuardFile.hash(tag.toString()));
     }
@@ -115,7 +115,7 @@ final class OperationGuard {
             return;
         }
         var tag=new net.minecraft.nbt.CompoundTag();
-        tag.putInt("schema",1);
+        tag.putInt("schema",2);
         tag.putUUID("agent",v.getUUID());
         tag.putUUID("world",action.owner.id.world());
         tag.putUUID("operation",action.operation);
@@ -170,14 +170,31 @@ final class OperationGuard {
         boolean current() { return !retired && generation!=null && generation==session; }
         boolean valid() { return current() && dependenciesValid; }
         private boolean started,open;
-        private boolean write(Path path,boolean first,String line,Snapshot proof) {
+        boolean recoveryStarted;
+        private Delivery delivery;
+        private CompletableFuture<Boolean> transfer(Path file,GuardFile.Transfer request,String result) {
+            var write=CompletableFuture.supplyAsync(()->{
+                io.readLock().lock();
+                try {
+                    if(!writing.add(file)) return false;
+                    try {
+                        synchronized(GuardFile.class) {
+                            return valid() && GuardFile.transfer(file,request,result);
+                        }
+                    } finally { writing.remove(file); }
+                } finally { io.readLock().unlock(); }
+            },net.minecraft.Util.ioPool()).exceptionally(error->false);
+            tail=write.thenApply(ok->false); // never promote the original operation
+            return write;
+        }
+        private boolean write(Path path,boolean first,String line,Snapshot proof,String evidence) {
             io.readLock().lock();
             try {
                 if(!writing.add(path)) return false;
                 try {
                     synchronized(GuardFile.class) {
                         if(first && historyExpected && (proof==null || proof.token().isEmpty())) return false;
-                        return valid() && cursor.append(path,first,line,proof);
+                        return valid() && cursor.append(path,first,line,proof,evidence);
                     }
                 } finally { writing.remove(path); }
             }
@@ -188,12 +205,13 @@ final class OperationGuard {
         private final GuardFile.Cursor cursor=new GuardFile.Cursor();
         private Path path;
         private Snapshot previous;
-        CompletableFuture<Boolean> append(Path path,String record) {
+        CompletableFuture<Boolean> append(Path path,String record) { return append(path,record,null); }
+        CompletableFuture<Boolean> append(Path path,String record,String evidence) {
             boolean first=!started;
             started=true;
             String line=record+"\n";
             var proof=previous;
-            tail=tail.thenApplyAsync(ok->ok && write(path,first,line,proof),
+            tail=tail.thenApplyAsync(ok->ok && write(path,first,line,proof,evidence),
                     net.minecraft.Util.ioPool()).exceptionally(error->false);
             return tail;
         }
@@ -224,6 +242,83 @@ final class OperationGuard {
             com.mojang.logging.LogUtils.getLogger().warn("Checkpoint incomplete, review required",ex);
         }
     }
+    private static final class Delivery {
+        final GuardFile.Transfer request;
+        final int[] slots;
+        final Token token;
+        final Snapshot before;
+        final CompletableFuture<Boolean> written;
+        Delivery(GuardFile.Transfer request,int[] slots,Token token,Snapshot before,CompletableFuture<Boolean> written) {
+            this.request=request;
+            this.slots=slots;
+            this.token=token;
+            this.before=before;
+            this.written=written;
+        }
+    }
+
+    static void cancelDelivery(Journal journal) {
+        var delivery=journal.delivery;
+        if(delivery!=null) {
+            journal.delivery=null;
+            slots.release(delivery.token);
+            delivery.written.whenComplete((ok,error)->capacity.release());
+        }
+    }
+
+    // No background actor. Only a live, enabled resident may discharge its own
+    // proven custody. No merges, drops, execution rights or partial reservation.
+    static void reconcile(Residents a,SimulationTick now) {
+        Journal journal=a.journal;
+        Villager v=a.body;
+        if(journal.delivery!=null) {
+            var delivery=journal.delivery;
+            if(!delivery.written.isDone()) return;
+            journal.delivery=null;
+            try {
+                if(!delivery.written.getNow(false)) { capacity.release(); return; }
+                boolean confirmed=false;
+                try {
+                    if(journal.valid() && slots.consume(delivery.token,delivery.token.revisions(),now)
+                            && eligible(a) && delivery.before.equals(snapshot(v))
+                            && delivery.request.digest().equals(v.getPersistentData().getCompound(ESCROW).getString("digest")))
+                        confirmed=Custody.deliver(v,delivery.slots);
+                } finally {
+                    String result=delivery.request.result(confirmed,snapshot(v).inventory());
+                    journal.transfer(file(v),delivery.request,result).whenComplete((ok,error)->capacity.release());
+                }
+            } finally { slots.release(delivery.token); }
+            return;
+        }
+        if(journal.recoveryStarted || !isolated(v) || journal.open || !journal.tail.isDone()
+                || !journal.valid() || now.value()%20!=Math.floorMod(v.getId(),20) || !eligible(a)) return;
+        var tag=v.getPersistentData().getCompound(ESCROW);
+        if(tag.getInt("schema")!=2) return;
+        int[] destination=Custody.destination(v,tag);
+        if(destination==null) return;
+        Snapshot before=snapshot(v);
+        var request=new GuardFile.Transfer(UUID.randomUUID(),tag.getUUID("operation"),before.owner(),
+                tag.getString("digest"),before.inventory(),Arrays.toString(destination).replace(" ",""));
+        if(!capacity.tryAcquire()) return;
+        var token=slots.acquire(a.id,Map.of(new Slot(a.id,0),now.value()),now,280);
+        if(token.isEmpty()) { capacity.release(); return; }
+        journal.recoveryStarted=true;
+        journal.delivery=new Delivery(request,destination,token.get(),before,journal.transfer(file(v),request,null));
+    }
+
+    private static boolean eligible(Residents a) {
+        var v=a.body;
+        var tag=v.getPersistentData().getCompound(ESCROW);
+        var goal=v.getPersistentData().getCompound(GoalCheckpoint.KEY);
+        return Residents.active.get(v.getUUID())==a && v.isAlive() && v.isAddedToWorld()
+                && !v.isRemoved() && !v.isTrading() && !v.isSleeping() && !v.isPassenger()
+                && tag.getInt("schema")==2 && validCustody(v,a.id.world())
+                && goal.hasUUID("operation") && goal.getUUID("operation").equals(tag.getUUID("operation"))
+                && goal.getString("outcome").equals("OUTCOME_UNCERTAIN")
+                && goal.hasUUID("world") && goal.getUUID("world").equals(a.id.world())
+                && goal.hasUUID("agent") && goal.getUUID("agent").equals(a.id.id());
+    }
+
     private final Path file;
     private final Token lease;
     private final Journal journal;
@@ -280,8 +375,16 @@ final class OperationGuard {
     CompletableFuture<Boolean> finish(boolean uncertain) {
         if(closed==null) {
             slots.release(lease);
+            String custody="",evidence=null;
+            if(isolated(action.body)) {
+                uncertain=true;
+                var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
+                custody=" "+tag.getString("digest");
+                tag.remove("digest");
+                evidence=tag.toString();
+            }
             closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
-                    +snapshot(action.body).inventory()+" "+action.state);
+                    +snapshot(action.body).inventory()+custody+" "+action.state,evidence);
             journal.open=false;
             if(uncertain) journal.tail=closed.thenApply(ok->false);
             closed.whenComplete((ok,error)->{

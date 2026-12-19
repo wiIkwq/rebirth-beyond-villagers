@@ -67,6 +67,75 @@ final class ToolTrial {
     static Interference hook;
     static CompletableFuture<GuardFile.Review> review;
     static int stopped;
+    static void release(ServerLevel level,int t,BlockPos base) {
+        if(t<45) return;
+        Lab.require(t<260,"release timeout");
+        boolean verify=Lab.mode.equals("releaseVerify");
+        boolean replay=Lab.mode.equals("releaseReplay");
+        boolean crash=Lab.mode.equals("releaseCrash");
+        boolean fault=Lab.mode.equals("releaseThrow");
+        boolean death=Lab.mode.equals("releaseDeath");
+        if(agent==null) {
+            var found=level.getEntitiesOfClass(Villager.class,new AABB(base).inflate(6));
+            if(found.isEmpty()) return;
+            Lab.require(found.size()==1,"owner");
+            var v=found.get(0);
+            v.setNoAi(false);
+            agent=Residents.enable(v);
+            Lab.require(agent!=null && !GoalCheckpoint.compatible(agent),"no reactivation");
+            var bag=v.getInventory();
+            if(!verify) {
+                Lab.require(OperationGuard.isolated(v) && bag.countItem(Items.DIRT)==448,"source");
+                for(int i=1;i<=2;i++) {
+                    var external=new ItemEntity(level,base.getX()+3,base.getY(),base.getZ(),bag.removeItemNoUpdate(i));
+                    external.setNeverPickUp();
+                    Lab.require(level.addFreshEntity(external),"fixture transfer");
+                }
+                if(crash || fault) bag.addListener(ignored->{
+                    if(bag.countItem(Items.IRON_PICKAXE)!=1) return;
+                    if(fault) throw new IllegalStateException("fixture interrupted after first insertion");
+                    Lab.require(java.nio.file.Files.isRegularFile(java.nio.file.Path.of(".inject-releaseCrash")),"marker");
+                    System.out.println("LAB_FAULT_READY releaseCrash "+ProcessHandle.current().pid());
+                    System.out.flush();
+                    Runtime.getRuntime().halt(73);
+                });
+                if(death) v.kill();
+            }
+            stopped=t;
+            return;
+        }
+        if(t-stopped<100) return;
+        var v=agent.body;
+        var bag=v.getInventory();
+        var escrow=v.getPersistentData().getCompound(OperationGuard.ESCROW);
+        if(death) {
+            Lab.require(!v.isAlive() && !Residents.active.containsKey(v.getUUID()) && OperationGuard.isolated(v),"dead");
+            Lab.finish(level,"death no release");
+            return;
+        }
+        Lab.require(!GoalCheckpoint.compatible(agent) && agent.mind==null && bag.countItem(Items.DIRT)==320
+                && bag.countItem(Items.COBBLESTONE)==64 && v.getMainHandItem().is(Items.APPLE)
+                && v.getOffhandItem().is(Items.STICK),"isolation");
+        if(fault) {
+            Lab.require(escrow.getInt("schema")==3 && escrow.getInt("sent")==1
+                    && escrow.getCompound("stack").getString("id").equals("minecraft:flint")
+                    && escrow.getCompound("stack").getByte("Count")==2 && bag.countItem(Items.IRON_PICKAXE)==1
+                    && !Residents.active.containsKey(v.getUUID()),"interrupted");
+            Lab.finish(level,"partial pick=1 flint=2 isolated");
+            return;
+        }
+        if(replay) {
+            Lab.require(OperationGuard.isolated(v) && bag.countItem(Items.IRON_PICKAXE)==0 && bag.countItem(Items.FLINT)==0,"replay");
+            Lab.finish(level,"no replay after crash");
+            return;
+        }
+        var pick=bag.getItem(1);
+        Lab.require(!OperationGuard.isolated(v) && bag.countItem(Items.IRON_PICKAXE)==1 && pick.is(Items.IRON_PICKAXE)
+                && pick.getDamageValue()==11 && pick.getTag().getString("fixture").equals("original")
+                && pick.getEnchantmentTags().getCompound(0).getShort("lvl")==2 && bag.countItem(Items.FLINT)==2,"custody "+bag);
+        Lab.finish(level,"release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify="+verify);
+    }
+
     static void tick(ServerLevel level,int t,BlockPos base) {
         if(t<50) return;
         Lab.require(t<320,"tool timeout "+(agent==null?"absent":Observer.diagnostics(agent)));

@@ -23,7 +23,13 @@ final class GuardFile {
         var hash="0".repeat(64);
         int terminal=size("UNCERTAIN "+uuid+" "+hash+" OUTCOME_UNCERTAIN\n");
         int checkpoint=size(seal("",new Snapshot(fields[2],uuid,hash)));
-        return Math.addExact(size(line),terminal+checkpoint);
+        int custody=0;
+        if(line.contains(" BREAK_BLOCK ")) {
+            var id=new UUID(0,0);
+            custody=size(" "+receipt("",hash))+
+                    new Transfer(id,id,fields[2],hash,hash,"[0,1,2,3,4,5,6,7]").required();
+        }
+        return Math.addExact(size(line),terminal+checkpoint+custody);
     }
     record Snapshot(String owner,String token,String inventory) {}
     record Review(boolean clean,String summary) {}
@@ -47,6 +53,51 @@ final class GuardFile {
     private static String seal(String history,Snapshot snapshot) {
         return "SEALED "+snapshot.owner+" "+snapshot.token+" "+snapshot.inventory+" "+hash(history)+"\n";
     }
+    record Transfer(UUID id,UUID operation,String owner,String digest,String inventory,String destination) {
+        String intent() {
+            return "4 RELEASE "+id+" "+operation+" "+owner+" "+digest+" "+inventory+" "+destination+"\n";
+        }
+        String result(boolean confirmed,String after) {
+            return (confirmed?"RELEASED ":"RELEASE_UNCERTAIN ")+id+" "+after+"\n";
+        }
+        int required() { return size(intent())+size(result(false,"0".repeat(64))); }
+    }
+
+    private static Path evidence(Path path) {
+        return path.resolveSibling(path.getFileName()+"-custody");
+    }
+
+    // Custody is evidenced by the live entity, never reconstructed from this receipt.
+    // Seal its link to the complete prefix before publishing UNCERTAIN.
+    static String receipt(String prefix,String digest) {
+        return digest+"."+hash(prefix+digest);
+    }
+
+    static synchronized boolean transfer(Path file,Transfer request,String outcome) {
+        try {
+            String history=read(file);
+            verify(file,history,request.owner);
+            if(outcome!=null) {
+                if(!history.endsWith(request.intent())) return false;
+                return write(file,false,outcome,null);
+            }
+            if(!history.endsWith("\n") || size(history)>LIMIT-request.required()
+                    || !hash(read(evidence(file))).equals(request.digest)) return false;
+            int end=history.lastIndexOf('\n',history.length()-2)+1;
+            String prefix=history.substring(0,end);
+            if(prefix.isEmpty() || prefix.contains("4 RELEASE ")) return false;
+            String[] intent=prefix.substring(prefix.lastIndexOf('\n',prefix.length()-2)+1).strip().split(" ");
+            String[] last=history.substring(end).strip().split(" ");
+            if(intent.length!=11 || !intent[0].equals("3") || !intent[1].equals("INTENT")
+                    || !intent[2].equals(request.owner) || !intent[4].equals(request.operation.toString())
+                    || !intent[9].equals("BREAK_BLOCK") || last.length!=5 || !last[0].equals("UNCERTAIN")
+                    || !last[1].equals(intent[4]) || !last[2].matches("[0-9a-f]{64}")
+                    || !last[3].equals(receipt(prefix+last[2],request.digest))
+                    || !last[4].equals("OUTCOME_UNCERTAIN")) return false;
+            return JournalSpace.permits(file,request.required(),true) && write(file,false,request.intent(),null);
+        } catch(IOException | RuntimeException ex) { return false; }
+    }
+
     private static Path part(Path path,long generation) {
         return path.resolveSibling(path.getFileName()+".seg."+generation);
     }
@@ -109,6 +160,10 @@ final class GuardFile {
         String fingerprint() { return fingerprint; }
 
         boolean append(Path path,boolean first,String line,Snapshot proof) {
+            return append(path,first,line,proof,null);
+        }
+
+        boolean append(Path path,boolean first,String line,Snapshot proof,String custody) {
             synchronized(GuardFile.class) {
                 try {
                     if(first!=(fingerprint==null) || required(line)>LIMIT) return false;
@@ -125,9 +180,22 @@ final class GuardFile {
                         if(!first && !hash(old).equals(fingerprint)) return false;
                     } else if(ancestors(path)!=0 || !Files.notExists(path,LinkOption.NOFOLLOW_LINKS)) return false;
 
+                    if(line.startsWith("UNCERTAIN ")) {
+                        String[] fields=line.strip().split(" ");
+                        if(fields.length==5) {
+                            if(!fields[3].matches("[0-9a-f]{64}")) return false;
+                            if(custody==null || size(custody)>LIMIT || !hash(custody).equals(fields[3])) return false;
+                            // Evidence for audit after loss of the body, never an ItemStack source.
+                            Files.writeString(evidence(path),custody,CREATE_NEW,SYNC);
+                            syncDirectory(path);
+                            fields[3]=receipt(old+fields[2],fields[3]);
+                            line=String.join(" ",fields)+"\n";
+                        }
+                    }
                     boolean rotate=resumed || size(old)>LIMIT-required(line);
                     if(rotate && !intent) return false;
                     if(intent) {
+                        if(!Files.notExists(evidence(path),LinkOption.NOFOLLOW_LINKS)) return false;
                         String[] fields=line.strip().split(" ");
                         if(fields.length!=11 || proof==null || !fields[2].equals(proof.owner)) return false;
                         if(!JournalSpace.permits(path,required(line)+(rotate?size(old)+size(link(Long.MAX_VALUE,proof.owner,old)):0),false))
@@ -150,7 +218,7 @@ final class GuardFile {
 
     static synchronized Review review(Path path,Snapshot now) {
         try {
-            if(Files.notExists(path,LinkOption.NOFOLLOW_LINKS) && now.token.isEmpty() && ancestors(path)==0) return new Review(false,"NO_JOURNAL");
+            if(Files.notExists(path,LinkOption.NOFOLLOW_LINKS) && now.token.isEmpty() && ancestors(path)==0 && Files.notExists(evidence(path),LinkOption.NOFOLLOW_LINKS)) return new Review(false,"NO_JOURNAL");
             var text=read(path);
             if(!text.endsWith("\n")) return new Review(false,"TRUNCATED");
             verify(path,text,now.owner);
@@ -163,6 +231,8 @@ final class GuardFile {
             var lines=text.split("\n");
             if(lines.length==0) return new Review(false,"INVALID");
             var last=lines[lines.length-1];
+            if(last.startsWith("RELEASE") || last.startsWith("4 RELEASE "))
+                return new Review(false,"UNCERTAIN ORIGIN "+last.split(" ")[0]+" SAVE_UNPROVEN");
             boolean open=last.startsWith("3 INTENT ");
             var fields=lines[open?lines.length-1:Math.max(0,lines.length-2)].split(" ");
             if(fields.length==0 || !fields[0].equals("3")) return new Review(false,"LEGACY_OR_INVALID");
@@ -170,7 +240,7 @@ final class GuardFile {
             var end=last.split(" ");
             if(end.length==0) return new Review(false,"INVALID");
             String before=now.inventory.equals(fields[8])?"match":"different";
-            String after=!open && end.length==4 && end[1].equals(fields[4])?
+            String after=!open && (end.length==4 || end.length==5) && end[1].equals(fields[4])?
                     (now.inventory.equals(end[2])?"match":"different"):"unknown";
             long at=Long.parseLong(fields[7]);
             String point=(at>>38)+","+(at<<52>>52)+","+(at<<26>>38);

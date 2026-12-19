@@ -1,0 +1,54 @@
+guardEmpty
+LAB_FAULT_READY guardEmpty 85605
+LAB_REVIEW NO_JOURNAL
+LAB_RESULT NO_PRIOR_INTENT block=Block{minecraft:dirt} drops=0 stock=0
+guardBefore
+LAB_FAULT_READY guardBefore 85169
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+guardAfter
+LAB_FAULT_READY guardAfter 85274
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+guardSaved
+LAB_FAULT_READY guardSaved 85346
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+guardPublished
+LAB_FAULT_READY guardPublished 85410
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+guardClosed
+LAB_FAULT_READY guardClosed 85653
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+guardClosedSaved
+LAB_FAULT_READY guardClosedSaved 85716
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+guardUncertain
+LAB_FAULT_READY guardUncertain 85780
+LAB_REVIEW UNCERTAIN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+guardSplitBlock
+LAB_FAULT_READY guardSplitBlock 85860
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=0 stock=0
+guardSplitDrop
+LAB_FAULT_READY guardSplitDrop 85921
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=1 stock=0
+guardSplitOwner
+LAB_FAULT_READY guardSplitOwner 85523
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=different after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=1
+unload
+LAB_RESULT unload elapsed=7 last=5 resumed=5
+integrity
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK missing file=unchanged pending=unchanged
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK corrupt file=unchanged pending=unchanged
+LAB_RESULT loot baseline=3 changed=2 dirt=unsupported failed_reload_retained=true

@@ -4,7 +4,7 @@
 
 [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
 
-062 · A3 · Целевые JUnit прошли. GuardBefore, After и Saved отказали в повторе. Первый GuardRestart остановлен защитой скорости, повтор с изоляцией исходной позы в A6. Продолжается разрывная серия. Далее A4.
+062 · A4 · 20 целевых JUnit, LIVE возврат двух стеков и повторное открытие прошли. Сохраняется UNCERTAIN. Испытания разрыва выдачи продолжаются в A6. Далее граница удаления A5.
 
 ## 0.6.1-alpha · Cognitive Stability Update
 

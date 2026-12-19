@@ -11,7 +11,7 @@ def run(mode, label):
         result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
                               stdout=out, stderr=subprocess.STDOUT,timeout=420 if mode in (*schedules,"mixed","awake","reliability") else 240)
     text=log.read_text()
-    if mode in ("before","after","saved") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh","guardNormal","guardRestart"):
+    if mode in ("before","after","saved","releaseCrash") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh","guardNormal","guardRestart"):
         assert result.returncode and "LAB_FAULT_READY "+mode in text and "exit value 73" in text, log
     else:
         assert result.returncode==0 and "LAB_RESULT" in text, log
@@ -77,6 +77,39 @@ if __name__=="__main__":
     for mode in sys.argv[1:]:
         if mode=="integrity":
             integrity()
+            continue
+        if mode=="release":
+            archive("pre-release")
+            assert "loan stopped" in run("vetoMoved","release-source")
+            source=archive("release-source")/"world"
+            for scenario in ("releaseReturn","releaseThrow","releaseDeath","releaseCrash"):
+                shutil.copytree(source,root/"world")
+                journal,=(root/"world/data/rebirth_beyond_villagers").glob("*.pending")
+                before=journal.read_bytes()
+                audit=journal.with_name(journal.name+"-custody")
+                evidence=audit.read_bytes()
+                assert b"minecraft:iron_pickaxe" in evidence and b"minecraft:flint" in evidence
+                assert b"UNCERTAIN " in before and b"RELEASE " not in before
+                if scenario=="releaseCrash":
+                    (root/".inject-releaseCrash").touch()
+                output=run(scenario,scenario)
+                records=journal.read_bytes()
+                assert records.startswith(before)
+                if scenario=="releaseDeath":
+                    assert "death no release" in output and before==records
+                else:
+                    assert records.count(b"4 RELEASE ")==1
+                    if scenario=="releaseCrash":
+                        assert b"RELEASED " not in records and "no replay after crash" in run("releaseReplay","releaseReplay")
+                    elif scenario=="releaseThrow":
+                        assert b"RELEASE_UNCERTAIN " in records and "partial pick=1 flint=2 isolated" in output
+                    else:
+                        assert b"RELEASED " in records and "verify=false" in output
+                        assert "verify=true" in run("releaseVerify","releaseVerify")
+                    assert records==journal.read_bytes()
+                assert audit.read_bytes()==evidence
+                print("LAB_RELEASE",scenario,"prior",len(before),"after",len(records),flush=True)
+                archive(scenario)
             continue
         if mode in ("loan","veto","vetoMoved"):
             archive(mode)

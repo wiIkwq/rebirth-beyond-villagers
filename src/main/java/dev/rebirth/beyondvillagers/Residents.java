@@ -121,6 +121,7 @@ public final class Residents {
     }
 
     void disable() {
+        OperationGuard.cancelDelivery(journal);
         cancel();
         release(body);
         active.remove(id.id(),this);
@@ -184,6 +185,10 @@ public final class Residents {
         lag=backlog=served=fastCount=0;
         // Detect discontinuities before publication, including a queued result after teleport.
         for(var a:all) if(eligible(a)) {
+            if(OperationGuard.isolated(a.body) || a.journal.recoveryStarted) {
+                try { OperationGuard.reconcile(a,now); }
+                catch(RuntimeException failure) { a.fail(failure); continue; }
+            }
             var here=a.body.position();
             boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
             if(relocated || a.body.isSleeping()!=a.sleeping) {

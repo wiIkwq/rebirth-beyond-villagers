@@ -46,7 +46,7 @@ final class JournalSpace {
                     cost+=LIMIT+block;
                 }
                 used=Math.addExact(used,cost);
-                if(entry.equals(name) || entry.startsWith(name+".")) owner=Math.addExact(owner,cost);
+                if(entry.equals(name) || entry.startsWith(name+".") || entry.equals(name+"-custody")) owner=Math.addExact(owner,cost);
             }
         }
         if(owner==0) { agents++; growth+=LIMIT+3*block; }

@@ -70,6 +70,42 @@ class SegmentTest {
         assertTrue(new JournalSpace.Usage(free,8192*mib,32*mib,mib,64).permits(mib,false));
     }
 
+    @Test void custodyCannotBeReplayedOrDerivedFromLegacyTail() throws Exception {
+        Path path=folder.resolve("loan.pending");
+        UUID operation=UUID.randomUUID();
+        String start=intent(operation.toString(),0).replace("PICKUP_ITEM","BREAK_BLOCK");
+        String evidence="retained actual object";
+        String digest=GuardFile.hash(evidence);
+        var cursor=new GuardFile.Cursor();
+        assertTrue(cursor.append(path,true,start,fresh));
+        var request=new GuardFile.Transfer(UUID.randomUUID(),operation,owner,digest,bag,"[1,2]");
+        assertFalse(GuardFile.transfer(path,request,null));
+        assertTrue(cursor.append(path,false,"UNCERTAIN "+operation+" "+bag+" "+digest+" OUTCOME_UNCERTAIN\n",fresh,evidence));
+        String before=Files.readString(path);
+        assertFalse(GuardFile.checkpoint(path,saved,cursor.fingerprint()));
+        var side=folder.resolve("loan.pending-custody");
+        Files.writeString(side,"corrupt");
+        assertFalse(GuardFile.transfer(path,request,null));
+        Files.writeString(side,evidence);
+        Files.writeString(path,before.replace("goal","coal"));
+        assertFalse(GuardFile.transfer(path,request,null));
+        Files.writeString(path,before.replace(" "+digest+"."+GuardFile.hash(start+bag+digest),""));
+        assertFalse(GuardFile.transfer(path,request,null));
+        Files.writeString(path,before);
+        for(var wrong:java.util.List.of(
+                new GuardFile.Transfer(request.id(),UUID.randomUUID(),owner,digest,bag,"[1,2]"),
+                new GuardFile.Transfer(request.id(),operation,"other",digest,bag,"[1,2]"),
+                new GuardFile.Transfer(request.id(),operation,owner,bag,bag,"[1,2]")))
+            assertFalse(GuardFile.transfer(path,wrong,null));
+        assertTrue(GuardFile.transfer(path,request,null));
+        assertFalse(GuardFile.transfer(path,request,null));
+        assertTrue(GuardFile.transfer(path,request,request.result(true,bag)));
+        assertFalse(GuardFile.transfer(path,request,null));
+        assertFalse(GuardFile.transfer(path,request,request.result(true,bag)));
+        assertTrue(Files.readString(path).startsWith(before));
+        assertFalse(GuardFile.review(path,saved).clean());
+    }
+
     @Test void fingerprintAndOutcomeFences() throws Exception {
         var path=folder.resolve("x.pending");
         var cursor=new GuardFile.Cursor();

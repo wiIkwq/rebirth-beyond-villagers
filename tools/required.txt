@@ -200,3 +200,4 @@ JUnit dev.rebirth.beyondvillagers.SegmentTest.verifyEveryAncestorAndRejectOrphan
 JUnit dev.rebirth.beyondvillagers.SegmentTest.storagePressureAndFairShare()
 JUnit dev.rebirth.beyondvillagers.SegmentTest.fingerprintAndOutcomeFences()
 JUnit dev.rebirth.beyondvillagers.JournalTest.lateOwnerWithinOneSession()
+JUnit dev.rebirth.beyondvillagers.SegmentTest.custodyCannotBeReplayedOrDerivedFromLegacyTail()
