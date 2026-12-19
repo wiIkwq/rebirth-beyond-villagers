@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P8f · LIVE 500 завершён за 3600.043 с. Баланс 0, 2940/2940 и 342/342. Просрочка до 260 тиков у наиболее задержанного, 402 агента с проверками >100. Далее recheck, итоговая проверка и P9.
+061 · P8g · Повтор ROUTE 500 завершён 12/12. Итоговые JUnit 87, Forge 108. Внешние upgrade50 и experimental пройдены. Далее P9.
 
 ## 0.6.0-alpha · Concept Learning
 

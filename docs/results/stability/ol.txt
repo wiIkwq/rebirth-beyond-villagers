@@ -1,21 +1,21 @@
 learning.csv
 A EL/OL 0 0 bytes 0 0 frames 0 study us/frame 0.0
-  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [46, 47, 47, 50, 50, 38, 47, 47] mean 46.5
-  mean us per choice {'workerNs': 2738.07, 'routeNs': 49.12, 'motorNs': 234.23}
-B EL/OL 0 6 bytes 0 252 frames 289 study us/frame 27.184
-  comparable steps 8 MAE 0 pick 8 switch vs EL-only 8 done 8 ticks [24, 23, 24, 23, 24, 24, 23, 23] mean 23.5
-  mean us per choice {'workerNs': 1469.76, 'routeNs': 22.15, 'motorNs': 477.8}
-C EL/OL 0 0 bytes 0 0 frames 289 study us/frame 1.295
-  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [47, 54, 47, 39, 46, 47, 47, 47] mean 46.75
-  mean us per choice {'workerNs': 2844.19, 'routeNs': 46.39, 'motorNs': 253.95}
+  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [47, 47, 49, 46, 54, 55, 55, 46] mean 49.875
+  mean us per choice {'workerNs': 1781.59, 'routeNs': 30.82, 'motorNs': 227.85}
+B EL/OL 0 6 bytes 0 252 frames 289 study us/frame 18.76
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 8 done 8 ticks [23, 23, 23, 23, 23, 24, 24, 24] mean 23.375
+  mean us per choice {'workerNs': 919.55, 'routeNs': 12.72, 'motorNs': 262.56}
+C EL/OL 0 0 bytes 0 0 frames 289 study us/frame 0.639
+  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [46, 49, 54, 39, 54, 46, 38, 46] mean 46.5
+  mean us per choice {'workerNs': 1821.6, 'routeNs': 30.08, 'motorNs': 159.33}
 D EL/OL 6 0 bytes 524 0 frames 0 study us/frame 0.0
-  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [23, 23, 23, 24, 24, 24, 24, 24] mean 23.625
-  mean us per choice {'workerNs': 1378.86, 'routeNs': 19.73, 'motorNs': 406.45}
-E EL/OL 6 6 bytes 524 252 frames 289 study us/frame 13.61
-  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [23, 24, 24, 23, 24, 23, 24, 24] mean 23.625
-  mean us per choice {'workerNs': 1344.11, 'routeNs': 19.66, 'motorNs': 421.29}
-stationary RPE OFF thread ns mean/median/max (15670, 14000.0, 37000)
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [24, 23, 24, 23, 23, 23, 23, 24] mean 23.375
+  mean us per choice {'workerNs': 892.43, 'routeNs': 11.36, 'motorNs': 265.17}
+E EL/OL 6 6 bytes 524 252 frames 289 study us/frame 8.043
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [24, 24, 24, 24, 23, 24, 23, 23] mean 23.625
+  mean us per choice {'workerNs': 917.47, 'routeNs': 11.72, 'motorNs': 260.96}
+stationary RPE OFF thread ns mean/median/max (11550, 11000.0, 32000)
 stationary RPE OFF allocated bytes mean/median/max (16233.28, 16184.0, 16312)
-stationary RPE ON thread ns mean/median/max (21490, 20000.0, 50000)
+stationary RPE ON thread ns mean/median/max (15840, 15000.0, 32000)
 stationary RPE ON allocated bytes mean/median/max (21211.84, 21192.0, 21352)
-paired benefit True time reduction % 49.46
+paired benefit True time reduction % 53.13

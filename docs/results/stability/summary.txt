@@ -1,0 +1,13 @@
+short 1 max lag 14 p95 median 2.066 completed=0 goals=0 doneGoals=24 assignedGoals=24 studiesStarted=8 studiesCompleted=8 acquired=4 applied=6 affected=0 starvedAgentTicks=0 unserved=0
+short 10 max lag 14 p95 median 4.035 completed=8 goals=8 doneGoals=24 assignedGoals=24 studiesStarted=8 studiesCompleted=8 acquired=4 applied=6 affected=0 starvedAgentTicks=0 unserved=0
+short 50 max lag 30 p95 median 8.291 completed=40 goals=40 doneGoals=48 assignedGoals=48 studiesStarted=16 studiesCompleted=16 acquired=8 applied=12 affected=0 starvedAgentTicks=0 unserved=0
+short 100 max lag 51 p95 median 11.162 completed=80 goals=80 doneGoals=96 assignedGoals=96 studiesStarted=32 studiesCompleted=32 acquired=16 applied=22 affected=0 starvedAgentTicks=0 unserved=0
+short 250 max lag 61 p95 median 11.494 completed=200 goals=200 doneGoals=144 assignedGoals=144 studiesStarted=48 studiesCompleted=48 acquired=24 applied=33 affected=0 starvedAgentTicks=0 unserved=0
+short 500 max lag 90 p95 median 13.039 completed=400 goals=400 doneGoals=94 assignedGoals=140 studiesStarted=48 studiesCompleted=45 acquired=18 applied=0 affected=0 starvedAgentTicks=0 unserved=0
+routes on 0 /6 ['STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB'] max publish wait ms 1049.71
+routes off 0 /6 ['STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB', 'STOPPED-STALE_JOB'] max publish wait ms 1049.64
+long100 seconds 1800.018 samples 30 windows with new completions 30 cohort peak 4 completed 300 300 115 115
+long250 seconds 1800.045 samples 30 windows with new completions 30 cohort peak 6 completed 720 720 178 179
+long500 seconds 3600.043 samples 60 windows with new completions 59 cohort peak 6 completed 2940 2940 342 342
+recheck on 6 /6 ['DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED'] max publish wait ms 145.8
+recheck off 6 /6 ['DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED', 'DONE-ARRIVED'] max publish wait ms 147.62

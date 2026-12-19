@@ -1,26 +1,26 @@
 learning.csv
 conserved 66 whole pairs 0
-A initial 50 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [] ns 0
-  steps 8 MAE 2 picked/switched/done 0 0 8 times [39, 54, 53, 50, 47, 55, 55, 46] mean 49.875 worker us 2446.57
-B initial 29 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 131041
-  steps 8 MAE 0 picked/switched/done 8 8 8 times [24, 23, 24, 24, 24, 24, 24, 23] mean 23.75 worker us 1219.51
-C initial 59 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [2, 2] ns 75709
-  steps 8 MAE 2 picked/switched/done 0 0 8 times [39, 46, 50, 55, 53, 55, 49, 55] mean 50.25 worker us 2488.01
-D initial 24 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
-  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 24, 24, 24, 23, 23, 23, 24] mean 23.625 worker us 1262.7
-E initial 29 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 155335
-  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 24, 24, 23, 23, 23, 24, 23] mean 23.5 worker us 1281.2
-F initial 43 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 66834
+A initial 46 - 0 -> BLOCK 10 SPARSE Q/R/X 0 0 0 step errors [2] ns 0
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [47, 46, 46, 50, 54, 50, 46, 53] mean 49 worker us 1719.23
+B initial 28 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 83582
+  steps 8 MAE 0 picked/switched/done 8 8 8 times [24, 24, 24, 23, 23, 24, 23, 24] mean 23.625 worker us 830.39
+C initial 54 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 51206
+  steps 8 MAE 2 picked/switched/done 0 0 8 times [47, 54, 39, 46, 50, 46, 49, 47] mean 47.25 worker us 1708.39
+D initial 23 - 0 -> ITEM 8 SUPPORTED Q/R/X 0 0 0 step errors [0, 0] ns 0
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [24, 23, 23, 23, 23, 24, 23, 23] mean 23.25 worker us 820.38
+E initial 29 BLOCK 10 -> ITEM 8 REPORTED Q/R/X 1 1 0 step errors [0, 0] ns 90333
+  steps 8 MAE 0 picked/switched/done 8 0 8 times [23, 24, 23, 24, 24, 23, 24, 23] mean 23.5 worker us 871.72
+F initial 59 BLOCK 10 -> BLOCK 10 SPARSE Q/R/X 1 0 0 step errors [] ns 41458
 peak queue 1 max persisted 164
-OFF thread ns mean/median/max (1400, 1000.0, 4000)
+OFF thread ns mean/median/max (890, 1000.0, 3000)
 OFF allocated bytes mean/median/max (32, 32.0, 32)
-FROZEN thread ns mean/median/max (2380, 2000.0, 12000)
+FROZEN thread ns mean/median/max (1640, 1000.0, 11000)
 FROZEN allocated bytes mean/median/max (96, 96.0, 96)
-address thread ns mean/median/max (7860, 8000.0, 14000)
-address allocated bytes mean/median/max (11448, 11448.0, 11448)
-codec thread ns mean/median/max (11650, 10000.0, 47000)
+address thread ns mean/median/max (5590, 6000.0, 14000)
+address allocated bytes mean/median/max (11416, 11416.0, 11416)
+codec thread ns mean/median/max (8640, 7000.0, 26000)
 codec allocated bytes mean/median/max (2120.16, 2120.0, 2136)
-paired benefit True time reduction % initial 42.0 repeat 52.38
+paired benefit True time reduction % initial 39.13 repeat 51.79
 missing CL_BALANCE rejected
 missing CL_CPU rejected
 missing CL_TRAIN rejected
