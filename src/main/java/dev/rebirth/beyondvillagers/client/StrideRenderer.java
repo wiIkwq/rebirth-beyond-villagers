@@ -41,7 +41,9 @@ public final class StrideRenderer {
             double squared=x*x+z*z;
             if(squared>=1e-4 && squared<=1) {
                 float target=(float)Math.toDegrees(Math.atan2(-x,z));
-                from=lastMotion==step-1?heading:v.yBodyRotO;
+                // On first contact the interpolated body may still face the pre-tracking pose.
+                // There is no prior stride to interpolate from until a second sample arrives.
+                from=lastMotion<0?target:lastMotion==step-1?heading:v.yBodyRotO;
                 heading=from+Mth.clamp(Mth.wrapDegrees(target-from),-100f,100f);
                 lastMotion=step;
                 weight=1;

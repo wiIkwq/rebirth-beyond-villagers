@@ -11,7 +11,7 @@ public final class Tracks {
     }
     private static final Cell ZERO=new Cell(0,0,0);
     private List<Track> recent=List.of();
-    private long serial;
+    private long serial,lastFrame=-1;
     public List<Track> recent() { return recent; }
     static int distance(Cell p,Cell q) {
         return Math.abs(p.x()-q.x())+Math.abs(p.y()-q.y())+Math.abs(p.z()-q.z());
@@ -37,7 +37,7 @@ public final class Tracks {
         for(int i=0;i<visible.size() && i<32;i++) {
             var s=visible.get(i);
             var t=matches.get(i);
-            if(t==null || ambiguous.contains(t.id)) next.add(new Track(++serial,s,now,ZERO,0,true));
+            if(t==null || t.tick!=lastFrame || ambiguous.contains(t.id)) next.add(new Track(++serial,s,now,ZERO,0,true));
             else {
                 var c=s.cell(); var b=t.last.cell();
                 var diff=new Cell(c.x()-b.x(),c.y()-b.y(),c.z()-b.z());
@@ -45,6 +45,7 @@ public final class Tracks {
             }
         }
         for(var t:old) if(next.size()<48 && now-t.tick<=20 && !used.contains(t.id)) next.add(t);
+        lastFrame=now;
         recent=List.copyOf(next);
     }
 }

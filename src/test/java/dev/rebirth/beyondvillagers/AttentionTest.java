@@ -27,6 +27,20 @@ class AttentionTest {
         assertTrue(tracks.recent().get(0).tentative());
     }
 
+    @Test void observedGap() {
+        var tracks=new Tracks();
+        var item=new Sighting(p(1,0,0),Appearance.ITEM,1);
+        tracks.observe(List.of(item),5);
+        tracks.observe(List.of(item),6);
+        var id=tracks.recent().get(0).id();
+        tracks.observe(List.of(),7);
+        tracks.observe(List.of(item),8);
+        var current=tracks.recent().get(0);
+        assertTrue(current.tentative());
+        assertNotEquals(id,current.id());
+        assertFalse(current.moved());
+    }
+
     @Test void focus() {
         var a=new Attention();
         var d=new Delta.Change(1,Map.of(),false);

@@ -1,0 +1,51 @@
+walking 30 0 fps 29.32 injected p50/p95 ms None moving/serverMaxError 99 0.0 stationaryPitch server/client 308 322
+leg 1 13/28 PASS first3 3/3 movingPitch 3
+leg 2 15/35 PASS first3 3/3 movingPitch 3
+leg 3 22/26 PASS first3 2/3 movingPitch 3
+leg 4 16/28 PASS first3 3/3 movingPitch 0
+primary hints / payload bytes / old PosRot estimate 13 234 990 all hints / bytes 13 234
+detached interrupted/continuous of 13 0 5
+walking 30 100 fps 29.36 injected p50/p95 ms (100.06, 100.41) moving/serverMaxError 94 0.0 stationaryPitch server/client 308 331
+leg 1 15/27 PASS first3 3/3 movingPitch 3
+leg 2 24/27 PASS first3 3/3 movingPitch 3
+leg 3 34/34 PASS first3 3/3 movingPitch 0
+leg 4 18/29 PASS first3 3/3 movingPitch 0
+primary hints / payload bytes / old PosRot estimate 13 234 940 all hints / bytes 13 234
+detached interrupted/continuous of 13 0 5
+walking 90 100 fps 84.73 injected p50/p95 ms (100.08, 101.44) moving/serverMaxError 83 0.0 stationaryPitch server/client 321 332
+leg 1 15/18 PASS first3 3/3 movingPitch 3
+leg 2 15/30 PASS first3 3/3 movingPitch 3
+leg 3 27/27 PASS first3 3/3 movingPitch 0
+leg 4 15/30 PASS first3 3/3 movingPitch 3
+primary hints / payload bytes / old PosRot estimate 11 198 830 all hints / bytes 11 198
+detached interrupted/continuous of 13 0 5
+walking 90 0 fps 84.55 injected p50/p95 ms None moving/serverMaxError 92 0.0 stationaryPitch server/client 317 318
+leg 1 8/23 PASS first3 3/3 movingPitch 3
+leg 2 15/30 PASS first3 3/3 movingPitch 3
+leg 3 15/18 PASS first3 3/3 movingPitch 3
+leg 4 15/36 PASS first3 3/3 movingPitch 3
+primary hints / payload bytes / old PosRot estimate 12 216 920 all hints / bytes 12 216
+detached interrupted/continuous of 13 0 5
+angles 30 100 fps 29.3 injected p50/p95 ms (100.09, 100.89) moving/serverMaxError 100 0.0 stationaryPitch server/client 4 28
+leg 1 27/27 PASS first3 3/3 movingPitch 0
+leg 2 25/26 PASS first3 2/3 movingPitch 0
+leg 3 26/28 PASS first3 1/3 movingPitch 0
+leg 4 25/27 PASS first3 1/3 movingPitch 0
+primary hints / payload bytes / old PosRot estimate 12 216 1000 all hints / bytes 12 216
+detached interrupted/continuous of 13 0 5
+angles 90 0 fps 84.91 injected p50/p95 ms None moving/serverMaxError 100 0.0 stationaryPitch server/client 4 29
+leg 1 26/26 PASS first3 3/3 movingPitch 0
+leg 2 26/27 PASS first3 2/3 movingPitch 0
+leg 3 24/26 PASS first3 1/3 movingPitch 0
+leg 4 26/28 PASS first3 1/3 movingPitch 0
+primary hints / payload bytes / old PosRot estimate 12 216 1000 all hints / bytes 12 216
+detached interrupted/continuous of 13 0 5
+crowd 90 100 fps 81.83 injected p50/p95 ms (100.12, 100.72) moving/serverMaxError 87 0.0 stationaryPitch server/client 321 329
+leg 1 14/17 PASS first3 3/3 movingPitch 3
+leg 2 31/34 PASS first3 3/3 movingPitch 3
+leg 3 18/30 PASS first3 3/3 movingPitch 0
+leg 4 16/27 PASS first3 3/3 movingPitch 1
+primary hints / payload bytes / old PosRot estimate 12 216 870 all hints / bytes 14 252
+short 62 9/9
+short 61 9/9
+detached interrupted/continuous of 13 0 5

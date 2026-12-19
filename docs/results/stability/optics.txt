@@ -1,0 +1,3 @@
+OPTICS,note,true,true,true,NEEDS_INFORMATION,NEEDS_INFORMATION
+OPTICS,stone,true,true,true,PARTIAL,PARTIAL
+LAB_RESULT same optics, plan and source, physical denial intact
