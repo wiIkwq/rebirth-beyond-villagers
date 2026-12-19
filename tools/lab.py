@@ -126,6 +126,14 @@ if __name__=="__main__":
             assert "bounded maintenance" in run(mode,mode)
             assert "explicit regrant spent" in run("maintenanceRestart","maintenanceRestart")
             continue
+        if mode=="dependencyCheck":
+            archive(mode)
+            assert "restart=false stock=1" in run("guardNormal","dependency-initial")
+            journal,=(root/"world/data/rebirth_beyond_villagers").glob("*.pending")
+            before=journal.read_bytes()
+            assert b"SEALED " in before and "DEPENDENCY_MISMATCH stock=1 actions=0" in run(mode,mode)
+            assert journal.read_bytes()==before
+            continue
         if mode=="guardNormal":
             archive(mode)
             assert "restart=false stock=1" in run(mode,mode)

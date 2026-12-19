@@ -4,7 +4,7 @@
 
 [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
 
-062 · A2 · 14 тестов JournalTest и SegmentTest прошли. Проверены три сегмента, девять нарушений цепочки и давление бюджета. Далее изоляция и зависимости A3.
+062 · A3 · Целевые JUnit прошли. GuardBefore, After и Saved отказали в повторе. Первый GuardRestart остановлен защитой скорости, повтор с изоляцией исходной позы в A6. Продолжается разрывная серия. Далее A4.
 
 ## 0.6.1-alpha · Cognitive Stability Update
 

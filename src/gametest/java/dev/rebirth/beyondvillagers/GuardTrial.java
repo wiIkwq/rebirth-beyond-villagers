@@ -18,7 +18,8 @@ final class GuardTrial {
     static java.util.concurrent.CompletableFuture<Boolean> closed;
     static java.util.concurrent.CompletableFuture<GuardFile.Review> review;
     private static void normal(ServerLevel l,BlockPos base) {
-        boolean restart=Lab.mode.equals("guardRestart");
+        boolean mismatch=Lab.mode.equals("dependencyCheck");
+        boolean restart=Lab.mode.equals("guardRestart") || mismatch;
         if(a==null) {
             Villager v;
             if(restart) {
@@ -26,11 +27,21 @@ final class GuardTrial {
                 if(list.isEmpty()) return;
                 Lab.require(list.size()==1,"one resident");
                 v=list.get(0);
+                v.setNoAi(false);
+                if(mismatch) v.getPersistentData().getCompound(GoalCheckpoint.KEY).putInt("observed",99);
             } else v=BoundaryTests.spawn(l,base);
             a=Residents.enable(v);
             Lab.require(a!=null && a.mind==null && v.getInventory().countItem(Items.OAK_LOG)==(restart?1:0),"stock before");
             l.setBlockAndUpdate(v.blockPosition().south(2),Blocks.OAK_LOG.defaultBlockState());
             a.mind=new Awakening(a,AwakeTests.zone(a),AwakeTests.LOG,restart?2:1);
+        }
+        if(mismatch) {
+            if(review==null) review=OperationGuard.review(a.body);
+            if(!review.isDone() || a.mind.phase!=Awakening.Phase.SUSPENDED) return;
+            Lab.require(!review.join().clean() && review.join().summary().equals("DEPENDENCY_MISMATCH")
+                    && a.mind.actions==0 && a.mind.count()==1,"split checkpoint");
+            Lab.finish(l,"DEPENDENCY_MISMATCH stock=1 actions=0");
+            return;
         }
         if(a.mind.phase==Awakening.Phase.SUSPENDED) throw new IllegalStateException("stopped "+Observer.diagnostics(a));
         if(a.mind.phase==Awakening.Phase.COMPLETED) {
@@ -40,7 +51,7 @@ final class GuardTrial {
     }
     static void tick(ServerLevel l,int t,BlockPos base) {
         if(t<35 || !l.hasChunkAt(base)) return;
-        if(Lab.mode.equals("guardNormal") || Lab.mode.equals("guardRestart")) { normal(l,base); return; }
+        if(Lab.mode.equals("dependencyCheck") || Lab.mode.equals("guardNormal") || Lab.mode.equals("guardRestart")) { normal(l,base); return; }
         var now=WorldClock.of(l.getServer()).tick();
         var block=base.south();
         if(a==null) {

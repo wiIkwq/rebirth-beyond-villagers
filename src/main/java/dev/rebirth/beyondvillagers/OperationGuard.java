@@ -20,7 +20,53 @@ final class OperationGuard {
     private static final String SEAL=RebirthBeyondVillagers.ID+"_checkpoint";
     // Disabled residents can still be saved. Never retain an unloaded body for this.
     private static final Map<Villager,Journal> journals=new WeakHashMap<>();
-    static Journal journal(Villager body) { return journals.computeIfAbsent(body,k->new Journal()); }
+    // Lifetime of a body can be shorter than a world session. A worker already
+    // inside publication retains the path until completion. Re-entry never waits.
+    private static final Set<Path> writing=ConcurrentHashMap.newKeySet();
+    static boolean available(Villager body) { return !writing.contains(file(body)); }
+    static Journal journal(Villager body) {
+        return journals.computeIfAbsent(body,k->new Journal(dependenciesMatch(k),k.getPersistentData().getCompound(GoalCheckpoint.KEY).hasUUID("operation")));
+    }
+    static void retire(Villager body) {
+        Journal old=journals.remove(body);
+        if(old!=null) old.retire();
+    }
+
+    private static final String DEPENDENCIES=SEAL+"_dependencies";
+    private static String dependencies(Villager v,String nonce,long tick) {
+        var data=v.getPersistentData();
+        var text=new StringBuilder(nonce).append('|').append(tick).append('|').append(snapshot(v).owner());
+        // Project only durable knowledge, commitment and debt. Never feed this
+        // recovery proof to perception or rebuild a record from it.
+        for(String key:new TreeSet<>(data.getAllKeys())) {
+            if(key.equals(GoalCheckpoint.KEY) || key.startsWith(IndividualMemory.KEY)
+                    || key.startsWith(RebirthBeyondVillagers.ID+"_maintenance_")
+                    || key.equals(RebirthBeyondVillagers.ID+"_active_time"))
+                text.append('|').append(key).append('=').append(data.get(key));
+        }
+        return "v4-"+GuardFile.hash(text.toString()).substring(0,33);
+    }
+    private static boolean dependenciesMatch(Villager v) {
+        var data=v.getPersistentData();
+        String token=data.getString(SEAL);
+        if(!data.contains(DEPENDENCIES)) return !token.startsWith("v4-")
+                && (!data.contains(SEAL) || !token.isEmpty());
+        var proof=data.getCompound(DEPENDENCIES);
+        long tick=proof.getLong("tick");
+        return proof.getInt("schema")==1 && proof.hasUUID("nonce") && proof.contains("tick",4)
+                && tick>=0 && tick<=WorldClock.of(v.getServer()).tick().value()
+                && token.equals(dependencies(v,proof.getUUID("nonce").toString(),tick));
+    }
+    private static void seal(Villager v) {
+        var proof=new net.minecraft.nbt.CompoundTag();
+        var nonce=UUID.randomUUID();
+        long tick=WorldClock.of(v.getServer()).tick().value();
+        proof.putInt("schema",1);
+        proof.putUUID("nonce",nonce);
+        proof.putLong("tick",tick);
+        v.getPersistentData().put(DEPENDENCIES,proof);
+        v.getPersistentData().putString(SEAL,dependencies(v,nonce.toString(),tick));
+    }
     // Rotate on server shutdown only. Workers hold a shared permit from
     // BEFORE opening the file through rename/fsync. Never wait in a tick.
     private static final java.util.concurrent.locks.ReentrantReadWriteLock io=
@@ -98,20 +144,47 @@ final class OperationGuard {
     static CompletableFuture<GuardFile.Review> review(Villager v) {
         var path=file(v);
         var now=snapshot(v);
-        return CompletableFuture.supplyAsync(()->GuardFile.review(path,now),net.minecraft.Util.ioPool());
+        var journal=journal(v);
+        if(!journal.dependenciesValid)
+            return CompletableFuture.completedFuture(new GuardFile.Review(false,"DEPENDENCY_MISMATCH"));
+        if(!capacity.tryAcquire()) return CompletableFuture.completedFuture(new GuardFile.Review(false,"BUSY"));
+        return CompletableFuture.supplyAsync(()->{
+            try {
+                var report=GuardFile.review(path,now);
+                if(journal.historyExpected && report.summary().equals("NO_JOURNAL"))
+                    return new GuardFile.Review(false,"MISSING_HISTORY");
+                return journal.current()?report:new GuardFile.Review(false,"STALE_OWNER");
+            } finally { capacity.release(); }
+        },net.minecraft.Util.ioPool());
     }
 
     static final class Journal {
         private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
         private final Object generation=session;
+        private final boolean dependenciesValid;
+        private volatile boolean retired;
+        private final boolean historyExpected;
+        Journal() { this(true,false); }
+        private Journal(boolean valid,boolean expected) { dependenciesValid=valid; historyExpected=expected; }
+        void retire() { retired=true; }
+        boolean current() { return !retired && generation!=null && generation==session; }
+        boolean valid() { return current() && dependenciesValid; }
         private boolean started,open;
         private boolean write(Path path,boolean first,String line,Snapshot proof) {
             io.readLock().lock();
-            try { return generation!=null && generation==session && cursor.append(path,first,line,proof); }
+            try {
+                if(!writing.add(path)) return false;
+                try {
+                    synchronized(GuardFile.class) {
+                        if(first && historyExpected && (proof==null || proof.token().isEmpty())) return false;
+                        return valid() && cursor.append(path,first,line,proof);
+                    }
+                } finally { writing.remove(path); }
+            }
             finally { io.readLock().unlock(); }
         }
         boolean started() { return started; }
-        boolean idle() { return !open && tail.getNow(false); }
+        boolean idle() { return valid() && !open && tail.getNow(false); }
         private final GuardFile.Cursor cursor=new GuardFile.Cursor();
         private Path path;
         private Snapshot previous;
@@ -134,10 +207,10 @@ final class OperationGuard {
             CompletableFuture.allOf(entries.values().stream().map(j->j.tail)
                     .toArray(CompletableFuture[]::new)).get(5,TimeUnit.SECONDS);
             entries.forEach((v,j)->{
-                if(isolated(v) || j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
+                if(!j.valid() || isolated(v) || j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
                         || !v.isAddedToWorld() || v.getServer()!=server || !j.path.equals(file(v))
                         || !j.previous.owner().equals(snapshot(v).owner())) return;
-                v.getPersistentData().putString(SEAL,UUID.randomUUID().toString());
+                seal(v);
                 saving.put(j,snapshot(v));
             });
             if(saving.isEmpty() || !server.saveEverything(true,true,true)) return;
@@ -174,7 +247,7 @@ final class OperationGuard {
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
-        if(isolated(action.body) || session==null || action.owner.journal.open || !action.valid()) return null;
+        if(isolated(action.body) || session==null || !action.owner.journal.valid() || action.owner.journal.open || !action.valid()) return null;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
@@ -193,7 +266,7 @@ final class OperationGuard {
 
     boolean waiting() { return !written.isDone(); }
     boolean ready(SimulationTick now) {
-        return closed==null && !consumed && journal.generation==session
+        return closed==null && !consumed && journal.valid()
                 && written.getNow(false) && slots.current(lease,lease.revisions(),now);
     }
     boolean admit(BodyAction step,SimulationTick now) {

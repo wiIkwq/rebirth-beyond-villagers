@@ -1,0 +1,1 @@
+java.lang.IllegalStateException: stopped [Agent 03602887-f8f4-491e-ba87-2084fe1939ea SUSPENDED, Сумка [0 minecraft:oak_log ×1], EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , Operator minecraft:oak_log 1/2 SUSPENDED, physical safety  Попытки 0/32   Сбои 0 (пауза 5, предел 8), Жду снижения скорости до безопасной для работы, Об

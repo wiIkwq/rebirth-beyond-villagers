@@ -92,7 +92,7 @@ public final class Residents {
                 || v.getType()!=EntityType.VILLAGER || v.getClass()!=Villager.class
                 || !v.isAlive() || v.isRemoved() || !v.isAddedToWorld() || v.isTrading()
                 || v.isSleeping() || v.isNoAi() || active.containsKey(v.getUUID()) || active.size()>=512) return null;
-        if(!WorldClock.available(v.getServer())) return null;
+        if(!WorldClock.available(v.getServer()) || !OperationGuard.available(v)) return null;
         var world=WorldClock.of(v.getServer());
         var data=v.getPersistentData();
         if(!OperationGuard.validCustody(v,world.world())) return null;
@@ -334,6 +334,7 @@ public final class Residents {
         if (e.getLevel() instanceof ServerLevel && e.getEntity() instanceof Villager v) {
             var a=active.get(v.getUUID());
             if (a!=null && a.body==v) a.disable();
+            OperationGuard.retire(v);
         }
     }
     @SubscribeEvent public static void stop(ServerStoppingEvent e) {

@@ -35,6 +35,16 @@ class JournalTest {
         assertFalse(GuardFile.review(file,new GuardFile.Snapshot("w/a/d",id,hash)).clean());
     }
 
+    @Test void lateOwnerWithinOneSession() throws Exception {
+        var path=folder.resolve("reload.pending");
+        var old=new OperationGuard.Journal();
+        assertTrue(old.append(path,"intent").join());
+        old.retire();
+        Files.writeString(path,"new lifetime\n");
+        assertFalse(old.append(path,"late").join());
+        assertEquals("new lifetime\n",Files.readString(path));
+    }
+
     @Test void samePathCannotAdoptLateAppend() throws Exception {
         var path=folder.resolve("same.pending");
         var old=new OperationGuard.Journal();

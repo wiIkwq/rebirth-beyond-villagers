@@ -54,6 +54,8 @@ public final class Lab {
     private static boolean done;
 
     @SubscribeEvent public static void drop(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if((mode.equals("guardRestart") || mode.equals("dependencyCheck")) &&
+                e.getEntity() instanceof net.minecraft.world.entity.npc.Villager saved) saved.setNoAi(true);
         if(mode.startsWith("concept") && !ConceptTrial.train && e.getEntity() instanceof net.minecraft.world.entity.npc.Villager cv
                 && cv.getTags().stream().anyMatch(s->s.startsWith("concept"))) cv.setNoAi(true);
         if(mode.startsWith("route") && RouteStudy.restart && e.getEntity() instanceof net.minecraft.world.entity.npc.Villager v
@@ -99,7 +101,7 @@ public final class Lab {
         if(mode.equals("soak")) { Soak.tick(level,t,BASE); return; }
         if(mode.equals("reliability")) { ReliabilityTrial.tick(level,t); return; }
         if(mode.equals("awake")) { AwakeLoad.tick(level,t); return; }
-        if(mode.startsWith("guard")) { GuardTrial.tick(level,t,BASE); return; }
+        if(mode.startsWith("guard") || mode.equals("dependencyCheck")) { GuardTrial.tick(level,t,BASE); return; }
         if (mode.equals("terrain")) { TerrainTrial.tick(level,t); return; }
         if (mode.equals("rpe") || mode.equals("motion")) { RpeTrial.tick(level,t); return; }
         if (mode.equals("vision")) { VisionTrial.tick(level,t); return; }
