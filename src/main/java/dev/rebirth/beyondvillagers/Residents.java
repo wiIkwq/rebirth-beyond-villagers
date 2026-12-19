@@ -224,15 +224,16 @@ public final class Residents {
         criticalNs=System.nanoTime()-criticalStart;
         first=offset%n;
         int submitted=0;
-        // A ready stock plan still needs a fresh sight before its 20-tick deadline.
+        // A ready stock or route plan still needs a fresh sight before its 20-tick deadline.
         // Spend at most half the structural tickets on these publications. Keep the
         // ordinary cursor independent and visit every physical owner exactly once.
         var readyPlans=new LinkedHashSet<Residents>();
         int reserve=limits.structural()/2;
         if(n>limits.structural()) for(int i=0;i<n && readyPlans.size()<reserve;i++) {
             var a=all.get((first+i)%n);
-            if(eligible(a) && a.mind!=null && a.mind.pending!=null && a.mind.pending.finished()
-                    && tick<=a.mind.pending.request.deadline().value()) readyPlans.add(a);
+            if(!eligible(a)) continue;
+            ObservationJobs.Job<?> plan=a.mind!=null?a.mind.pending:a.travel!=null?a.travel.pending:null;
+            if(plan!=null && plan.finished() && tick<=plan.request.deadline().value()) readyPlans.add(a);
         }
         var urgent=readyPlans.iterator();
         for(int i=-readyPlans.size();i<n;i++) {
