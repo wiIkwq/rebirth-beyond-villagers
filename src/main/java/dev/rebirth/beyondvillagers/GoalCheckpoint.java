@@ -28,6 +28,7 @@ final class GoalCheckpoint {
     }
     static boolean compatible(Residents owner) {
         var data=owner.body.getPersistentData();
+        if(OperationGuard.isolated(owner.body)) return false;
         if(!data.contains(KEY)) return true;
         var tag=data.getCompound(KEY);
         return tag.getInt("schema")==1 && tag.hasUUID("world") && owner.id.world().equals(tag.getUUID("world"))

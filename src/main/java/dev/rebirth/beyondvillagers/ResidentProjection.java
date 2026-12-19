@@ -11,6 +11,7 @@ final class ResidentProjection {
         var m=a.mind;
         var d=a.demand;
         lines.add("Agent "+a.id.id()+" "+(m==null?a.travel==null?"IDLE":a.travel.phase:m.phase));
+        if(OperationGuard.isolated(a.body)) lines.add("ESCROW · материальные операции заблокированы");
         var bag=a.body.getInventory();
         var slots=new ArrayList<String>();
         for(int i=0;i<bag.getContainerSize();i++) {

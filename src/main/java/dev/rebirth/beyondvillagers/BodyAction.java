@@ -127,7 +127,7 @@ final class BodyAction {
         if(last>=0 && tick!=last+1 || ++age>240) return state=reject(Detail.TIME_LIMIT);
         last=tick;
         state=VALIDATING;
-        if(!valid()) return state=FAILED;
+        if(!valid() || step.action().material() && OperationGuard.isolated(body)) return state=FAILED;
         state=PREPARING;
         if(step.action().material() && hand==null) {
             hand=step.action()==Definition.PICKUP_ITEM?new PickupHand():new FakePlayer(area.level,new GameProfile(body.getUUID(),"RebirthHand"));
@@ -307,12 +307,18 @@ final class BodyAction {
         return -1;
     }
 
+    private boolean owns(ItemStack stack) {
+        for(var slot:body.getAllSlots()) if(slot==stack) return true;
+        var bag=body.getInventory();
+        for(int i=0;i<bag.getContainerSize();i++) if(bag.getItem(i)==stack) return true;
+        return false;
+    }
+
     private void returnLoan() {
         var returned=hand.getInventory().removeItemNoUpdate(0);
         if(returned.isEmpty()) return; // Broken or transferred by Forge. Never recreate from the snapshot.
-        for(var slot:body.getAllSlots()) if(slot==returned) return;
+        if(owns(returned)) return;
         var bag=body.getInventory();
-        for(int i=0;i<bag.getContainerSize();i++) if(bag.getItem(i)==returned) return;
         if(body.getMainHandItem().isEmpty()) body.setItemSlot(EquipmentSlot.MAINHAND,returned);
         else {
             int free=emptySlot();
@@ -320,12 +326,20 @@ final class BodyAction {
             else if(body.getOffhandItem().isEmpty()) body.setItemSlot(EquipmentSlot.OFFHAND,returned);
             // A second mutation consumed even the spare slot. Transfer only the original stack.
             else {
-                var drop=body.spawnAtLocation(returned);
-                if(drop==null || !drop.isAddedToWorld()) {
-                    // Keep the normal feedback and journal path alive. A cancelled join
-                    // cannot establish ownership and cannot justify creating a replacement.
-                    state=OUTCOME_UNCERTAIN;
-                    com.mojang.logging.LogUtils.getLogger().warn("Tool return unverified for operation {}",operation);
+                // Keep a reference through a cancelled join. A removed or replaced
+                // stack is outside our custody and must never be reconstructed.
+                state=OUTCOME_UNCERTAIN;
+                var drop=new ItemEntity(area.level,body.getX(),body.getY(),body.getZ(),returned);
+                drop.setDefaultPickUpDelay();
+                try {
+                    if(body.captureDrops()!=null) body.captureDrops().add(drop);
+                    else area.level.addFreshEntity(drop);
+                } finally {
+                    if(!drop.isAddedToWorld() && !drop.isRemoved() && drop.getItem()==returned
+                            && !returned.isEmpty() && (body.captureDrops()==null || !body.captureDrops().contains(drop))) {
+                        drop.setItem(ItemStack.EMPTY);
+                        if(!owns(returned)) OperationGuard.retain(this,returned);
+                    }
                 }
             }
         }

@@ -9,6 +9,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class JournalTest {
     @TempDir Path folder;
 
+    @Test void samePathCannotAdoptLateAppend() throws Exception {
+        var path=folder.resolve("same.pending");
+        var old=new OperationGuard.Journal();
+        assertTrue(old.append(path,"intent").join());
+        OperationGuard.reset();
+        // Simulate a different checkpoint already published in this directory.
+        Files.writeString(path,"next generation\n");
+        assertFalse(old.append(path,"late close").join());
+        assertEquals("next generation\n",Files.readString(path));
+    }
+
     @Test void delayedWriteStaysInItsWorld() throws Exception {
         var first=Files.createDirectory(folder.resolve("first")).resolve("same.pending");
         var second=Files.createDirectory(folder.resolve("second")).resolve("same.pending");

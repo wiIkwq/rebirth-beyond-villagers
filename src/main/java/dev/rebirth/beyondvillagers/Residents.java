@@ -95,6 +95,7 @@ public final class Residents {
         if(!WorldClock.available(v.getServer())) return null;
         var world=WorldClock.of(v.getServer());
         var data=v.getPersistentData();
+        if(!OperationGuard.validCustody(v,world.world())) return null;
         long activeTime=0;
         if(data.contains(TIME)) {
             var saved=data.getCompound(TIME);

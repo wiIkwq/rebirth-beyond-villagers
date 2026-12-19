@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P0 · База подтверждена. Далее S1–3 и S16.
+061 · P1 · Veto и loan прошли с рестартом. Старый append воспроизведён и запрещён. Компакция BLOCKED. Далее S4–6.
 
 ## 0.6.0-alpha · Concept Learning
 

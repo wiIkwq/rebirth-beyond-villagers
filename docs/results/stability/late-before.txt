@@ -1,0 +1,3 @@
+JournalTest > samePathCannotAdoptLateAppend() FAILED
+    org.opentest4j.AssertionFailedError at JournalTest.java:19
+1 test completed, 1 failed

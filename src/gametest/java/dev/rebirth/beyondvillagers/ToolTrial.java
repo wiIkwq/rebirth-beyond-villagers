@@ -36,6 +36,10 @@ final class ToolTrial {
             this.a=a;
             this.target=target;
             tool.setDamageValue(11);
+            if(veto) {
+                tool.enchant(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING,2);
+                tool.getOrCreateTag().putString("fixture","original");
+            }
             var bag=a.body.getInventory();
             for(int i=1;i<bag.getContainerSize();i++) bag.setItem(i,new ItemStack(Items.DIRT,64));
             bag.setItem(0,new ItemStack(Items.COBBLESTONE,63));
@@ -108,9 +112,20 @@ final class ToolTrial {
                 && bag.countItem(Items.DIRT)==448 && bag.countItem(Items.COBBLESTONE)==64 && drops==0
                 && level.getBlockState(target).is(Blocks.STONE) && m.wakes==0,"balance");
         if(veto) {
-            Lab.require(off.is(Items.STICK) && off.getCount()==1 && (restart || hook.denied==1 && hook.tool.getDamageValue()==11),
+            Lab.require(off.is(Items.STICK) && off.getCount()==1 && (restart || hook.denied==1 && hook.tool.isEmpty()),
                     "drop veto or overwrite");
-            System.out.println("LAB_LIMIT veto no physical destination, original absent from saved slots, no replacement");
+            var sealed=v.getPersistentData().getCompound(OperationGuard.ESCROW).copy();
+            String digest=sealed.getString("digest");
+            sealed.remove("digest");
+            var stack=sealed.getCompound("stack");
+            var nbt=stack.getCompound("tag");
+            Lab.require(digest.equals(GuardFile.hash(sealed.toString())) && op.equals(sealed.getUUID("operation"))
+                    && agent.id.world().equals(sealed.getUUID("world")) && v.getUUID().equals(sealed.getUUID("agent"))
+                    && stack.getString("id").equals("minecraft:iron_pickaxe") && stack.getByte("Count")==1
+                    && nbt.getInt("Damage")==11 && nbt.getString("fixture").equals("original")
+                    && nbt.getList("Enchantments",10).getCompound(0).getShort("lvl")==2
+                    && !GoalCheckpoint.compatible(agent),"escrow "+sealed);
+            System.out.println("LAB_ESCROW "+op+" "+stack);
         } else Lab.require(off.is(Items.IRON_PICKAXE) && off.getCount()==1 && off.getDamageValue()==11
                 && (restart || off==hook.tool),"missing original pickaxe");
         Lab.finish(level,restart?"loan blocked":"loan stopped");

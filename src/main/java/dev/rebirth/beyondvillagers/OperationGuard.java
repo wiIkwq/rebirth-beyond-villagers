@@ -21,7 +21,49 @@ final class OperationGuard {
     // Disabled residents can still be saved. Never retain an unloaded body for this.
     private static final Map<Villager,Journal> journals=new WeakHashMap<>();
     static Journal journal(Villager body) { return journals.computeIfAbsent(body,k->new Journal()); }
-    static void reset() { journals.clear(); slots=new Reservations(2048); }
+    // Rotate on server shutdown only. Workers hold a shared permit from
+    // BEFORE opening the file through rename/fsync. Never wait in a tick.
+    private static final java.util.concurrent.locks.ReentrantReadWriteLock io=
+            new java.util.concurrent.locks.ReentrantReadWriteLock();
+    private static volatile Object session=new Object();
+    static void reset() {
+        session=null;
+        journals.clear();
+        slots=new Reservations(2048);
+        try {
+            if(io.writeLock().tryLock(5,TimeUnit.SECONDS)) {
+                try { session=new Object(); }
+                finally { io.writeLock().unlock(); }
+            } else com.mojang.logging.LogUtils.getLogger().error("Previous journal I/O still active. Writes disabled");
+        } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    static final String ESCROW=RebirthBeyondVillagers.ID+"_escrow";
+    static boolean isolated(Villager v) { return v.getPersistentData().contains(ESCROW); }
+
+    static boolean validCustody(Villager v,UUID world) {
+        if(!isolated(v)) return true;
+        var tag=v.getPersistentData().getCompound(ESCROW).copy();
+        var digest=tag.getString("digest");
+        tag.remove("digest");
+        return tag.getInt("schema")==1 && tag.hasUUID("agent") && tag.getUUID("agent").equals(v.getUUID())
+                && tag.hasUUID("world") && tag.getUUID("world").equals(world) && tag.hasUUID("operation")
+                && tag.contains("stack",10) && digest.equals(GuardFile.hash(tag.toString()));
+    }
+
+    static void retain(BodyAction action,net.minecraft.world.item.ItemStack stack) {
+        var v=action.body;
+        if(isolated(v) || stack.isEmpty()) throw new IllegalStateException("Invalid escrow transfer");
+        var tag=new net.minecraft.nbt.CompoundTag();
+        tag.putInt("schema",1);
+        tag.putUUID("agent",v.getUUID());
+        tag.putUUID("world",action.owner.id.world());
+        tag.putUUID("operation",action.operation);
+        tag.put("stack",stack.save(new net.minecraft.nbt.CompoundTag()));
+        tag.putString("digest",GuardFile.hash(tag.toString()));
+        v.getPersistentData().put(ESCROW,tag);
+        stack.setCount(0); // sole durable owner is now the entity's quarantined NBT
+    }
     private static Snapshot snapshot(Villager v) {
         var owner=WorldClock.of(v.getServer()).world()+"/"+v.getUUID()+"/"+v.level().dimension().location();
         var data=new StringBuilder();
@@ -32,6 +74,7 @@ final class OperationGuard {
         // Preserve the previous digest for an empty offhand. Include a tool returned there.
         if(!v.getOffhandItem().isEmpty())
             data.append("|offhand=").append(v.getOffhandItem().save(new net.minecraft.nbt.CompoundTag()));
+        if(isolated(v)) data.append("|escrow=").append(v.getPersistentData().get(ESCROW));
         return new Snapshot(owner,v.getPersistentData().getString(SEAL),GuardFile.hash(data.toString()));
     }
     private static Path file(Villager v) {
@@ -46,7 +89,13 @@ final class OperationGuard {
 
     static final class Journal {
         private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
+        private final Object generation=session;
         private boolean started,open;
+        private boolean write(Path path,boolean first,String line,Snapshot proof) {
+            io.readLock().lock();
+            try { return generation!=null && generation==session && GuardFile.write(path,first,line,proof); }
+            finally { io.readLock().unlock(); }
+        }
         boolean started() { return started; }
         boolean idle() { return !open && tail.getNow(false); }
         private final java.security.MessageDigest history=GuardFile.digest();
@@ -58,7 +107,7 @@ final class OperationGuard {
             String line=record+"\n";
             var proof=previous;
             history.update(line.getBytes(StandardCharsets.UTF_8));
-            tail=tail.thenApplyAsync(ok->ok && GuardFile.write(path,first,line,proof),
+            tail=tail.thenApplyAsync(ok->ok && write(path,first,line,proof),
                     net.minecraft.Util.ioPool()).exceptionally(error->false);
             return tail;
         }
@@ -72,7 +121,7 @@ final class OperationGuard {
             CompletableFuture.allOf(entries.values().stream().map(j->j.tail)
                     .toArray(CompletableFuture[]::new)).get(5,TimeUnit.SECONDS);
             entries.forEach((v,j)->{
-                if(j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
+                if(isolated(v) || j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
                         || !v.isAddedToWorld() || v.getServer()!=server || !j.path.equals(file(v))
                         || !j.previous.owner().equals(snapshot(v).owner())) return;
                 v.getPersistentData().putString(SEAL,UUID.randomUUID().toString());
@@ -109,6 +158,7 @@ final class OperationGuard {
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
+        if(isolated(action.body) || session==null) return null;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
@@ -138,7 +188,7 @@ final class OperationGuard {
             closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
                     +snapshot(action.body).inventory()+" "+action.state);
             journal.open=false;
-            if(uncertain) journal.tail=CompletableFuture.completedFuture(false);
+            if(uncertain) journal.tail=closed.thenApply(ok->false);
             closed.whenComplete((ok,error)->{
                 capacity.release();
                 if(!Boolean.TRUE.equals(ok)) com.mojang.logging.LogUtils.getLogger()
