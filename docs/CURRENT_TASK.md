@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P8a · Полный tools/check на JAR 40155a41 прошёл 87 JUnit и 108 Forge, проверено java.base. Миграции выполняются. Дальше profiles routes 500, concept, sustain 100/250/500.
+061 · P8b · Внешний Forge и 7/7 миграций прошли. Далее LIVE routes500, short 48, long100/250/500 по replay.md. Проверять live/*/measurements.json, при прерывании сохранить run/hardware/console.log.
 
 ## 0.6.0-alpha · Concept Learning
 
