@@ -1,0 +1,26 @@
+LAB_DEMAND NOTHING BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_PATH same source, changed support, generated=1
+LAB_DEMAND NOTHING phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_PATH automatic=1 explicit=0 stock=1
+LAB_INTERFERENCE CANCEL ABANDONED session ended stock=0 loose=1 solid=1 observations=[]
+LAB_INTERFERENCE CREDIT COMPLETED verified stock stock=2 loose=1 solid=1 observations=[]
+LAB_INTERFERENCE REPLACE COMPLETED CHANGED stock=2 loose=0 solid=0 observations=[VERIFIED]
+LAB_RESULT path and interference
+LAB_DEMAND WALL BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND REMOVED BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND ALTERNATIVE BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND NOTHING BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND FLICKER BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND PARTIAL BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND REVOKE BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND SPENT BUDGET_FAILURES attempts=8 stale=8 tick=130
+LAB_DEMAND revoked
+LAB_DEMAND WALL phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND REMOVED phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_DEMAND ALTERNATIVE phase=COMPLETED stock=1 generated=2 oldFailures=8 debt=false
+LAB_DEMAND NOTHING phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND FLICKER phase=SUSPENDED stock=0 generated=1 oldFailures=8 debt=true
+LAB_DEMAND PARTIAL phase=COMPLETED stock=2 generated=2 oldFailures=8 debt=false
+LAB_DEMAND SPENT phase=SUSPENDED stock=1 generated=2 oldFailures=8 debt=true
+LAB_RESULT bounded maintenance
+LAB_RESULT restart no authority, explicit regrant spent, stock=1

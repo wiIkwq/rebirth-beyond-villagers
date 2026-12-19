@@ -87,7 +87,8 @@ final class MaintenanceTrial {
             bridge(l,true);
             var after=read(l);
             Lab.require(!after.limited() && known.scene().sources().equals(after.scene().sources())
-                    && !known.equivalent(after),"path only");
+                    && !known.equivalent(after) && known.approaches().isEmpty() && after.approaches().size()==1,
+                    "path only "+known.approaches()+" "+after.approaches()+" "+after.scene().floor());
             System.out.println("LAB_PATH same source, changed support, generated="+policy.generated);
         }
         if(tick==exhausted+40) {
@@ -101,7 +102,7 @@ final class MaintenanceTrial {
             l.setBlockAndUpdate(p.west(),((tick-exhausted)%40==0?Blocks.OAK_LOG:Blocks.AIR).defaultBlockState());
         if(tick<exhausted+80) Lab.require(m==original && policy.generated==1,"cooldown");
         if(tick==exhausted+420) {
-            boolean retry=switch(scene) {case REMOVED, ALTERNATIVE, PARTIAL, SPENT -> true; default -> false;};
+            boolean retry=knownPath || switch(scene) {case REMOVED, ALTERNATIVE, PARTIAL, SPENT -> true; default -> false;};
             var tag=a.body.getPersistentData();
             boolean spent=scene==Case.SPENT;
             System.out.println("LAB_DEMAND "+scene+" phase="+m.phase+" stock="+m.count()+" generated="+policy.generated+

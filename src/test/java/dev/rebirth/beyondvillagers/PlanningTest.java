@@ -21,6 +21,16 @@ class PlanningTest {
     final Goal goal=new Goal(new Ref(Kind.GOAL,"test:stock"),new HasAtLeast(item,new Quantity(3,Unit.ITEMS)));
     final AgentView view=new AgentView(new Identity.AgentId(world,UUID.randomUUID()),new Identity.Space(world,"test:lab"),
             new Clocks.SimulationTick(1),1,new Pose(0,2,0,0,0),Scene.scene());
+    @Test void visibleApproach() {
+        var target=new Source(far,block);
+        for(boolean support:List.of(false,true)) for(var head:Truth.values()) {
+            var samples=List.of(new Observation(near,Truth.FALSE),new Observation(new Cell(1,2,0),head));
+            var scan=new AgentView(view.owner(),view.space(),view.observedAt(),1,view.pose(),samples);
+            var scene=new Planning.Scene(start,support?Set.of(near):Set.of(),List.of(target),0,1,null,Set.of());
+            var sight=new WorkSight(scan,scene,Map.of(),false,false);
+            assertEquals(support && head==Truth.FALSE,sight.approaches().contains(target));
+        }
+    }
     Plan solve(int stock,int free,int limit,int duration,Source... sources) {
         var scene=new Planning.Scene(start,Set.of(near),List.of(sources),stock,free,null,Set.of());
         var rules=Map.of(block,new Harvest(block,item,null,duration));

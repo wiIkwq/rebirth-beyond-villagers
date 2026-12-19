@@ -43,6 +43,23 @@ record WorkSight(AgentView view,Scene scene,Map<Source,ItemEntity> bindings,bool
         for(var o:view.samples()) if(o.occupied()!=Truth.UNKNOWN) known.put(o.cell(),o.occupied());
         return known;
     }
+    // A positive short approach is a reason to ask Planning again, never an action permit.
+    Set<Source> approaches() {
+        var known=coverage(view);
+        var start=scene.start();
+        var result=new HashSet<Source>();
+        for(var s:scene.sources()) {
+            int x=s.cell().x()-start.x(),z=s.cell().z()-start.z();
+            int distance=Math.abs(x)+Math.abs(z);
+            if(s.cell().y()!=start.y() || x*z!=0 || distance<2 || distance>6) continue;
+            for(int i=1;i<distance;i++) {
+                var c=new Cell(start.x()+i*Integer.signum(x),start.y(),start.z()+i*Integer.signum(z));
+                if(!scene.floor().contains(c) || known.get(c)!=Truth.FALSE || known.get(Avs.next(c,1))!=Truth.FALSE) break;
+                if(i==distance-1) result.add(s);
+            }
+        }
+        return result;
+    }
     static Ref item(ItemStack s) {
         return s.isEmpty()?null:new Ref(Kind.ITEM,BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
     }

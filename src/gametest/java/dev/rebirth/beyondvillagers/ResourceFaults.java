@@ -17,7 +17,6 @@ final class ResourceFaults {
     private static final Map<Case,Awakening> cases=new EnumMap<>(Case.class);
     private static final Set<Case> injected=EnumSet.noneOf(Case.class);
     private static final Map<Case,BlockPos> starts=new EnumMap<>(Case.class);
-    private static Awakening control;
     static void tick(ServerLevel l,int t) {
         if(t==1) for(int x=100;x<=103;x++) l.setChunkForced(x,100,true);
         if(t<60) return;
@@ -52,15 +51,10 @@ final class ResourceFaults {
             }
         });
         path.sample(l,t);
-        if(path.done && control==null) {
-            // Independent explicit assignment tests physical accessibility on the same scene.
-            path.a.demand=null;
-            path.a.mind=control=new Awakening(path.a,AwakeTests.zone(path.a),AwakeTests.LOG,1);
-        }
         Lab.require(t<1100,"path control");
-        if(control==null || control.phase!=Awakening.Phase.COMPLETED) return;
-        Lab.require(control.count()==1 && path.policy.generated==1,"control stock");
-        System.out.println("LAB_PATH automatic=0 explicit=1 stock=1");
+        if(!path.done) return;
+        Lab.require(path.a.mind.count()==1 && path.policy.generated==2,"automatic stock");
+        System.out.println("LAB_PATH automatic=1 explicit=0 stock=1");
         cases.forEach((fault,m)->{
             var p=starts.get(fault);
             var a=m.owner;

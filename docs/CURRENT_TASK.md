@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P3 · S7–9. STOCK 3/3 DISPUTED без Concept, ROUTE 37 целей. Серия conceptTrain запущена. Следом восстановление обязательства.
+061 · P4 · S10. Восстановление по опоре дало 1 предмет после 8 срывов, далее RV-004 и неоднозначность.
 
 ## 0.6.0-alpha · Concept Learning
 

@@ -1,0 +1,33 @@
+C1 3 41 38 saved 3
+C1 4 41 38 saved 3
+C1 5 41 38 saved 3
+T1 3 40 37 saved 3
+T1 4 40 37 saved 3
+T1 5 40 37 saved 3
+complete 37 goals 36 distinct trial/operation ids
+Frozen 01f1c225-b8b1-4cdc-8477-0f9190ad1ef9 51 22 29
+Frozen 2a2d177c-4f7c-4acb-883a-b06773ac966b 47 21 26
+Frozen 589c7e51-7c7a-4a3e-be96-2740c43edeab 45 21 24
+Pair 01f1c225-b8b1-4cdc-8477-0f9190ad1ef9 51 22 29
+Pair 2a2d177c-4f7c-4acb-883a-b06773ac966b 47 22 25
+Pair 589c7e51-7c7a-4a3e-be96-2740c43edeab 45 23 22
+Both 01f1c225-b8b1-4cdc-8477-0f9190ad1ef9 51 22 29
+Both 2a2d177c-4f7c-4acb-883a-b06773ac966b 47 21 26
+Both 589c7e51-7c7a-4a3e-be96-2740c43edeab 45 21 24
+Shift 01f1c225-b8b1-4cdc-8477-0f9190ad1ef9 37 28 9
+Shift 2a2d177c-4f7c-4acb-883a-b06773ac966b 46 28 18
+Shift 589c7e51-7c7a-4a3e-be96-2740c43edeab 36 29 7
+complete 30 goals 15 operations
+incomplete rejected missing INPUT
+duplicate rejected duplicate INPUT
+input rejected inventory and history
+balance rejected balance
+failed rejected physical goal
+mode rejected concept
+effect rejected effects
+receipt rejected invalid effect
+replay rejected duplicate or missing operation
+revision rejected revision
+owner rejected receipt owner
+other rejected incompatible
+no gain rejected benefit Frozen

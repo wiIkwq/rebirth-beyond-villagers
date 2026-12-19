@@ -106,13 +106,23 @@ final class Demand {
             if(fresh.limited() || fresh.scene().capacity()==0) { candidate=null; return true; }
             // Persist only a bounded set of previously visible source signatures.
             var sources=fresh.scene().sources().stream().map(s->GuardFile.hash(s.toString())).toList();
+            var approaches=fresh.approaches().stream().map(s->GuardFile.hash(s.toString())).toList();
             if(!tag.contains("baseline",10)) {
                 var baseline=new CompoundTag();
                 for(String source:sources) baseline.putBoolean(source,true);
                 tag.put("baseline",baseline);
+                var paths=new CompoundTag();
+                for(String source:approaches) paths.putBoolean(source,true);
+                tag.put("approaches",paths);
+                tag.putString("origin",GuardFile.hash(fresh.scene().start().toString()));
                 return true;
             }
             String signal=sources.stream().filter(s->!tag.getCompound("baseline").contains(s)).findFirst().orElse(null);
+            if(signal==null && tag.contains("approaches",10) &&
+                    tag.getString("origin").equals(GuardFile.hash(fresh.scene().start().toString()))) {
+                signal=approaches.stream().filter(s->tag.getCompound("baseline").contains(s) &&
+                        !tag.getCompound("approaches").contains(s)).sorted().map(s->"path/"+s).findFirst().orElse(null);
+            }
             if(signal!=null && signal.equals(candidate) && tick-sampleAt==PERIOD && tick-tag.getLong("since")>=COOLDOWN) {
                 tag.putBoolean("spent",true);
                 tag.putBoolean("exhausted",false);
