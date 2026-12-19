@@ -11,12 +11,16 @@ final class FieldBench {
     private static final Map<Residents,Integer> sequence=new HashMap<>();
     private static final Map<Residents,Integer> ready=new HashMap<>();
     static int assigned,completed,began,integrated,observations,applied,paired,concept,charged,elapsed,errors,predictions;
+    private static final Set<Residents> confirmed=new HashSet<>();
+    private static int peakStudies;
     static long worker,reasoning,server,guardWait;
-    static void work(List<Residents> cohort,int step) {
+    static void work(List<Residents> cohort,int step,boolean offer) {
+        int simultaneous=0;
         for(var a:cohort) {
             var m=a.mind;
             int i=sequence.getOrDefault(a,0);
             if(m!=null) {
+                if(m.supply.study!=null && !m.supply.closed) simultaneous++;
                 if(m.phase!=Awakening.Phase.COMPLETED) continue;
                 var s=m.supply;
                 if(s.study!=null) {
@@ -35,6 +39,12 @@ final class FieldBench {
                     predictions++;
                     guardWait+=f.guard();
                 }
+                if(!s.samples.isEmpty() && !confirmed.contains(a)) {
+                    var last=s.samples.get(s.samples.size()-1);
+                    Concepts.derive(a.id,a.experience.concepts.book,last.context(),last.at()).ifPresent(definition->{
+                        if(definition.status()==Concepts.Status.SUPPORTED) confirmed.add(a);
+                    });
+                }
                 elapsed+=m.elapsedTicks;
                 worker+=m.workerNs;
                 reasoning+=s.reasoningNs;
@@ -44,7 +54,7 @@ final class FieldBench {
                 ready.put(a,step+(i<3?3:1200));
                 continue;
             }
-            if(step<ready.getOrDefault(a,1) || a.body.getInventory().countItem(Items.DIRT)>=62 || !a.journal.idle()) continue;
+            if(!offer || step<ready.getOrDefault(a,1) || a.body.getInventory().countItem(Items.DIRT)>=62 || !a.journal.idle()) continue;
             var p=a.body.blockPosition();
             // Reverse the direction toward the initial work area, never relocate the body.
             var dir=i<2?(i==0?Direction.NORTH:Direction.WEST):p.getZ()<1590?Direction.SOUTH:Direction.NORTH;
@@ -56,6 +66,7 @@ final class FieldBench {
             sequence.put(a,i+1);
             assigned++;
         }
+        peakStudies=Math.max(peakStudies,simultaneous);
     }
     static String summary(List<Residents> agents,long now) {
         int formed=0,supported=0,records=0,started=began;
@@ -66,9 +77,9 @@ final class FieldBench {
             if(book.facts().isEmpty()) continue;
             var c=Concepts.derive(a.id,book,book.facts().get(0).context(),now).orElseThrow();
             if(c.status()==Concepts.Status.SUPPORTED) supported++;
-            if(c.status()!=Concepts.Status.UNKNOWN && c.status()!=Concepts.Status.HYPOTHESIS) formed++;
+            if(confirmed.contains(a) || c.status()==Concepts.Status.SUPPORTED) formed++;
         }
-        return " participants="+sequence.size()+" assignedGoals="+assigned+" doneGoals="+completed+
+        return " peakCohortStudies="+peakStudies+" participants="+sequence.size()+" assignedGoals="+assigned+" doneGoals="+completed+
                 " studiesStarted="+started+" studiesCompleted="+integrated+" trials="+observations+
                 " acquired="+formed+" supported="+supported+" records="+records+" applied="+applied+
                 " pairedUses="+paired+" conceptUses="+concept+" researchGoalTicks="+charged+
