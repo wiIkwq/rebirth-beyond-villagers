@@ -10,13 +10,13 @@ final class ConceptTrace {
         Lab.require(el.mode==Mode.OFF && el.observation()==Mode.OFF && el.communication==Mode.OFF &&
                 el.concept==Mode.OFF && el.concepts.error.isEmpty() && el.supply.error.isEmpty(),"channels");
         el.experimental=switch(Lab.mode) {
-            case "conceptTrain" -> Mode.ON;
+            case "conceptTrain","conceptReview" -> Mode.ON;
             case "conceptPair","conceptBoth" -> Mode.FROZEN;
             default -> Mode.OFF;
         };
         el.concept=switch(Lab.mode) {
             case "conceptTrain","conceptRevise" -> Mode.ON;
-            case "conceptOff","conceptPair","conceptShiftOff" -> Mode.OFF;
+            case "conceptOff","conceptReview","conceptPair","conceptShiftOff" -> Mode.OFF;
             default -> Mode.FROZEN;
         };
     }

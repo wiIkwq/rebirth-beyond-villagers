@@ -17,14 +17,43 @@ public final class Concepts {
         }
         public boolean separates(Band other) { return max+Acquisition.MARGIN<=other.min; }
     }
+    /** Scoped conjunction of observed input, effect, required operations and handling range. */
+    public record Clause(UUID id,Ref input,Ref output,int delta,Set<Actions.Definition> requires,
+                         Band handling,List<UUID> support) {
+        public Clause {
+            requires=Set.copyOf(requires);
+            support=List.copyOf(support);
+            output.require(Kind.ITEM);
+            if(delta!=1 || support.size()<2 || support.size()>Acquisition.MAX_FACTS ||
+                    !requires.contains(Actions.Definition.PICKUP_ITEM)) throw new IllegalArgumentException("predicate");
+            input.require(requires.contains(Actions.Definition.BREAK_BLOCK)?Kind.BLOCK:Kind.ITEM);
+        }
+        public boolean sameEffect(Clause other) { return output.equals(other.output) && delta==other.delta; }
+    }
+    private static Clause induce(UUID parent,List<Fact> active,boolean broken,Band band) {
+        var examples=active.stream().filter(f->(f.broken()!=null)==broken).toList();
+        var first=examples.get(0);
+        var effects=EnumSet.of(Actions.Definition.PICKUP_ITEM);
+        if(broken) effects.add(Actions.Definition.BREAK_BLOCK);
+        var input=broken?first.context().block():first.context().output();
+        var id=UUID.nameUUIDFromBytes((parent+"/"+input).getBytes(StandardCharsets.UTF_8));
+        return new Clause(id,input,first.context().output(),first.delta(),effects,band,
+                examples.stream().map(Fact::operation).toList());
+    }
     public record Definition(UUID id,AgentId owner,Context scope,int revision,long formed,long updated,
-                             Status status,Band mined,Band loose,List<Fact> history,List<UUID> exceptions) {
+                             Status status,Band mined,Band loose,List<Fact> history,List<UUID> exceptions,List<Clause> clauses) {
         public Definition {
+            clauses=List.copyOf(clauses);
+            if(clauses.size()!=(status==Status.SUPPORTED?2:0)) throw new IllegalArgumentException("scope");
             history=List.copyOf(history);
             exceptions=List.copyOf(exceptions);
         }
+        public Optional<Clause> match(Ref input,Context context,boolean complete) {
+            if(!complete || !scope.equals(context)) return Optional.empty();
+            return clauses.stream().filter(c->c.input.equals(input)).findFirst();
+        }
         public Set<Label> classify(Ref seen,Context context,boolean complete) {
-            if(status!=Status.SUPPORTED || !complete || !context.equals(scope)) return Set.of();
+            if(match(seen,context,complete).isEmpty()) return Set.of();
             boolean block=seen.equals(scope.block());
             if(!block && !seen.equals(scope.output())) return Set.of();
             var method=block?Label.TRANSFORMED:Label.DIRECT;
@@ -51,15 +80,16 @@ public final class Concepts {
         };
     }
     public static Price apply(Definition d,Offer o) {
-        if(!ConceptGraph.project(d).alternatives(Label.DIRECT,Label.TRANSFORMED,o.context())) return null;
-        var block=d.classify(o.mined().form(),o.context(),true);
-        var direct=d.classify(o.loose().form(),o.context(),true);
-        if(!block.contains(Label.UNIT_SOURCE) || !direct.contains(Label.UNIT_SOURCE)) return null;
-        // Require dominance for every observed handling price, not just the mean.
-        boolean a=d.mined.max+o.moveA()+Acquisition.MARGIN<=d.loose.min+o.moveB();
-        boolean b=d.loose.max+o.moveB()+Acquisition.MARGIN<=d.mined.min+o.moveA();
+        var left=d.match(o.mined().form(),o.context(),true).orElse(null);
+        var right=d.match(o.loose().form(),o.context(),true).orElse(null);
+        if(left==null || right==null || left==right || !left.sameEffect(right) ||
+                !left.requires.contains(Actions.Definition.BREAK_BLOCK)) return null;
+        var x=left.handling;
+        var y=right.handling;
+        boolean a=x.max+o.moveA()+Acquisition.MARGIN<=y.min+o.moveB();
+        boolean b=y.max+o.moveB()+Acquisition.MARGIN<=x.min+o.moveA();
         if(!a && !b) return null;
-        return new Price(d.mined.max,d.loose.max,"CONCEPT");
+        return new Price(x.max,y.max,"CONCEPT");
     }
     private static Band band(List<Fact> verified,boolean mine) {
         var examples=verified.stream().filter(f->f.mined()==mine).toList();
@@ -92,6 +122,7 @@ public final class Concepts {
         var first=history.get(0);
         var id=UUID.nameUUIDFromBytes((owner+"/"+first.operation()+"/"+Acquisition.RULE).getBytes(StandardCharsets.UTF_8));
         return Optional.of(new Definition(id,owner,scope,history.size(),first.at(),history.get(history.size()-1).at(),
-                status,a,b,history,exceptions));
+                status,a,b,history,exceptions,status==Status.SUPPORTED?
+                List.of(induce(id,verified,true,a),induce(id,verified,false,b)):List.of()));
     }
 }

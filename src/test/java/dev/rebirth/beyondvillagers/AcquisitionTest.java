@@ -45,6 +45,24 @@ class AcquisitionTest {
         var c=Concepts.derive(owner,b,context,180).orElseThrow();
         assertEquals(one.id(),c.id());
         assertEquals(Concepts.Status.SUPPORTED,c.status());
+        var left=c.match(context.block(),context,true).orElseThrow();
+        var right=c.match(context.output(),context,true).orElseThrow();
+        assertTrue(left.sameEffect(right));
+        assertNotEquals(left.requires(),right.requires());
+        assertEquals(2,left.support().size());
+        assertTrue(c.match(context.output(),context,false).isEmpty());
+        var x=UUID.randomUUID();
+        var y=UUID.randomUUID();
+        var reversed=new Book(List.of(fact(x,true,19,1),fact(x,false,34,2),fact(y,false,39,3),fact(y,true,18,4)));
+        var other=Concepts.derive(owner,reversed,context,5).orElseThrow();
+        var o=new Offer(new dev.rebirth.beyondvillagers.awake.Planning.Source(null,context.block()),
+                new dev.rebirth.beyondvillagers.awake.Planning.Source(null,context.output()),context,0,0);
+        assertEquals(19,Concepts.apply(other,o).a());
+        assertEquals(39,Concepts.apply(other,o).b());
+        assertTrue(other.classify(context.block(),context,true).contains(LOWER_HANDLING));
+        assertFalse(c.classify(context.block(),context,true).contains(LOWER_HANDLING));
+        assertFalse(o.utility(1).worthwhile());
+        assertTrue(new Offer(o.mined(),o.loose(),context,0,19).utility(2).worthwhile());
         assertEquals(3,c.classify(context.output(),context,true).size());
         assertEquals(2,c.classify(context.block(),context,true).size());
         assertTrue(c.classify(context.block(),context,false).isEmpty());

@@ -1,0 +1,11 @@
+LAB_NEG WALL STOPPED FAILED/UNVERIFIED trials=0 memory=0 removed=false
+LAB_NEG PUSH STOPPED INTERRUPTED trials=0 memory=0 removed=false
+LAB_NEG CANCEL STOPPED CANCELLED trials=0 memory=0 removed=false
+LAB_NEG PERMISSION STOPPED INTERRUPTED trials=0 memory=0 removed=false
+LAB_NEG CONFLICT STOPPED CONFLICT trials=0 memory=0 removed=false
+LAB_NEG STALE STOPPED STALE trials=0 memory=0 removed=false
+LAB_NEG GAP STOPPED STALE trials=0 memory=0 removed=false
+LAB_NEG DEADLINE STOPPED BUDGET trials=0 memory=0 removed=false
+LAB_NEG UNCERTAIN STOPPED NEEDS_RECONCILIATION trials=0 memory=0 removed=false
+LAB_NEG UNLOAD STOPPED CANCELLED trials=0 memory=0 removed=true
+LAB_RESULT negative

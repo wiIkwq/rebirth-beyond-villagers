@@ -37,7 +37,7 @@ final class ConceptTrial {
         l.setBlockAndUpdate(b,(wood?Blocks.OAK_LOG:Blocks.DIRT).defaultBlockState());
         var item=new ItemEntity(l,q.x,q.y+.02,q.z,new ItemStack(wood?Items.OAK_LOG:Items.DIRT,transfer?2:1));
         item.setDeltaMovement(Vec3.ZERO);
-        if(arm.equals("conceptRevise")) item.setPickUpDelay(39);
+        if(arm.equals("conceptRevise") || arm.equals("conceptReview")) item.setPickUpDelay(39);
         Lab.require(l.addFreshEntity(item),"spawn");
         var initial=a.body.getInventory().countItem(Items.DIRT);
         Lab.require(initial==(train?stage*2:4),"inventory");
@@ -85,7 +85,12 @@ final class ConceptTrial {
             ConceptTrace.trace(a);
             Lab.require(change+left+loose==(transfer?3:2),"balance");
             Lab.require(m.phase==Awakening.Phase.COMPLETED && change>0,"goal");
-            if(!train && !arm.equals("conceptRevise")) Lab.require(hashes.get(a).equals(hash(a)),"mutated");
+            if(arm.equals("conceptReview")) {
+                var book=a.experience.supply.book;
+                Lab.require(m.supply.study==null && book.facts().size()==5 && book.facts().get(4).study()==null &&
+                        a.experience.concepts.book.facts().size()==4,"ordinary review");
+                Lab.require(book.experimental(m.supply.choice.offer(),book.facts().get(4).at())==null,"stale preference");
+            } else if(!train && !arm.equals("conceptRevise")) Lab.require(hashes.get(a).equals(hash(a)),"mutated");
         }
         if(train && ++stage==1) agents.forEach(ConceptTrial::scene);
         else Lab.finish(l,arm);

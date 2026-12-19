@@ -1,0 +1,4 @@
+LAB_STEPS conceptReview 3ca0b347-2db4-4531-b5f9-b74516a43e2d [MOVE_TO-COMPLETED-OK-7-0, MOVE_TO-COMPLETED-OK-8-0, PICKUP_ITEM-COMPLETED-OK-20-1]
+LAB_CLASS conceptReview 0 3ca0b347-2db4-4531-b5f9-b74516a43e2d ON OFF PAIRED PAIRED 789166 4 4 SUPPORTED 32240963-d460-35e5-81da-65ff1c480c42 4 0
+LAB_FACTS 3ca0b347-2db4-4531-b5f9-b74516a43e2d Choice[offer=Offer[mined=Source[cell=Cell[x=1590, y=-60, z=1588], form=Ref[kind=BLOCK, key=minecraft:dirt]], loose=Source[cell=Cell[x=1591, y=-60, z=1590], form=Ref[kind=ITEM, key=minecraft:dirt]], context=Context[output=Ref[kind=ITEM, key=minecraft:dirt], block=Ref[kind=BLOCK, key=minecraft:dirt], breakTicks=15], moveA=0, moveB=19], price=Price[a=29, b=1, basis=PAIRED], train=false, firstMine=true, reason=PAIRED] []
+java.lang.IllegalStateException: ordinary review

@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P2 · S4–6. Проверены упаковка, конфликт, повтор и возраст. Далее обычный STOCK при Concept OFF.
+061 · P3 · S7–9. STOCK 3/3 DISPUTED без Concept, ROUTE 37 целей. Серия conceptTrain запущена. Следом восстановление обязательства.
 
 ## 0.6.0-alpha · Concept Learning
 

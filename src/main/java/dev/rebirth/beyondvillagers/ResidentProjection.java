@@ -94,6 +94,7 @@ final class ResidentProjection {
             if(study.choice!=null) {
                 var o=study.choice.offer();
                 lines.add("Блок "+o.a()+"t / предмет "+o.b()+"t · "+study.choice.reason()+" · "+study.choice.price());
+                if(study.study!=null) lines.add( "Резерв с ожиданием "+o.utility(2).reservedTicks()+"t");
                 lines.add("Факт без ходьбы "+study.samples.stream().map(f->f.handling()+"t "+f.outcome()).toList());
             }
         }

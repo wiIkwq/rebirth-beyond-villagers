@@ -57,13 +57,14 @@ final class Supply {
             original=sight.bindings().get(offer.loose());
             rules=goal.rules;
             if(!proposal.train()) {
-                if(memory.concept!=Experience.Mode.ON) { closed=true; return; }
+                if(memory.concept!=Experience.Mode.ON && !(memory.experimental==Experience.Mode.ON &&
+                        memory.supply.book.experimental(offer,now)!=null)) { closed=true; return; }
                 mine=offer.mined().equals(plan.source());
             } else {
                 study=new Experiment(goal.owner.id,UUID.randomUUID(),goal.goalId,start,
                     new Experiment.Design(Experiment.Domain.STOCK,offer.a(),offer.b(),Acquisition.MARGIN,2));
                 if(!study.admit(now,true,original!=null && goal.compatible() && goal.owner.journal.idle(),
-                    offer.a()+offer.b()+Acquisition.SETTLE+40)) { stop(study.reason()); return; }
+                    offer.utility(goal.goal.desired().minimum().value()-goal.count()).reservedTicks())) { stop(study.reason()); return; }
                 mine=proposal.firstMine();
             }
         }
@@ -116,6 +117,11 @@ final class Supply {
         samples.add(fact);
         if(memory.concept==Experience.Mode.ON) memory.concepts.record(List.of(fact));
         if(study==null) {
+            if(memory.experimental==Experience.Mode.ON && memory.supply.book.experimental(offer,f.tick())!=null) {
+                if(!memory.supply.record(List.of(fact))) reason="REVIEW_FULL";
+                else if(memory.supply.book.disputed(offer,f.tick())) reason="DISPUTED";
+                else reason=ok?"CONSISTENT":"INCONCLUSIVE";
+            }
             if(!ok || samples.size()>=2 || goal.satisfied()) { closed=true; return; }
             mine=!mine;
             trial=broken=null;

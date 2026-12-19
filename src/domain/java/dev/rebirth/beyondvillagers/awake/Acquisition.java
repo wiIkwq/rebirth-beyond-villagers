@@ -24,6 +24,15 @@ public final class Acquisition {
         public int a() { return moveA+context.breakTicks+Actions.Definition.LOOK_AT.ticks+Actions.Definition.PICKUP_ITEM.ticks; }
         public int b() { return moveB+Actions.Definition.PICKUP_ITEM.ticks; }
         public int span() { return moveB-moveA; }
+        public Utility utility(long deficit) {
+            // No credit for hypothetical future goals. Both units must be useful now.
+            return new Utility(a()+b()+SETTLE+40,Math.abs(a()-b()),Math.min(2,deficit),SETTLE);
+        }
+    }
+    public record Utility(int reservedTicks,int priorGap,long usefulUnits,int unpricedDelay) {
+        public boolean worthwhile() {
+            return usefulUnits==2 && priorGap<=unpricedDelay && reservedTicks<Routes.LIMIT;
+        }
     }
     public record Fact(UUID goal,UUID study,UUID attempt,UUID operation,UUID broken,Context context,
                        boolean mined,int span,int forecast,int handling,int movement,int guard,
@@ -82,7 +91,19 @@ public final class Acquisition {
             return byGoal.values().stream().filter(p->p.size()==2 && p.get(0).mined!=p.get(1).mined &&
                     p.get(0).study.equals(p.get(1).study) && p.get(0).span==p.get(1).span).toList();
         }
+        public boolean disputed(Offer offer,long now) {
+            var pairs=pairs(offer.context,now,offer.span());
+            if(pairs.size()<2) return false;
+            for(boolean method:new boolean[]{true,false}) {
+                var range=pairs.stream().flatMap(List::stream).filter(f->f.mined==method)
+                        .mapToInt(Fact::handling).summaryStatistics();
+                for(var f:facts) if(f.study==null && f.mined==method && f.span==offer.span() && f.usable(offer.context,now)
+                        && (f.handling>=range.getMax()+MARGIN || f.handling<=range.getMin()-MARGIN)) return true;
+            }
+            return false;
+        }
         public Price experimental(Offer offer,long now) {
+            if(disputed(offer,now)) return null;
             var pairs=pairs(offer.context,now,offer.span());
             if(pairs.size()<2) return null;
             int order=0,sign=0,a=0,b=0;
@@ -106,6 +127,7 @@ public final class Acquisition {
                          dev.rebirth.beyondvillagers.foundation.Identity.AgentId owner) {}
     public record Choice(Offer offer,Price price,boolean train,boolean firstMine,String reason) {}
     public static Choice choose(Offer o,Policy p,long deficit) {
+        if(p.experiments.disputed(o,p.now)) return new Choice(o,null,false,false,"DISPUTED");
         var price=p.experiments.experimental(o,p.now);
         var definition=Concepts.derive(p.owner,p.concepts,o.context,p.now);
         if(definition.isPresent()) {
@@ -123,9 +145,8 @@ public final class Acquisition {
         int n=p.experiments.pairs(o.context,p.now);
         // Two useful units, no speculative extra mining. With a wider cost gap
         // the known compulsory wait cannot affect the choice.
-        boolean learn=price==null && p.explore && p.required==null && n<2 && deficit>=2 &&
-                p.experiments.slots()<=LIMIT-2 && Math.abs(o.a()-o.b())<=SETTLE &&
-                o.a()+o.b()+SETTLE+40<Routes.LIMIT;
+        boolean learn=price==null && p.explore && p.required==null && n<2 &&
+                p.experiments.slots()<=LIMIT-2 && o.utility(deficit).worthwhile();
         return new Choice(o,price,learn,n%2==0,learn?"COMPARE":price!=null?"PAIRED":"PRIOR");
     }
 }
