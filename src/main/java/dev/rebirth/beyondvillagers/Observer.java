@@ -30,6 +30,10 @@ public final class Observer {
     private static final Map<UUID,Session> sessions=new LinkedHashMap<>();
     private static int cursor;
     static long packets,projectionNs;
+    static final boolean profile=Boolean.getBoolean("rebirth.profileObserver");
+    static final java.util.concurrent.atomic.LongAdder bytes=new java.util.concurrent.atomic.LongAdder(),
+            encoding=new java.util.concurrent.atomic.LongAdder();
+    private static long preparation,visibleCycles,hiddenCycles,visibleNs,hiddenNs;
     private static final class Session {
         final Residents resident;
         BodyAction.Area area;
@@ -300,7 +304,9 @@ public final class Observer {
                     left--;
                     cursor=index+1;
                     long began=System.nanoTime();
-                    send(p,DebugFrame.project(a));
+                    var frame=DebugFrame.project(a);
+                    if(profile) preparation+=System.nanoTime()-began;
+                    send(p,frame);
                     packets++;
                     projectionNs+=System.nanoTime()-began;
                     s.sent=a.perception.cycles;
@@ -322,5 +328,20 @@ public final class Observer {
         }
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { sessions.clear(); }
-    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) { sessions.clear(); cursor=0; packets=projectionNs=0; }
+    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent e) {
+        if(profile) com.mojang.logging.LogUtils.getLogger().info(
+                "OBSERVER frames={} payload={} prepNs={} encodingNs={} projectSendNs={} visible={} visibleNs={} hidden={} hiddenNs={}",
+                packets,bytes.sumThenReset(),preparation,encoding.sumThenReset(),projectionNs,
+                visibleCycles,visibleNs,hiddenCycles,hiddenNs);
+        sessions.clear();
+        cursor=0;
+        packets=projectionNs=preparation=visibleCycles=visibleNs=hiddenCycles=hiddenNs=0;
+    }
+    static void sampleCycle(long nanos) {
+        if(sessions.size()!=2) return;
+        int visible=0;
+        for(var s:sessions.values()) if(s.visible) visible++;
+        if(visible==2) { visibleCycles++; visibleNs+=nanos; }
+        if(visible==0) { hiddenCycles++; hiddenNs+=nanos; }
+    }
 }

@@ -163,6 +163,8 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
     static String xyz(Cell c) { return c.x()+","+c.y()+","+c.z(); }
 
     public static void encode(DebugFrame f,FriendlyByteBuf out) {
+        int offset=out.writerIndex();
+        long start=Observer.profile?System.nanoTime():0;
         out.writeInt(f.entity).writeLong(f.tick);
         out.writeUtf(f.dimension,256);
         out.writeDouble(f.eye.x).writeDouble(f.eye.y).writeDouble(f.eye.z);
@@ -175,6 +177,10 @@ public record DebugFrame(int entity,long tick,String dimension,Vec3 eye,List<Mar
         out.writeVarInt(f.hud.size());
         for(var row:f.hud) out.writeUtf(row,256);
         out.writeUUID(f.body).writeLong(f.serial);
+        if(Observer.profile) {
+            Observer.bytes.add(out.writerIndex()-offset);
+            Observer.encoding.add(System.nanoTime()-start);
+        }
     }
     private static void offset(FriendlyByteBuf out,Vec3 origin,Vec3 point) {
         var d=point.subtract(origin);

@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class LauncherTest {
     private final String scenario=System.getProperty("rebirth.scenario","sequence");
     private final boolean walkingControl=scenario.equals("walking-control");
+    private final boolean conceptUpgrade=scenario.equals("upgrade60");
     private final boolean routeUpgrade=scenario.equals("upgrade50"),concept=scenario.equals("concept");
     private final boolean experimental=scenario.equals("experimental");
     private final boolean angles=scenario.equals("angles");
@@ -46,7 +47,8 @@ public final class LauncherTest {
     private final boolean probe=java.util.Set.of("baseline","first","third").contains(scenario);
     private int villagerPackets,playerPackets,missing,cracks,clears;
     private final boolean witness=scenario.startsWith("witness");
-    private final boolean remote=witness || scenario.startsWith("network");
+    private final boolean inspect=scenario.startsWith("inspect");
+    private final boolean remote=inspect || witness || scenario.startsWith("network");
     private final String[] worlds=scenario.equals("sequence")?
             new String[]{"RebirthA","RebirthA","RebirthB","RebirthA"}:new String[]{"RebirthA"};
     private int stage,elapsed,wait,index,age,firstId;
@@ -183,14 +185,15 @@ public final class LauncherTest {
                 mc.options.setCameraType(scenario.equals("third")?net.minecraft.client.CameraType.THIRD_PERSON_BACK:net.minecraft.client.CameraType.FIRST_PERSON);
                 trace(mc);
             }
-            if(concept || routeUpgrade) acquisition(mc);
+            if(inspect) inspect(mc);
+            else if(concept || routeUpgrade || conceptUpgrade) acquisition(mc);
             else if(experimental) experiment(mc);
             else if(talking) conversation(mc);
             else if(watching) observation(mc);
             else if(walking) walking(mc);
             else if(quantities) stock(mc);
             else if(play && !witness) exercise(mc);
-            if((quantities || walking || watching || talking || experimental || concept || routeUpgrade)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
+            if((inspect || quantities || walking || watching || talking || experimental || concept || routeUpgrade || conceptUpgrade)?age==finishAt:witness?villagerPackets>0 || age>1600:age==(play?392:55)) {
                 require(DebugFrame.received.entity()==-1,"frame after off");
                 mc.level.disconnect();
                 mc.clearLevel(new TitleScreen());
@@ -199,6 +202,48 @@ public final class LauncherTest {
                 wait=15;
                 index++;
             }
+        }
+    }
+    private int joint,visible,subject=-1;
+    private long lastFrame;
+    /** Two independently connected operators on a marked loopback fixture. */
+    private void inspect(Minecraft mc) {
+        var link=mc.player.connection;
+        require(age<1600,"operator timeout");
+        if(joint==0 && link.getOnlinePlayers().size()<2) return;
+        joint++;
+        var name=mc.player.getGameProfile().getName();
+        boolean primary=name.equals("Dev");
+        var tag="scope"+name;
+        if(joint==40) {
+            link.sendCommand("time set day");
+            link.sendCommand("summon villager ~ ~ ~3 {Tags:[\""+tag+"\"]}");
+            link.sendCommand("rebirth on @e[type=villager,tag="+tag+",limit=1,sort=nearest]");
+            link.sendCommand("rebirth area 6");
+        }
+        var f=DebugFrame.received;
+        if(f.entity()>=0 && f.serial()!=lastFrame) {
+            if(subject<0) subject=f.entity();
+            require(subject==f.entity(),"mixed sessions");
+            visible++;
+            lastFrame=f.serial();
+            System.out.println("MULTI_FRAME "+name+" "+joint+" "+subject+" "+f.tick()+" "+f.serial()+" "+f.marks().size());
+        }
+        if(joint==110) {
+            require(visible>1 && visible<=18,"frequency "+visible);
+            link.sendCommand("rebirth hide");
+        }
+        if(joint==145) require(f.entity()==-1,"hidden");
+        if(joint==185) link.sendCommand("rebirth show");
+        if(joint==235) {
+            require(f.entity()==subject,"resume");
+            if(primary) link.sendCommand("deop Dev");
+        }
+        if(joint==275) {
+            require(f.entity()==(primary?-1:subject),"permission scope");
+            if(!primary) link.sendCommand("rebirth off");
+            System.out.println("MULTI_DONE "+name+" "+subject+" "+visible+" "+f.entity());
+            finishAt=age+25;
         }
     }
     private void stride(dev.rebirth.beyondvillagers.Stride hint) {
@@ -245,11 +290,15 @@ public final class LauncherTest {
             link.sendCommand("rebirth area 10");
             link.sendCommand("rebirth experimental "+(concept?"on":"frozen"));
             if(concept) link.sendCommand("rebirth concept on");
+            if(conceptUpgrade) link.sendCommand("rebirth concept frozen");
         }
         if(age<30 || finishAt!=0) return;
         var hud=String.join(" | ",DebugFrame.received.hud());
         require(age<900,"acquisition "+hud);
-        if(routeUpgrade) {
+        if(conceptUpgrade) {
+            if(!hud.contains("Experimental FROZEN") || !hud.contains("Concept FROZEN") ||
+                    !hud.contains("r4 SUPPORTED")) return;
+        } else if(routeUpgrade) {
             if(!hud.contains("Experimental FROZEN") || !hud.contains("пары 2/16")) return;
         } else {
             if(round==0 || round<3 && hud.contains("minecraft:dirt "+(2*round)+"/"+(2*round)+" COMPLETED")) {

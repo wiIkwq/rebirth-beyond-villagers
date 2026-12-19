@@ -314,6 +314,7 @@ public final class Residents {
             } catch(RuntimeException ex) { a.fail(ex); }
         }
         elapsed=System.nanoTime()-start;
+        if(Observer.profile) Observer.sampleCycle(elapsed);
     }
 
     private void cancel() {
