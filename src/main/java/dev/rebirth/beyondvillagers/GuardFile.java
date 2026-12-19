@@ -47,11 +47,113 @@ final class GuardFile {
     private static String seal(String history,Snapshot snapshot) {
         return "SEALED "+snapshot.owner+" "+snapshot.token+" "+snapshot.inventory+" "+hash(history)+"\n";
     }
-    static Review review(Path path,Snapshot now) {
+    private static Path part(Path path,long generation) {
+        return path.resolveSibling(path.getFileName()+".seg."+generation);
+    }
+
+    private static long ancestors(Path path) throws IOException {
+        if(Files.notExists(path.getParent())) return 0;
+        String prefix=path.getFileName()+".";
+        long count=0;
+        try(var files=Files.newDirectoryStream(path.getParent())) {
+            for(Path file:files) if(file.getFileName().toString().startsWith(prefix)) count++;
+        }
+        return count;
+    }
+
+    // Walk backwards with at most two segment bodies live. The active header
+    // commits the entire prefix. Orphans, temporary files and gaps fail closed.
+    private static long verify(Path path,String active,String owner) throws IOException {
+        long count=ancestors(path);
+        String child=active;
+        for(long n=count;n>0;n--) {
+            if(!child.startsWith("4 LINK "+n+" "+owner+" ")) throw new IOException("chain gap");
+            String parent=read(part(path,n-1));
+            if(!child.startsWith(link(n,owner,parent)) || !parent.endsWith("\n"))
+                throw new IOException("parent changed");
+            child=parent;
+        }
+        if(child.startsWith("4 LINK ")) throw new IOException("missing root");
+        return count;
+    }
+
+    private static String link(long generation,String owner,String parent) {
+        return "4 LINK "+generation+" "+owner+" "+hash(parent)+"\n";
+    }
+
+    private static void syncDirectory(Path path) throws IOException {
+        try(var directory=java.nio.channels.FileChannel.open(path.getParent(),READ)) { directory.force(true); }
+    }
+
+    private static String publish(Path path,String old,String owner,String line) throws IOException {
+        long n=verify(path,old,owner);
+        String header=link(n+1,owner,old);
+        if(size(header)>LIMIT-required(line)) throw new IOException("segment full");
+        Path archive=part(path,n), next=path.resolveSibling(path.getFileName()+".next");
+        Files.writeString(archive,old,CREATE_NEW,SYNC);
+        syncDirectory(path);
+        String content=header+line;
+        Files.writeString(next,content,CREATE_NEW,SYNC);
+        if(!read(archive).equals(old) || !read(path).equals(old) || !read(next).equals(content))
+            throw new IOException("publication mismatch");
+        Files.move(next,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+        syncDirectory(path);
+        return content;
+    }
+
+    // Publication and accounting share one short worker-side critical section.
+    // A cursor belongs to one journal, never to a path or to a resumed plan.
+    static final class Cursor {
+        private String fingerprint;
+        private String pending;
+        String fingerprint() { return fingerprint; }
+
+        boolean append(Path path,boolean first,String line,Snapshot proof) {
+            synchronized(GuardFile.class) {
+                try {
+                    if(first!=(fingerprint==null) || required(line)>LIMIT) return false;
+                    Files.createDirectories(path.getParent());
+                    boolean intent=line.startsWith("3 INTENT ");
+                    boolean terminal=line.startsWith("CLOSED ") || line.startsWith("UNCERTAIN ");
+                    if(terminal && (pending==null || !line.split(" ")[1].equals(pending))) return false;
+                    if(intent && pending!=null) return false;
+                    String old="";
+                    boolean resumed=first && proof!=null && !proof.token.isEmpty();
+                    if(resumed && !review(path,proof).clean) return false;
+                    if(!first || resumed) {
+                        old=read(path);
+                        if(!first && !hash(old).equals(fingerprint)) return false;
+                    } else if(ancestors(path)!=0 || !Files.notExists(path,LinkOption.NOFOLLOW_LINKS)) return false;
+
+                    boolean rotate=resumed || size(old)>LIMIT-required(line);
+                    if(rotate && !intent) return false;
+                    if(intent) {
+                        String[] fields=line.strip().split(" ");
+                        if(fields.length!=11 || proof==null || !fields[2].equals(proof.owner)) return false;
+                        if(!JournalSpace.permits(path,required(line)+(rotate?size(old)+size(link(Long.MAX_VALUE,proof.owner,old)):0),false))
+                            return false;
+                        pending=fields[4];
+                    }
+                    String result;
+                    if(rotate) result=publish(path,old,proof.owner,line);
+                    else {
+                        if(!write(path,first,line,null)) return false;
+                        result=old+line;
+                    }
+                    fingerprint=hash(result);
+                    if(terminal) pending=null;
+                    return true;
+                } catch(IOException | RuntimeException ex) { return false; }
+            }
+        }
+    }
+
+    static synchronized Review review(Path path,Snapshot now) {
         try {
-            if(Files.notExists(path) && now.token.isEmpty()) return new Review(false,"NO_JOURNAL");
+            if(Files.notExists(path,LinkOption.NOFOLLOW_LINKS) && now.token.isEmpty() && ancestors(path)==0) return new Review(false,"NO_JOURNAL");
             var text=read(path);
             if(!text.endsWith("\n")) return new Review(false,"TRUNCATED");
+            verify(path,text,now.owner);
             int start=text.lastIndexOf("SEALED ");
             if(start>0) {
                 var expected=seal(text.substring(0,start),now);
@@ -76,7 +178,7 @@ final class GuardFile {
                     +" @"+point+" inventory_before="+before+" after="+after+" SAVE_UNPROVEN");
         } catch(IOException | SecurityException | IllegalArgumentException e) { return new Review(false,"UNREADABLE"); }
     }
-    static boolean write(Path path,boolean first,String line,Snapshot previous) {
+    static synchronized boolean write(Path path,boolean first,String line,Snapshot previous) {
         try {
             int bytes=required(line);
             if(bytes>LIMIT) return false;
@@ -84,22 +186,31 @@ final class GuardFile {
                 Files.createDirectories(path.getParent());
                 if(previous!=null && !previous.token.isEmpty()) {
                     if(!review(path,previous).clean) return false;
-                    // No delete/create gap. Loss of atomic rename support closes admission.
-                    Path temp=path.resolveSibling(path.getFileName()+"."+UUID.randomUUID()+".tmp");
+                    // Low-level legacy writer. Retain its sealed bytes too. Production
+                    // intents must go through Cursor for generation and space checks.
+                    if(line.startsWith("3 INTENT ")) return false;
+                    Files.writeString(part(path,0),read(path),CREATE_NEW,SYNC);
+                    syncDirectory(path);
+                    Path temp=path.resolveSibling(path.getFileName()+".next");
                     Files.writeString(temp,line,CREATE_NEW,SYNC);
                     Files.move(temp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+                    syncDirectory(path);
                     return true;
                 }
             } else if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)
                     || Files.size(path)>LIMIT-bytes) return false;
             Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);
+            if(first) syncDirectory(path);
             return true;
         } catch(IOException | SecurityException e) { return false; }
     }
-    static boolean checkpoint(Path path,Snapshot saved,String digest) {
+    static synchronized boolean checkpoint(Path path,Snapshot saved,String digest) {
         try {
             String history=read(path);
-            if(!hash(history).equals(digest) || saved.token.isEmpty()) return false;
+            verify(path,history,saved.owner);
+            if(!hash(history).equals(digest) || saved.token.isEmpty()
+                    || history.contains("UNCERTAIN ") || history.contains("RELEASE ")
+                    || history.startsWith("3 INTENT ") && !history.contains("\nCLOSED ")) return false;
             return write(path,false,seal(history,saved),null);
         } catch(IOException | SecurityException e) { return false; }
     }

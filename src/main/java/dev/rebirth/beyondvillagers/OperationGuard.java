@@ -107,12 +107,12 @@ final class OperationGuard {
         private boolean started,open;
         private boolean write(Path path,boolean first,String line,Snapshot proof) {
             io.readLock().lock();
-            try { return generation!=null && generation==session && GuardFile.write(path,first,line,proof); }
+            try { return generation!=null && generation==session && cursor.append(path,first,line,proof); }
             finally { io.readLock().unlock(); }
         }
         boolean started() { return started; }
         boolean idle() { return !open && tail.getNow(false); }
-        private final java.security.MessageDigest history=GuardFile.digest();
+        private final GuardFile.Cursor cursor=new GuardFile.Cursor();
         private Path path;
         private Snapshot previous;
         CompletableFuture<Boolean> append(Path path,String record) {
@@ -120,7 +120,6 @@ final class OperationGuard {
             started=true;
             String line=record+"\n";
             var proof=previous;
-            history.update(line.getBytes(StandardCharsets.UTF_8));
             tail=tail.thenApplyAsync(ok->ok && write(path,first,line,proof),
                     net.minecraft.Util.ioPool()).exceptionally(error->false);
             return tail;
@@ -143,7 +142,7 @@ final class OperationGuard {
             });
             if(saving.isEmpty() || !server.saveEverything(true,true,true)) return;
             saving.forEach((j,proof)->{
-                if(!GuardFile.checkpoint(j.path,proof,HexFormat.of().formatHex(j.history.digest())))
+                if(!GuardFile.checkpoint(j.path,proof,j.cursor.fingerprint()))
                     com.mojang.logging.LogUtils.getLogger().warn("Unsealed operation journal, review required");
             });
         } catch(InterruptedException ex) {

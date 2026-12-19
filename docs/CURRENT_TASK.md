@@ -4,7 +4,7 @@
 
 [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
 
-062 · A1 · 11 JournalTest и 4 LeaseTest прошли, GameTest скомпилированы. Резерв хвоста, проверка перед прокси, освобождение по токену. Далее сегменты и общий бюджет A2.
+062 · A2 · 14 тестов JournalTest и SegmentTest прошли. Проверены три сегмента, девять нарушений цепочки и давление бюджета. Далее изоляция и зависимости A3.
 
 ## 0.6.1-alpha · Cognitive Stability Update
 
