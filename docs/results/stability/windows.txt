@@ -1,0 +1,6 @@
+fair64 firstMax 1201 maxGap 1200 missing 3 outside 91761 episodes 217 learned 8 applicableTicks 10708 observed 8 transfer 0 done 8 median 48.5
+durationNs=79947543750 cpuNs=44657686000 signalNs=0 selectionNs=0 priority=0 hot=12 completed=96 requests=96
+hybrid64 firstMax 1281 maxGap 1280 missing 0 outside 91537 episodes 219 learned 8 applicableTicks 10934 observed 8 transfer 0 done 8 median 48.0
+durationNs=79952217500 cpuNs=44971746000 signalNs=35458069 selectionNs=206458 priority=3 hot=0 completed=96 requests=96
+need64 firstMax 1361 maxGap 1360 missing 0 outside 230532 episodes 566 learned 8 applicableTicks 30364 observed 8 transfer 4 done 8 median 29.5
+durationNs=199953847083 cpuNs=107150221000 signalNs=73354591 selectionNs=213997 priority=18 hot=12 completed=240 requests=240

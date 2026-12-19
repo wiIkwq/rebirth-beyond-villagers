@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P6a · S14–15. Очередь и замеры, 4 пилота по 500, целевые JobsTest/AttentionTest прошли. fair64 завершён, hybrid64 и need64 выполняются последовательно.
+061 · P6b · S13. fair64/hybrid64 96/96 без смены способа, need64 240/240. Ротация сохранена. Далее Observer.
 
 ## 0.6.0-alpha · Concept Learning
 
