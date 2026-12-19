@@ -1,0 +1,7 @@
+learning.csv training observations [3, 6, 9, 12] bytes [368, 524, 680, 836]
+mean record ns/training goal 204958.25
+incident 23 SUSPENDED physical safety 0
+transfer steps 8 MAE prior/issued 2 0
+ablation BLOCK to ITEM 16 / 16
+OFF finished 7 of 8 ITEM 0 ticks [53, 53, 46, 49, 38, 200, 53, 54] mean 68.25 mean worker ns 2214812.625
+FROZEN finished 8 of 8 ITEM 8 ticks [23, 23, 23, 23, 23, 23, 23, 23] mean 23 mean worker ns 1203198

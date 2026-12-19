@@ -4,7 +4,7 @@
 
 [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
 
-062 · A5 · Два перехода при 5200 операциях, целевые проверки прошли после разнесения сборок. Удаление BLOCKED до доказательства согласованного региона и курсора повторов. Далее A6.
+062 · A6 · Код кандидата. tools/check прошёл, 98 JUnit и 108 Forge GameTest. Далее LIVE, миграции, внешняя проверка и передача.
 
 ## 0.6.1-alpha · Cognitive Stability Update
 

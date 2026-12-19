@@ -94,6 +94,13 @@ public final class BenchTrial {
             return paths.filter(p->p.toString().endsWith(".pending")).mapToLong(p->p.toFile().length()).sum();
         } catch(java.io.IOException e) { throw new IllegalStateException(e); }
     }
+    private static String writes() {
+        return " guardIntents="+agents.stream().mapToLong(a->a.journal.intents).sum()
+                +" guardResults="+agents.stream().mapToLong(a->a.journal.results).sum()
+                +" guardIntentNs="+agents.stream().mapToLong(a->a.journal.intentNs).sum()
+                +" guardAdmissionNs="+agents.stream().mapToLong(a->a.journal.admissionNs).sum()
+                +" guardFinishNs="+agents.stream().mapToLong(a->a.journal.finishNs).sum();
+    }
     private static String costs() {
         return " cycleNs="+cycleNs+" criticalNs="+criticalNs+" planningNs="+planningNs+
                 " structuralNs="+structuralNs+" pressures="+Arrays.toString(pressures).replace(" ","")+
@@ -255,7 +262,7 @@ public final class BenchTrial {
                 " lag="+lag+" frames="+frames+" episodes="+agents.stream().mapToLong(a->a.experience.observed().total()).sum()+
                 " applicable="+agents.stream().filter(a->a.experience.observationEstimate(now).basis()==Basis.OBSERVED).count()+
                 " memory_start="+memory0+" memory_end="+memory()+" world_start="+world0+" world_end="+size()+(paired?routeStats():"")+
-                " flushNs="+flush+" journalBytes="+journalBytes()+costs()+service()+
+                " flushNs="+flush+" journalBytes="+journalBytes()+costs()+service()+writes()+
                 " waits="+Arrays.toString(Residents.overdue).replace(" ","")+" quotaDenied="+Residents.deniedQuota+
                 " timeDenied="+Residents.deniedTime+" queueDenied="+Residents.deniedQueue+
                 (field?FieldBench.summary(agents,now):""));

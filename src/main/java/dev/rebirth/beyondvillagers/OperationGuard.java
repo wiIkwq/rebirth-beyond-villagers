@@ -169,6 +169,7 @@ final class OperationGuard {
         void retire() { retired=true; }
         boolean current() { return !retired && generation!=null && generation==session; }
         boolean valid() { return current() && dependenciesValid; }
+        volatile long intentNs,finishNs,admissionNs,intents,results;
         private boolean started,open;
         boolean recoveryStarted;
         private Delivery delivery;
@@ -211,8 +212,22 @@ final class OperationGuard {
             started=true;
             String line=record+"\n";
             var proof=previous;
-            tail=tail.thenApplyAsync(ok->ok && write(path,first,line,proof,evidence),
-                    net.minecraft.Util.ioPool()).exceptionally(error->false);
+            long submitted=System.nanoTime();
+            tail=tail.thenApplyAsync(ok->{
+                if(!ok) return false;
+                long start=System.nanoTime();
+                boolean success=write(path,first,line,proof,evidence);
+                long done=System.nanoTime();
+                if(line.startsWith("3 INTENT ")) {
+                    intentNs+=done-start;
+                    admissionNs+=done-submitted;
+                    intents++;
+                } else {
+                    finishNs+=done-start;
+                    results++;
+                }
+                return success;
+            },net.minecraft.Util.ioPool()).exceptionally(error->false);
             return tail;
         }
     }

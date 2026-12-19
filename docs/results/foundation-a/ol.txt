@@ -1,0 +1,23 @@
+learning.csv
+A EL/OL 0 0 bytes 0 0 frames 0 study us/frame 0.0
+  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [49, 47, 53, 47, 49, 47, 46, 49] mean 48.375
+  mean us per choice {'workerNs': 1697.27, 'routeNs': 26.86, 'motorNs': 155.16}
+B EL/OL 0 6 bytes 0 252 frames 289 study us/frame 16.872
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 8 done 8 ticks [23, 24, 23, 24, 23, 23, 23, 23] mean 23.25
+  mean us per choice {'workerNs': 909.47, 'routeNs': 11.05, 'motorNs': 260.39}
+C EL/OL 0 0 bytes 0 0 frames 289 study us/frame 0.639
+  comparable steps 8 MAE 2 pick 0 switch vs EL-only 0 done 8 ticks [46, 46, 47, 49, 45, 54, 54, 59] mean 50
+  mean us per choice {'workerNs': 1979.84, 'routeNs': 30.53, 'motorNs': 178.55}
+  incident C 8 COMPLETED verified stock 1
+  incident C 11 COMPLETED verified stock 1
+D EL/OL 6 0 bytes 524 0 frames 0 study us/frame 0.0
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [23, 24, 24, 23, 24, 23, 23, 24] mean 23.5
+  mean us per choice {'workerNs': 1853.8, 'routeNs': 11.21, 'motorNs': 236.04}
+E EL/OL 6 6 bytes 524 252 frames 289 study us/frame 5.811
+  comparable steps 8 MAE 0 pick 8 switch vs EL-only 0 done 8 ticks [23, 24, 23, 23, 24, 24, 24, 24] mean 23.625
+  mean us per choice {'workerNs': 820.82, 'routeNs': 10.52, 'motorNs': 240.48}
+stationary RPE OFF thread ns mean/median/max (22210, 17000.0, 119000)
+stationary RPE OFF allocated bytes mean/median/max (16233.28, 16184.0, 16312)
+stationary RPE ON thread ns mean/median/max (28510, 24000.0, 69000)
+stationary RPE ON allocated bytes mean/median/max (21211.84, 21192.0, 21352)
+paired benefit True time reduction % 51.94

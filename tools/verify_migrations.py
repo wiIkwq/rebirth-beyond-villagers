@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import sys
 
-def verify(path):
+def verify(path,include61=False):
     records={}
     for line in path.read_text().splitlines():
         match=re.fullmatch(r'(INVENTORY|MEMORY) \w+upgrade(\d+) (before|after) (\[.+?\]) (.*)',line)
@@ -26,6 +26,8 @@ def verify(path):
     expected={'20':('oak_log',9,10,''),'21':('oak_log',9,10,''),'30':('dirt',1,2,'_crossings'),
               '40':('dirt',2,3,'_reports'),'41':('oak_log',9,10,''),'50':('',0,0,'_routes'),
               '60':('dirt',5,5,'_concepts','_supply')}
+    if include61:
+        expected["61"]=expected["60"]
     if set(records)!=set(expected):
         raise ValueError("versions")
     for version,(form,start,end,*channels) in expected.items():
@@ -40,4 +42,4 @@ def verify(path):
         print(version,form or 'empty',start,end,'UUID and bytes match',*(first[k][0] for k in sorted(keys)))
 
 if __name__=='__main__':
-    verify(Path(sys.argv[1]))
+    verify(Path(sys.argv[1]),"--include61" in sys.argv[2:])

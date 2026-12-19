@@ -184,7 +184,7 @@ def export(rows,out):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("profile",choices=("short","long","ci","combine","client","routes","concept","sustain"))
+    parser.add_argument("profile",choices=("short","long","ci","combine","client","routes","concept","sustain","integrity"))
     parser.add_argument("--sizes",type=int,nargs="+",choices=SIZES,default=SIZES)
     parser.add_argument("--modes",nargs="+",choices=("vanilla","idle","active"),default=("vanilla","idle","active"))
     parser.add_argument("--out",type=Path,required=True)
@@ -216,6 +216,9 @@ def main():
             seconds=16
             series=("bare","trial","class","joint")
             modes=series+series[::-1]
+        if args.profile=="integrity":
+            seconds=16
+            modes=("bare","joint","joint","bare")
         if args.profile=="sustain":
             modes=("joint",)
         if args.profile=="routes":
