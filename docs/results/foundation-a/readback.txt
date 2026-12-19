@@ -1,0 +1,4 @@
+agent=0 pairs=5200 active=58396 archive=2095008 reviewNs=11949667
+agent=1 pairs=400 active=165868 archive=0 reviewNs=1455625
+agent=2 pairs=400 active=165868 archive=0 reviewNs=1459000
+agent=3 pairs=400 active=165868 archive=0 reviewNs=1485792

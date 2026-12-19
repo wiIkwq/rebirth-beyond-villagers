@@ -1,0 +1,25 @@
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_ESCROW c13e8b22-08b0-404c-bb53-1aba028c56f2 {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_ESCROW c13e8b22-08b0-404c-bb53-1aba028c56f2 {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_EXTRA [{Count:2b,id:"minecraft:flint"}]
+LAB_ESCROW bec24082-1d79-45bc-994e-399e3ce4bc29 {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_EXTRA [{Count:2b,id:"minecraft:flint"}]
+LAB_ESCROW bec24082-1d79-45bc-994e-399e3ce4bc29 {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT DEPENDENCY_MISMATCH stock=1 actions=0

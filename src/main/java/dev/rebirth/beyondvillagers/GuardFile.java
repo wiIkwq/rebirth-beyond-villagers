@@ -152,11 +152,30 @@ final class GuardFile {
         return content;
     }
 
+    // One fixed buffer under the publication monitor. Check every byte, including
+    // same-length substitutions, without materializing the active segment per write.
+    private static final java.nio.ByteBuffer buffer=java.nio.ByteBuffer.allocateDirect(64*1024);
+    private static MessageDigest prefix(Path path,String expected) throws IOException,CloneNotSupportedException {
+        MessageDigest digest=digest();
+        if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)) throw new IOException("bad segment");
+        try(var file=java.nio.channels.FileChannel.open(path,READ,LinkOption.NOFOLLOW_LINKS)) {
+            if(file.size()>LIMIT) throw new IOException("oversize");
+            while(file.read(buffer.clear())>0) {
+                if(file.position()>LIMIT) throw new IOException("oversize");
+                digest.update(buffer.flip());
+            }
+            if(!HexFormat.of().formatHex(((MessageDigest)digest.clone()).digest()).equals(expected))
+                throw new IOException("changed active segment");
+        }
+        return digest;
+    }
+
     // Publication and accounting share one short worker-side critical section.
     // A cursor belongs to one journal, never to a path or to a resumed plan.
     static final class Cursor {
         private String fingerprint;
         private String pending;
+        private final java.util.Set<UUID> issued=new java.util.HashSet<>();
         String fingerprint() { return fingerprint; }
 
         boolean append(Path path,boolean first,String line,Snapshot proof) {
@@ -172,13 +191,15 @@ final class GuardFile {
                     boolean terminal=line.startsWith("CLOSED ") || line.startsWith("UNCERTAIN ");
                     if(terminal && (pending==null || !line.split(" ")[1].equals(pending))) return false;
                     if(intent && pending!=null) return false;
-                    String old="";
                     boolean resumed=first && proof!=null && !proof.token.isEmpty();
                     if(resumed && !review(path,proof).clean) return false;
-                    if(!first || resumed) {
-                        old=read(path);
-                        if(!first && !hash(old).equals(fingerprint)) return false;
-                    } else if(ancestors(path)!=0 || !Files.notExists(path,LinkOption.NOFOLLOW_LINKS)) return false;
+                    if(first && !resumed && (ancestors(path)!=0 || !Files.notExists(path,LinkOption.NOFOLLOW_LINKS))) return false;
+                    MessageDigest updated=first?digest():prefix(path,fingerprint);
+                    boolean rotate=resumed || !first && Files.size(path)>LIMIT-required(line);
+                    if(rotate && !intent) return false;
+                    String old=rotate || custody!=null?read(path):"";
+                    if(!first && !old.isEmpty() && !hash(old).equals(fingerprint)) return false;
+                    if(resumed && !(old.startsWith("3 INTENT ") || old.startsWith("4 LINK "))) return false;
 
                     if(line.startsWith("UNCERTAIN ")) {
                         String[] fields=line.strip().split(" ");
@@ -192,26 +213,26 @@ final class GuardFile {
                             line=String.join(" ",fields)+"\n";
                         }
                     }
-                    boolean rotate=resumed || size(old)>LIMIT-required(line);
-                    if(rotate && !intent) return false;
                     if(intent) {
                         if(!Files.notExists(evidence(path),LinkOption.NOFOLLOW_LINKS)) return false;
                         String[] fields=line.strip().split(" ");
                         if(fields.length!=11 || proof==null || !fields[2].equals(proof.owner)) return false;
                         if(!JournalSpace.permits(path,required(line)+(rotate?size(old)+size(link(Long.MAX_VALUE,proof.owner,old)):0),false))
                             return false;
+                        var id=UUID.fromString(fields[4]);
+                        if(issued.contains(id)) return false;
+                        if(rotate) issued.clear();
+                        issued.add(id);
                         pending=fields[4];
                     }
-                    String result;
-                    if(rotate) result=publish(path,old,proof.owner,line);
+                    if(rotate) fingerprint=hash(publish(path,old,proof.owner,line));
                     else {
                         if(!write(path,first,line,null)) return false;
-                        result=old+line;
+                        fingerprint=HexFormat.of().formatHex(updated.digest(line.getBytes(StandardCharsets.UTF_8)));
                     }
-                    fingerprint=hash(result);
                     if(terminal) pending=null;
                     return true;
-                } catch(IOException | RuntimeException ex) { return false; }
+                } catch(IOException | RuntimeException | CloneNotSupportedException ex) { return false; }
             }
         }
     }
@@ -225,7 +246,8 @@ final class GuardFile {
             int start=text.lastIndexOf("SEALED ");
             if(start>0) {
                 var expected=seal(text.substring(0,start),now);
-                boolean verified=!now.token.isEmpty() && text.substring(start).equals(expected);
+                boolean verified=!now.token.isEmpty() && text.substring(start).equals(expected)
+                        && paired(text.substring(0,start),now.owner);
                 return new Review(verified,verified?"CLEAN_MATCH":"CHECKPOINT_MISMATCH");
             }
             var lines=text.split("\n");
@@ -274,13 +296,32 @@ final class GuardFile {
             return true;
         } catch(IOException | SecurityException e) { return false; }
     }
+    // A local seal is possible only for complete pairs. It is never a proof
+    // of global delivery or permission to delete even one archived pair.
+    private static boolean paired(String history,String owner) {
+        if(!history.endsWith("\n") || history.contains("UNCERTAIN ") || history.contains("RELEASE ")) return false;
+        if(!history.startsWith("3 INTENT ") && !history.startsWith("4 LINK "))
+            return !history.contains(" INTENT "); // pre-v3 opaque local payload
+        var lines=history.split("\n");
+        var operations=new java.util.HashSet<String>();
+        int i=lines[0].startsWith("4 LINK ")?1:0;
+        if(i==lines.length || (lines.length-i)%2!=0) return false;
+        for(;i<lines.length;i+=2) {
+            String[] start=lines[i].split(" "), end=lines[i+1].split(" ");
+            if(start.length!=11 || !start[0].equals("3") || !start[1].equals("INTENT")
+                    || !start[2].equals(owner) || !operations.add(start[4]) || end.length!=4
+                    || !end[0].equals("CLOSED") || !end[1].equals(start[4])
+                    || !(end[3].equals("COMPLETED") || end[3].equals("FAILED") || end[3].equals("CANCELLED"))) return false;
+        }
+        return true;
+    }
+
     static synchronized boolean checkpoint(Path path,Snapshot saved,String digest) {
         try {
             String history=read(path);
             verify(path,history,saved.owner);
             if(!hash(history).equals(digest) || saved.token.isEmpty()
-                    || history.contains("UNCERTAIN ") || history.contains("RELEASE ")
-                    || history.startsWith("3 INTENT ") && !history.contains("\nCLOSED ")) return false;
+                    || !paired(history,saved.owner)) return false;
             return write(path,false,seal(history,saved),null);
         } catch(IOException | SecurityException e) { return false; }
     }

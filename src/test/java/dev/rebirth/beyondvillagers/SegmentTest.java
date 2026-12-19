@@ -106,6 +106,47 @@ class SegmentTest {
         assertFalse(GuardFile.review(path,saved).clean());
     }
 
+    @Test void cannotSealDuplicateMismatchOrOpenTail() throws Exception {
+        Path path=folder.resolve("unsafe.pending");
+        String op=UUID.randomUUID().toString(), start=intent(op,0);
+        String end="CLOSED "+op+" "+bag+" COMPLETED\n";
+        for(String history:java.util.List.of(start+end+start, start+end+start+end,
+                start+end.replace(op,"other"),start+end.replace("COMPLETED","OUTCOME_UNCERTAIN"))) {
+            Files.writeString(path,history);
+            assertFalse(GuardFile.checkpoint(path,saved,GuardFile.hash(history)));
+            assertEquals(history,Files.readString(path));
+        }
+    }
+
+    @Test void onlyOneSuccessorCanPublish() throws Exception {
+        Path path=folder.resolve("race.pending");
+        var old=new GuardFile.Cursor();
+        pair(old,path,true,fresh,0);
+        assertTrue(GuardFile.checkpoint(path,saved,old.fingerprint()));
+        var parent=Files.readString(path);
+        var gate=new java.util.concurrent.CompletableFuture<Void>();
+        java.util.function.Function<Void,Boolean> publish=ignored->
+                new GuardFile.Cursor().append(path,true,intent(UUID.randomUUID().toString(),0),saved);
+        var a=gate.thenApplyAsync(publish);
+        var b=gate.thenApplyAsync(publish);
+        gate.complete(null);
+        assertNotEquals(a.join(),b.join());
+        assertEquals(parent,Files.readString(folder.resolve("race.pending.seg.0")));
+        assertFalse(GuardFile.review(path,saved).clean());
+        assertFalse(Files.exists(folder.resolve("race.pending.seg.1")));
+    }
+
+    @Test void rejectRepeatedIssueInActiveSegment() throws Exception {
+        Path path=folder.resolve("duplicate.pending");
+        String op=UUID.randomUUID().toString();
+        var cursor=new GuardFile.Cursor();
+        assertTrue(cursor.append(path,true,intent(op,0),fresh));
+        assertTrue(cursor.append(path,false,"CLOSED "+op+" "+bag+" COMPLETED\n",fresh));
+        var previous=Files.readString(path);
+        assertFalse(cursor.append(path,false,intent(op,0),fresh));
+        assertEquals(previous,Files.readString(path));
+    }
+
     @Test void fingerprintAndOutcomeFences() throws Exception {
         var path=folder.resolve("x.pending");
         var cursor=new GuardFile.Cursor();
