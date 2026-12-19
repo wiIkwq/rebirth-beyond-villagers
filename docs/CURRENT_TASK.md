@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P8g · Повтор ROUTE 500 завершён 12/12. Итоговые JUnit 87, Forge 108. Внешние upgrade50 и experimental пройдены. Далее P9.
+061 · P9 · Передача на независимое ревью. Реестр S1–19 и воспроизведение в docs/results/stability/README.md. Релиз, T-14/T-15, 8.4, 8.5 и Phase 03 открыты. CI проверять по SHA передачи.
 
 ## 0.6.0-alpha · Concept Learning
 

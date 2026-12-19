@@ -1,3 +1,7 @@
+# 0.6.1-alpha · стабилизация
+
+[Матрица реализации и проверок](../results/stability/audit.md). BodyAction.returnLoan → OperationGuard.retain для фактически возвращённой вещи. IndividualMemory.Ledger → Acquisition.Book → Concepts.Clause для выводов без отдельного хранилища. Supply.feedback сохраняет независимую обратную связь экспериментального режима. Demand.evaluate проверяет WorkSight.approaches. Residents.cycle распределяет общие допуски, ObservationJobs.Profile доступен стенду. Observer и DebugFrame включают необязательный профиль. Сетевой протокол 4 прежний.
+
 # 0.6.0-alpha · эксперимент и функциональная категория
 
 [Общее управление](../../src/domain/java/dev/rebirth/beyondvillagers/awake/Experiment.java) используется в Travel и [Supply](../../src/main/java/dev/rebirth/beyondvillagers/Supply.java). Выбирает цель оператор или существующая политика запаса. Единственный координатор добычи Awakening получает конечный снимок WorkSight и передаёт Planning доступные привязки. [Acquisition](../../src/domain/java/dev/rebirth/beyondvillagers/awake/Acquisition.java) проверяет сравнимость и возвращает выбор. Исследование занимает существующий канал и не продлевает срок задачи. Вспомогательных физических контроллеров нет.

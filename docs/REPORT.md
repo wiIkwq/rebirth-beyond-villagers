@@ -1,3 +1,7 @@
+# 0.6.1-alpha · измерения
+
+[Общий результат](results/stability/README.md), [LIVE и задержки](results/stability/performance.md), [операторы](results/stability/observer.md), [перенос знания](results/stability/learning.md), [кадры](results/stability/perception.md), [контроль перезапуска](results/stability/recovery.md), [команды](results/stability/replay.md). Измерения не задают системные требования.
+
 # 0.6.0-alpha · результаты
 
 [Контроли и исходные данные](results/concept/README.md). Для трёх жителей медиана экономии составила 32 тика при использовании каждого канала по отдельности в FROZEN. Совместная поправка дала 31 тик, перенос понятия при другом количестве и диагональном подходе дал 19. При задержке подбора три подтверждённых результата привели к CONFLICT. [Профиль нагрузки](results/concept/performance.md) и [провалы при 30 FPS](results/concept/client.md) учитываются отдельно.

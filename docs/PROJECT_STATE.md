@@ -1,5 +1,9 @@
 # Состояние проекта
 
+## 0.6.1-alpha · Cognitive Stability Update
+
+[Состояние кандидата](results/stability/README.md) · [протокол](results/stability/protocol.md) · [реестр](results/stability/audit.md). Согласованы направления D-126. Реализовано ограниченное подмножество, проверки разделены по сборкам. Окончательная приёмка, 8.4, 8.5, T-14/T-15 и Phase 03 открыты. Переход к 8.6 не разрешён.
+
 ## 0.6.0-alpha · [D-125](decisions/HISTORY.md#d-125)
 
 Concept 🟢 8.5.1–7. Technical Design SPECIFIED для [ограниченного случая](results/concept/protocol.md). Implementation PARTIAL для двух способов получения единицы на горизонтальной площадке. Verification PARTIAL по [физическим сравнениям](results/concept/evidence.md), [загрузке миров](results/concept/client.md) и [профилям](results/concept/performance.md). [Кандидат](results/concept/README.md) ожидает независимого ревью и приёмки автора. Полные 8.4, 8.5, T-14, T-15 и Phase 03 открыты.
