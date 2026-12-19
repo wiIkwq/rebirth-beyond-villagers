@@ -1,5 +1,11 @@
 # Текущая задача
 
+## 0.6.1-alpha · Cognitive Stability Update
+
+[Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
+
+061 · P0 · База подтверждена. Далее S1–3 и S16.
+
 ## 0.6.0-alpha · Concept Learning
 
 [Результат и точка продолжения](results/concept/README.md) · [Как повторить непройденные испытания](results/concept/performance.md) · [Ручная проверка](testing/MANUAL_060.md).
