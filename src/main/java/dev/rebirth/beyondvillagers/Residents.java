@@ -150,6 +150,8 @@ public final class Residents {
     static long lag,serial,lastStart,starved,cancelled;
     static int fastCursor,fastCount;
     static final long[] overdue=new long[5];
+    private boolean yielded;
+    long lateChecks,worstDelay,admissions;
     static long deniedQuota,deniedTime,deniedQueue;
     private static double cpu,tps=20;
 
@@ -222,9 +224,21 @@ public final class Residents {
         criticalNs=System.nanoTime()-criticalStart;
         first=offset%n;
         int submitted=0;
-        for(int i=0;i<n;i++) {
-            int index=(first+i)%n;
-            var a=all.get(index);
+        // A ready stock plan still needs a fresh sight before its 20-tick deadline.
+        // Spend at most half the structural tickets on these publications. Keep the
+        // ordinary cursor independent and visit every physical owner exactly once.
+        var readyPlans=new LinkedHashSet<Residents>();
+        int reserve=limits.structural()/2;
+        if(n>limits.structural()) for(int i=0;i<n && readyPlans.size()<reserve;i++) {
+            var a=all.get((first+i)%n);
+            if(eligible(a) && a.mind!=null && a.mind.pending!=null && a.mind.pending.finished()
+                    && tick<=a.mind.pending.request.deadline().value()) readyPlans.add(a);
+        }
+        var urgent=readyPlans.iterator();
+        for(int i=-readyPlans.size();i<n;i++) {
+            int index=i<0?-1:(first+i)%n;
+            var a=i<0?urgent.next():all.get(index);
+            if(i>=0 && readyPlans.contains(a)) continue;
             boolean ready=eligible(a);
             a.ticking=false;
             if(!ready) { if(a.position!=null) a.cancel(); continue; }
@@ -240,7 +254,7 @@ public final class Residents {
                             structuralNs+=System.nanoTime()-began;
                             units++;
                             submitted++;
-                            offset=index+1;
+                            if(index>=0) offset=index+1;
                         }
                         if(a.travel.waiting()) continue;
                     }
@@ -251,7 +265,7 @@ public final class Residents {
                         structuralNs+=System.nanoTime()-began;
                         units++;
                         submitted++;
-                        offset=index+1;
+                        if(index>=0) offset=index+1;
                         continue;
                     }
                 }
@@ -260,15 +274,20 @@ public final class Residents {
                     // Every owner still ticks its current physical action.
                     var mind=a.mind;
                     long began=System.nanoTime();
-                    boolean charged=mind.tick(now,admit);
+                    // A full planning cycle can otherwise take every turn of the same
+                    // owner. Yield one admission to overdue perception, never two in a row.
+                    boolean share=admit && !a.yielded && p.due>0 && tick-p.due>50 &&
+                            mind.pending==null && !p.busy() && jobs.size()<32;
+                    boolean charged=mind.tick(now,admit && !share);
                     long duration=System.nanoTime()-began;
                     mind.serverNs+=duration;
                     mindNs+=duration;
                     if(charged && admit) {
+                        a.yielded=false;
                         structuralNs+=duration;
                         units++;
                         submitted++;
-                        offset=index+1;
+                        if(index>=0) offset=index+1;
                     }
                     if(charged || mind.waitingForInput()) continue;
                 }
@@ -277,7 +296,8 @@ public final class Residents {
                 lag=Math.max(lag,tick-p.due);
                 long delay=tick-p.due;
                 overdue[delay==0?0:delay<=20?1:delay<=50?2:delay<=100?3:4]++;
-                if(delay>100) starved++;
+                a.worstDelay=Math.max(a.worstDelay,delay);
+                if(delay>100) { starved++; a.lateChecks++; }
                 if(submitted>=limits.structural() || jobs.size()>=32 ||
                         (submitted>0 && System.nanoTime()-start>limits.nanos())) {
                     if(submitted>=limits.structural()) deniedQuota++;
@@ -285,10 +305,10 @@ public final class Residents {
                     else deniedTime++;
                     backlog++; continue;
                 }
-                offset=index+1;
+                if(index>=0) offset=index+1;
                 submitted++;
                 long began=System.nanoTime();
-                if(p.submit(a,tick,limits,jobs)) served++; else backlog++;
+                if(p.submit(a,tick,limits,jobs)) { served++; a.admissions++; a.yielded=a.mind!=null; } else backlog++;
                 structuralNs+=System.nanoTime()-began;
                 units++;
             } catch(RuntimeException ex) { a.fail(ex); }

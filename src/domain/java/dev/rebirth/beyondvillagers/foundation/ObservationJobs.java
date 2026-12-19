@@ -113,7 +113,27 @@ public final class ObservationJobs implements AutoCloseable {
         var job=pending.get(id);
         if(job!=null) job.cancelled=true;
     }
-    private void release(Job<?> job) {
+    // Opt-in, server-owned totals for jobs collected during the measurement interval.
+    public static final class Profile {
+        public long count,queueNs,executionNs,publicationNs,cancelled,stale,rejectedNs,failed;
+        private void collect(Job<?> job,Result state) {
+            count++;
+            queueNs+=job.queueNs();
+            executionNs+=job.done.nanos;
+            publicationNs+=job.publishWaitNs();
+            if(state!=Result.ACCEPTED) rejectedNs+=job.done.nanos;
+            if(state==Result.CANCELLED) cancelled++;
+            if(state==Result.STALE) stale++;
+            if(state==Result.FAILED) failed++;
+        }
+    }
+    private Profile profile;
+    public Profile beginProfile() {
+        serverOnly();
+        return profile=new Profile();
+    }
+    private void release(Job<?> job,Result state) {
+        if(profile!=null) profile.collect(job,state);
         var in=job.request.input;
         pending.remove(in.owner());
         queries.remove(in.owner());
@@ -121,16 +141,16 @@ public final class ObservationJobs implements AutoCloseable {
     }
     public void reapCancelled() {
         serverOnly();
-        for(var job:List.copyOf(pending.values())) if(job.cancelled && job.done!=null) release(job);
+        for(var job:List.copyOf(pending.values())) if(job.cancelled && job.done!=null) release(job,Result.CANCELLED);
     }
 
     public <T> Optional<Outcome<T>> take(Job<T> job,Request current,SimulationTick now) {
         serverOnly();
         var done=job.done;
         if(done==null || pending.get(job.request.input.owner())!=job) return Optional.empty();
-        release(job);
         var state=job.cancelled?Result.CANCELLED:
                 !job.request.equals(current) || now.value()>job.request.deadline.value()?Result.STALE:done.state;
+        release(job,state);
         return Optional.of(new Outcome<>(state,state==Result.ACCEPTED?done.value:null,done.nanos));
     }
 

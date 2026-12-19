@@ -67,7 +67,25 @@ public final class BenchTrial {
     private static long cycleNs,criticalNs,planningNs,structuralNs;
     private static final long[] stages=new long[Perception.STAGES.length];
     private static final long[] pressures=new long[4];
-    private static long spatialNs,publications;
+    private static long spatialNs,publications,samplingNs;
+    private static dev.rebirth.beyondvillagers.foundation.ObservationJobs.Profile profile;
+    private static String service() {
+        if(profile==null) return "";
+        var f=profile;
+        long late=0,affected=0,unserved=0;
+        var rows=new StringJoiner(",");
+        for(var a:agents) {
+            late+=a.lateChecks;
+            if(a.lateChecks>0) affected++;
+            if(a.admissions==0) unserved++;
+            rows.add(a.worstDelay+":"+a.lateChecks+":"+a.admissions);
+        }
+        Lab.require(late==Residents.starved-starved,"late count");
+        return " affected="+affected+" unserved="+unserved+" service="+rows+
+                " collected="+f.count+" collectedQueueNs="+f.queueNs+" collectedExecutionNs="+f.executionNs+
+                " collectedPublicationNs="+f.publicationNs+" stale="+f.stale+" cancelled="+f.cancelled+
+                " failed="+f.failed+" rejectedNs="+f.rejectedNs+" samplingNs="+samplingNs;
+    }
     private static long[] seen;
     private static long journalBytes() {
         try(var paths=Files.walk(Path.of("world","data"))) {
@@ -175,6 +193,10 @@ public final class BenchTrial {
             world0=size();
             memory0=memory();
             starved=Residents.starved;
+            if(active) {
+                profile=Residents.jobs.beginProfile();
+                for(var a:agents) a.lateChecks=a.worstDelay=a.admissions=0;
+            }
             Arrays.fill(Residents.overdue,0);
             Residents.deniedQuota=Residents.deniedTime=Residents.deniedQueue=0;
             seen=agents.stream().mapToLong(a->a.perception.published).toArray();
@@ -183,13 +205,19 @@ public final class BenchTrial {
         }
         // Sample only completed, post-flush server ticks.
         if(tick>121) meter.add(Lab.previousTick);
-        if(active) { statistics(l); work(l,tick-120); }
+        if(active) {
+            long samplingStart=System.nanoTime();
+            statistics(l);
+            samplingNs+=System.nanoTime()-samplingStart;
+            work(l,tick-120);
+        }
         if(field && seconds>=600 && (tick-120)%1200==0) {
             System.out.println("PROGRESS elapsed_ns="+meter.elapsed()+" step="+(tick-120)+
                     " heap="+(Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory())+
                     " backlog="+Residents.backlog+" lag="+Residents.lag+" queue="+Residents.jobs.size()+
                     " starved="+(Residents.starved-starved)+" goals="+goals+" completed="+completed+
-                    " memory="+memory()+FieldBench.summary(agents,WorldClock.of(server).tick().value()));
+                    " memory="+memory()+" journal="+journalBytes()+" affected="+agents.stream().filter(a->a.lateChecks>0).count()+
+                    " pending="+agents.stream().filter(a->!a.journal.idle()).count()+FieldBench.summary(agents,WorldClock.of(server).tick().value()));
         }
         if(meter.elapsed()<seconds*1_000_000_000L) return;
         meter.print(field || paired?Lab.mode.substring(5).toLowerCase(Locale.ROOT):active?"active":"idle");
@@ -213,7 +241,7 @@ public final class BenchTrial {
                 " lag="+lag+" frames="+frames+" episodes="+agents.stream().mapToLong(a->a.experience.observed().total()).sum()+
                 " applicable="+agents.stream().filter(a->a.experience.observationEstimate(now).basis()==Basis.OBSERVED).count()+
                 " memory_start="+memory0+" memory_end="+memory()+" world_start="+world0+" world_end="+size()+(paired?routeStats():"")+
-                " flushNs="+flush+" journalBytes="+journalBytes()+costs()+
+                " flushNs="+flush+" journalBytes="+journalBytes()+costs()+service()+
                 " waits="+Arrays.toString(Residents.overdue).replace(" ","")+" quotaDenied="+Residents.deniedQuota+
                 " timeDenied="+Residents.deniedTime+" queueDenied="+Residents.deniedQueue+
                 (field?FieldBench.summary(agents,now):""));

@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P1-recheck · Воспроизведена и устранена утрата контроля при перемещении займа между слотами прокси. Три повторных старта прошли. Далее P6.
+061 · P6a · S14–15. Очередь и замеры, 4 пилота по 500, целевые JobsTest/AttentionTest прошли. fair64 завершён, hybrid64 и need64 выполняются последовательно.
 
 ## 0.6.0-alpha · Concept Learning
 

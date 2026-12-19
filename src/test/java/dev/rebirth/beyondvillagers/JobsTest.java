@@ -122,6 +122,7 @@ class JobsTest {
         var req=new Request(first,1,scope,Priority.P2,10,new SimulationTick(3));
         var gate=new java.util.concurrent.CountDownLatch(1);
         try(var pool=new ObservationJobs(1,2)) {
+            var profile=pool.beginProfile();
             assertNull(pool.offer(req,11,v->true));
             var job=pool.offer(req,10,v->{
                 try { gate.await(2,java.util.concurrent.TimeUnit.SECONDS); }
@@ -154,6 +155,11 @@ class JobsTest {
                 assertEquals(0,pool.reserved());
                 assertTrue(pool.take(job,req,first.observedAt()).isEmpty());
             }
+            assertEquals(5,profile.count);
+            assertEquals(1,profile.cancelled);
+            assertEquals(4,profile.stale);
+            assertEquals(profile.executionNs,profile.rejectedNs);
+            assertTrue(profile.queueNs>=0 && profile.publicationNs>=0);
         } finally { gate.countDown(); }
     }
 

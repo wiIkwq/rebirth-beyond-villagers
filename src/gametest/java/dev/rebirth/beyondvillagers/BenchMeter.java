@@ -23,6 +23,10 @@ public final class BenchMeter {
         return threads.isThreadAllocatedMemorySupported() && threads.isThreadAllocatedMemoryEnabled()
                 ?threads.getTotalThreadAllocatedBytes():-1;
     }
+    private static long currentCpu() {
+        return threads.isCurrentThreadCpuTimeSupported() && threads.isThreadCpuTimeEnabled()?threads.getCurrentThreadCpuTime():-1;
+    }
+    private final long startCpu=currentCpu();
     private final long startGc=gc(false),pause=gc(true),alloc=allocated(),mem=heap(),
             cpu=os.getProcessCpuTime(),start=System.nanoTime();
     long elapsed() { return System.nanoTime()-start; }
@@ -36,7 +40,7 @@ public final class BenchMeter {
         Arrays.sort(values,0,count);
         String flags=String.join(",",ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
                 .filter(s->s.startsWith("-Xm") || s.startsWith("-XX:")).filter(s->!s.contains("/") && !s.contains(" ")).toList());
-        System.out.println("BENCH "+kind+" ticks="+count+" wall_ns="+time+" cpu_ns="+(end-cpu)+
+        System.out.println("BENCH "+kind+" ticks="+count+" wall_ns="+time+" cpu_ns="+(end-cpu)+" meter_thread_ns="+(startCpu<0?-1:currentCpu()-startCpu)+
                 " p50_ns="+values[(count-1)/2]+" p95_ns="+values[(count*95-1)/100]+" p99_ns="+values[(count*99-1)/100]+
                 " heap_start="+mem+" heap_end="+last+" heap_peak="+Math.max(peak,Math.max(mem,last))+
                 " heap_limit="+Runtime.getRuntime().maxMemory()+" nonheap_end="+ManagementFactory.getMemoryMXBean().getNonHeapMemoryUsage().getUsed()+
