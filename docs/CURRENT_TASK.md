@@ -4,7 +4,7 @@
 
 [Протокол](results/stability/protocol.md) · [Контрольные точки](results/stability/progress.md)
 
-061 · P1 · Veto и loan прошли с рестартом. Старый append воспроизведён и запрещён. Компакция BLOCKED. Далее S4–6.
+061 · P2 · S4–6. Проверены упаковка, конфликт, повтор и возраст. Далее обычный STOCK при Concept OFF.
 
 ## 0.6.0-alpha · Concept Learning
 

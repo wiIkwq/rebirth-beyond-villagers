@@ -1,0 +1,38 @@
+veto
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_ESCROW 7f8f993e-7828-4e3d-a5e5-8743252d265a {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_ESCROW 7f8f993e-7828-4e3d-a5e5-8743252d265a {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+guardBefore
+LAB_FAULT_READY guardBefore 73854
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+guardAfter
+LAB_FAULT_READY guardAfter 73945
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+guardSaved
+LAB_FAULT_READY guardSaved 74027
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+guardPublished
+LAB_FAULT_READY guardPublished 74074
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=0
+guardSplitOwner
+LAB_FAULT_READY guardSplitOwner 74127
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=different after=match SAVE_UNPROVEN
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:air} drops=1 stock=1
+unload
+LAB_RESULT unload elapsed=6 last=5 resumed=5
+integrity
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK missing file=unchanged pending=unchanged
+LAB_RESULT clock rejected active=false nbt=unchanged stock=2
+LAB_CHECK corrupt file=unchanged pending=unchanged
+LAB_RESULT loot baseline=3 changed=2 dirt=unsupported failed_reload_retained=true

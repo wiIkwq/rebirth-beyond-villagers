@@ -78,7 +78,7 @@ final class ResidentProjection {
         }
         if(el.concept!=Experience.Mode.OFF || !el.concepts.error.isEmpty() || !el.concepts.book.facts().isEmpty()) {
             var book=el.concepts.book;
-            lines.add("Concept "+el.concept+" · свои попытки "+book.facts().size()+"/32 "+el.concepts.error);
+            lines.add("Concept "+el.concept+" · свои попытки "+book.facts().size()+" групп "+book.slots()+"/32 "+el.concepts.error);
             book.facts().stream().map(f->f.context()).distinct().limit(2).forEach(scope->
                 dev.rebirth.beyondvillagers.awake.Concepts.derive(a.id,book,scope,now).ifPresent(c->{
                     lines.add("Запас +1 "+shorten(scope.output().key())+" #"+c.id().toString().substring(0,8)+

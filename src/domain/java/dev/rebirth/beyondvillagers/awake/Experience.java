@@ -54,6 +54,7 @@ public final class Experience {
         public long latest() { return recent.isEmpty()?-1:recent.get(recent.size()-1).tick; }
         public Memory observe(AgentId author,Sample s) {
             if(!owner.equals(author) || s.tick<=latest() || total==Long.MAX_VALUE
+                    || total>0 && (fastest.operation.equals(s.operation) || slowest.operation.equals(s.operation))
                     || recent.stream().anyMatch(old->old.operation.equals(s.operation))) return this;
             var next=new ArrayList<>(recent);
             if(next.size()==WINDOW) next.remove(0);

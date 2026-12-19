@@ -9,13 +9,29 @@ public final class Experiment {
     public enum Domain { ROUTE, STOCK }
     public enum Phase { DESIGN, READY, ATTEMPT, OBSERVED, INTEGRATED, STOPPED }
     public enum Origin { OBSERVATION, OWN, OTHER, REPORT, INFERENCE, FORECAST, RULE }
-    public enum Relation { SAME, DISTINCT_OPERATIONS, UNKNOWN }
+    public enum Relation { SAME, DEPENDENT, INDEPENDENT, UNKNOWN }
+    public enum Aspect { OPERATION, GOAL, STUDY, STATISTICAL }
     public record Evidence(AgentId owner,Origin origin,UUID operation,UUID goal,long observedAt,
                            Long learnedAt,String semantics,UUID study) {
         public Relation compare(Evidence other) {
-            if(operation==null || other.operation==null || !owner.world().equals(other.owner.world())) return Relation.UNKNOWN;
-            if(operation.equals(other.operation)) return Relation.SAME;
-            return origin==Origin.OWN && other.origin==Origin.OWN?Relation.DISTINCT_OPERATIONS:Relation.UNKNOWN;
+            return compare(other,Aspect.OPERATION);
+        }
+        public Relation compare(Evidence other,Aspect aspect) {
+            if(!owner.world().equals(other.owner.world())) return Relation.UNKNOWN;
+            if(operation!=null && operation.equals(other.operation)) return Relation.SAME;
+            if(goal!=null && goal.equals(other.goal) && aspect==Aspect.GOAL ||
+                    study!=null && study.equals(other.study) && aspect==Aspect.STUDY) return Relation.DEPENDENT;
+            if(origin!=Origin.OWN || other.origin!=Origin.OWN || operation==null || other.operation==null)
+                return Relation.UNKNOWN;
+            return switch(aspect) {
+                case OPERATION -> Relation.INDEPENDENT;
+                case GOAL -> goal!=null && other.goal!=null?Relation.INDEPENDENT:Relation.UNKNOWN;
+                case STUDY -> study!=null && other.study!=null?Relation.INDEPENDENT:Relation.UNKNOWN;
+                case STATISTICAL -> Relation.UNKNOWN;
+            };
+        }
+        public static Evidence stock(AgentId owner,Acquisition.Fact f) {
+            return new Evidence(owner,Origin.OWN,f.operation(),f.goal(),f.at(),null,Acquisition.RULE,f.study());
         }
         public static Evidence personal(AgentId owner,Experience.Sample s) {
             return new Evidence(owner,Origin.OWN,s.operation(),s.goal(),s.tick(),null,Experience.RULE,null);

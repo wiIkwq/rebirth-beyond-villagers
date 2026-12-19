@@ -7,7 +7,7 @@ import dev.rebirth.beyondvillagers.foundation.Rcm.*;
 /** One comparable function: acquire a unit on level ground with an empty hand. */
 public final class Acquisition {
     private Acquisition() {}
-    public static final int LIMIT=32, MARGIN=2, SETTLE=12;
+    public static final int LIMIT=32, PACK=4, MAX_FACTS=LIMIT*PACK, MARGIN=2, SETTLE=12;
     public static final String RULE="acquire/1:empty-flat:items:active+settle="+SETTLE;
     public enum Outcome { VERIFIED, INCOMPLETE, UNCERTAIN, REJECTED }
     public record Context(Ref output,Ref block,int breakTicks) {
@@ -41,11 +41,12 @@ public final class Acquisition {
             return context.equals(c) && outcome==Outcome.VERIFIED && at<=now && now-at<=Experience.FRESH;
         }
     }
+    private record Group(Context context,boolean mined,Outcome outcome,long revision) {}
     public record Book(List<Fact> facts) {
         public static final Book EMPTY=new Book(List.of());
         public Book {
             facts=List.copyOf(facts);
-            if(facts.size()>LIMIT) throw new IllegalArgumentException("capacity");
+            if(facts.size()>MAX_FACTS || slots(facts)>LIMIT) throw new IllegalArgumentException("capacity");
             var seen=new HashSet<UUID>();
             long last=-1;
             for(var f:facts) {
@@ -54,8 +55,18 @@ public final class Acquisition {
                 last=f.at;
             }
         }
+        private static int slots(List<Fact> facts) {
+            var used=new HashMap<Group,Integer>();
+            int slots=0;
+            for(var f:facts) {
+                var group=new Group(f.context,f.mined,f.outcome,f.revision);
+                if((used.merge(group,1,Integer::sum)-1)%PACK==0) slots++;
+            }
+            return slots;
+        }
+        public int slots() { return slots(facts); }
         public Book append(List<Fact> batch) {
-            if(batch.isEmpty() || facts.size()+batch.size()>LIMIT) return this;
+            if(batch.isEmpty() || facts.size()+batch.size()>MAX_FACTS) return this;
             var all=new ArrayList<>(facts);
             all.addAll(batch);
             try { return new Book(all); }
@@ -113,7 +124,7 @@ public final class Acquisition {
         // Two useful units, no speculative extra mining. With a wider cost gap
         // the known compulsory wait cannot affect the choice.
         boolean learn=price==null && p.explore && p.required==null && n<2 && deficit>=2 &&
-                p.experiments.facts.size()<=LIMIT-2 && Math.abs(o.a()-o.b())<=SETTLE &&
+                p.experiments.slots()<=LIMIT-2 && Math.abs(o.a()-o.b())<=SETTLE &&
                 o.a()+o.b()+SETTLE+40<Routes.LIMIT;
         return new Choice(o,price,learn,n%2==0,learn?"COMPARE":price!=null?"PAIRED":"PRIOR");
     }

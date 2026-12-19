@@ -31,7 +31,13 @@ class ExperimentTest {
     }
     @Test void related() {
         var op=UUID.randomUUID();
-        var a=new Evidence(owner,Origin.OWN,op,null,10,null,"step",null);
+        var g=UUID.randomUUID();
+        var a=new Evidence(owner,Origin.OWN,op,g,10,null,"step",g);
+        var b=new Evidence(owner,Origin.OWN,UUID.randomUUID(),g,11,null,"step",g);
+        assertEquals(Relation.INDEPENDENT,a.compare(b,Aspect.OPERATION));
+        assertEquals(Relation.DEPENDENT,a.compare(b,Aspect.GOAL));
+        assertEquals(Relation.DEPENDENT,a.compare(b,Aspect.STUDY));
+        assertEquals(Relation.UNKNOWN,a.compare(b,Aspect.STATISTICAL));
         assertEquals(Relation.SAME,a.compare(new Evidence(owner,Origin.REPORT,op,null,10,15L,"step",null)));
         assertEquals(Relation.UNKNOWN,a.compare(new Evidence(owner,Origin.OTHER,null,null,10,null,"step",null)));
         assertEquals(Relation.UNKNOWN,a.compare(new Evidence(owner,Origin.REPORT,UUID.randomUUID(),null,10,20L,"step",null)));

@@ -87,6 +87,14 @@ class AcquisitionTest {
     }
     @Test void support() {
         var b=data();
+        var o=new Offer(null,null,context,0,19);
+        for(long now:new long[]{160,12050,24050,24051,24161}) {
+            var price=b.experimental(o,now);
+            var changed=b.experimental(new Offer(null,null,context,0,20),now);
+            assertEquals(now<=24050,price!=null);
+            assertNull(changed);
+            System.out.println("FRESHNESS "+now+" "+(price==null?"abstain":Math.abs(price.b()-1)+" "+Math.abs(price.b()-22))+" changed=abstain");
+        }
         assertEquals(2,b.pairs(context,200));
         assertEquals(0,b.pairs(context,25000));
         assertSame(b,b.append(b.facts()));
@@ -94,6 +102,17 @@ class AcquisitionTest {
         var full=b;
         for(int i=0;i<28;i++) full=full.append(List.of(fact(UUID.randomUUID(),false,1,200+i)));
         assertEquals(32,full.facts().size());
-        assertSame(full,full.append(List.of(fact(UUID.randomUUID(),false,1,300))));
+        var beyond=full.append(List.of(fact(UUID.randomUUID(),false,32,300)));
+        assertEquals(33,beyond.facts().size());
+        assertEquals(Concepts.Status.CONFLICT,Concepts.derive(owner,beyond,context,301).orElseThrow().status());
+        var tag=new net.minecraft.nbt.CompoundTag();
+        var m=new IndividualMemory(tag,owner,400);
+        m.concept=dev.rebirth.beyondvillagers.awake.Experience.Mode.ON;
+        assertTrue(m.concepts.record(beyond.facts()));
+        assertEquals(beyond,new IndividualMemory(tag,owner,400).concepts.book);
+        assertFalse(m.concepts.record(b.facts()));
+        for(int i=0;i<200;i++) beyond=beyond.append(List.of(fact(UUID.randomUUID(),false,1,301+i)));
+        assertSame(beyond,beyond.append(List.of(fact(UUID.randomUUID(),false,1,600))));
+        assertEquals(Concepts.Status.CONFLICT,Concepts.derive(owner,beyond,context,601).orElseThrow().status());
     }
 }

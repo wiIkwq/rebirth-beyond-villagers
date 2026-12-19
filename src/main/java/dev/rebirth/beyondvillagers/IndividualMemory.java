@@ -155,7 +155,14 @@ final class IndividualMemory {
             try {
                 var in=verified(data.getByteArray(key),owner,signature,32768);
                 int size=in.getInt();
-                if(size<1 || size>Acquisition.LIMIT) throw new IllegalArgumentException("capacity");
+                var contexts=new ArrayList<Acquisition.Context>();
+                if(size==PACKED) {
+                    size=in.getInt();
+                    int n=in.getInt();
+                    if(n<1 || n>Acquisition.LIMIT || size<=Acquisition.LIMIT || size>Acquisition.MAX_FACTS)
+                        throw new IllegalArgumentException("dictionary");
+                    for(int i=0;i<n;i++) contexts.add(readContext(in));
+                } else if(size<1 || size>Acquisition.LIMIT) throw new IllegalArgumentException("capacity");
                 var all=new ArrayList<Fact>();
                 for(int i=0;i<size;i++) {
                     var goal=uuid(in);
@@ -163,7 +170,7 @@ final class IndividualMemory {
                     var trial=uuid(in);
                     var operation=uuid(in);
                     var broken=flag(in)?uuid(in):null;
-                    var context=new Acquisition.Context(ref(in,Kind.ITEM),ref(in,Kind.BLOCK),in.getInt());
+                    var context=contexts.isEmpty()?readContext(in):contexts.get(in.get());
                     var fact=new Fact(goal,study,trial,operation,broken,context,flag(in),in.getInt(),in.getInt(),
                             in.getInt(),in.getInt(),in.getInt(),in.getInt(),in.getLong(),in.getLong(),Outcome.values()[in.get()]);
                     if(fact.at()>now) throw new IllegalArgumentException("future");
@@ -187,15 +194,38 @@ final class IndividualMemory {
             in.get(bytes);
             return new Ref(kind,new String(bytes,StandardCharsets.US_ASCII));
         }
+        private static final int PACKED=0x41435132; // ACQ2
+        private static Acquisition.Context readContext(ByteBuffer in) {
+            return new Acquisition.Context(ref(in,Kind.ITEM),ref(in,Kind.BLOCK),in.getInt());
+        }
+        private static void context(ByteBuffer out,Acquisition.Context c) {
+            for(var r:List.of(c.output(),c.block())) {
+                var bytes=r.key().getBytes(StandardCharsets.US_ASCII);
+                if(bytes.length>256) throw new IllegalArgumentException("key");
+                out.putShort((short)bytes.length).put(bytes);
+            }
+            out.putInt(c.breakTicks());
+        }
         boolean record(List<Fact> batch) {
             if(!error.isEmpty() || (this==concepts?concept:experimental)!=Mode.ON) return false;
             var next=book.append(batch);
             if(next==book) return false;
+            try { data.putByteArray(key,encode(next)); }
+            catch(java.nio.BufferOverflowException | IllegalArgumentException full) { return false; }
+            book=next;
+            return true;
+        }
+        private byte[] encode(Book next) {
             var out=ByteBuffer.allocate(32768);
             out.putInt(SCHEMA).put(signature);
             put(out,memory.owner().world());
             put(out,memory.owner().id());
-            out.putInt(next.facts().size());
+            var dictionary=new LinkedHashMap<Acquisition.Context,Integer>();
+            if(next.facts().size()>Acquisition.LIMIT) {
+                for(var f:next.facts()) dictionary.computeIfAbsent(f.context(),k->dictionary.size());
+                out.putInt(PACKED).putInt(next.facts().size()).putInt(dictionary.size());
+                dictionary.keySet().forEach(c->context(out,c));
+            } else out.putInt(next.facts().size());
             for(var f:next.facts()) {
                 put(out,f.goal());
                 out.put((byte)(f.study()==null?0:1));
@@ -204,17 +234,13 @@ final class IndividualMemory {
                 put(out,f.operation());
                 out.put((byte)(f.broken()==null?0:1));
                 if(f.broken()!=null) put(out,f.broken());
-                for(var r:List.of(f.context().output(),f.context().block())) {
-                    var bytes=r.key().getBytes(StandardCharsets.US_ASCII);
-                    out.putShort((short)bytes.length).put(bytes);
-                }
-                out.putInt(f.context().breakTicks()).put((byte)(f.mined()?1:0))
+                if(dictionary.isEmpty()) context(out,f.context());
+                else out.put(dictionary.get(f.context()).byteValue());
+                out.put((byte)(f.mined()?1:0))
                     .putInt(f.span()).putInt(f.forecast()).putInt(f.handling()).putInt(f.movement())
                     .putInt(f.guard()).putInt(f.delta()).putLong(f.at()).putLong(f.revision()).put((byte)f.outcome().ordinal());
             }
-            data.putByteArray(key,seal(out));
-            book=next;
-            return true;
+            return seal(out);
         }
     }
     private static final String CHECK_KEY=KEY+"_route_checks";
