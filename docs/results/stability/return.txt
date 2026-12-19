@@ -1,0 +1,21 @@
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_EXTRA [{Count:2b,id:"minecraft:flint"}]
+LAB_ESCROW b4da1f39-d3c8-48f7-af6b-928ade04d97b {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_EXTRA [{Count:2b,id:"minecraft:flint"}]
+LAB_ESCROW b4da1f39-d3c8-48f7-af6b-928ade04d97b {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_ESCROW ba7f2b6a-0a2d-4c52-b941-bc090e6dd4bc {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_ESCROW ba7f2b6a-0a2d-4c52-b941-bc090e6dd4bc {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_RESULT loan stopped
+LAB_LOAN restart=true dirt=448 cobble=64 main=1 apple off=1 iron_pickaxe wear=11 drops=0 NEEDS_RECONCILIATION journal=UNCERTAIN
+LAB_RESULT loan blocked
+LAB_CHECK one INTENT, one matching UNCERTAIN, restart bytes identical

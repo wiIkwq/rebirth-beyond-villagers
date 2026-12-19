@@ -315,7 +315,32 @@ final class BodyAction {
     }
 
     private void returnLoan() {
-        var returned=hand.getInventory().removeItemNoUpdate(0);
+        if(borrowedIntact(tool)) {
+            returnStack(hand.getInventory().removeItemNoUpdate(0));
+            return;
+        }
+        var inventory=hand.getInventory();
+        // The proxy starts empty. A hook can move the actual loan to a different slot.
+        // Discharge each distinct physical reference once, including a replacement.
+        var slots=new java.util.ArrayList<ItemStack>();
+        for(int i=0;i<inventory.getContainerSize();i++) {
+            var stack=inventory.removeItemNoUpdate(i);
+            if(stack.isEmpty() || slots.stream().anyMatch(other->other==stack)) continue;
+            if(stack==tool) slots.add(0,stack);
+            else slots.add(stack);
+        }
+        int next=0;
+        try {
+            while(next<slots.size()) returnStack(slots.get(next++));
+        } finally {
+            while(next<slots.size()) {
+                var pending=slots.get(next++);
+                if(!pending.isEmpty() && !owns(pending)) OperationGuard.retain(this,pending);
+            }
+        }
+    }
+
+    private void returnStack(ItemStack returned) {
         if(returned.isEmpty()) return; // Broken or transferred by Forge. Never recreate from the snapshot.
         if(owns(returned)) return;
         var bag=body.getInventory();

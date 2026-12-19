@@ -27,7 +27,7 @@ final class ToolTrial {
         FakePlayer proxy;
         int calls,denied;
         @SubscribeEvent public void deny(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
-            if(veto && event.getEntity() instanceof ItemEntity item && item.getItem()==tool) {
+            if(veto && event.getEntity() instanceof ItemEntity item && (item.getItem()==tool || Lab.mode.equals("vetoMoved") && item.getItem().is(Items.FLINT))) {
                 denied++;
                 event.setCanceled(true);
             }
@@ -54,6 +54,12 @@ final class ToolTrial {
             a.body.getInventory().getItem(0).grow(1);
             a.body.setItemSlot(EquipmentSlot.MAINHAND,apple);
             if(veto) a.body.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.STICK));
+            if(Lab.mode.equals("vetoMoved")) {
+                var proxyBag=player.getInventory();
+                proxyBag.setItem(7,proxyBag.removeItemNoUpdate(0));
+                proxyBag.setItem(0,new ItemStack(Items.FLINT,2));
+                Lab.require(proxyBag.getItem(7)==tool,"relocation");
+            }
             event.setCanceled(true);
         }
     }
@@ -112,7 +118,7 @@ final class ToolTrial {
                 && bag.countItem(Items.DIRT)==448 && bag.countItem(Items.COBBLESTONE)==64 && drops==0
                 && level.getBlockState(target).is(Blocks.STONE) && m.wakes==0,"balance");
         if(veto) {
-            Lab.require(off.is(Items.STICK) && off.getCount()==1 && (restart || hook.denied==1 && hook.tool.isEmpty()),
+            Lab.require(off.is(Items.STICK) && off.getCount()==1 && (restart || hook.denied==(Lab.mode.equals("vetoMoved")?2:1) && hook.tool.isEmpty()),
                     "drop veto or overwrite");
             var sealed=v.getPersistentData().getCompound(OperationGuard.ESCROW).copy();
             String digest=sealed.getString("digest");
@@ -125,6 +131,12 @@ final class ToolTrial {
                     && nbt.getInt("Damage")==11 && nbt.getString("fixture").equals("original")
                     && nbt.getList("Enchantments",10).getCompound(0).getShort("lvl")==2
                     && !GoalCheckpoint.compatible(agent),"escrow "+sealed);
+            if(Lab.mode.startsWith("vetoMoved")) {
+                var extra=sealed.getList("additional",10);
+                Lab.require(extra.size()==1 && extra.getCompound(0).getString("id").equals("minecraft:flint") &&
+                        extra.getCompound(0).getByte("Count")==2,"replacement");
+                System.out.println("LAB_EXTRA "+extra);
+            }
             System.out.println("LAB_ESCROW "+op+" "+stack);
         } else Lab.require(off.is(Items.IRON_PICKAXE) && off.getCount()==1 && off.getDamageValue()==11
                 && (restart || off==hook.tool),"missing original pickaxe");

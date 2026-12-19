@@ -53,7 +53,21 @@ final class OperationGuard {
 
     static void retain(BodyAction action,net.minecraft.world.item.ItemStack stack) {
         var v=action.body;
-        if(isolated(v) || stack.isEmpty()) throw new IllegalStateException("Invalid escrow transfer");
+        if(stack.isEmpty()) throw new IllegalStateException("Empty escrow transfer");
+        if(isolated(v)) {
+            var existing=v.getPersistentData().getCompound(ESCROW).copy();
+            if(!validCustody(v,action.owner.id.world()) || !action.operation.equals(existing.getUUID("operation")))
+                throw new IllegalStateException("Invalid escrow transfer");
+            var rest=existing.getList("additional",10);
+            if(rest.size()>=40) throw new IllegalStateException("Proxy capacity");
+            rest.add(stack.save(new net.minecraft.nbt.CompoundTag()));
+            existing.put("additional",rest);
+            existing.remove("digest");
+            existing.putString("digest",GuardFile.hash(existing.toString()));
+            v.getPersistentData().put(ESCROW,existing);
+            stack.setCount(0);
+            return;
+        }
         var tag=new net.minecraft.nbt.CompoundTag();
         tag.putInt("schema",1);
         tag.putUUID("agent",v.getUUID());

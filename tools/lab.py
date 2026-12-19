@@ -78,7 +78,7 @@ if __name__=="__main__":
         if mode=="integrity":
             integrity()
             continue
-        if mode in ("loan","veto"):
+        if mode in ("loan","veto","vetoMoved"):
             archive(mode)
             assert "loan stopped" in run(mode,mode)
             journals=list((root/"world/data/rebirth_beyond_villagers").glob("*.pending"))
