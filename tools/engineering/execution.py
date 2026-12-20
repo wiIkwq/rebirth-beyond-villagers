@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Serialize managed fixture/build jobs and retain a receipt after interruption."""
+import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def git(*args, cwd=ROOT):
+    return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+
+
+def state_root():
+    common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
+    state = common / "rdi-execution"
+    state.mkdir(exist_ok=True, mode=0o700)
+    return state
+
+
+def worktree_key(root):
+    return hashlib.sha256(os.fsencode(root)).hexdigest()[:24]
+
+
+@contextmanager
+def locked(path, mode):
+    with path.open("a") as fd:
+        try:
+            fcntl.flock(fd, mode | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError(f"RDI environment busy ({path.name})") from error
+        yield
+
+
+def validate_directories():
+    run = ROOT / "run"
+    for path in [run, ROOT / "build", ROOT / ".gradle", *run.glob("*")]:
+        if path.is_symlink():
+            raise RuntimeError(f"Refuse linked execution path: {path.relative_to(ROOT)}")
+
+
+@contextmanager
+def lease(label, exclusive=False):
+    if Path.cwd().resolve() != ROOT:
+        raise RuntimeError("Run this tool at the worktree root")
+    validate_directories()
+    state = state_root()
+    key = worktree_key(ROOT)
+    with locked(state / "repository.lock", fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH):
+        with locked(state / f"{key}.lock", fcntl.LOCK_EX):
+            # An abandoned exclusive trial also blocks other worktrees.
+            abandoned = [state / f"{key}.pending", state / "exclusive.pending"]
+            if exclusive:
+                abandoned.extend(state.glob("*.pending"))
+            for receipt in abandoned:
+                if receipt.exists():
+                    raise RuntimeError(f"RDI interrupted execution: inspect and archive {receipt}")
+            receipt = state / ("exclusive.pending" if exclusive else f"{key}.pending")
+            record = dict(id=uuid4().hex, pid=os.getpid(), checkout=str(ROOT),
+                          sha=git("rev-parse", "HEAD"), label=label)
+            with receipt.open("x", encoding="utf-8") as out:
+                json.dump(record, out)
+                out.flush()
+                os.fsync(out.fileno())
+            print(f"RDI_RUN {record['id']} {record['sha']} {label}", flush=True)
+            yield record
+            receipt.unlink()
+
+
+def run_process(args, *, timeout=None, check=False, **kwargs):
+    """Terminate the managed process group on Python-side timeout or interruption."""
+    with subprocess.Popen(args, start_new_session=True, **kwargs) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except BaseException:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            raise
+        result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+        if check:
+            result.check_returncode()
+        return result
+
+
+def verify_removable(path, integrated):
+    path = Path(path).resolve()
+    listed = git("worktree", "list", "--porcelain", "-z").split("\0")
+    worktrees = [value.removeprefix("worktree ") for value in listed if value.startswith("worktree ")]
+    if str(path) not in worktrees[1:] or path == ROOT:
+        raise RuntimeError("Expected an assigned secondary Git worktree")
+    state = state_root()
+    key = worktree_key(path)
+    with locked(state / "repository.lock", fcntl.LOCK_EX):
+        if (state / f"{key}.pending").exists() or (state / "exclusive.pending").exists():
+            raise RuntimeError("Outstanding execution receipt")
+        if git("status", "--porcelain", "--untracked-files=all", "--ignored", cwd=path):
+            raise RuntimeError("Worktree contains staged, local, ignored or generated files")
+        for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "rebase-merge", "rebase-apply", "sequencer"):
+            metadata = Path(git("rev-parse", "--path-format=absolute", "--git-path", marker, cwd=path))
+            if metadata.exists():
+                raise RuntimeError(f"Worktree operation in progress: {marker}")
+        subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", integrated],
+                       cwd=path, check=True)
+        print("Clean and integrated. Review the path again before git worktree remove.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="operation", required=True)
+    trial = sub.add_parser("run")
+    trial.add_argument("--exclusive", action="store_true")
+    trial.add_argument("--label", required=True)
+    trial.add_argument("command", nargs=argparse.REMAINDER)
+    cleanup = sub.add_parser("cleanup-check")
+    cleanup.add_argument("path")
+    cleanup.add_argument("integrated")
+    args = parser.parse_args()
+    if args.operation == "cleanup-check":
+        verify_removable(args.path, args.integrated)
+        return
+    command = args.command
+    if command[:1] == ["--"]:
+        command = command[1:]
+    if not command:
+        parser.error("expected a command after --")
+
+    def interrupted(_signum, _frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, interrupted)
+    with lease(args.label, args.exclusive):
+        run_process(command, check=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RuntimeError, subprocess.CalledProcessError, KeyboardInterrupt) as exc:
+        print(str(exc) or "RDI execution interrupted", file=sys.stderr)
+        sys.exit(1)

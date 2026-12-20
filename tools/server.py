@@ -1,17 +1,27 @@
 """Run a private, local dedicated server. Only disposable run/ fixtures are used."""
 from pathlib import Path
+from engineering.execution import lease
 import subprocess, time, sys, threading, queue
 
 def serve(kind, commands, label):
+    if kind not in {"vanilla", "control", "forge", "server", "lab", "terrain"}:
+        raise ValueError("Unknown server fixture")
+    if not label or Path(label).name != label or label in (".", ".."):
+        raise ValueError("Expected a simple result label")
+    with lease("server") as trial:
+        _serve(kind, commands, label, trial["id"])
+
+
+def _serve(kind, commands, label, trial_id):
     directory = Path("run") / kind
     config = (directory/"server.properties").read_text().splitlines()
-    if "server-ip=127.0.0.1" not in config:
+    if not {"server-ip=127.0.0.1", "server-port=0"}.issubset(config):
         raise RuntimeError("Use a loopback test server")
     args = ["java", "-Xms1G", "-Xmx2G", "-javaagent:../sample.jar"]
     args += ["-jar","server.jar"] if kind=="vanilla" else [
         "@libraries/net/minecraftforge/forge/1.20.1-47.4.28/unix_args.txt"]
     q = queue.Queue()
-    with (directory/(label+".log")).open("w") as log, subprocess.Popen(
+    with (directory/f"{label}-{trial_id}.log").open("x") as log, subprocess.Popen(
             args+["nogui"], cwd=directory, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True) as p:
         def capture():

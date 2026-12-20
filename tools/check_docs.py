@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Validate the current Master Plan structure, Skills, and local links."""
 import hashlib
+import json
+import tomllib
 import subprocess
 import re
 from collections import Counter
@@ -11,7 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ORIGINAL = DOCS / "Rebirth_Master_Plan_v10.md"
 BASE_SHA256 = "dbc11af9d4c7ca24ad6d2494ee3d35e56cadac8c3b14a9577655a0294e75197f"
-SKILLS = ("rebirth-develop", "rebirth-debug", "rebirth-review")
+ENGINEERING = DOCS / "engineering"
+STATES = {"CONCEPT_APPROVED", "SPECIFIED", "IMPLEMENTED", "VERIFIED", "PARTIAL", "BLOCKED", "UNVERIFIED"}
+TASK_SCALARS = {"id", "level", "base_sha", "objective", "role", "status", "next_step"}
+TASK_LISTS = {
+    "scope", "context", "allowed_changes", "constraints", "dependencies", "acceptance",
+    "verification", "resources", "deliverables", "stop_conditions", "changed_files",
+    "decisions", "results", "open_issues", "blockers",
+}
 
 
 def read(path):
@@ -100,6 +109,76 @@ def hygiene():
             raise ValueError("potential credential in tracked data")
 
 
+def check_rdi():
+    names = {"default", "worker", "explorer"}
+    files = sorted((ROOT / ".codex/agents").glob("*.toml"))
+    assert files, "Missing RDI agent configurations"
+    for path in files:
+        agent = tomllib.loads(read(path))
+        assert agent.keys() == {"name", "description", "developer_instructions"}, path
+        assert all(isinstance(value, str) and value.strip() for value in agent.values()), path
+        name = agent["name"]
+        assert name == path.stem and re.fullmatch(r"[a-z][a-z0-9-]+", name), path
+        assert name not in names, f"Conflicting agent name {name}"
+        assert f"`{name}`" in read(ENGINEERING / "AGENT_REGISTRY.md"), name
+        names.add(name)
+    assert tomllib.loads(read(ROOT / ".codex/config.toml")) == {"agents": {"enabled": True}}
+    hooks = json.loads(read(ROOT / ".codex/hooks.json"))["hooks"]
+    assert list(hooks) == ["SessionStart"], "Review changes to the hook surface"
+    matcher, = hooks["SessionStart"]
+    handler, = matcher["hooks"]
+    assert matcher["matcher"] == "startup|resume|compact"
+    assert handler["type"] == "command" and handler["timeout"] == 3
+    assert handler["command"] == 'python3 -I "$(git rev-parse --show-toplevel)/.codex/hooks/session_start.py"'
+    assert (ROOT / ".codex/hooks/session_start.py").is_file()
+    check_tasks(json.loads(read(ENGINEERING / "task.json")))
+    check_identifiers(ENGINEERING / "CONTRACTS.md", "RDI-C", 5, r"^## ")
+    check_identifiers(ENGINEERING / "ACCEPTANCE.md", "RDI-AB-T", 16, r"^\| ")
+    check_identifiers(ENGINEERING / "ACCEPTANCE.md", "RDI-AUD-", 15, r"^\| ")
+    return len(files)
+
+
+def check_identifiers(path, prefix, count, lead):
+    actual = re.findall(rf"(?m){lead}({prefix}\d{{2}})\b", read(path))
+    expected = [f"{prefix}{number:02d}" for number in range(1, count + 1)]
+    assert sorted(actual) == expected, f"Missing or duplicate IDs in {path.name}: {prefix}"
+
+
+def check_tasks(record):
+    assert record["schema"] == 1
+    tasks = {}
+    for task in record["tasks"]:
+        task_id = task["id"]
+        assert re.fullmatch(r"RDI-[A-Z0-9-]+", task_id) and task_id not in tasks, task_id
+        assert task.keys() == TASK_SCALARS | TASK_LISTS | {"parent"}, task_id
+        assert all(isinstance(task[key], str) and task[key].strip() for key in TASK_SCALARS), task_id
+        for key in TASK_LISTS:
+            value = task[key]
+            assert isinstance(value, list) and all(isinstance(item, str) and item.strip() for item in value), (task_id, key)
+        assert re.fullmatch(r"[0-9a-f]{40}", task["base_sha"]), task_id
+        assert task["status"] in STATES, task_id
+        assert task["level"] in {"initiative", "milestone", "work-package", "task", "subtask", "verification"}, task_id
+        tasks[task_id] = task
+    assert sum(task["parent"] is None for task in tasks.values()) == 1
+    visited, active = set(), set()
+
+    def visit(task_id):
+        assert task_id in tasks and task_id not in active, f"Missing task or cycle at {task_id}"
+        if task_id in visited:
+            return
+        active.add(task_id)
+        task = tasks[task_id]
+        related = task["dependencies"] + ([task["parent"]] if task["parent"] is not None else [])
+        assert len(related) == len(set(related)), task_id
+        for reference in related:
+            visit(reference)
+        active.remove(task_id)
+        visited.add(task_id)
+
+    for task_id in tasks:
+        visit(task_id)
+
+
 def main():
     hygiene()
     assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == BASE_SHA256, "v10 changed"
@@ -110,18 +189,21 @@ def main():
     history = DOCS / "decisions/HISTORY.md"
     scenarios = DOCS / "testing/SCENARIOS.md"
     owners = check_plan(plan, [plan, acceptance, *modules], scenarios)
-    skills = [ROOT / ".agents/skills" / name / "SKILL.md" for name in SKILLS]
-    for name, path in zip(SKILLS, skills):
+    skills = sorted((ROOT / ".agents/skills").glob("*/SKILL.md"))
+    assert skills, "Missing Rebirth skills"
+    agents = check_rdi()
+    for path in skills:
+        name = path.parent.name
         assert re.match(rf"^---\nname: {name}\ndescription: [^\n]+\n---\n", read(path)), path
     paths = [
-        ROOT / "README.md", ROOT / "GUIDE.md", ROOT / "AGENTS.md", *skills, plan, *modules,
+        *sorted(ENGINEERING.rglob("*.md")), ROOT / "README.md", ROOT / "GUIDE.md", ROOT / "AGENTS.md", *skills, plan, *modules,
         implementation, history, acceptance, scenarios,
         DOCS / "testing/MIGRATION.md", DOCS / "CURRENT_TASK.md", DOCS / "PROJECT_STATE.md",
         DOCS / "HANDOFF.md", DOCS / "LOG.md", DOCS / "OPEN.md", DOCS / "REPORT.md",
         DOCS / "proposals/MASTER_PLAN_V11_PROPOSED_CHANGES.md",
     ]
     links = check_links(list(dict.fromkeys([*paths, *sorted((DOCS / "results/041").glob("*.md")), *sorted((DOCS / "results/readiness").glob("*.md")), *sorted((DOCS / "results/cognitive").glob("*.md"))])))
-    print(f"v10 unchanged; {len(owners)} plan entries; {links} local links; {len(skills)} skills")
+    print(f"v10 unchanged; {len(owners)} plan entries; {links} local links; {len(skills)} skills; {agents} custom agents")
 
 
 if __name__ == "__main__":

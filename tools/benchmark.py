@@ -1,5 +1,6 @@
 """Opt-in dedicated benchmark. Run from project root. Never touches a player profile."""
 from pathlib import Path
+from engineering.execution import lease, run_process
 import argparse, csv, hashlib, json, os, platform, queue, re, shutil, subprocess, threading, time, zipfile
 
 ROOT=Path("run/hardware")
@@ -199,9 +200,13 @@ def main():
         if not args.inputs: parser.error("combine requires --inputs")
         export([row for p in args.inputs for row in json.loads(p.read_text())],args.out)
         return
+    with lease("benchmark-"+args.profile, exclusive=args.profile in ("long", "sustain")) as trial:
+        measure(args, trial["id"])
+
+def measure(args, trial_id):
     if args.profile!="ci":
-        subprocess.run(["./gradlew","--console","plain","assemble","gametestClasses"],check=True)
-    machine=metadata()
+        run_process(["./gradlew","--no-daemon","--console","plain","assemble","gametestClasses"],check=True)
+    machine=dict(metadata(), trial_id=trial_id)
     if args.profile=="ci":
         row=parse(Path("build/check.log").read_text(),"gametest")
         row.update(machine,world="GameTest isolated 9x9",paced=False)
@@ -231,7 +236,7 @@ def main():
                 extra=vanilla(n,seconds)
             else:
                 with (ROOT/"console.log").open("w") as dest:
-                    subprocess.run(["./gradlew","--console","plain","-Plab=bench"+kind.title(),f"-Ppopulation={n}",
+                    run_process(["./gradlew","--no-daemon","--console","plain","-Plab=bench"+kind.title(),f"-Ppopulation={n}",
                                     f"-Pseconds={seconds}","gametestClasses","runServer"],stdout=dest,
                                     stderr=subprocess.STDOUT,check=True,timeout=seconds+240)
             text=(ROOT/"console.log").read_text()

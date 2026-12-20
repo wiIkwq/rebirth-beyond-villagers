@@ -1,0 +1,17 @@
+{
+  "description": "Point Rebirth sessions to the committed RDI checkpoint",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$(git rev-parse --show-toplevel)/.codex/hooks/session_start.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
