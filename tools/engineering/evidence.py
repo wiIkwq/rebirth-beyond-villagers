@@ -112,8 +112,17 @@ def forge_finish(args):
 
 
 def verify_forge_receipt(path, log, jar):
+    from engineering.execution import forge_completion_path
+
     record = verify_receipt(path, [log, jar])
     validate_forge_producer(record, "PASS")
+    try:
+        stamp = json.loads(forge_completion_path().read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise ValueError("No completed managed Forge execution for this worktree") from error
+    if stamp != {"run_id": record["run_id"], "head_sha": record["head_sha"],
+                 "receipt_sha256": digest(path)}:
+        raise ValueError("Forge receipt does not match the completed managed execution")
     return record
 
 

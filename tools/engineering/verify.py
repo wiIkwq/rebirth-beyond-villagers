@@ -112,6 +112,9 @@ class RdiProbes(unittest.TestCase):
                 exclusive = self.command(other, *wrapper, "--exclusive", "--", *simple, success=False)
                 self.assertIn("environment busy", exclusive.stderr)
                 self.command(other, *wrapper, "--", *simple)
+                denied_cleanup = self.command(self.repo, PYTHON, WRAPPER, "cleanup-check",
+                                              str(other), "HEAD", success=False)
+                self.assertIn("environment busy", denied_cleanup.stderr)
             finally:
                 release.touch()
             output, errors = running.communicate(timeout=10)
@@ -164,6 +167,36 @@ class RdiProbes(unittest.TestCase):
         self.command(self.repo, *command)
         self.commit(self.repo, "b.txt", "new revision")
         self.assertIn("HEAD changed", self.command(self.repo, *command, success=False).stderr)
+
+    def test_forge_producer_rejects_drift_and_unmanaged_claim(self):
+        build = self.repo / "build"
+        build.mkdir()
+        for folder in ("src", "gradle"):
+            (self.repo / folder).mkdir()
+            (self.repo / folder / "fixture").write_text("fixture")
+        for file in ("gradlew", "gradle.properties", "build.gradle", "settings.gradle"):
+            (self.repo / file).write_text("fixture")
+        self.git(self.repo, "add", "src", "gradle", "gradlew", "gradle.properties", "build.gradle", "settings.gradle")
+        self.git(self.repo, "commit", "-m", "forge fixtures")
+        jar, log = build / "mod.jar", build / "check.log"
+        jar.write_text("signed-off-for-fixture", encoding="utf-8")
+        log.write_text("fixture log", encoding="utf-8")
+        trial = "a" * 32
+        preflight = self.home / "before.json"
+        preflight.write_text(self.command(self.repo, PYTHON, EVIDENCE, "forge-start", trial,
+                                          "tools/check").stdout)
+        finish = (PYTHON, EVIDENCE, "forge-finish", str(preflight), trial, str(log), str(jar))
+        (self.repo / "src/fixture").write_text("edited while compiling")
+        stale = self.command(self.repo, *finish, success=False)
+        self.assertIn("Dependency set or content changed", stale.stderr)
+        self.git(self.repo, "restore", "src/fixture")
+        receipt = build / "rdi-forge-check.json"
+        receipt.write_text(self.command(self.repo, *finish).stdout)
+        verify = ("import sys; from pathlib import Path; sys.path.insert(0, 'tools'); "
+                  "from engineering.evidence import verify_forge_receipt; "
+                  "verify_forge_receipt(*map(Path, sys.argv[1:]))")
+        denied = self.command(self.repo, PYTHON, "-c", verify, str(receipt), str(log), str(jar), success=False)
+        self.assertIn("No completed managed Forge execution", denied.stderr)
 
     def test_hook_has_bounded_stable_input(self):
         config = json.loads((ROOT / ".codex/hooks.json").read_text())

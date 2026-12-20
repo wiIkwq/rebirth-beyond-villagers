@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import stat
 import subprocess
 import sys
 from uuid import uuid4
@@ -46,8 +47,14 @@ def validate_directories(root=ROOT):
 
     mutated = [root / name for name in ("run", "build", ".gradle")]
     for target in mutated:
-        if target.is_symlink():
+        try:
+            mode = target.lstat().st_mode
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(mode):
             raise RuntimeError(f"Refuse linked execution path: {target.relative_to(root)}")
+        if not stat.S_ISDIR(mode):
+            raise RuntimeError(f"Expected an execution directory: {target.relative_to(root)}")
         for folder, directories, files in os.walk(target, followlinks=False, onerror=cannot_read):
             for name in directories + files:
                 path = Path(folder) / name
@@ -81,6 +88,28 @@ def lease(label, exclusive=False):
             print(f"RDI_RUN {record['id']} {record['sha']} {label}", flush=True)
             yield record
             receipt.unlink()
+
+
+def forge_completion_path():
+    return state_root() / f"{worktree_key(ROOT)}.forge-success.json"
+
+
+def record_forge_completion(trial):
+    receipt = ROOT / "build/rdi-forge-check.json"
+    raw = receipt.read_bytes()
+    record = json.loads(raw)
+    if (record.get("run_id"), record.get("head_sha"), record.get("result")) != (
+        trial["id"], trial["sha"], "PASS"
+    ):
+        raise RuntimeError("Forge receipt does not belong to the completed managed execution")
+    path = forge_completion_path()
+    pending = path.with_name(f"{path.name}.{trial['id']}.tmp")
+    with pending.open("x", encoding="utf-8") as out:
+        json.dump({"run_id": trial["id"], "head_sha": trial["sha"],
+                   "receipt_sha256": hashlib.sha256(raw).hexdigest()}, out)
+        out.flush()
+        os.fsync(out.fileno())
+    pending.replace(path)
 
 
 def run_process(args, *, timeout=None, check=False, **kwargs):
@@ -151,6 +180,8 @@ def main():
     with lease(args.label, args.exclusive) as trial:
         environment = dict(os.environ, REBIRTH_TRIAL_ID=trial["id"])
         run_process(command, check=True, env=environment)
+        if args.label == "forge-check" and command[:2] == ["bash", "tools/engineering/forge-check.sh"]:
+            record_forge_completion(trial)
 
 
 if __name__ == "__main__":
