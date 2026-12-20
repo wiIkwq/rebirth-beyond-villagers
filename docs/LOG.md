@@ -1,5 +1,9 @@
 # 0.6.2-alpha · расхождения
 
+## RDI 0.1
+
+Нативный SessionStart обнаружен в обычном клоне как untrusted. Linked worktree не обнаружил RDI hook при том же CLI. Два повтора Forge в прежнем GameTest world дали разные отказы exactsupply. Managed GameTest теперь создаёт рабочий каталог по ID запуска. Неизменность игровых критериев проверяется по diff. [Матрица](engineering/ACCEPTANCE.md).
+
 [Хвост INTENT](results/foundation-a/edge.txt) воспроизведён и исправлен. [Этапы A0–A6](results/foundation-a/progress.md). Сохранены отрицательный перезапуск, ошибка при одновременной сборке, два тайм-аута [клиентского контроля](results/foundation-a/migration.md) и отдельная остановка EL OFF. Удаление истории не включено из-за отсутствия подтверждений всех внешних зависимостей.
 
 # 0.6.1-alpha · расхождения

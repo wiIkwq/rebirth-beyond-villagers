@@ -179,7 +179,7 @@ class RdiProbes(unittest.TestCase):
         self.git(self.repo, "add", "src", "gradle", "gradlew", "gradle.properties", "build.gradle", "settings.gradle")
         self.git(self.repo, "commit", "-m", "forge fixtures")
         jar, log = build / "mod.jar", build / "check.log"
-        jar.write_text("signed-off-for-fixture", encoding="utf-8")
+        jar.write_text("fixture artifact", encoding="utf-8")
         log.write_text("fixture log", encoding="utf-8")
         trial = "a" * 32
         preflight = self.home / "before.json"
@@ -195,7 +195,7 @@ class RdiProbes(unittest.TestCase):
         verify = ("import sys; from pathlib import Path; sys.path.insert(0, 'tools'); "
                   "from engineering.evidence import verify_forge_receipt; "
                   "verify_forge_receipt(*map(Path, sys.argv[1:]))")
-        denied = self.command(self.repo, PYTHON, "-c", verify, str(receipt), str(log), str(jar), success=False)
+        denied = self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar), success=False)
         self.assertIn("No completed managed Forge execution", denied.stderr)
 
     def test_hook_has_bounded_stable_input(self):

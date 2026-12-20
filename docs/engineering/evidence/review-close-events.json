@@ -1,0 +1,19 @@
+[
+  {
+    "type": "thread.started",
+    "thread_id": "01a29430-bee8-7be2-b7f7-4326433b2237"
+  },
+  {
+    "result": "**PASS** — `3cef3097379bf600529f038f8ea49ab3c8577c68`\n\n- Fresh checkouts can acquire leases when `run`, `build`, and `.gradle` are absent. Existing symlinks and non-directory paths remain rejected.\n- CI benchmark verification requires a matching per-worktree completion record binding the run ID, HEAD SHA, and receipt SHA-256. A generic matching receipt alone is insufficient.\n- The supervisor publishes completion only after the managed Forge command exits successfully.\n\nNo action-blocking defects found.\n\n**Limits:** Read-only static review of `70b79c5..3cef309` and affected call sites. No tests or Forge runs executed. Completion records assume trusted local filesystem state."
+  },
+  {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 85838,
+      "cached_input_tokens": 65772,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 476,
+      "reasoning_output_tokens": 0
+    }
+  }
+]

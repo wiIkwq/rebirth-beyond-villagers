@@ -1,5 +1,9 @@
 # 0.6.2-alpha · передача на независимое ревью
 
+## RDI 0.1
+
+[Передача инфраструктуры](engineering/README.md), [проверки](engineering/ACCEPTANCE.md) и [FA01–FA03](engineering/evidence/PILOT.md). CI сверяется по ветке и итоговому SHA PR. Автору остаётся нативная проверка доверия SessionStart и решение о приёмке.
+
 [Матрица, сборка и остаточные риски](results/foundation-a/README.md) · [проверка автором](results/foundation-a/replay.md) · [сохранения](results/foundation-a/migration.md). База 183830d, код 7767096. Дальше архитектору проверить условия публикации и выдачи. Нужна отдельная игровая приёмка. Сверять Actions по полному SHA передачи. Тега и релиза нет.
 
 # 0.6.1-alpha · передача на независимое ревью

@@ -9,7 +9,7 @@
       "role": "Coordinator",
       "dependencies": [],
       "status": "PARTIAL",
-      "next_step": "Complete local verification, read-only independent review and Actions on the handoff SHA.",
+      "next_step": "Verify the delivery SHA in GitHub Actions and review the draft PR.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -47,8 +47,13 @@
       ],
       "changed_files": [],
       "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "results": [
+        "RDI-A/B implementation and practical checks recorded in ACCEPTANCE.md"
+      ],
+      "open_issues": [
+        "Owner hook trust/acceptance",
+        "Hosted Rebirth runtime unverified"
+      ],
       "blockers": []
     },
     {
@@ -59,7 +64,7 @@
       "role": "Coordinator",
       "dependencies": [],
       "status": "VERIFIED",
-      "next_step": "Keep direct launch probes in acceptance evidence.",
+      "next_step": "Use the observed environment and preserve the baseline.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -99,7 +104,9 @@
         "docs/engineering/CAPABILITIES.md"
       ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "CAPABILITIES.md"
+      ],
       "open_issues": [],
       "blockers": []
     },
@@ -112,8 +119,8 @@
       "dependencies": [
         "RDI-P0"
       ],
-      "status": "IMPLEMENTED",
-      "next_step": "Review contract conformance.",
+      "status": "VERIFIED",
+      "next_step": "Refer to RDI-C01–C05 in delegated packages.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -153,7 +160,11 @@
         "docs/engineering/CONTRACTS.md"
       ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "CONTRACTS.md",
+        "SECURITY.md",
+        "Independent review"
+      ],
       "open_issues": [],
       "blockers": []
     },
@@ -166,8 +177,8 @@
       "dependencies": [
         "RDI-P1"
       ],
-      "status": "PARTIAL",
-      "next_step": "Reconcile runtime role and Skill discovery against the registry.",
+      "status": "VERIFIED",
+      "next_step": "Use inherited settings and select roles per task.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -208,7 +219,11 @@
         ".codex/config.toml"
       ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "evidence/discovery-events.json",
+        "evidence/roles-events.json",
+        "evidence/pilot-events.json"
+      ],
       "open_issues": [],
       "blockers": []
     },
@@ -221,8 +236,8 @@
       "dependencies": [
         "RDI-P2"
       ],
-      "status": "IMPLEMENTED",
-      "next_step": "Validate the skill directory and links.",
+      "status": "VERIFIED",
+      "next_step": "Load only the relevant Skills for each package.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -263,7 +278,9 @@
         "AGENTS.md"
       ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "Ten project Skills discovered, validator passed"
+      ],
       "open_issues": [],
       "blockers": []
     },
@@ -276,8 +293,8 @@
       "dependencies": [
         "RDI-P3"
       ],
-      "status": "IMPLEMENTED",
-      "next_step": "Demonstrate recovery from the committed checkpoint.",
+      "status": "VERIFIED",
+      "next_step": "Resume from the committed checkpoint in a fresh session.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -318,7 +335,9 @@
         "docs/engineering/ORCHESTRATION.md"
       ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "evidence/recovery-events.json"
+      ],
       "open_issues": [],
       "blockers": []
     },
@@ -331,8 +350,8 @@
       "dependencies": [
         "RDI-P4"
       ],
-      "status": "IMPLEMENTED",
-      "next_step": "Verify detection of content and SHA changes.",
+      "status": "VERIFIED",
+      "next_step": "Use a clean exclusive checkout for acceptance evidence.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -372,8 +391,12 @@
         "tools/engineering/evidence.py"
       ],
       "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "results": [
+        "Declared dependency, HEAD, mode, artifact and producer probes"
+      ],
+      "open_issues": [
+        "Restoring edits during a run requires separate control"
+      ],
       "blockers": []
     },
     {
@@ -385,8 +408,8 @@
       "dependencies": [
         "RDI-P5"
       ],
-      "status": "IMPLEMENTED",
-      "next_step": "Run concurrency and interrupted execution probes.",
+      "status": "VERIFIED",
+      "next_step": "Keep raw Gradle and long hardware profiles isolated.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -424,11 +447,20 @@
       ],
       "changed_files": [
         "tools/engineering/execution.py",
-        "tools/check"
+        "tools/check",
+        "tools/prepare.py",
+        "tools/lab.py",
+        "tools/server.py",
+        "tools/benchmark.py",
+        "build.gradle"
       ],
       "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "results": [
+        "Worktree, lock and cleanup probes; fresh GameTest per trial"
+      ],
+      "open_issues": [
+        "Independent clones and unmanaged tools are outside repository locking"
+      ],
       "blockers": []
     },
     {
@@ -441,7 +473,7 @@
         "RDI-P6"
       ],
       "status": "PARTIAL",
-      "next_step": "Check native discovery and denial until separately trusted.",
+      "next_step": "Review and approve the exact hook through /hooks, then start or resume a session.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -479,12 +511,17 @@
       ],
       "changed_files": [
         ".codex/hooks.json",
-        ".codex/hooks",
         "docs/engineering/SECURITY.md"
       ],
       "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "results": [
+        "evidence/hook-discovery.json",
+        "Hook handler probes",
+        "Synthetic trust and sandbox probes"
+      ],
+      "open_issues": [
+        "Owner must review and authorize SessionStart in a regular clone"
+      ],
       "blockers": []
     },
     {
@@ -497,8 +534,8 @@
         "RDI-P3",
         "RDI-P5"
       ],
-      "status": "PARTIAL",
-      "next_step": "Record primary findings, dispatch evidence and lifecycle controls.",
+      "status": "VERIFIED",
+      "next_step": "Use the static findings to plan separate FA01–FA03 reproductions.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -530,9 +567,13 @@
       "changed_files": [],
       "decisions": [],
       "results": [
-        "Native pilot ran at 11fdda6; outputs under evidence/"
+        "evidence/PILOT.md",
+        "evidence/pilot-events.json"
       ],
-      "open_issues": [],
+      "open_issues": [
+        "Static pilot scope",
+        "No paired performance experiment"
+      ],
       "blockers": []
     },
     {
@@ -545,8 +586,8 @@
         "RDI-P7",
         "RDI-P8"
       ],
-      "status": "UNVERIFIED",
-      "next_step": "Review pinned revision then run CI on the delivered SHA.",
+      "status": "PARTIAL",
+      "next_step": "Read the final Actions run and ask the owner for separate acceptance.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -583,11 +624,19 @@
         "Authority conflict, blocked execution isolation or ambiguous game effect"
       ],
       "changed_files": [
-        "docs/engineering/ACCEPTANCE.md"
+        "docs/engineering/ACCEPTANCE.md",
+        ".github/workflows/check.yml",
+        "tools/engineering/verify.py"
       ],
       "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "results": [
+        "evidence/review-close-events.json",
+        "evidence/FORGE.md",
+        "Structural and RDI probes"
+      ],
+      "open_issues": [
+        "Check GitHub Actions on the specific SHA"
+      ],
       "blockers": []
     }
   ]

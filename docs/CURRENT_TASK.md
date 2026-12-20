@@ -1,5 +1,9 @@
 # Текущая задача
 
+## RDI 0.1 · отдельная инженерная задача
+
+[DEV01–DEV06](engineering/README.md) · [состояние P0–P9](engineering/task.json) · [проверка](engineering/ACCEPTANCE.md). Ветка engineering/rdi-foundation. Foundation A остаётся задачей отдельной приёмки.
+
 ## 0.6.2-alpha · Foundation A
 
 [Матрица](results/foundation-a/README.md) · [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)

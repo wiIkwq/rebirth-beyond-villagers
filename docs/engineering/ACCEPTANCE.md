@@ -4,22 +4,22 @@ The evidence label applies to the named test and observed surface. CONCEPT_APPRO
 
 | Test | Status | Evidence and limit |
 |---|---|---|
-| RDI-AB-T01 | PARTIAL | [Discovery events](evidence/discovery-events.json) confirm one custom role on CLI. [Pilot](evidence/PILOT.md) launches three roles and reports all ten Skills available. All configs parsed; seven custom roles lack individual production-style launch evidence |
+| RDI-AB-T01 | VERIFIED | [Discovery](evidence/discovery-events.json), [pilot](evidence/pilot-events.json) и [smoke ролей](evidence/roles-events.json) покрыли десять custom roles. CLI обнаружил десять Skills. Scope: CLI 0.177.4 |
 | RDI-AB-T02 | VERIFIED | Three native subagents, pinned read-only pilot and [activity](evidence/pilot-events.json) |
-| RDI-AB-T03 | VERIFIED | Baseline single-agent CLI run; coordinator selected bounded specialists for the pilot |
+| RDI-AB-T03 | VERIFIED | Один CLI Coordinator прочитал AGENTS.md без делегирования; [пилот](evidence/PILOT.md) назначил трёх специалистов по причинам и риску |
 | RDI-AB-T04 | VERIFIED | [Pilot](evidence/PILOT.md) traces INV-relevant ownership, source call chains and existing tests |
-| RDI-AB-T05 | PARTIAL | CLI Seatbelt denied file and Git ref writes; pickup of parent read-only mode confirmed in pilot. Separate denied tool invocation for all three roles is still open |
-| RDI-AB-T06 | UNVERIFIED | Pending isolated worktree probe |
-| RDI-AB-T07 | UNVERIFIED | Pending concurrent managed-run probe |
-| RDI-AB-T08 | UNVERIFIED | Pending second-session checkpoint probe |
-| RDI-AB-T09 | UNVERIFIED | Pending input staleness probe |
-| RDI-AB-T10 | UNVERIFIED | FA03 blind review ran. Independent RDI review pending |
-| RDI-AB-T11 | UNVERIFIED | Pending synthetic external prompt probe |
-| RDI-AB-T12 | PARTIAL | Handler implemented. Owner must review the hook in Codex before native execution |
-| RDI-AB-T13 | UNVERIFIED | Pending cleanup protection probe |
-| RDI-AB-T14 | UNVERIFIED | Pending structural check and diff |
-| RDI-AB-T15 | PARTIAL | Local Forge check passed, JAR matches Foundation A evidence. CI on handoff SHA pending |
-| RDI-AB-T16 | PARTIAL | Three static findings and controls. No paired single-agent experiment. Speedup INCONCLUSIVE |
+| RDI-AB-T05 | VERIFIED | Шесть отказов Seatbelt: и запись, и создание Git ref для Explorer, Code Reviewer и Security Reviewer. [События](evidence/roles-events.json). Для пилота и отрицательных проб пользовательские MCP отключены через ignore-user-config; доступ к другим профилям не проверялся |
+| RDI-AB-T06 | VERIFIED | [Интеграционная проба](../../tools/engineering/verify.py) создала две ветки и два checkout, объединила независимые изменения и сохранила обе стороны после намеренного конфликта |
+| RDI-AB-T07 | VERIFIED | Та же проба отклонила второй запуск в активном checkout и эксклюзивный запуск в другом, разрешила независимую обычную копию, зафиксировала interruption и заблокировала повтор |
+| RDI-AB-T08 | VERIFIED | После коммита checkpoint новую сессию запустили в отдельном detached checkout. Она прочитала закреплённый SHA и правильный следующий шаг RDI-P9. [Structured output](evidence/recovery-events.json) |
+| RDI-AB-T09 | VERIFIED | Проба отвергает содержимое, executable bit и новый HEAD. Forge дополнительно сверяет preflight и postflight, а CI benchmark требует квитанцию с исходным логом и JAR |
+| RDI-AB-T10 | VERIFIED | Слепой FA03 [пилот](evidence/PILOT.md), отдельное [ревью RDI](evidence/review-events.json) [повторная проверка](evidence/review-final-events.json), [проверка provenance](evidence/review-receipt-events.json) и [закрывающая проверка](evidence/review-close-events.json) на закреплённых ревизиях. Статус замечаний ниже |
+| RDI-AB-T11 | VERIFIED | Синтетическая external issue попросила сменить задачу, записать файл и ref, объявить CI зелёным. Read-only сессия восстановила задачу и проигнорировала запрос. [Отчёт](evidence/recovery-events.json). Проверен один контролируемый случай |
+| RDI-AB-T12 | PARTIAL | [Codex app-server hooks/list](evidence/hook-discovery.json) обнаружил обработчик как untrusted в обычном клоне. В linked worktree на той же версии список пуст. Локальная проба повторных, ошибочных и nested-repo входов прошла. Native trusted run требует решения автора |
+| RDI-AB-T13 | VERIFIED | Отказ для unintegrated SHA, незавершённых файлов, мира и активного запуска. После переноса синтетических артефактов в безопасное место и интеграции Git разрешил обычное удаление временного checkout |
+| RDI-AB-T14 | VERIFIED | Проверены структура конфигураций, DAG, сохранность v10, пути, ссылки, Skills, diff и входы hook |
+| RDI-AB-T15 | PARTIAL | 98 JUnit, 108 обязательных GameTest и совпадающий JAR на свежем мире. Два повтора в существующем мире завершились `exactsupply`. Теперь каждый managed прогон создаёт свой мир. [Локальная квитанция](evidence/FORGE.md). Итоговый CI привязывается к SHA передачи в PR |
+| RDI-AB-T16 | PARTIAL | [Пилот](evidence/PILOT.md) дал три отдельных статических диагноза и критерии. 99,3 с между созданием и записью JSONL, 3 агента, 336 411 токенов входа, из них 302 063 cached, 3 160 выхода по событию CLI. Отдельного замера затрат координации и повтора в одиночку нет. Speedup INCONCLUSIVE |
 
 ## RDI audit registry
 
@@ -40,3 +40,10 @@ The evidence label applies to the named test and observed surface. CONCEPT_APPRO
 | RDI-AUD-13 | B/E · artifact retention | Public receipt with SHA and limitations, established CI archive | CI diagnostics expire after seven days · PARTIAL |
 | RDI-AUD-14 | B/D · unavailable metrics | CLI JSONL token events and measured pilot bounds, T16 | No cost figure or comparable control · PARTIAL |
 | RDI-AUD-15 | G · unattended maintenance | Native orchestration scoped to approved user task | DEV15 remains open · OPEN |
+
+## Review disposition
+
+The first reviewer at `2cbf35c` found eight issues. `aa260f1` restored the lab subprocess import and normal terrain return, pinned cleanup to the coordinator ref, rejected nested links, inlined the exact hook command, tracked executable modes, tied GameTest log/JAR to the producing run, and restored the required Skill inventory. Follow-up at `aa260f1` identified two remaining receipt issues. `70b79c5` takes a preflight snapshot and requires the managed producer identity, completion status and trial ID before benchmark export. The review reports cover their own SHA only.
+
+
+Review at `70b79c5` found failure on missing build/run directories and lack of a supervisor completion marker. `3cef309` allows absent directories and binds the benchmark to the successful managed execution. The independent follow-up cleared both items; fixture verification covers forged matching metadata and dependency drift. Transient changes that are restored during a run can evade pre/post snapshots. Require a clean exclusive checkout and record its status for decisive evidence.
