@@ -41,11 +41,14 @@ def locked(path, mode):
 
 
 def validate_directories(root=ROOT):
+    def cannot_read(error):
+        raise RuntimeError(f"Cannot inspect execution directory: {error.filename}") from error
+
     mutated = [root / name for name in ("run", "build", ".gradle")]
     for target in mutated:
         if target.is_symlink():
             raise RuntimeError(f"Refuse linked execution path: {target.relative_to(root)}")
-        for folder, directories, files in os.walk(target, followlinks=False):
+        for folder, directories, files in os.walk(target, followlinks=False, onerror=cannot_read):
             for name in directories + files:
                 path = Path(folder) / name
                 if path.is_symlink():

@@ -1,7 +1,7 @@
 """Opt-in dedicated benchmark. Run from project root. Never touches a player profile."""
 from pathlib import Path
 from engineering.execution import lease, run_process
-from engineering.evidence import verify_receipt
+from engineering.evidence import verify_forge_receipt
 import argparse, csv, hashlib, json, os, platform, queue, re, shutil, subprocess, threading, time, zipfile
 
 ROOT=Path("run/hardware")
@@ -211,7 +211,7 @@ def measure(args, trial_id):
     if args.profile=="ci":
         log = Path("build/check.log")
         jar, = Path("build/libs").glob("*.jar")
-        receipt = verify_receipt(Path("build/rdi-forge-check.json"), [log, jar])
+        receipt = verify_forge_receipt(Path("build/rdi-forge-check.json"), log, jar)
         row=parse(log.read_text(),"gametest")
         row["producer_trial_id"] = receipt["run_id"]
         row.update(machine,world="GameTest isolated 9x9",paced=False)

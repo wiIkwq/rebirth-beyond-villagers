@@ -2,8 +2,13 @@
 set -euo pipefail
 mkdir -p build
 log=$(mktemp)
-trap 'rm -f "$log"' EXIT
-if ! ./gradlew --console plain "$@" build gametestClasses launcherTestClasses smokeClasses runGameTestServer >"$log" 2>&1; then
+before=$(mktemp)
+receipt=
+trap 'rm -f "$log" "$before"; if [[ -n "$receipt" ]]; then rm -f "$receipt"; fi' EXIT
+printf -v invocation '%q ' tools/check "$@"
+python3 -E tools/engineering/evidence.py forge-start "${REBIRTH_TRIAL_ID:?Use tools/check}" "$invocation" > "$before"
+python3 -E tools/prepare.py --managed-gametest
+if ! ./gradlew --console plain "$@" "-PrdiGameTestTrial=$REBIRTH_TRIAL_ID" build gametestClasses launcherTestClasses smokeClasses runGameTestServer >"$log" 2>&1; then
   tail -50 "$log"
   cp "$log" build/check.log
   exit 1
@@ -17,14 +22,9 @@ test "$(jdeps --print-module-deps build/classes/java/domain)" = "java.base"
 python3 -E tools/check_layers.py
 python3 -E tools/audit_jar.py
 
-# Record the successful producer before a benchmark export can reuse its data.
+# Publish the producer only if the revision and material inputs stayed current.
 receipt=$(mktemp build/.rdi-forge-check.XXXXXX)
-trap 'rm -f "$log" "$receipt"' EXIT
 jar=(build/libs/rebirth_beyond_villagers-*.jar)
-python3 -E tools/engineering/evidence.py capture FORGE-CHECK GAME-REGRESSION HEAD \
-  --run-id "${REBIRTH_TRIAL_ID:?Use tools/check}" --environment "Java 17, Forge 47.4.28" \
-  --command "tools/check" --result PASS --limit "Local checkout and required test suite" \
-  --location build/check.log --artifact build/check.log --artifact "${jar[0]}" \
-  --dependency src --dependency tools --dependency gradle --dependency gradlew \
-  --dependency gradle.properties --dependency build.gradle --dependency settings.gradle > "$receipt"
+python3 -E tools/engineering/evidence.py forge-finish "$before" "$REBIRTH_TRIAL_ID" \
+  build/check.log "${jar[0]}" > "$receipt"
 mv "$receipt" build/rdi-forge-check.json

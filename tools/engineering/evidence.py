@@ -4,12 +4,15 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+FORGE_INPUTS = ("src", "tools", "gradle", "gradlew", "gradle.properties", "build.gradle", "settings.gradle")
+FORGE_ENVIRONMENT = "Java 17, Forge 47.4.28"
 
 
 def git(*args):
@@ -57,20 +60,61 @@ def artifacts(paths):
     return results
 
 
-def capture(args):
-    revision = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").decode().strip()
+def describe(base, dependency_roots):
+    revision = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
     tree_status = git("status", "--porcelain=v1", "-z", "--untracked-files=all")
-    record = dict(
-        schema=1, evidence_id=args.id, task_id=args.task, base_sha=revision,
+    return dict(
+        schema=1, base_sha=revision,
         head_sha=git("rev-parse", "HEAD").decode().strip(),
         worktree=Path(git("rev-parse", "--absolute-git-dir").decode().strip()).name,
         working_tree_status=[os.fsdecode(line) for line in tree_status.split(b"\0") if line],
-        dependency_roots=args.dependency, dependencies=inputs(args.dependency),
-        command=args.command, environment=args.environment, result=args.result,
-        artifact_sha256=artifacts(args.artifact), run_id=args.run_id,
-        location=args.location, limitations=args.limit,
+        dependency_roots=list(dependency_roots), dependencies=inputs(dependency_roots),
     )
+
+
+def emit(record):
     print(json.dumps(record, ensure_ascii=True, indent=2, sort_keys=True))
+
+
+def capture(args):
+    record = describe(args.base, args.dependency)
+    record.update(evidence_id=args.id, task_id=args.task, command=args.command,
+                  environment=args.environment, result=args.result,
+                  artifact_sha256=artifacts(args.artifact), run_id=args.run_id,
+                  location=args.location, limitations=args.limit)
+    emit(record)
+
+
+def forge_start(args):
+    record = describe("HEAD", FORGE_INPUTS)
+    record.update(evidence_id="GAME-REGRESSION", task_id="FORGE-CHECK", command=args.command,
+                  environment=FORGE_ENVIRONMENT, result="PENDING", artifact_sha256={},
+                  run_id=args.run_id, location="build/check.log",
+                  limitations="Managed Forge check in the recorded workspace")
+    emit(record)
+
+
+def validate_forge_producer(record, expected_result):
+    if (record["evidence_id"] != "GAME-REGRESSION" or record["task_id"] != "FORGE-CHECK"
+            or record["result"] != expected_result
+            or record["dependency_roots"] != list(FORGE_INPUTS)
+            or not re.fullmatch(r"[a-f0-9]{32}", record["run_id"] or "")):
+        raise ValueError("Incomplete or unsuccessful managed Forge producer receipt")
+
+
+def forge_finish(args):
+    record = verify_receipt(args.record, [])
+    validate_forge_producer(record, "PENDING")
+    if record["run_id"] != args.run_id:
+        raise ValueError("Forge receipt belongs to another trial")
+    record.update(result="PASS", artifact_sha256=artifacts([args.log, args.jar]))
+    emit(record)
+
+
+def verify_forge_receipt(path, log, jar):
+    record = verify_receipt(path, [log, jar])
+    validate_forge_producer(record, "PASS")
+    return record
 
 
 def verify_receipt(path, artifact_paths):
@@ -110,8 +154,17 @@ def main():
     verify = commands.add_parser("check")
     verify.add_argument("record", type=Path)
     verify.add_argument("--artifact", type=Path, action="append", default=[])
+    start = commands.add_parser("forge-start")
+    start.add_argument("run_id")
+    start.add_argument("command")
+    finish = commands.add_parser("forge-finish")
+    finish.add_argument("record", type=Path)
+    finish.add_argument("run_id")
+    finish.add_argument("log", type=Path)
+    finish.add_argument("jar", type=Path)
     args = parser.parse_args()
-    (capture if args.operation == "capture" else check)(args)
+    handlers = {"capture": capture, "check": check, "forge-start": forge_start, "forge-finish": forge_finish}
+    handlers[args.operation](args)
 
 
 if __name__ == "__main__":
