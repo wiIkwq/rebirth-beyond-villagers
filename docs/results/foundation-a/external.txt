@@ -1,0 +1,82 @@
+INVENTORY PI062Aupgrade61 before [-311280110, -170442661, -1516548638, 183706200] [{'id': 'minecraft:dirt', 'Count': 5}]
+CLOCK PI062Aupgrade61 before 178 193
+MEMORY PI062Aupgrade61 before [-311280110, -170442661, -1516548638, 183706200] rebirth_beyond_villagers_experience_concepts 712 f174831efada4558c8976841cc30944643567e62c42dede233ebe5c7327c6e12
+MEMORY PI062Aupgrade61 before [-311280110, -170442661, -1516548638, 183706200] rebirth_beyond_villagers_experience_supply 712 39a90cea4121acbc7c9ad6f1252c0cc0b7ff12878a27465afee5b5225b586b00
+PI062Aupgrade61 upgrade61 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+DRIVER_COGNITIVE RPE   #1  R 15  v1  Возраст 2t  Δ 2715 | Лучи 256   Ячейки 2715   Силуэты 0   Звуки 0 | Solid 34   Void 36   Links 34   Опоры? 52 | Сенсор 0t  Память 0 ≤0t  L1 34 | Фокус   change   -5,-61,-5   LOD 3 | Ячейки с гипотезами   1 | -3,-61,-3   плоскость ? балл 34 | ◆ Agent ed723e12-f5d7-405b-a59b-4de20af32258 IDLE | ◆ Сумка [0 minecraft:dirt ×5] | ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF  | ◆ Experimental FROZEN · пары 0/16  | ◆ Concept FROZEN · свои попытки 4 групп 2/32  | ◆ Запас +1 minecraft:dirt #dc3a2ff9 r4 SUPPORTED · исключения 0 | ◆ Ровно, рука пуста · правило 15t · добыча Band[min=29, max=29, goals=2] · подбор Band[m
+DRIVER_OK upgrade60
+INVENTORY PI062Aupgrade61 after [-311280110, -170442661, -1516548638, 183706200] [{'id': 'minecraft:dirt', 'Count': 5}]
+CLOCK PI062Aupgrade61 after 183 257
+MEMORY PI062Aupgrade61 after [-311280110, -170442661, -1516548638, 183706200] rebirth_beyond_villagers_experience_concepts 712 f174831efada4558c8976841cc30944643567e62c42dede233ebe5c7327c6e12
+MEMORY PI062Aupgrade61 after [-311280110, -170442661, -1516548638, 183706200] rebirth_beyond_villagers_experience_supply 712 39a90cea4121acbc7c9ad6f1252c0cc0b7ff12878a27465afee5b5225b586b00
+INVENTORY PI062Aupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] [{'id': 'minecraft:oak_log', 'Count': 9}]
+MEMORY PI062Aupgrade20 before [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+PI062Aupgrade20 upgrade20 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+[20:37:53] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,163,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=12/18 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+INVENTORY PI062Aupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] [{'id': 'minecraft:oak_log', 'Count': 10}]
+CLOCK PI062Aupgrade20 after 148 1304
+MEMORY PI062Aupgrade20 after [-1483274082, -1225962814, -1503479618, -175279882] rebirth_beyond_villagers_experience 836 e342c7716c47b7382f70fcfb6055e798d68a98de07fea632386959c9d2b6d49d
+INVENTORY PI062Aupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] [{'id': 'minecraft:oak_log', 'Count': 9}]
+MEMORY PI062Aupgrade21 before [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+PI062Aupgrade21 upgrade21 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+[20:38:21] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,158,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=4/4 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+INVENTORY PI062Aupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] [{'id': 'minecraft:oak_log', 'Count': 10}]
+CLOCK PI062Aupgrade21 after 133 1216
+MEMORY PI062Aupgrade21 after [1004097184, -2049685989, -1344935438, 1665021878] rebirth_beyond_villagers_experience 420 d42a9271f193959b175d2509a57c13aa23793ae8d41114b541d8a4899b73509b
+INVENTORY PI062Aupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] [{'id': 'minecraft:dirt', 'Count': 1}]
+MEMORY PI062Aupgrade30 before [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+PI062Aupgrade30 upgrade30 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+[20:38:51] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+OL_CLIENT,upgrade30,50,[◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t ]
+OL_HELD_OUT,99,[◆ Agent b1fe1d59-d43c-4664-9141-8b3bf46a0917 COMPLETED, ◆ Сумка [0 minecraft:dirt ×2], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ OL FROZEN n=6/6 OBSERVED · выбор OBSERVED 8t , ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 2/2 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · OBSERVED, ◆ GOAP 8 RAP 4 / 512   11029 µs (RAP 857) FKB 2]
+OL_CLIENT,upgrade30,100,[]
+DRIVER_OK upgrade30
+INVENTORY PI062Aupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] [{'id': 'minecraft:dirt', 'Count': 2}]
+CLOCK PI062Aupgrade30 after 85 615
+MEMORY PI062Aupgrade30 after [-1308746407, -734247324, -1857975493, -194377449] rebirth_beyond_villagers_experience_crossings 252 d8442e888835827300ce4188ed14453cef7ea4754ba856968cafe791af33ea3c
+INVENTORY PI062Dupgrade40 before [1522937689, -1127199186, -1806830285, -836865469] [{'id': 'minecraft:dirt', 'Count': 2}]
+MEMORY PI062Dupgrade40 before [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+PI062Dupgrade40 upgrade40 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+[01:53:00] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+CL_CLIENT,upgrade40,97,[◆ Agent 5ac62f59-bcd0-4e2e-944d-f533ce1e7243 COMPLETED, ◆ Сумка [0 minecraft:dirt ×3], ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , ◆ CL FROZEN n=1 REPORTED 8t Q=0 R=0 X=0 · выбор REPORTED , ◆ CL FLAT_EMPTY · первичный опыт · возраст 377t · REPORTED, ◆ Последний план · смена источника · шаг 8t, ◆ Operator minecraft:dirt 3/3 COMPLETED, ◆ verified stock  Попытки 1/32   Сбои 0 (пауза 5, предел 8), ◆ PICKUP_ITEM COMPLETED CONFIRMED +1 OK, ◆ План 1 · job 5 · FOUND · minecraft:dirt · FKB 2 · REPORTED, ◆ GOAP 8 RAP 4 / 512   4459 µs (RAP 353) FKB 2]
+DRIVER_OK upgrade40
+INVENTORY PI062Dupgrade40 after [1522937689, -1127199186, -1806830285, -836865469] [{'id': 'minecraft:dirt', 'Count': 3}]
+CLOCK PI062Dupgrade40 after 62 544
+MEMORY PI062Dupgrade40 after [1522937689, -1127199186, -1806830285, -836865469] rebirth_beyond_villagers_experience_reports 164 dedcd65dac17742adc6ffbf7ad247741a6ab9d2db5895c041739b28071c08cd9
+INVENTORY PI062Aupgrade41 before [1316851529, 1740393732, -1718765902, -746688537] [{'id': 'minecraft:oak_log', 'Count': 9}]
+CLOCK PI062Aupgrade41 before 990 1047
+MEMORY PI062Aupgrade41 before [1316851529, 1740393732, -1718765902, -746688537] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+PI062Aupgrade41 upgrade41 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+[20:40:01] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Сверка на момент запроса • CLEAN_MATCH\nКонтрольная запись совпала. Нужна новая цель.
+STOCK_CONFIRMED,upgrade,165,10
+EL_CLIENT,upgrade,10,[◆ EL FROZEN шаг по ровному, рука пуста · n=5/5 10→8t SUPPORTED ]
+DRIVER_OK upgrade
+INVENTORY PI062Aupgrade41 after [1316851529, 1740393732, -1718765902, -746688537] [{'id': 'minecraft:oak_log', 'Count': 10}]
+CLOCK PI062Aupgrade41 after 1143 1246
+MEMORY PI062Aupgrade41 after [1316851529, 1740393732, -1718765902, -746688537] rebirth_beyond_villagers_experience 472 a4024f4d60670a3472f06535be07cf6bcbcd0a0d0893d10be7cbbdd51394d83d
+INVENTORY PI062Aupgrade50 before [-113736894, -615364993, -1580390266, -283779203] []
+CLOCK PI062Aupgrade50 before 359 391
+MEMORY PI062Aupgrade50 before [-113736894, -615364993, -1580390266, -283779203] rebirth_beyond_villagers_experience_routes 506 afc5ad1c4608689bf8bcc72ad5b0c92fc0b53fa01c59ca217277b3139a9404e8
+PI062Aupgrade50 upgrade50 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+DRIVER_COGNITIVE RPE   #1  R 10  v1  Возраст 1t  Δ 1172 | Лучи 160   Ячейки 1172   Силуэты 0   Звуки 0 | Solid 23   Void 9   Links 23   Опоры? 38 | Сенсор 0t  Память 0 ≤0t  L1 23 | Фокус   change   -3,-61,7   LOD 3 | Ячейки с гипотезами   1 | 0,-61,3   плоскость ? балл 34 | ◆ Agent f9388342-db52-467f-a1cd-2886ef15df7d IDLE | ◆ Сумка [] | ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF  | ◆ Experimental FROZEN · пары 2/16  | Pool 0  P2 0/4  Ждут 0  Gap 0t | Server 24871 us   Worker 43418 us  L2 | voxel 12087   hearing 8 us | self 27   avs 3899 us | solid 4614   void 22159 us | unified 4930   ahf 2786 us | semantic 4614   possibility 938 us | delt
+DRIVER_OK upgrade50
+INVENTORY PI062Aupgrade50 after [-113736894, -615364993, -1580390266, -283779203] []
+CLOCK PI062Aupgrade50 after 364 438
+MEMORY PI062Aupgrade50 after [-113736894, -615364993, -1580390266, -283779203] rebirth_beyond_villagers_experience_routes 506 afc5ad1c4608689bf8bcc72ad5b0c92fc0b53fa01c59ca217277b3139a9404e8
+INVENTORY PI062Aupgrade60 before [-837946406, 1830962008, -1692424381, -927398502] [{'id': 'minecraft:dirt', 'Count': 5}]
+CLOCK PI062Aupgrade60 before 197 215
+MEMORY PI062Aupgrade60 before [-837946406, 1830962008, -1692424381, -927398502] rebirth_beyond_villagers_experience_concepts 712 a44cb1dcb0beb62c28a57c89f795a938407a6c0ab030db48e852dc9589af793f
+MEMORY PI062Aupgrade60 before [-837946406, 1830962008, -1692424381, -927398502] rebirth_beyond_villagers_experience_supply 712 6cbe7a5691a578ee8cd68e96ee3f462df837ef08f445e32494b7384c64690530
+PI062Aupgrade60 upgrade60 4d49fe806cbed3bbc5111b11c56b4ef2ba8d88819ae1a519daf1aa793df541ee
+DRIVER_COGNITIVE RPE   #1  R 10  v1  Возраст 2t  Δ 1167 | Лучи 160   Ячейки 1167   Силуэты 0   Звуки 0 | Solid 23   Void 9   Links 23   Опоры? 34 | Сенсор 0t  Память 0 ≤0t  L1 23 | Фокус   change   -4,-61,-1   LOD 3 | Ячейки с гипотезами   1 | -1,-61,-5   плоскость ? балл 35 | ◆ Agent ce0df3da-6d22-4358-9b1f-a743c8b9059a IDLE | ◆ Сумка [0 minecraft:dirt ×5] | ◆ EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF  | ◆ Experimental FROZEN · пары 0/16  | ◆ Concept FROZEN · свои попытки 4 групп 2/32  | ◆ Запас +1 minecraft:dirt #296b7b59 r4 SUPPORTED · исключения 0 | ◆ Ровно, рука пуста · правило 15t · добыча Band[min=29, max=29, goals=2] · подбор Band[mi
+DRIVER_OK upgrade60
+INVENTORY PI062Aupgrade60 after [-837946406, 1830962008, -1692424381, -927398502] [{'id': 'minecraft:dirt', 'Count': 5}]
+CLOCK PI062Aupgrade60 after 202 264
+MEMORY PI062Aupgrade60 after [-837946406, 1830962008, -1692424381, -927398502] rebirth_beyond_villagers_experience_concepts 712 a44cb1dcb0beb62c28a57c89f795a938407a6c0ab030db48e852dc9589af793f
+MEMORY PI062Aupgrade60 after [-837946406, 1830962008, -1692424381, -927398502] rebirth_beyond_villagers_experience_supply 712 6cbe7a5691a578ee8cd68e96ee3f462df837ef08f445e32494b7384c64690530

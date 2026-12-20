@@ -1,0 +1,10 @@
+GuardFile SHA-256 398b085854ae68d9435a86c6e50356064ba61e4eb692fdc15e5c3ce974ca961a
+before_archive halt=73 prior=identical old=true new=false CHECKPOINT_MISMATCH
+archive_written halt=73 prior=identical old=false new=false UNREADABLE
+next_written halt=73 prior=identical old=false new=false UNREADABLE
+before_move halt=73 prior=identical old=false new=false UNREADABLE
+after_move halt=73 prior=identical old=false new=false OPEN 8700bfeb-7718-466e-9b56-aaebf4cf46d3 BREAK_BLOCK minecraft:dirt @0,0,0 inventory_before=match after=unknown SAVE_UNPROVEN
+before_seal halt=73 prior=identical old=false new=false CLOSED 1d569b30-5050-4248-a941-c59bfa7eb42d BREAK_BLOCK minecraft:dirt @0,0,0 inventory_before=match after=match SAVE_UNPROVEN
+after_seal halt=73 prior=identical old=false new=true CLEAN_MATCH
+full old=false new=true CLEAN_MATCH
+partial old=false new=false UNREADABLE

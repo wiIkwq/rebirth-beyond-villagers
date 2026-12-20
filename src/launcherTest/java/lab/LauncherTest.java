@@ -68,6 +68,17 @@ public final class LauncherTest {
             MinecraftForge.EVENT_BUS.addListener(this::serverWalking);
         }
         if(watching || talking) MinecraftForge.EVENT_BUS.addListener(this::demonstrate);
+        if(scenario.equals("upgrade40") && Boolean.getBoolean("rebirth.stationaryPeer"))
+            MinecraftForge.EVENT_BUS.addListener(this::stationaryPeer);
+    }
+    // Separate control on a copy only. Keep the original peer, but isolate
+    // spontaneous Vanilla movement during recall. The learner is unchanged.
+    private void stationaryPeer(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if(!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.npc.Villager v
+                && v.getTags().contains("cl_peer")) {
+            v.setNoAi(true);
+            System.out.println("CL_STATIONARY_PEER,"+v.position());
+        }
     }
     private void pickup(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent event) {
         if(!probe) return;
@@ -446,6 +457,12 @@ public final class LauncherTest {
     private void demonstrate(TickEvent.ServerTickEvent event) {
         if(event.phase!=TickEvent.Phase.START || !event.getServer().isSingleplayer()) return;
         var l=event.getServer().overworld();
+        if(scenario.equals("upgrade40") && age>=70 && age<=150) {
+            for(var v:l.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new net.minecraft.world.phys.AABB(-12,-61,-12,13,-57,13),
+                    v->v.getTags().contains("cl_peer") || v.getTags().contains("ol_student")))
+                System.out.println("CL_POSITION,"+l.getGameTime()+","+v.getTags()+","+v.position()+","+v.getDeltaMovement());
+        }
         if(centerStudent) {
             centerStudent=false;
             // On an upgrade the tagged resident may have wandered before session activation.

@@ -1,5 +1,7 @@
 # Rebirth: Beyond Villagers · Master Plan v11
 
+[D-127](decisions/HISTORY.md#d-127) и [D-128](decisions/HISTORY.md#d-128) уточняют R-12–14 и D-113 в пределах Foundation A. [Спецификация и статус 0.6.2](results/foundation-a/README.md). Удаление истории заблокировано. Phase 03, полный 8.4, полный 8.5 и T-14/T-15 открыты. F05–F20 и 8.6 не начаты.
+
 [D-126](decisions/HISTORY.md#d-126) уточняет проверку действующих контрактов в 0.6.1. [Статусы S1–19](results/stability/audit.md) отражают техническую стабилизацию Phase 03. Статусы согласования 8.4 и 8.5 неизменны. Новых игровых разрешений нет.
 
 [D-123](decisions/HISTORY.md#d-123) утверждает [дополнение к RCM и контрактам знаний](architecture/KNOWLEDGE_MEMORY.md#cognitive) для §01, 03, 04, 06 и 08. [D-124](decisions/HISTORY.md#d-124) разрешает первый [маршрутный MVP](architecture/EXPERIMENTAL.md). [Спецификация проверки времени](results/cognitive/time.md) уточняет INV-12, R-11, Q-04 и §17.

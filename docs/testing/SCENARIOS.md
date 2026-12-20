@@ -1,5 +1,9 @@
 # Поведенческие сценарии и регрессия
 
+## Foundation A · 0.6.2
+
+[Воспроизведение](../results/foundation-a/replay.md). Для изменения допуска начать с JournalTest, SegmentTest и LeaseTest. При изменении цепочки повторить профиль роста и разрывы публикации. Для возврата обязательны veto, vetoMoved, loan, release и проверки прерывания. Для зависимостей обязательны guardNormal, dependencyCheck, integrity и разрывы GuardTrial.
+
 ## Стабилизация 0.6.1
 
 [Порядок испытаний](../results/stability/replay.md). Возврат инструмента проверять через loan, veto, vetoMoved с реальным повторным запуском. Для смены сеанса обязателен samePathCannotAdoptLateAppend. Для STOCK изолировать запись обратной связи через conceptReview. Для нового подхода нужны resourceFaults, maintenance и visibleApproach. У трека проверить observedGap. Для допуска разделять актуальность вычисления и время до сбора, учитывать service каждого владельца. [Статусы и остаточные риски](../results/stability/audit.md).

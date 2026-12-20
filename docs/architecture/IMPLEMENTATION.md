@@ -1,3 +1,9 @@
+# 0.6.2-alpha · Foundation A
+
+Awakening → [OperationGuard](../../src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java) → Reservations → GuardFile.Cursor → JournalSpace → BodyAction. Доступ к физическому адаптеру проверяется до подготовки FakePlayer и повторно при исполнении. [Сегменты и бюджеты](../results/foundation-a/storage.md).
+
+Residents.enable сверяет зависимости при активации, Residents.cycle обслуживает доказанную передачу через OperationGuard.reconcile и [Custody](../../src/main/java/dev/rebirth/beyondvillagers/Custody.java). EntityLeaveLevel отзывает экземпляр, остановка инициирует checkpoint. [Восстановление](../results/foundation-a/recovery.md). Проверки JournalTest, LeaseTest, SegmentTest, GuardTrial, ToolTrial.
+
 # 0.6.1-alpha · стабилизация
 
 [Матрица реализации и проверок](../results/stability/audit.md). BodyAction.returnLoan → OperationGuard.retain для фактически возвращённой вещи. IndividualMemory.Ledger → Acquisition.Book → Concepts.Clause для выводов без отдельного хранилища. Supply.feedback сохраняет независимую обратную связь экспериментального режима. Demand.evaluate проверяет WorkSight.approaches. Residents.cycle распределяет общие допуски, ObservationJobs.Profile доступен стенду. Observer и DebugFrame включают необязательный профиль. Сетевой протокол 4 прежний.

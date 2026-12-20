@@ -1,3 +1,7 @@
+# 0.6.2-alpha · измерения
+
+[98 JUnit и 108 GameTest](results/foundation-a/check.txt) · [Аварии](results/foundation-a/faults.txt) · [Публикация](results/foundation-a/publication.txt) · [Выдача](results/foundation-a/release.txt) · [LIVE и файловый профиль](results/foundation-a/performance.md) · [Внешние проверки](results/foundation-a/migration.md). Независимая приёмка не проводилась.
+
 # 0.6.1-alpha · измерения
 
 [Общий результат](results/stability/README.md), [LIVE и задержки](results/stability/performance.md), [операторы](results/stability/observer.md), [перенос знания](results/stability/learning.md), [кадры](results/stability/perception.md), [контроль перезапуска](results/stability/recovery.md), [команды](results/stability/replay.md). Измерения не задают системные требования.

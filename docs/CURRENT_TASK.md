@@ -2,9 +2,9 @@
 
 ## 0.6.2-alpha · Foundation A
 
-[Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
+[Матрица](results/foundation-a/README.md) · [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)
 
-062 · A6 · Код кандидата. tools/check прошёл, 98 JUnit и 108 Forge GameTest. Далее LIVE, миграции, внешняя проверка и передача.
+062 · A6 · Кандидат передан на ревью. Восемь миграций с двумя отрицательными попытками 0.4.0, восемь LIVE, семь аварий публикации. Удаление BLOCKED. Проверить CI по SHA передачи. Далее независимое ревью и приёмка автора.
 
 ## 0.6.1-alpha · Cognitive Stability Update
 
