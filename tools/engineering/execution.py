@@ -40,18 +40,22 @@ def locked(path, mode):
         yield
 
 
-def validate_directories():
-    run = ROOT / "run"
-    for path in [run, ROOT / "build", ROOT / ".gradle", *run.glob("*")]:
-        if path.is_symlink():
-            raise RuntimeError(f"Refuse linked execution path: {path.relative_to(ROOT)}")
+def validate_directories(root=ROOT):
+    mutated = [root / name for name in ("run", "build", ".gradle")]
+    for target in mutated:
+        if target.is_symlink():
+            raise RuntimeError(f"Refuse linked execution path: {target.relative_to(root)}")
+        for folder, directories, files in os.walk(target, followlinks=False):
+            for name in directories + files:
+                path = Path(folder) / name
+                if path.is_symlink():
+                    raise RuntimeError(f"Refuse linked execution path: {path.relative_to(root)}")
 
 
 @contextmanager
 def lease(label, exclusive=False):
     if Path.cwd().resolve() != ROOT:
         raise RuntimeError("Run this tool at the worktree root")
-    validate_directories()
     state = state_root()
     key = worktree_key(ROOT)
     with locked(state / "repository.lock", fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH):
@@ -63,6 +67,7 @@ def lease(label, exclusive=False):
             for receipt in abandoned:
                 if receipt.exists():
                     raise RuntimeError(f"RDI interrupted execution: inspect and archive {receipt}")
+            validate_directories()
             receipt = state / ("exclusive.pending" if exclusive else f"{key}.pending")
             record = dict(id=uuid4().hex, pid=os.getpid(), checkout=str(ROOT),
                           sha=git("rev-parse", "HEAD"), label=label)
@@ -102,6 +107,7 @@ def verify_removable(path, integrated):
     state = state_root()
     key = worktree_key(path)
     with locked(state / "repository.lock", fcntl.LOCK_EX):
+        target_sha = git("rev-parse", "--verify", "--end-of-options", f"{integrated}^{{commit}}")
         if (state / f"{key}.pending").exists() or (state / "exclusive.pending").exists():
             raise RuntimeError("Outstanding execution receipt")
         if git("status", "--porcelain", "--untracked-files=all", "--ignored", cwd=path):
@@ -110,7 +116,7 @@ def verify_removable(path, integrated):
             metadata = Path(git("rev-parse", "--path-format=absolute", "--git-path", marker, cwd=path))
             if metadata.exists():
                 raise RuntimeError(f"Worktree operation in progress: {marker}")
-        subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", integrated],
+        subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", target_sha],
                        cwd=path, check=True)
         print("Clean and integrated. Review the path again before git worktree remove.")
 
@@ -139,8 +145,9 @@ def main():
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, interrupted)
-    with lease(args.label, args.exclusive):
-        run_process(command, check=True)
+    with lease(args.label, args.exclusive) as trial:
+        environment = dict(os.environ, REBIRTH_TRIAL_ID=trial["id"])
+        run_process(command, check=True, env=environment)
 
 
 if __name__ == "__main__":

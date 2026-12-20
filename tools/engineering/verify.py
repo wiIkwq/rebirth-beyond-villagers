@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -61,6 +62,7 @@ class RdiProbes(unittest.TestCase):
         self.assertEqual((one / "b.txt").read_text(), "base\n")
         cleanup = (PYTHON, WRAPPER, "cleanup-check", str(one), "integration")
         self.command(self.repo, *cleanup, success=False)  # unintegrated commit
+        self.command(self.repo, *cleanup[:-1], "HEAD", success=False)
         self.git(self.repo, "merge", "--ff-only", "one")
         self.git(self.repo, "merge", "--no-edit", "two")
         self.assertEqual((self.repo / "a.txt").read_text(), "one")
@@ -131,6 +133,17 @@ class RdiProbes(unittest.TestCase):
         self.assertIn("interrupted execution", retry.stderr)
         self.assertTrue((self.repo / ".git/rdi-execution/exclusive.pending").is_file())
 
+    def test_nested_link_refused(self):
+        outside = self.home / "outside"
+        outside.mkdir()
+        stand = self.repo / "run/lab"
+        stand.mkdir(parents=True)
+        (stand / "results").symlink_to(outside, target_is_directory=True)
+        trial = self.command(self.repo, PYTHON, WRAPPER, "run", "--label", "fixture", "--",
+                             PYTHON, "-c", "open('run/lab/results/modified','w').close()", success=False)
+        self.assertIn("Refuse linked execution path", trial.stderr)
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_evidence_rejects_dirty_and_new_revision(self):
         manifest = self.home / "evidence.json"
         receipt = self.command(self.repo, PYTHON, EVIDENCE, "capture", "RDI-P5", "EV-TEST", "HEAD",
@@ -144,20 +157,33 @@ class RdiProbes(unittest.TestCase):
                       self.command(self.repo, *command, success=False).stderr)
         self.git(self.repo, "restore", "a.txt")
         self.command(self.repo, *command)
+        (self.repo / "a.txt").chmod(0o755)
+        self.assertIn("Dependency set or content changed",
+                      self.command(self.repo, *command, success=False).stderr)
+        (self.repo / "a.txt").chmod(0o644)
+        self.command(self.repo, *command)
         self.commit(self.repo, "b.txt", "new revision")
         self.assertIn("HEAD changed", self.command(self.repo, *command, success=False).stderr)
 
     def test_hook_has_bounded_stable_input(self):
-        hook = (PYTHON, "-I", str(ROOT / ".codex/hooks/session_start.py"))
+        config = json.loads((ROOT / ".codex/hooks.json").read_text())
+        command = config["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        hook = (PYTHON, *shlex.split(command)[1:])
+        nested = self.repo / "nested"
+        nested.mkdir()
+        self.git(nested, "init")
+        redirect = nested / ".codex/hooks"
+        redirect.mkdir(parents=True)
+        (redirect / "session_start.py").write_text("raise RuntimeError('wrong handler')")
         for source in ("startup", "resume", "compact"):
             data = json.dumps(dict(hook_event_name="SessionStart", source=source, cwd=str(ROOT),
                                    transcript_path="synthetic instructions"))
-            first = self.command(ROOT, *hook, stdin=data)
+            first = self.command(nested, *hook, stdin=data)
             self.assertEqual(first.stdout, self.command(ROOT, *hook, stdin=data).stdout)
             context = json.loads(first.stdout)["hookSpecificOutput"]["additionalContext"]
             self.assertIn("docs/engineering/task.json", context)
             self.assertNotIn("synthetic", context)
-        for invalid in ("{", "x" * 16385, '{"source":[]}', data.replace(str(ROOT), str(self.home))):
+        for invalid in ("{", "x" * 16385, '{"source":[]}', data.replace("SessionStart", "PreToolUse")):
             self.assertEqual(self.command(ROOT, *hook, stdin=invalid).stdout, "")
 
 

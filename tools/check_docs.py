@@ -2,6 +2,7 @@
 """Validate the current Master Plan structure, Skills, and local links."""
 import hashlib
 import json
+import shlex
 import tomllib
 import subprocess
 import re
@@ -14,6 +15,7 @@ DOCS = ROOT / "docs"
 ORIGINAL = DOCS / "Rebirth_Master_Plan_v10.md"
 BASE_SHA256 = "dbc11af9d4c7ca24ad6d2494ee3d35e56cadac8c3b14a9577655a0294e75197f"
 ENGINEERING = DOCS / "engineering"
+REQUIRED_SKILLS = {"rebirth-develop", "rebirth-debug", "rebirth-review"}
 STATES = {"CONCEPT_APPROVED", "SPECIFIED", "IMPLEMENTED", "VERIFIED", "PARTIAL", "BLOCKED", "UNVERIFIED"}
 TASK_SCALARS = {"id", "level", "base_sha", "objective", "role", "status", "next_step"}
 TASK_LISTS = {
@@ -129,8 +131,10 @@ def check_rdi():
     handler, = matcher["hooks"]
     assert matcher["matcher"] == "startup|resume|compact"
     assert handler["type"] == "command" and handler["timeout"] == 3
-    assert handler["command"] == 'python3 -I "$(git rev-parse --show-toplevel)/.codex/hooks/session_start.py"'
-    assert (ROOT / ".codex/hooks/session_start.py").is_file()
+    shell = shlex.split(handler["command"])
+    assert len(shell) == 4 and shell[:3] == ["python3", "-I", "-c"]
+    assert shlex.join(shell) == handler["command"], "Expected a single inline hook command"
+    compile(shell[-1], "SessionStart hook", "exec")
     check_tasks(json.loads(read(ENGINEERING / "task.json")))
     check_identifiers(ENGINEERING / "CONTRACTS.md", "RDI-C", 5, r"^## ")
     check_identifiers(ENGINEERING / "ACCEPTANCE.md", "RDI-AB-T", 16, r"^\| ")
@@ -190,7 +194,7 @@ def main():
     scenarios = DOCS / "testing/SCENARIOS.md"
     owners = check_plan(plan, [plan, acceptance, *modules], scenarios)
     skills = sorted((ROOT / ".agents/skills").glob("*/SKILL.md"))
-    assert skills, "Missing Rebirth skills"
+    assert REQUIRED_SKILLS <= {path.parent.name for path in skills}, "Missing required Rebirth skills"
     agents = check_rdi()
     for path in skills:
         name = path.parent.name

@@ -1,5 +1,5 @@
 """Dedicated Forge probes. Only operate in a marked disposable workspace on loopback."""
-import shutil, sys, time
+import shutil, subprocess, sys, time
 from engineering.execution import lease, run_process
 from pathlib import Path
 
@@ -7,7 +7,7 @@ root=Path("run/lab")
 schedules=("resource","resourceFaults","routeNegative","routeProbe","fair64","hybrid64","fair100","hybrid100","rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
 
 def run(mode, label):
-    log=root/"results"/f"{trial_id}"/(label+".log")
+    log=root/"results"/trial_id/f"{label}-{time.time_ns()}.log"
     with log.open("x") as out:
         result=run_process(["./gradlew","--no-daemon","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
                               stdout=out, stderr=subprocess.STDOUT,timeout=420 if mode in (*schedules,"mixed","awake","reliability") else 240)
@@ -72,12 +72,13 @@ def main(ident):
     if sys.argv[1:]==["terrain"]:
         root=Path("run/terrain")
     assert (root/".disposable").is_file() and not root.is_symlink()
-    assert "server-ip=127.0.0.1" in (root/"server.properties").read_text().splitlines()
+    config = (root/"server.properties").read_text().splitlines()
+    assert {"server-ip=127.0.0.1", "server-port=0"}.issubset(config)
     (root/"results"/trial_id).mkdir(parents=True)
     if root.name=="terrain":
         archive("terrain")
         run("terrain","terrain")
-        sys.exit()
+        return
     for mode in sys.argv[1:]:
         if mode=="integrity":
             integrity()

@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 
@@ -40,8 +41,20 @@ def inputs(paths):
                 raise ValueError(f"Linked dependency: {relative}")
             if full.exists() and not full.is_file():
                 raise ValueError(f"Not a regular dependency: {relative}")
-            dependencies[relative.as_posix()] = digest(full) if full.exists() else None
+            dependencies[relative.as_posix()] = {
+                "sha256": digest(full),
+                "executable": bool(full.stat().st_mode & stat.S_IXUSR),
+            } if full.exists() else None
     return dependencies
+
+
+def artifacts(paths):
+    results = {}
+    for path in paths:
+        if path.name in results:
+            raise ValueError(f"Duplicate artifact basename: {path.name}")
+        results[path.name] = digest(path)
+    return results
 
 
 def capture(args):
@@ -52,30 +65,33 @@ def capture(args):
         head_sha=git("rev-parse", "HEAD").decode().strip(),
         worktree=Path(git("rev-parse", "--absolute-git-dir").decode().strip()).name,
         working_tree_status=[os.fsdecode(line) for line in tree_status.split(b"\0") if line],
-        dependency_roots=args.dependency, dependency_sha256=inputs(args.dependency),
+        dependency_roots=args.dependency, dependencies=inputs(args.dependency),
         command=args.command, environment=args.environment, result=args.result,
-        artifact_sha256=digest(args.artifact) if args.artifact else None,
+        artifact_sha256=artifacts(args.artifact), run_id=args.run_id,
         location=args.location, limitations=args.limit,
     )
     print(json.dumps(record, ensure_ascii=True, indent=2, sort_keys=True))
 
 
-def check(args):
-    record = json.loads(args.record.read_text(encoding="utf-8"))
+def verify_receipt(path, artifact_paths):
+    record = json.loads(path.read_text(encoding="utf-8"))
     if record["schema"] != 1:
         raise ValueError("Unsupported evidence schema")
     stale = []
     if record["head_sha"] != git("rev-parse", "HEAD").decode().strip():
         stale.append("HEAD changed")
     actual = inputs(record["dependency_roots"])
-    if record["dependency_sha256"] != actual:
+    if record["dependencies"] != actual:
         stale.append("Dependency set or content changed")
-    if record["artifact_sha256"] and not args.artifact:
-        stale.append("Recorded artifact requires --artifact")
-    elif args.artifact and record["artifact_sha256"] != digest(args.artifact):
-        stale.append("Artifact changed or was unrecorded")
+    if record["artifact_sha256"] != artifacts(artifact_paths):
+        stale.append("Artifact changed, missing, or unrecorded")
     if stale:
         raise ValueError("; ".join(stale))
+    return record
+
+
+def check(args):
+    record = verify_receipt(args.record, args.artifact)
     print(f"Current revision and declared inputs: {record['evidence_id']}")
 
 
@@ -89,10 +105,11 @@ def main():
     for key in ("command", "environment", "result", "location", "limit"):
         create.add_argument(f"--{key}", required=True)
     create.add_argument("--dependency", action="append", required=True)
-    create.add_argument("--artifact", type=Path)
+    create.add_argument("--artifact", type=Path, action="append", default=[])
+    create.add_argument("--run-id")
     verify = commands.add_parser("check")
     verify.add_argument("record", type=Path)
-    verify.add_argument("--artifact", type=Path)
+    verify.add_argument("--artifact", type=Path, action="append", default=[])
     args = parser.parse_args()
     (capture if args.operation == "capture" else check)(args)
 
