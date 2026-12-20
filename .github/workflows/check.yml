@@ -43,6 +43,8 @@ jobs:
           java-version: '17'
       - name: Check documentation and project skill structure
         run: python3 tools/check_docs.py
+      - name: Verify engineering workflow boundaries
+        run: python3 tools/engineering/verify.py
       - name: Clean build, architecture, JUnit, GameTest and production JAR
         if: steps.scope.outputs.full == 'true'
         run: |
