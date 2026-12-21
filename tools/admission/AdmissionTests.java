@@ -164,12 +164,14 @@ public class AdmissionTests {
             }
             if(at[0]<0 && cut.published>0) {
                 at[0]=h.getTick();
-                try { switch(mode) {
-                    case "bag" -> bag.setItem(7,new ItemStack(Items.DIRT));
-                    case "slot" -> bag.setItem(0,new ItemStack(Items.DIRT));
-                    case "owner" -> tag.putUUID("agent",UUID.randomUUID());
-                    case "unload" -> v.discard();
-                }} finally { cut.resume.countDown(); }
+                try {
+                    switch(mode) {
+                        case "bag" -> bag.setItem(7,new ItemStack(Items.DIRT));
+                        case "slot" -> bag.setItem(0,new ItemStack(Items.DIRT));
+                        case "owner" -> tag.putUUID("agent",UUID.randomUUID());
+                        case "unload" -> v.discard();
+                    }
+                } finally { cut.resume.countDown(); }
             }
             if(h.getTick()<85) return;
             var delta=read(file).substring(before.length());
@@ -351,14 +353,19 @@ public class AdmissionTests {
             }
             long unserved=cuts.stream().filter(c->c.denied==0).count();
             System.out.println("FA2_FAIR unserved="+unserved+" generated="+policy.generated);
-            h.assertTrue(unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
-            for(var a:owners) {
-                h.assertTrue(a.body.getInventory().isEmpty() && OperationGuard.isolated(a.body),"pressure effect");
-                a.disable();
-                h.getLevel().setBlockAndUpdate(a.body.blockPosition().below(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                a.body.discard();
+            try {
+                h.assertTrue(unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
+                for(var a:owners)
+                    h.assertTrue(a.body.getInventory().isEmpty() && OperationGuard.isolated(a.body),"pressure effect");
+            } finally {
+                // Even a failed negative control must relinquish the shared permits.
+                for(var a:owners) {
+                    a.disable();
+                    h.getLevel().setBlockAndUpdate(a.body.blockPosition().below(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    a.body.discard();
+                }
+                neighbor.disable();
             }
-            neighbor.disable();
             h.succeed();
         });
     }
