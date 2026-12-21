@@ -31,6 +31,7 @@ inject("OperationGuard.java", "private Snapshot previous;", """private Snapshot 
             return publish(file,terminal,evidence,true);
         }""")
 inject("JournalSpace.java", "disk.getUsableSpace()", "Cuts.space(path,disk.getUsableSpace())")
+inject("Residents.java", "return a.ticking &&", "return a.ticking && !Cuts.paused.contains(a.body.getUUID()) &&")
 anchor = "Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);"
 inject("GuardFile.java", anchor, anchor+" Cuts.after(path,line);")
 for path in tests.glob("*.java"):

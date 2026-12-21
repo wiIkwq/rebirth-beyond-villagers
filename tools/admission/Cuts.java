@@ -6,8 +6,10 @@ import java.util.concurrent.*;
 final class Cuts {
     static final ConcurrentMap<Path,Cuts> paths=new ConcurrentHashMap<>();
     static final java.util.Set<String> outside=ConcurrentHashMap.newKeySet();
+    static final java.util.Set<java.util.UUID> paused=ConcurrentHashMap.newKeySet();
     volatile boolean deny, fail, failClose, hold, pauseRelease, moveBorder, failSnapshot;
-    volatile int denied, published;
+    volatile int denied, published, refused;
+    volatile boolean timeout;
     volatile CountDownLatch retryGate;
     CompletableFuture<GuardFile.Publication> receipt;
     boolean failReceipt;
@@ -25,6 +27,7 @@ final class Cuts {
             cut.denied++;
             if(cut.denied>1 && cut.retryGate!=null) cut.resume=cut.retryGate;
             if(cut.hold) cut.await();
+            cut.refused++;
             return 0;
         }
         return free;
@@ -41,6 +44,9 @@ final class Cuts {
     private void await() throws java.io.IOException {
         try {
             if(!resume.await(5,TimeUnit.SECONDS)) throw new java.io.IOException("late release");
-        } catch(InterruptedException e) { throw new java.io.IOException(e); }
+        } catch(InterruptedException | java.io.IOException e) {
+            timeout=true;
+            throw new java.io.IOException(e);
+        }
     }
 }

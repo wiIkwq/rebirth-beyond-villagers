@@ -378,6 +378,54 @@ public class AdmissionTests {
         });
     }
 
+    @GameTest(template="lab",batch="materialpressure",timeoutTicks=320)
+    public static void materialPressure(GameTestHelper h) throws Exception {
+        var a=start(h);
+        drop(h,a);
+        var goal=a.mind=new Awakening(a,zone(a),LOG,1);
+        var field=OperationGuard.class.getDeclaredField("capacity");
+        field.setAccessible(true);
+        var permits=(java.util.concurrent.Semaphore)field.get(null);
+        int held=permits.drainPermits();
+        h.runAfterDelay(150,()->{
+            permits.release(held);
+            System.out.println("FA2_MATERIAL attempts="+goal.attempts+" phase="+goal.phase+" reason="+goal.reason);
+            h.assertTrue(held==64 && goal.attempts>=5 && goal.count()==0 && !Files.exists(path(a)),"pressure fixture");
+        });
+        h.runAfterDelay(275,()->{
+            try {
+                h.assertTrue(a.mind==goal && goal.count()==1 && goal.phase==Awakening.Phase.COMPLETED
+                        && a.journal.idle() && read(path(a)).lines().count()==2,"pickup suspended");
+                resources(h);
+            } finally { a.disable(); }
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",batch="stillloaded",timeoutTicks=240)
+    public static void pausedAfterRelease(GameTestHelper h) {
+        var a=start(h);
+        var cut=seed(h,a,"slot");
+        h.onEachTick(()->{
+            if(cut.published>0 && cut.resume.getCount()>0) {
+                Cuts.paused.add(a.body.getUUID());
+                cut.resume.countDown();
+            }
+        });
+        h.runAfterDelay(85,()->{
+            try {
+                h.assertTrue(a.body.isAddedToWorld() && cut.published==1 && !cut.timeout
+                        && !a.journal.delivering() && a.body.getInventory().isEmpty(),"paused delivery retained");
+                resources(h);
+            } finally { Cuts.paused.remove(a.body.getUUID()); }
+        });
+        h.runAfterDelay(160,()->{
+            h.assertTrue(cut.published==1 && OperationGuard.isolated(a.body) && a.body.getInventory().isEmpty(),"late transfer");
+            a.disable();
+            h.succeed();
+        });
+    }
+
     @GameTest(template="lab",batch="fairrelease",timeoutTicks=360)
     public static void fairRelease(GameTestHelper h) { contention(h,-1); }
     @GameTest(template="lab",batch="nextfirst",timeoutTicks=360)
@@ -435,7 +483,7 @@ public class AdmissionTests {
                 }
                 if(elapsed==63) retryGate.countDown();
                 if(elapsed<112) return;
-            } else if(elapsed%20==3) {
+            } else if(elapsed<76 && elapsed%20==3) {
                 try {
                     long count=owners.stream().filter(a->a.journal.delivering()).count();
                     System.out.println("FA2_FAIR adjacent="+adjacent+" round="+(1+elapsed/20)+" admitted="+count+" generated="+policy.generated);
@@ -447,11 +495,22 @@ public class AdmissionTests {
                 if(elapsed%20==16) for(var cut:cuts) cut.resume=new java.util.concurrent.CountDownLatch(1);
                 return;
             }
-            long unserved=cuts.stream().filter(c->c.denied==0).count();
+            if(elapsed==(slow?112:76)) {
+                for(var cut:cuts) { cut.hold=false; cut.resume.countDown(); }
+                cuts.get(0).deny=false;
+            }
+            if(elapsed<(slow?190:155)) return;
+            long unserved=cuts.stream().filter(c->c.refused<2 || c.timeout).count();
             System.out.println("FA2_FAIR adjacent="+adjacent+" unserved="+unserved+" generated="+policy.generated);
             try {
-                h.assertTrue((!slow || reviewed[0]) && unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
-                for(var a:owners)
+                var witness=owners.get(0);
+                var bag=witness.body.getInventory();
+                h.assertTrue((!slow || reviewed[0]) && unserved==0 && policy.generated==1
+                        && cuts.stream().skip(1).allMatch(c->c.published==0),"starved admission");
+                h.assertTrue(cuts.get(0).published==2 && !OperationGuard.isolated(witness.body)
+                        && bag.countItem(Items.IRON_PICKAXE)==1 && bag.countItem(Items.FLINT)==2
+                        && read(path(witness)).contains("\nRELEASED "),"failed to resume");
+                for(var a:owners.subList(1,owners.size()))
                     h.assertTrue(a.body.getInventory().isEmpty() && OperationGuard.isolated(a.body),"pressure effect");
             } finally {
                 // Even a failed negative control must relinquish the shared permits.
