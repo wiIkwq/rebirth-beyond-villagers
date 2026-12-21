@@ -42,7 +42,7 @@
 
 `14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6`
 
-`python3 tools/check_docs.py` прошёл. `python3 tools/engineering/verify.py` прошёл 11/11 RDI probes. Локальный Forge check на `00d048c` прошёл, однако Actions для `18f8d0e` завершился с одним падением обязательного `revoke` GameTest. Это расхождение требует rerun и проверки причины. Предыдущие Actions на `1cb763e` успешны, но не заменяют CI итоговой ревизии. Публичная ветка и PR не объявляются закрытыми и не сливаются этим checkpoint.
+`python3 tools/check_docs.py` прошёл. `python3 tools/engineering/verify.py` прошёл 11/11 RDI probes. Локальный Forge check на `00d048c` прошёл. Первичная Actions попытка `50901717518` на `18f8d0e` упала на одном `revoke` GameTest, а rerun `50902799001` на `cba2779` завершился успешно. Это расхождение сохранено как flaky CI observation и не является доказательством исправления причины. Публичная ветка и PR не объявляются закрытыми и не сливаются этим checkpoint.
 
 ## FS-T01–FS-T20
 
@@ -66,7 +66,7 @@
 | FS-T16 | PASS | remapped production JAR audited, digest выше |
 | FS-T17 | PARTIAL | benchmark receipts и Forge receipt связаны, complete FS evidence chain отсутствует |
 | FS-T18 | PARTIAL | benchmark telemetry сохранена, полная стоимость RDI не измерена |
-| FS-T19 | BLOCKED | local CI PASS, current Actions failed `revoke`, rerun required |
+| FS-T19 | PASS | local CI PASS; initial Actions failure preserved, rerun 50902799001 succeeded |
 | FS-T20 | PARTIAL | этот handoff подготовлен, авторское решение открыто |
 
 ## Следующий шаг

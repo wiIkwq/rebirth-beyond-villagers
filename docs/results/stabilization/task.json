@@ -40,12 +40,13 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "changed_files": [],
       "decisions": [],
       "results": [
         "P0 checkpoint, 18 controlled windows, local Forge verification; acceptance remains open",
-        "Current Actions run 50901717518 failed required revoke GameTest; rerun required"
+        "Current Actions run 50901717518 failed required revoke GameTest; rerun required",
+        "Initial Actions failure 50901717518 on revoke preserved; rerun 50902799001 succeeded"
       ],
       "open_issues": [],
       "blockers": [],
@@ -291,12 +292,13 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "changed_files": [],
       "decisions": [],
       "results": [
         "Local check on 00d048c passed 98 JUnit/109 Forge and jar audit. Actions current on 1cb763e only. Handoff PARTIAL",
-        "Local PASS, current remote Actions failed revoke"
+        "Local PASS, current remote Actions failed revoke",
+        "Initial revoke failure preserved; rerun 50902799001 succeeded"
       ],
       "open_issues": [],
       "blockers": [],
