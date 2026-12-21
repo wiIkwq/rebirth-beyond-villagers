@@ -2,7 +2,7 @@
   "schema": 1,
   "tasks": [
     {
-      "id": "FA2",
+      "id": "RDI-FA2",
       "parent": null,
       "level": "initiative",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
@@ -22,7 +22,7 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [],
       "acceptance": [
@@ -41,17 +41,17 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
+      "status": "PARTIAL",
       "changed_files": [],
       "decisions": [],
       "results": [],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Admission and recovery reliability"
+      "next_step": "Verify revocation in setItem, then review, benchmarks and delivery."
     },
     {
-      "id": "P0",
-      "parent": "FA2",
+      "id": "RDI-FA2-P0",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Baseline and controlled reproduction",
@@ -70,7 +70,7 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [],
       "acceptance": [
@@ -89,17 +89,27 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java",
+        "tools/admission/AdmissionTests.java",
+        "tools/admission/Cuts.java",
+        "tools/admission/probe.py",
+        "tools/required.txt"
+      ],
+      "decisions": [
+        "38f2da2"
+      ],
+      "results": [
+        "Baseline controls 98/108. Instrumented baseline failed firstQuota, laterQuota, retryAfterBusy and releaseQuota."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Baseline and controlled reproduction"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P1",
-      "parent": "FA2",
+      "id": "RDI-FA2-P1",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Typed publication outcomes",
@@ -118,10 +128,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P0"
+        "RDI-FA2-P0"
       ],
       "acceptance": [
         "Typed publication outcomes",
@@ -139,17 +149,24 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/GuardFile.java",
+        "src/main/java/dev/rebirth/beyondvillagers/JournalSpace.java"
+      ],
+      "decisions": [
+        "e2bc6d9"
+      ],
+      "results": [
+        "Only quota denial emits DEFERRED. Filesystem uncertainty latches UNKNOWN."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Typed publication outcomes"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P2",
-      "parent": "FA2",
+      "id": "RDI-FA2-P2",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Recover quota denial without replay",
@@ -168,10 +185,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P1"
+        "RDI-FA2-P1"
       ],
       "acceptance": [
         "Recover quota denial without replay",
@@ -189,17 +206,24 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/Awakening.java",
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java"
+      ],
+      "decisions": [
+        "a275b60"
+      ],
+      "results": [
+        "firstQuota and laterQuota, ambiguousIntent, cancelBeforePublication passed on 7960920."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Recover quota denial without replay"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P3",
-      "parent": "FA2",
+      "id": "RDI-FA2-P3",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Retry review BUSY for the same Demand",
@@ -218,11 +242,11 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P2",
-        "FA2-review-busy"
+        "RDI-FA2-P2",
+        "RDI-FA2-REVIEW-BUSY"
       ],
       "acceptance": [
         "Retry review BUSY for the same Demand",
@@ -240,17 +264,23 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/Demand.java"
+      ],
+      "decisions": [
+        "5832132"
+      ],
+      "results": [
+        "retryAfterBusy passed for two owners, cancellation and missing history."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Retry review BUSY for the same Demand"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P4",
-      "parent": "FA2",
+      "id": "RDI-FA2-P4",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Escrow admission and one transfer",
@@ -269,10 +299,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P3"
+        "RDI-FA2-P3"
       ],
       "acceptance": [
         "Escrow admission and one transfer",
@@ -290,17 +320,24 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "PARTIAL",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java"
+      ],
+      "decisions": [
+        "7549f3f"
+      ],
+      "results": [
+        "releaseQuota, changed owner, slots, inventory, unload and post-sync failure passed. Verify reentrant revocation."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Escrow admission and one transfer"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P5",
-      "parent": "FA2",
+      "id": "RDI-FA2-P5",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Lifecycle and diagnostic gate",
@@ -319,10 +356,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P4"
+        "RDI-FA2-P4"
       ],
       "acceptance": [
         "Lifecycle and diagnostic gate",
@@ -340,17 +377,25 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "PARTIAL",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/Observer.java",
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java"
+      ],
+      "decisions": [
+        "60e8a75"
+      ],
+      "results": [
+        "Same and replacement body tested while CLOSED held. Historical quantity causes unresolved."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Lifecycle and diagnostic gate"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P6",
-      "parent": "FA2",
+      "id": "RDI-FA2-P6",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Crash and cancellation matrix",
@@ -369,10 +414,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P5"
+        "RDI-FA2-P5"
       ],
       "acceptance": [
         "Crash and cancellation matrix",
@@ -390,17 +435,24 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "status": "PARTIAL",
+      "changed_files": [
+        "tools/admission/AdmissionTests.java",
+        "tools/admission/Cuts.java"
+      ],
+      "decisions": [
+        "7960920"
+      ],
+      "results": [
+        "13 isolated tests passed. Seven segment cuts and release crash/replay passed. Additional callback tests pending."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Crash and cancellation matrix"
+      "next_step": "Integrated verification and independent review"
     },
     {
-      "id": "P7",
-      "parent": "FA2",
+      "id": "RDI-FA2-P7",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Compare serial LIVE profiles",
@@ -419,10 +471,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P6"
+        "RDI-FA2-P6"
       ],
       "acceptance": [
         "Compare serial LIVE profiles",
@@ -449,8 +501,8 @@
       "next_step": "Compare serial LIVE profiles"
     },
     {
-      "id": "P8",
-      "parent": "FA2",
+      "id": "RDI-FA2-P8",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Independent read-only review",
@@ -465,10 +517,10 @@
       ],
       "allowed_changes": [],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P7"
+        "RDI-FA2-P7"
       ],
       "acceptance": [
         "Independent read-only review",
@@ -495,8 +547,8 @@
       "next_step": "Independent read-only review"
     },
     {
-      "id": "P9",
-      "parent": "FA2",
+      "id": "RDI-FA2-P9",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "Integration and draft PR",
@@ -515,10 +567,10 @@
         "docs"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [
-        "P8"
+        "RDI-FA2-P8"
       ],
       "acceptance": [
         "Integration and draft PR",
@@ -545,8 +597,8 @@
       "next_step": "Integration and draft PR"
     },
     {
-      "id": "FA2-review-busy",
-      "parent": "FA2",
+      "id": "RDI-FA2-REVIEW-BUSY",
+      "parent": "RDI-FA2",
       "level": "task",
       "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
       "objective": "FA02 Forge busy regression",
@@ -563,7 +615,7 @@
         "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java"
       ],
       "constraints": [
-        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
       ],
       "dependencies": [],
       "acceptance": [
@@ -582,13 +634,17 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java"
+      ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "Forge specialist supplied retryAfterBusy. Integrated strict 20-tick cadence, failed on base and passed on 7960920."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "FA02 Forge busy regression"
+      "next_step": "Retain in required inventory"
     }
   ]
 }
