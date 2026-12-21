@@ -26,8 +26,9 @@ public class LearningTests {
         drop.setDeltaMovement(0,0,0);
         level.addFreshEntity(drop);
         var m=a.mind=new Awakening(a,zone(a),DIRT,1);
+        boolean[] retiring={false};
         h.onEachTick(()->{
-            if(m.phase!=Awakening.Phase.COMPLETED) return;
+            if(retiring[0] || m.phase!=Awakening.Phase.COMPLETED) return;
             var learned=a.experience.state();
             h.assertTrue(learned.total()==4 && m.count()==1,"four confirmed steps "+m.feedback);
             var first=m.feedback.getFirst();
@@ -37,43 +38,47 @@ public class LearningTests {
             v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_PICKAXE));
             h.assertTrue(BodyAction.startContext(v)==Context.OTHER,"nonempty hand");
             v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,ItemStack.EMPTY);
+            retiring[0]=true;
             a.disable();
-            var again=Residents.enable(v);
-            h.assertTrue(again.experience.state().equals(learned),"deactivation");
-            again.disable();
-            var tag=v.saveWithoutId(new CompoundTag());
-            var restored=EntityType.VILLAGER.create(level);
-            v.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            restored.load(tag);
-            var raw=restored.getPersistentData();
-            long now=WorldClock.of(level.getServer()).tick().value();
-            var copy=new IndividualMemory(raw,a.id,now);
-            copy.mode=Mode.ON;
-            copy.accept(first);
-            h.assertTrue(restored.getUUID().equals(a.id.id()) && copy.state().equals(learned),"entity NBT and replay");
-            h.assertTrue(copy.snapshot(now,Context.OTHER).ticks()==10,"context");
-            for(var foreign:List.of(new AgentId(UUID.randomUUID(),a.id.id()),new AgentId(a.id.world(),UUID.randomUUID())))
-                h.assertTrue(!new IndividualMemory(raw,foreign,now).error().isEmpty(),"wrong owner");
-            var bytes=raw.getByteArray(IndividualMemory.KEY);
-            for(int i:new int[]{0,4,80,-1,-2}) {
-                var bad=i==-1?new byte[1025]:i==-2?new byte[10]:bytes.clone();
-                if(i>=0) {
-                    bad[i]^=1;
-                    if(i<80) {
-                        var digest=GuardFile.digest();
-                        digest.update(bad,0,bad.length-32);
-                        System.arraycopy(digest.digest(),0,bad,bad.length-32,32);
-                    }
-                }
-                raw.putByteArray(IndividualMemory.KEY,bad);
-                var invalid=new IndividualMemory(raw,a.id,now);
-                invalid.mode=Mode.ON;
-                invalid.accept(first);
-                h.assertTrue(invalid.snapshot(now,Context.FLAT_EMPTY).basis()==Basis.INCOMPATIBLE
-                        && Arrays.equals(bad,raw.getByteArray(IndividualMemory.KEY)),"quarantine "+i);
-            }
-            System.out.println("EL_RESTORE,"+learned.total()+","+bytes.length+",owner,world,version,rule,checksum,size,replay");
-            h.succeed();
+            h.startSequence()
+                    .thenWaitUntil(()->h.assertTrue(a.journal.idle(),"terminal journal still pending"))
+                    .thenExecute(()->{
+                        var again=Residents.enable(v);
+                        h.assertTrue(again!=null && again.experience.state().equals(learned),"deactivation");
+                        again.disable();
+                        var tag=v.saveWithoutId(new CompoundTag());
+                        var restored=EntityType.VILLAGER.create(level);
+                        v.remove(net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                        restored.load(tag);
+                        var raw=restored.getPersistentData();
+                        long now=WorldClock.of(level.getServer()).tick().value();
+                        var copy=new IndividualMemory(raw,a.id,now);
+                        copy.mode=Mode.ON;
+                        copy.accept(first);
+                        h.assertTrue(restored.getUUID().equals(a.id.id()) && copy.state().equals(learned),"entity NBT and replay");
+                        h.assertTrue(copy.snapshot(now,Context.OTHER).ticks()==10,"context");
+                        for(var foreign:List.of(new AgentId(UUID.randomUUID(),a.id.id()),new AgentId(a.id.world(),UUID.randomUUID())))
+                            h.assertTrue(!new IndividualMemory(raw,foreign,now).error().isEmpty(),"wrong owner");
+                        var bytes=raw.getByteArray(IndividualMemory.KEY);
+                        for(int i:new int[]{0,4,80,-1,-2}) {
+                            var bad=i==-1?new byte[1025]:i==-2?new byte[10]:bytes.clone();
+                            if(i>=0) {
+                                bad[i]^=1;
+                                if(i<80) {
+                                    var digest=GuardFile.digest();
+                                    digest.update(bad,0,bad.length-32);
+                                    System.arraycopy(digest.digest(),0,bad,bad.length-32,32);
+                                }
+                            }
+                            raw.putByteArray(IndividualMemory.KEY,bad);
+                            var invalid=new IndividualMemory(raw,a.id,now);
+                            invalid.mode=Mode.ON;
+                            invalid.accept(first);
+                            h.assertTrue(invalid.snapshot(now,Context.FLAT_EMPTY).basis()==Basis.INCOMPATIBLE
+                                    && Arrays.equals(bad,raw.getByteArray(IndividualMemory.KEY)),"quarantine "+i);
+                        }
+                        System.out.println("EL_RESTORE,"+learned.total()+","+bytes.length+",owner,world,version,rule,checksum,size,replay");
+                    }).thenSucceed();
         });
     }
 

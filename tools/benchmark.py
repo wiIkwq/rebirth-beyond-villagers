@@ -1,5 +1,7 @@
 """Opt-in dedicated benchmark. Run from project root. Never touches a player profile."""
 from pathlib import Path
+from engineering.execution import lease, process_group, run_process
+from engineering.evidence import verify_forge_receipt
 import argparse, csv, hashlib, json, os, platform, queue, re, shutil, subprocess, threading, time, zipfile
 
 ROOT=Path("run/hardware")
@@ -64,7 +66,7 @@ def vanilla(n,seconds):
     manifest.write_text("Premain-Class: dev.rebirth.beyondvillagers.BenchMeter\n")
     subprocess.run(["jar","cfm",ROOT/"meter.jar",manifest,"-C",classes,"."],check=True)
     lines=queue.Queue()
-    with (ROOT/"console.log").open("w") as out, subprocess.Popen(
+    with (ROOT/"console.log").open("w") as out, process_group(
         ["java","-Duser.language=en","-Xms1G","-Xmx2G",f"-javaagent:meter.jar={seconds}","-jar",jar,"nogui"],cwd=ROOT,
         stdout=subprocess.PIPE,stdin=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) as process:
         def pump():
@@ -199,11 +201,23 @@ def main():
         if not args.inputs: parser.error("combine requires --inputs")
         export([row for p in args.inputs for row in json.loads(p.read_text())],args.out)
         return
+    with lease("benchmark-"+args.profile, exclusive=args.profile in ("long", "sustain")) as trial:
+        measure(args, trial["id"])
+
+def measure(args, trial_id):
     if args.profile!="ci":
-        subprocess.run(["./gradlew","--console","plain","assemble","gametestClasses"],check=True)
-    machine=metadata()
+        run_process(["./gradlew","--no-daemon","--console","plain","assemble","gametestClasses"],check=True)
+    machine=dict(metadata(), trial_id=trial_id)
     if args.profile=="ci":
-        row=parse(Path("build/check.log").read_text(),"gametest")
+        receipt_file = Path("build/rdi-forge-check.json")
+        trial = json.loads(receipt_file.read_text())["run_id"]
+        if not re.fullmatch(r"[a-f0-9]{32}", trial):
+            raise ValueError("Invalid Forge producer trial ID")
+        log = Path("run/rdi-gametest") / trial / "check.log"
+        jar, = Path("build/libs").glob("*.jar")
+        receipt = verify_forge_receipt(receipt_file, log, jar, log.parent / "junit")
+        row=parse(log.read_text(),"gametest")
+        row["producer_trial_id"] = receipt["run_id"]
         row.update(machine,world="GameTest isolated 9x9",paced=False)
         print("BENCHMARK_JSON",json.dumps(row,separators=(",",":")))
         export([row],args.out)
@@ -231,7 +245,7 @@ def main():
                 extra=vanilla(n,seconds)
             else:
                 with (ROOT/"console.log").open("w") as dest:
-                    subprocess.run(["./gradlew","--console","plain","-Plab=bench"+kind.title(),f"-Ppopulation={n}",
+                    run_process(["./gradlew","--no-daemon","--console","plain","-Plab=bench"+kind.title(),f"-Ppopulation={n}",
                                     f"-Pseconds={seconds}","gametestClasses","runServer"],stdout=dest,
                                     stderr=subprocess.STDOUT,check=True,timeout=seconds+240)
             text=(ROOT/"console.log").read_text()

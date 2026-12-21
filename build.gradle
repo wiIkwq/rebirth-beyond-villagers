@@ -20,7 +20,14 @@ minecraft {
         }
         client {}
         server { args '--nogui' }
-        gameTestServer { property 'forge.enabledGameTestNamespaces', mod_id }
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            if (project.hasProperty('rdiGameTestTrial')) {
+                def trial = project.property('rdiGameTestTrial')
+                if (!(trial ==~ /[a-f0-9]{32}/)) throw new GradleException('Invalid RDI GameTest trial ID')
+                workingDirectory project.file("run/rdi-gametest/${trial}")
+            }
+        }
     }
 }
 

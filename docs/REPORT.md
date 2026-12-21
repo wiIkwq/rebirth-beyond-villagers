@@ -1,5 +1,11 @@
 # 0.6.2-alpha · измерения
 
+В [RDI 0.1.1](engineering/evidence/reliability/README.md) записаны контролируемый CLOSED, локальная и облачная матрицы и 68,7/81,4 с в первом сравнении SOLO/TEAM.
+
+## RDI 0.1
+
+CLI 0.177.4. Пилот с тремя специалистами занял 99,3 с по записи JSONL. Для FA01–FA03 зафиксированы три отдельных диагноза. Общий риск связан с неверной трактовкой отказа записи и неизвестного физического эффекта. Сравнимой последовательной контрольной серии нет. [Первичные данные](engineering/evidence/pilot-events.json) и [границы](engineering/ACCEPTANCE.md).
+
 [98 JUnit и 108 GameTest](results/foundation-a/check.txt) · [Аварии](results/foundation-a/faults.txt) · [Публикация](results/foundation-a/publication.txt) · [Выдача](results/foundation-a/release.txt) · [LIVE и файловый профиль](results/foundation-a/performance.md) · [Внешние проверки](results/foundation-a/migration.md). Независимая приёмка не проводилась.
 
 # 0.6.1-alpha · измерения

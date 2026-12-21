@@ -1,0 +1,30 @@
+[
+  {
+    "checkout": "hook-regular",
+    "hooks": [
+      {
+        "eventName": "sessionStart",
+        "trustStatus": "untrusted",
+        "currentHash": "sha256:512a522d1ef5f1cdd49b2342373e5e393fa36ba1c6f0a076d2dd61935bb4a882"
+      }
+    ]
+  },
+  {
+    "checkout": "hook-linked",
+    "hooks": [
+      {
+        "eventName": "sessionStart",
+        "trustStatus": "untrusted",
+        "currentHash": "sha256:512a522d1ef5f1cdd49b2342373e5e393fa36ba1c6f0a076d2dd61935bb4a882"
+      }
+    ]
+  },
+  {
+    "checkout": "source",
+    "hooks": []
+  },
+  {
+    "checkout": "Rebirth",
+    "hooks": []
+  }
+]

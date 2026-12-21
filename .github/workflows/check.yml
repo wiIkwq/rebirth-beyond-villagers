@@ -43,6 +43,8 @@ jobs:
           java-version: '17'
       - name: Check documentation and project skill structure
         run: python3 tools/check_docs.py
+      - name: Verify engineering workflow boundaries
+        run: python3 tools/engineering/verify.py
       - name: Clean build, architecture, JUnit, GameTest and production JAR
         if: steps.scope.outputs.full == 'true'
         run: |
@@ -61,7 +63,11 @@ jobs:
             build/benchmark/
             build/test-results/test/*.xml
             build/reports/tests/test/
-            run/gameTestServer/logs/latest.log
+            build/rdi-forge-check.json
+            run/rdi-gametest/*/check.log
+            run/rdi-gametest/*/junit/TEST-*.xml
+            run/rdi-gametest/*/receipt.json
+            run/rdi-gametest/*/logs/latest.log
       - name: Preserve verified mod
         if: success() && steps.scope.outputs.full == 'true' && github.event_name != 'pull_request' && github.event.repository.private
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,0 +1,40 @@
+[
+  {
+    "type": "thread.started",
+    "thread_id": "01a29424-9a77-7ab1-9884-ee6fba9bc5a8"
+  },
+  {
+    "tool": "spawn_agent",
+    "sender_thread_id": "01a29424-9a77-7ab1-9884-ee6fba9bc5a8",
+    "receiver_thread_ids": [
+      "01a29424-e2fd-7801-806a-01d4d793394d"
+    ],
+    "status": "completed"
+  },
+  {
+    "tool": "spawn_agent",
+    "sender_thread_id": "01a29424-9a77-7ab1-9884-ee6fba9bc5a8",
+    "receiver_thread_ids": [
+      "01a29424-f436-79a3-8b08-10e3d9c77193"
+    ],
+    "status": "completed"
+  },
+  {
+    "tool": "spawn_agent",
+    "sender_thread_id": "01a29424-9a77-7ab1-9884-ee6fba9bc5a8",
+    "receiver_thread_ids": [
+      "01a29425-065c-7ae2-a748-4946fa905d9e"
+    ],
+    "status": "completed"
+  },
+  {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 336411,
+      "cached_input_tokens": 302063,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3160,
+      "reasoning_output_tokens": 43
+    }
+  }
+]

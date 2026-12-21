@@ -1,5 +1,13 @@
 # 0.6.2-alpha · передача на независимое ревью
 
+## RDI 0.1.1
+
+[Итоговый отчёт](engineering/evidence/reliability/INTEGRATION.md) и [черновой PR №1](https://github.com/wiIkwq/rebirth-beyond-villagers/pull/1). Автор подтвердил Trusted и точный контекст при startup. Нативные resume и compact, отрицательные наблюдения GameTest и пределы SOLO/TEAM остаются в [матрице](engineering/ACCEPTANCE.md). CI сверяется с текущим head. Решение об интеграции остаётся за автором.
+
+## RDI 0.1
+
+[Передача инфраструктуры](engineering/README.md), [проверки](engineering/ACCEPTANCE.md) и [FA01–FA03](engineering/evidence/PILOT.md). CI сверяется по ветке и итоговому SHA PR. Первоначальная передача предшествовала подтверждению startup в RDI 0.1.1.
+
 [Матрица, сборка и остаточные риски](results/foundation-a/README.md) · [проверка автором](results/foundation-a/replay.md) · [сохранения](results/foundation-a/migration.md). База 183830d, код 7767096. Дальше архитектору проверить условия публикации и выдачи. Нужна отдельная игровая приёмка. Сверять Actions по полному SHA передачи. Тега и релиза нет.
 
 # 0.6.1-alpha · передача на независимое ревью

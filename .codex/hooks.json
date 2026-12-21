@@ -1,0 +1,17 @@
+{
+  "description": "Point Rebirth sessions to the committed RDI checkpoint",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -c 'import json\nimport sys\n\nraw = sys.stdin.buffer.read(16385)\nif len(raw) <= 16384:\n    try:\n        payload = json.loads(raw)\n    except ValueError:\n        payload = None\n    if (isinstance(payload, dict) and payload.get(\"hook_event_name\") == \"SessionStart\"\n            and payload.get(\"source\") in (\"startup\", \"resume\", \"compact\")):\n        print(json.dumps({\"hookSpecificOutput\": {\n            \"hookEventName\": \"SessionStart\",\n            \"additionalContext\": \"For an active Rebirth RDI task, load docs/engineering/task.json and verify the Git checkpoint before resuming.\",\n        }}))'",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

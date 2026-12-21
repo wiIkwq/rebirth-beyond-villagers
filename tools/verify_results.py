@@ -28,4 +28,5 @@ def verify(folder, log, manifest):
 
 
 if __name__ == "__main__":
-    verify(Path("build/test-results/test"), Path(sys.argv[1]).read_text(), Path(__file__).with_name("required.txt"))
+    folder = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("build/test-results/test")
+    verify(folder, Path(sys.argv[1]).read_text(), Path(__file__).with_name("required.txt"))

@@ -1,5 +1,11 @@
 # Текущая задача
 
+RDI 0.1.1 — [готовность к интеграции](engineering/evidence/reliability/INTEGRATION.md). Автор подтвердил Trusted и доставку контекста на startup. Сверить CI на head чернового PR №1 и дождаться отдельного решения автора. T12, T15 и T16 остаются PARTIAL.
+
+## RDI 0.1 · отдельная инженерная задача
+
+[DEV01–DEV06](engineering/README.md) · [состояние P0–P9](engineering/task.json) · [проверка](engineering/ACCEPTANCE.md). Ветка engineering/rdi-foundation. Foundation A остаётся задачей отдельной приёмки.
+
 ## 0.6.2-alpha · Foundation A
 
 [Матрица](results/foundation-a/README.md) · [Спецификация](results/foundation-a/protocol.md) · [Этапы](results/foundation-a/progress.md)

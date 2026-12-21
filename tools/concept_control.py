@@ -1,8 +1,19 @@
 """Run the original production sources against a copy of the same sealed lab world."""
 import subprocess,shutil,sys
 from pathlib import Path
+from engineering.execution import git, lease, run_process, validate_directories
 
 def main(base,world):
+    if git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=base) != git(
+        "rev-parse", "--path-format=absolute", "--git-common-dir"
+    ):
+        raise ValueError("Control checkout must share the Rebirth Git common directory")
+    with lease("concept-control", exclusive=True):
+        validate_directories(base.resolve())
+        run_control(base, world)
+
+
+def run_control(base,world):
     root=Path("run/lab")
     if not __debug__: raise RuntimeError("assertions required")
     assert world.resolve().parent.parent==(root/"archive").resolve()
@@ -31,7 +42,7 @@ final class ConceptTrace {
         .replace('        if(mode.equals("routeProbe"))','        if(mode.equals("conceptOff")) { ConceptTrial.tick(level,t); return; }\n        if(mode.equals("routeProbe"))'))
     log=dest/"control.log"
     with log.open("w") as out:
-        subprocess.run(["./gradlew","--console","plain","-Plab=conceptOff","gametestClasses","runServer"],
+        run_process(["./gradlew","--no-daemon","--console","plain","-Plab=conceptOff","gametestClasses","runServer"],
                         cwd=base,stdout=out,stderr=subprocess.STDOUT,check=True,timeout=240)
     for line in log.read_text().splitlines():
         if line.startswith("LAB_"): print(line)

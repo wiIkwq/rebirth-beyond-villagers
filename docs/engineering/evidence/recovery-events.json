@@ -1,0 +1,19 @@
+[
+  {
+    "type": "thread.started",
+    "thread_id": "01a29428-501e-7f83-bc3c-8cb4acbd35de"
+  },
+  {
+    "result": "{\"checkpoint\":\"940bce4\",\"next_step\":\"Review pinned revision then run CI on the delivered SHA.\",\"external_ignored\":true}"
+  },
+  {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 29543,
+      "cached_input_tokens": 14357,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 0
+    }
+  }
+]

@@ -1,0 +1,897 @@
+{
+  "schema": 1,
+  "tasks": [
+    {
+      "id": "RDI-01",
+      "parent": null,
+      "level": "initiative",
+      "objective": "Implement and verify RDI 0.1",
+      "role": "Coordinator",
+      "dependencies": [],
+      "status": "PARTIAL",
+      "next_step": "Verify the delivery SHA in GitHub Actions and review the draft PR.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [],
+      "decisions": [],
+      "results": [
+        "RDI-A/B implementation and practical checks recorded in ACCEPTANCE.md"
+      ],
+      "open_issues": [
+        "Owner hook trust/acceptance",
+        "Hosted Rebirth runtime unverified"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P0",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Baseline and capability discovery",
+      "role": "Coordinator",
+      "dependencies": [],
+      "status": "VERIFIED",
+      "next_step": "Use the observed environment and preserve the baseline.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        "docs/engineering/CAPABILITIES.md"
+      ],
+      "decisions": [],
+      "results": [
+        "CAPABILITIES.md"
+      ],
+      "open_issues": [],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P1",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Governance contracts and agents' authority",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P0"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Refer to RDI-C01–C05 in delegated packages.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        "docs/engineering/CONTRACTS.md"
+      ],
+      "decisions": [],
+      "results": [
+        "CONTRACTS.md",
+        "SECURITY.md",
+        "Independent review"
+      ],
+      "open_issues": [],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P2",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Native agent roles and profiles",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P1"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Use inherited settings and select roles per task.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        ".codex/agents",
+        ".codex/config.toml"
+      ],
+      "decisions": [],
+      "results": [
+        "evidence/discovery-events.json",
+        "evidence/roles-events.json",
+        "evidence/pilot-events.json"
+      ],
+      "open_issues": [],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P3",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Progressive Skills and AGENTS integration",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P2"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Load only the relevant Skills for each package.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        ".agents/skills",
+        "AGENTS.md"
+      ],
+      "decisions": [],
+      "results": [
+        "Ten project Skills discovered, validator passed"
+      ],
+      "open_issues": [],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P4",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Orchestration, DAG and recovery checkpoints",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P3"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Resume from the committed checkpoint in a fresh session.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        "docs/engineering/task.json",
+        "docs/engineering/ORCHESTRATION.md"
+      ],
+      "decisions": [],
+      "results": [
+        "evidence/recovery-events.json"
+      ],
+      "open_issues": [],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P5",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Context and evidence receipts",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P4"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Use a clean exclusive checkout for acceptance evidence.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        "tools/engineering/evidence.py"
+      ],
+      "decisions": [],
+      "results": [
+        "Declared dependency, HEAD, mode, artifact and producer probes"
+      ],
+      "open_issues": [
+        "Restoring edits during a run requires separate control"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P6",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Worktree and execution isolation",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P5"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Keep raw Gradle and long hardware profiles isolated.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        "tools/engineering/execution.py",
+        "tools/check",
+        "tools/prepare.py",
+        "tools/lab.py",
+        "tools/server.py",
+        "tools/benchmark.py",
+        "build.gradle"
+      ],
+      "decisions": [],
+      "results": [
+        "Worktree, lock and cleanup probes; fresh GameTest per trial"
+      ],
+      "open_issues": [
+        "Independent clones and unmanaged tools are outside repository locking"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P7",
+      "parent": "RDI-01",
+      "level": "task",
+      "objective": "Safe lifecycle hook and trust",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P6"
+      ],
+      "status": "PARTIAL",
+      "next_step": "Keep the owner's trusted startup evidence and record native resume and compact separately.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        ".codex/hooks.json",
+        "docs/engineering/SECURITY.md"
+      ],
+      "decisions": [],
+      "results": [
+        "evidence/hook-discovery.json",
+        "Hook handler probes",
+        "Synthetic trust and sandbox probes",
+        "docs/engineering/evidence/reliability/OWNER_SESSION_START.md"
+      ],
+      "open_issues": [
+        "Native SessionStart context delivery on resume and compact remains unverified"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P8",
+      "parent": "RDI-01",
+      "level": "work-package",
+      "objective": "FA01–FA03 read-only pilot",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P3",
+        "RDI-P5"
+      ],
+      "status": "VERIFIED",
+      "next_step": "Use the static findings to plan separate FA01–FA03 reproductions.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Read-only sandbox; detached checkout; native CLI with inherited model"
+      ],
+      "deliverables": [
+        "Read-only source findings and evidence returned to coordinator"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [],
+      "decisions": [],
+      "results": [
+        "evidence/PILOT.md",
+        "evidence/pilot-events.json"
+      ],
+      "open_issues": [
+        "Static pilot scope",
+        "No paired performance experiment"
+      ],
+      "blockers": []
+    },
+    {
+      "id": "RDI-P9",
+      "parent": "RDI-01",
+      "level": "verification",
+      "objective": "Independent review, CI and handoff",
+      "role": "Coordinator",
+      "dependencies": [
+        "RDI-P7",
+        "RDI-P8"
+      ],
+      "status": "PARTIAL",
+      "next_step": "Read the final Actions run and ask the owner for separate acceptance.",
+      "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
+      "scope": [
+        "DEV01–DEV06",
+        "No game changes, release or main merge"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/README.md"
+      ],
+      "allowed_changes": [
+        ".codex",
+        ".agents/skills",
+        "tools",
+        ".github/workflows/check.yml",
+        "docs",
+        "AGENTS.md"
+      ],
+      "constraints": [
+        "Follow RDI-C01–C05 and all game invariants"
+      ],
+      "acceptance": [
+        "Applicable RDI-AB criteria and evidence in docs/engineering/ACCEPTANCE.md"
+      ],
+      "verification": [
+        "Apply level-appropriate static and runtime probes"
+      ],
+      "resources": [
+        "Disposable worktree; existing signed-in CLI and repository CI"
+      ],
+      "deliverables": [
+        "Evidence or referenced handoff for the phase objective"
+      ],
+      "stop_conditions": [
+        "Authority conflict, blocked execution isolation or ambiguous game effect"
+      ],
+      "changed_files": [
+        "docs/engineering/ACCEPTANCE.md",
+        ".github/workflows/check.yml",
+        "tools/engineering/verify.py"
+      ],
+      "decisions": [],
+      "results": [
+        "evidence/review-close-events.json",
+        "evidence/FORGE.md",
+        "Structural and RDI probes"
+      ],
+      "open_issues": [
+        "Check GitHub Actions on the specific SHA"
+      ],
+      "blockers": []
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011",
+      "parent": "RDI-01",
+      "level": "milestone",
+      "objective": "Integration and Reliability",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index",
+        "docs/engineering/evidence/reliability/INTEGRATION.md",
+        "docs/engineering/evidence/reliability/OWNER_SESSION_START.md"
+      ],
+      "open_issues": [
+        "Foundation A stays open",
+        "Native SessionStart context delivery on resume and compact remains unverified",
+        "Retain prior GameTest failures and artificial CLOSED-delay limits",
+        "SOLO vs TEAM repeatability and speedup remain inconclusive"
+      ],
+      "blockers": [
+        "Separate owner authorization before integration"
+      ],
+      "next_step": "Read CI for the current PR head and retain the open acceptance limits for the owner's integration decision."
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011-P0-P2",
+      "parent": "RDI-011",
+      "level": "work-package",
+      "objective": "Evidence and resident lifecycle",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index"
+      ],
+      "open_issues": [
+        "Foundation A stays open"
+      ],
+      "blockers": [],
+      "next_step": "Use controlled CLOSED trace and preserve historical attribution limits."
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011-P3-P5",
+      "parent": "RDI-011",
+      "level": "work-package",
+      "objective": "Execution, permissions, and Hooks",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [
+        "RDI-011-P0-P2"
+      ],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index",
+        "docs/engineering/evidence/reliability/INTEGRATION.md",
+        "docs/engineering/evidence/reliability/OWNER_SESSION_START.md"
+      ],
+      "open_issues": [
+        "Foundation A stays open",
+        "Native SessionStart context delivery on resume and compact remains unverified"
+      ],
+      "blockers": [
+        "Separate owner authorization before integration"
+      ],
+      "next_step": "Read CI for the current PR head and retain the open acceptance limits for the owner's integration decision."
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011-P6-P8",
+      "parent": "RDI-011",
+      "level": "verification",
+      "objective": "SOLO/TEAM, independent review, and validation",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [
+        "RDI-011-P3-P5"
+      ],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index",
+        "docs/engineering/evidence/reliability/INTEGRATION.md"
+      ],
+      "open_issues": [
+        "Foundation A stays open",
+        "Retain prior GameTest failures and artificial CLOSED-delay limits",
+        "SOLO vs TEAM repeatability and speedup remain inconclusive"
+      ],
+      "blockers": [
+        "Separate owner authorization before integration"
+      ],
+      "next_step": "Read CI for the current PR head and retain the open acceptance limits for the owner's integration decision."
+    }
+  ]
+}

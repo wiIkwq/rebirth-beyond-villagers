@@ -33,6 +33,7 @@ public class ExperienceTrial {
         final BlockPos origin;
         final Villager v;
         Residents a;
+        OperationGuard.Journal closing;
         BlockPos block;
         Memory frozen;
         int row,pair,reversals;
@@ -46,6 +47,8 @@ public class ExperienceTrial {
             System.out.println("EL,row,pair,mode,phase,reason,time,stock,first,cost,prefix,prior,priorCost,adapted,adaptedCost,changed,n,bytes,workerNs,recordNs,nodes,paths,failures,steps");
         }
         void begin() {
+            // Reactivation requires the previous terminal journal write to settle.
+            if(closing!=null && !closing.idle()) return;
             pair=row<4?-1:(row-4)/2;
             var mode=row<4?Mode.ON:(row+pair)%2==0?Mode.OFF:Mode.FROZEN;
             var dir=Direction.from2DDataValue(pair<0?0:pair%4);
@@ -54,6 +57,7 @@ public class ExperienceTrial {
             v.move(MoverType.SELF,new Vec3(0,-.01,0));
             v.getInventory().clearContent();
             a=Residents.enable(v);
+            h.assertTrue(a!=null,"reactivation after journal settlement");
             a.experience.mode=mode;
             if(row==4) frozen=a.experience.state();
             if(row>=4) h.assertTrue(frozen.equals(a.experience.state()),"frozen precondition");
@@ -111,6 +115,7 @@ public class ExperienceTrial {
                     h.assertTrue(Objects.equals(first.source(),expected.source()) && first.cost()==expected.cost(),"replay");
                 }
             }
+            closing=a.journal;
             a.disable();
             if(block!=null) h.getLevel().removeBlock(block,false);
             for(var item:h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(4)))

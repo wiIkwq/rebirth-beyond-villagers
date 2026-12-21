@@ -1,14 +1,15 @@
 """Dedicated Forge probes. Only operate in a marked disposable workspace on loopback."""
 import shutil, subprocess, sys, time
+from engineering.execution import lease, run_process
 from pathlib import Path
 
 root=Path("run/lab")
 schedules=("resource","resourceFaults","routeNegative","routeProbe","fair64","hybrid64","fair100","hybrid100","rotateProbe64","needProbe64","rotate64","need64","rotate100","need100")
 
 def run(mode, label):
-    log=root/(label+".log")
-    with log.open("w") as out:
-        result=subprocess.run(["./gradlew","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
+    log=root/"results"/trial_id/f"{label}-{time.time_ns()}.log"
+    with log.open("x") as out:
+        result=run_process(["./gradlew","--no-daemon","--console","plain","-Plab="+mode,"gametestClasses","runServer"],
                               stdout=out, stderr=subprocess.STDOUT,timeout=420 if mode in (*schedules,"mixed","awake","reliability") else 240)
     text=log.read_text()
     if mode in ("before","after","saved","releaseCrash") or mode.startswith("guard") and mode not in ("guardCheck","guardFresh","guardNormal","guardRestart"):
@@ -63,17 +64,21 @@ def integrity():
     archive("loot-reload")
 
 
-if __name__=="__main__":
+def main(ident):
+    global root, trial_id
+    trial_id = ident
     if not __debug__:
         raise RuntimeError("lab safety checks require assertions")
     if sys.argv[1:]==["terrain"]:
         root=Path("run/terrain")
     assert (root/".disposable").is_file() and not root.is_symlink()
-    assert "server-ip=127.0.0.1" in (root/"server.properties").read_text().splitlines()
+    config = (root/"server.properties").read_text().splitlines()
+    assert {"server-ip=127.0.0.1", "server-port=0"}.issubset(config)
+    (root/"results"/trial_id).mkdir(parents=True)
     if root.name=="terrain":
         archive("terrain")
         run("terrain","terrain")
-        sys.exit()
+        return
     for mode in sys.argv[1:]:
         if mode=="integrity":
             integrity()
@@ -190,3 +195,8 @@ if __name__=="__main__":
         elif mode.startswith("guard"): assert " stock=0" in recovery
         if mode=="saved": assert "placed=true hand=1" in recovery
         if mode=="before": assert "placed=false hand=2" in recovery
+
+
+if __name__ == "__main__":
+    with lease("lab") as trial:
+        main(trial["id"])

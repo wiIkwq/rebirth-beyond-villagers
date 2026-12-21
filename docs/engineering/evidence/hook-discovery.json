@@ -1,0 +1,34 @@
+{
+  "id": 2,
+  "result": {
+    "data": [
+      {
+        "cwd": "<checkout>",
+        "hooks": [
+          {
+            "key": "<checkout>/.codex/hooks.json:session_start:0:0",
+            "eventName": "sessionStart",
+            "handlerType": "command",
+            "command": "python3 -I -c 'import json\nimport sys\n\nraw = sys.stdin.buffer.read(16385)\nif len(raw) <= 16384:\n    try:\n        payload = json.loads(raw)\n    except ValueError:\n        payload = None\n    if (isinstance(payload, dict) and payload.get(\"hook_event_name\") == \"SessionStart\"\n            and payload.get(\"source\") in (\"startup\", \"resume\", \"compact\")):\n        print(json.dumps({\"hookSpecificOutput\": {\n            \"hookEventName\": \"SessionStart\",\n            \"additionalContext\": \"For an active Rebirth RDI task, load docs/engineering/task.json and verify the Git checkpoint before resuming.\",\n        }}))'",
+            "async": false,
+            "matcher": "startup|resume|compact",
+            "timeoutSec": 3,
+            "statusMessage": null,
+            "additionalContextLimit": null,
+            "sourcePath": "<checkout>/.codex/hooks.json",
+            "source": "project",
+            "pluginId": null,
+            "environmentId": null,
+            "displayOrder": 0,
+            "enabled": true,
+            "isManaged": false,
+            "currentHash": "sha256:512a522d1ef5f1cdd49b2342373e5e393fa36ba1c6f0a076d2dd61935bb4a882",
+            "trustStatus": "untrusted"
+          }
+        ],
+        "warnings": [],
+        "errors": []
+      }
+    ]
+  }
+}
