@@ -47,7 +47,9 @@ public class AdmissionTests {
         cut.fail=fail;
         cut.moveBorder=moveBorder;
         var policy=a.demand=new Demand(zone(a),LOG,1,later?2:1);
-        drop(h,a);
+        if(moveBorder) h.getLevel().setBlockAndUpdate(a.body.blockPosition().south(2),
+                net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+        else drop(h,a);
         String[] before={later?null:""};
         long[] denied={-1};
         h.onEachTick(()->{
@@ -70,13 +72,13 @@ public class AdmissionTests {
                     if(h.getTick()-denied[0]<8) return;
                     cut.deny=false;
                     Cuts.outside.remove(file.getFileName().toString());
-                    System.out.println("FA01 later="+later+" idle="+a.journal.idle()+" reason="+m.reason+" stock="+m.count());
+                    System.out.println("FA01 border="+moveBorder+" later="+later+" idle="+a.journal.idle()+" reason="+m.reason+" stock="+m.count());
                     h.assertTrue(a.journal.idle() && a.journal.started()==later && cut.denied==1
                             && !a.body.getPersistentData().getCompound(policy.key).getBoolean("blocked"),"quota latched");
                 }
                 if(m.phase!=Awakening.Phase.COMPLETED || !a.journal.idle()) return;
                 var delta=read(file).substring(before[0].length());
-                h.assertTrue(policy.generated==1 && m.count()==policy.target && delta.lines().count()==2
+                h.assertTrue(policy.generated==1 && m.count()==policy.target && delta.lines().count()==(moveBorder?4:2)
                         && delta.startsWith("3 INTENT ") && delta.contains("\nCLOSED "),"balance "+delta);
             }
             a.disable();
