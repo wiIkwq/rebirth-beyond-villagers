@@ -103,6 +103,12 @@ final class Awakening {
         stop(++failures>=5?Phase.SUSPENDED:Phase.ACTIVE,why);
         next=tick+5;
     }
+    private void defer(long tick) {
+        // No intent, no effect and no evidence of a change in the scene.
+        // Replan under the original goal's attempt and time limits.
+        stop(Phase.ACTIVE,"resource busy");
+        next=tick+Demand.PERIOD;
+    }
     int count() {
         var bag=owner.body.getInventory();
         int n=0;
@@ -324,16 +330,16 @@ final class Awakening {
                 forecast=step.action()==Definition.MOVE_TO && step.leg().ordinary()?plan.walkTicks():baseline;
                 current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
                 if(step.action().material()) {
-                    current.guard=OperationGuard.begin(current,now,rules,goalId);
+                    var admission=OperationGuard.begin(current,now,rules,goalId);
+                    if(admission.busy()) { defer(t); return false; }
+                    current.guard=admission.guard();
                     if(current.guard==null) { retry("resource busy",t); return false; }
                 }
             }
             if(current.guard!=null) {
                 if(current.guard.waiting()) { current.guardWait++; return false; }
                 if(current.guard.deferred()) {
-                    // Discard the action and its plan. Keep the same goal and hard budgets.
-                    stop(Phase.ACTIVE,"resource busy");
-                    next=t+Demand.PERIOD;
+                    defer(t);
                     return false;
                 }
                 if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }

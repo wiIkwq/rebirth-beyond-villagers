@@ -90,7 +90,7 @@ final class GuardTrial {
             var area=AwakeTests.zone(a);
             var step=new Step(Definition.BREAK_BLOCK,VoxelSensor.cell(block),new Ref(Kind.BLOCK,"minecraft:dirt"));
             op=new BodyAction(a,area,step,null);
-            op.guard=OperationGuard.begin(op,now,1,java.util.UUID.randomUUID());
+            op.guard=OperationGuard.begin(op,now,1,java.util.UUID.randomUUID()).guard();
             Lab.require(op.guard!=null,"guard");
             return;
         }

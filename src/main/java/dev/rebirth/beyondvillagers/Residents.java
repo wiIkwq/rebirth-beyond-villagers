@@ -122,7 +122,6 @@ public final class Residents {
 
     void disable() {
         if(active.get(id.id())!=this) return;
-        OperationGuard.cancelDelivery(journal);
         cancel();
         release(body);
         active.remove(id.id(),this);
@@ -186,7 +185,7 @@ public final class Residents {
         criticalNs=structuralNs=mindNs=units=0;
         lag=backlog=served=fastCount=0;
         // Detect discontinuities before publication, including a queued result after teleport.
-        boolean custody=false,reviewWaiting=false;
+        boolean custody=false,permitNeeded=false;
         // Release completed claims across all phases before considering any new one.
         for(var a:all) if(eligible(a)) {
             if(a.journal.delivering()) {
@@ -195,7 +194,10 @@ public final class Residents {
                 if(!eligible(a)) continue;
             }
             custody|=OperationGuard.isolated(a.body);
-            reviewWaiting|=a.demand!=null && a.demand.waitingForPermit();
+            permitNeeded|=a.demand!=null && a.demand.waitingForPermit();
+            // Recovery precedes execution. Leave room for a planned action
+            // before the first attempt, even with no maintenance policy.
+            permitNeeded|=a.mind!=null && a.mind.plan!=null && a.mind.current==null;
             var here=a.body.position();
             boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
             if(relocated || a.body.isSleeping()!=a.sleeping) {
@@ -216,7 +218,7 @@ public final class Residents {
         if(custody) {
             // Freeze the round size so concurrent completions cannot skip an
             // earlier waiter. Rotate only after a real submission.
-            int remaining=OperationGuard.recoveryBudget(tick,reviewWaiting);
+            int remaining=OperationGuard.recoveryBudget(tick,permitNeeded);
             int begin=recoveryCursor%n;
             for(int i=0;i<n && remaining>0;i++) {
                 int index=(begin+i)%n;
@@ -349,6 +351,7 @@ public final class Residents {
     }
 
     private void cancel() {
+        OperationGuard.cancelDelivery(journal);
         cancelGoal();
         if(jobs!=null && perception.busy()) {
             jobs.cancel(id);

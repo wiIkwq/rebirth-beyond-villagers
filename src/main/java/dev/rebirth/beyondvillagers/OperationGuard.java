@@ -354,10 +354,10 @@ final class OperationGuard {
         }
     }
 
-    static int recoveryBudget(long tick,boolean reviewWaiting) {
+    static int recoveryBudget(long tick,boolean permitNeeded) {
         // BUSY lasts until the actual next evaluation. Do not lend the last
         // permit back to recovery just because the scheduling phase changed.
-        int leave=(reviewWaiting || (tick/RECOVERY_PERIOD)%2==0)?1:0;
+        int leave=(permitNeeded || (tick/RECOVERY_PERIOD)%2==0)?1:0;
         return Math.max(0,capacity.availablePermits()-leave);
     }
 
@@ -429,23 +429,27 @@ final class OperationGuard {
         written=journal.publish(file,text,null,false);
     }
 
-    static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
+    record Admission(OperationGuard guard,boolean busy) {
+        static final Admission INVALID=new Admission(null,false);
+        static final Admission BUSY=new Admission(null,true);
+    }
+    static Admission begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
         if(!liveOwner(action.owner) || isolated(action.body) || action.owner.journal.open
-                || !action.valid()) return null;
+                || !action.valid()) return Admission.INVALID;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
         var key=new AgentId(owner.world(),UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)));
         var keys=Map.of(new Slot(owner,0),revision,new Slot(key,1),revision);
         var before=snapshot(action.body);
-        if(!capacity.tryAcquire()) return null;
+        if(!capacity.tryAcquire()) return Admission.BUSY;
         var token=slots.acquire(owner,keys,now,280);
-        if(token.isEmpty()) { capacity.release(); return null; }
+        if(token.isEmpty()) { capacity.release(); return Admission.BUSY; }
         var journal=action.owner.journal;
         if(!journal.started()) journal.previous=before;
         String text="3 INTENT "+before.owner()+" "+goal+" "+action.operation+" "+revision+" "+name
                 +" "+action.target.asLong()+" "+before.inventory()+" "+action.step.action()+" "+action.step.object().key();
-        return new OperationGuard(journal,file(action.body),token.get(),action,text,before);
+        return new Admission(new OperationGuard(journal,file(action.body),token.get(),action,text,before),false);
     }
 
     boolean waiting() { return !written.isDone(); }
