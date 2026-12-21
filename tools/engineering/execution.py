@@ -86,12 +86,24 @@ def lease(label, exclusive=False):
                 out.flush()
                 os.fsync(out.fileno())
             print(f"RDI_RUN {record['id']} {record['sha']} {label}", flush=True)
-            yield record
-            receipt.unlink()
+            with interrupt_on_terminate():
+                yield record
+                receipt.unlink()
 
 
 def forge_completion_path():
     return state_root() / f"{worktree_key(ROOT)}.forge-success.json"
+
+
+def record_forge_status(trial, *, receipt_digest=None):
+    path = forge_completion_path()
+    pending = path.with_name(f"{path.name}.{trial['id']}.tmp")
+    with pending.open("x", encoding="utf-8") as out:
+        json.dump({"run_id": trial["id"], "head_sha": trial["sha"],
+                   "receipt_sha256": receipt_digest}, out)
+        out.flush()
+        os.fsync(out.fileno())
+    pending.replace(path)
 
 
 def record_forge_completion(trial):
@@ -102,32 +114,53 @@ def record_forge_completion(trial):
         trial["id"], trial["sha"], "PASS"
     ):
         raise RuntimeError("Forge receipt does not belong to the completed managed execution")
-    path = forge_completion_path()
-    pending = path.with_name(f"{path.name}.{trial['id']}.tmp")
-    with pending.open("x", encoding="utf-8") as out:
-        json.dump({"run_id": trial["id"], "head_sha": trial["sha"],
-                   "receipt_sha256": hashlib.sha256(raw).hexdigest()}, out)
-        out.flush()
-        os.fsync(out.fileno())
-    pending.replace(path)
+    record_forge_status(trial, receipt_digest=hashlib.sha256(raw).hexdigest())
+
+
+@contextmanager
+def interrupt_on_terminate():
+    def interrupted(_signum, _frame):
+        raise KeyboardInterrupt
+
+    previous = {signum: signal.signal(signum, interrupted) for signum in (signal.SIGTERM, signal.SIGHUP)}
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
+
+
+def kill_group(process):
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@contextmanager
+def process_group(args, **kwargs):
+    """Require the foreground command and its process group to finish together."""
+    with subprocess.Popen(args, start_new_session=True, **kwargs) as process:
+        try:
+            yield process
+            if process.poll() is None:
+                raise RuntimeError("Managed process did not exit")
+        except BaseException:
+            kill_group(process)
+            process.wait()
+            raise
+        if kill_group(process):
+            raise RuntimeError("Managed command left running descendants")
 
 
 def run_process(args, *, timeout=None, check=False, **kwargs):
-    """Terminate the managed process group on Python-side timeout or interruption."""
-    with subprocess.Popen(args, start_new_session=True, **kwargs) as process:
-        try:
-            stdout, stderr = process.communicate(timeout=timeout)
-        except BaseException:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait()
-            raise
+    with process_group(args, **kwargs) as process:
+        stdout, stderr = process.communicate(timeout=timeout)
         result = subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
-        if check:
-            result.check_returncode()
-        return result
+    if check:
+        result.check_returncode()
+    return result
 
 
 def verify_removable(path, integrated):
@@ -173,14 +206,16 @@ def main():
     if not command:
         parser.error("expected a command after --")
 
-    def interrupted(_signum, _frame):
-        raise KeyboardInterrupt
-
-    signal.signal(signal.SIGTERM, interrupted)
+    forge = args.label == "forge-check" and command[:2] == ["bash", "tools/engineering/forge-check.sh"]
     with lease(args.label, args.exclusive) as trial:
         environment = dict(os.environ, REBIRTH_TRIAL_ID=trial["id"])
+        if forge:
+            record_forge_status(trial)
+            sys.path.insert(0, str(ROOT / "tools"))
+            from prepare import prepare_fixture
+            prepare_fixture(ROOT / "run/rdi-gametest" / trial["id"], "gameTestServer")
         run_process(command, check=True, env=environment)
-        if args.label == "forge-check" and command[:2] == ["bash", "tools/engineering/forge-check.sh"]:
+        if forge:
             record_forge_completion(trial)
 
 

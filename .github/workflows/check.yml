@@ -63,6 +63,8 @@ jobs:
             build/benchmark/
             build/test-results/test/*.xml
             build/reports/tests/test/
+            build/rdi-forge-check.json
+            run/rdi-gametest/*/check.log
             run/rdi-gametest/*/logs/latest.log
       - name: Preserve verified mod
         if: success() && steps.scope.outputs.full == 'true' && github.event_name != 'pull_request' && github.event.repository.private

@@ -1,6 +1,6 @@
 """Opt-in dedicated benchmark. Run from project root. Never touches a player profile."""
 from pathlib import Path
-from engineering.execution import lease, run_process
+from engineering.execution import lease, process_group, run_process
 from engineering.evidence import verify_forge_receipt
 import argparse, csv, hashlib, json, os, platform, queue, re, shutil, subprocess, threading, time, zipfile
 
@@ -66,7 +66,7 @@ def vanilla(n,seconds):
     manifest.write_text("Premain-Class: dev.rebirth.beyondvillagers.BenchMeter\n")
     subprocess.run(["jar","cfm",ROOT/"meter.jar",manifest,"-C",classes,"."],check=True)
     lines=queue.Queue()
-    with (ROOT/"console.log").open("w") as out, subprocess.Popen(
+    with (ROOT/"console.log").open("w") as out, process_group(
         ["java","-Duser.language=en","-Xms1G","-Xmx2G",f"-javaagent:meter.jar={seconds}","-jar",jar,"nogui"],cwd=ROOT,
         stdout=subprocess.PIPE,stdin=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) as process:
         def pump():
@@ -209,9 +209,13 @@ def measure(args, trial_id):
         run_process(["./gradlew","--no-daemon","--console","plain","assemble","gametestClasses"],check=True)
     machine=dict(metadata(), trial_id=trial_id)
     if args.profile=="ci":
-        log = Path("build/check.log")
+        receipt_file = Path("build/rdi-forge-check.json")
+        trial = json.loads(receipt_file.read_text())["run_id"]
+        if not re.fullmatch(r"[a-f0-9]{32}", trial):
+            raise ValueError("Invalid Forge producer trial ID")
+        log = Path("run/rdi-gametest") / trial / "check.log"
         jar, = Path("build/libs").glob("*.jar")
-        receipt = verify_forge_receipt(Path("build/rdi-forge-check.json"), log, jar)
+        receipt = verify_forge_receipt(receipt_file, log, jar)
         row=parse(log.read_text(),"gametest")
         row["producer_trial_id"] = receipt["run_id"]
         row.update(machine,world="GameTest isolated 9x9",paced=False)

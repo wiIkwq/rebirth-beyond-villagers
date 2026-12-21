@@ -1,6 +1,6 @@
 """Run a private, local dedicated server. Only disposable run/ fixtures are used."""
 from pathlib import Path
-from engineering.execution import lease
+from engineering.execution import lease, process_group
 import subprocess, time, sys, threading, queue
 
 def serve(kind, commands, label):
@@ -21,7 +21,7 @@ def _serve(kind, commands, label, trial_id):
     args += ["-jar","server.jar"] if kind=="vanilla" else [
         "@libraries/net/minecraftforge/forge/1.20.1-47.4.28/unix_args.txt"]
     q = queue.Queue()
-    with (directory/f"{label}-{trial_id}.log").open("x") as log, subprocess.Popen(
+    with (directory/f"{label}-{trial_id}.log").open("x") as log, process_group(
             args+["nogui"], cwd=directory, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True) as p:
         def capture():

@@ -3,7 +3,7 @@ import csv
 import re
 import subprocess
 from lab import root, archive
-from engineering.execution import lease
+from engineering.execution import lease, process_group
 
 def profile(trial_id):
     assert (root/'.disposable').is_file() and not root.is_symlink()
@@ -11,7 +11,7 @@ def profile(trial_id):
     archive("memory")
     rows=[]
     pid=None
-    with (root/f'memory-{trial_id}.log').open('x') as log, subprocess.Popen(
+    with (root/f'memory-{trial_id}.log').open('x') as log, process_group(
             ['./gradlew','--no-daemon','--console','plain','-Plab=rpe','gametestClasses','runServer'],
             stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) as server:
         for line in server.stdout:

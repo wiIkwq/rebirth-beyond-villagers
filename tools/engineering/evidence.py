@@ -85,11 +85,18 @@ def capture(args):
     emit(record)
 
 
+def check_forge_sources():
+    # Java and Gradle discover sources independently of Git's ignore rules.
+    if git("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", "src"):
+        raise ValueError("Ignored files under the Forge source tree")
+
+
 def forge_start(args):
+    check_forge_sources()
     record = describe("HEAD", FORGE_INPUTS)
     record.update(evidence_id="GAME-REGRESSION", task_id="FORGE-CHECK", command=args.command,
                   environment=FORGE_ENVIRONMENT, result="PENDING", artifact_sha256={},
-                  run_id=args.run_id, location="build/check.log",
+                  run_id=args.run_id, location=f"run/rdi-gametest/{args.run_id}/check.log",
                   limitations="Managed Forge check in the recorded workspace")
     emit(record)
 
@@ -103,17 +110,22 @@ def validate_forge_producer(record, expected_result):
 
 
 def forge_finish(args):
+    check_forge_sources()
     record = verify_receipt(args.record, [])
     validate_forge_producer(record, "PENDING")
     if record["run_id"] != args.run_id:
         raise ValueError("Forge receipt belongs to another trial")
-    record.update(result="PASS", artifact_sha256=artifacts([args.log, args.jar]))
+    artifact_sha256 = artifacts([args.log, args.jar])
+    if artifact_sha256[args.log.name] != args.log_sha256:
+        raise ValueError("Forge log changed during validation")
+    record.update(result="PASS", artifact_sha256=artifact_sha256)
     emit(record)
 
 
 def verify_forge_receipt(path, log, jar):
     from engineering.execution import forge_completion_path
 
+    check_forge_sources()
     record = verify_receipt(path, [log, jar])
     validate_forge_producer(record, "PASS")
     try:
@@ -171,6 +183,7 @@ def main():
     finish.add_argument("run_id")
     finish.add_argument("log", type=Path)
     finish.add_argument("jar", type=Path)
+    finish.add_argument("--log-sha256", required=True)
     args = parser.parse_args()
     handlers = {"capture": capture, "check": check, "forge-start": forge_start, "forge-finish": forge_finish}
     handlers[args.operation](args)

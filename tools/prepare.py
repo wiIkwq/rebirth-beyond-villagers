@@ -1,9 +1,6 @@
 """Set up empty local test directories. Do not accept a licence or install a server."""
 from pathlib import Path
-from engineering.execution import lease
 import json
-import os
-import re
 import sys
 
 layers=[{"block":"minecraft:"+block,"height":n} for block,n in
@@ -44,13 +41,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--managed-gametest"]:
-        trial_id = os.environ.get("REBIRTH_TRIAL_ID", "")
-        if not re.fullmatch(r"[a-f0-9]{32}", trial_id):
-            raise SystemExit("Managed GameTest requires a trial ID from tools/check")
-        prepare_fixture(Path("run/rdi-gametest") / trial_id, "gameTestServer")
-    else:
-        if sys.argv[1:]:
-            raise SystemExit("Use python3 tools/prepare.py at the checkout root")
-        with lease("prepare"):
-            main()
+    from engineering.execution import lease
+
+    if sys.argv[1:]:
+        raise SystemExit("Use python3 tools/prepare.py at the checkout root")
+    with lease("prepare"):
+        main()

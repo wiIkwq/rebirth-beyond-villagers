@@ -27,6 +27,7 @@ public class LocomotionTrial {
         final BlockPos origin;
         final Villager v;
         Residents a;
+        OperationGuard.Journal closing;
         ItemEntity drop;
         int row,direct;
         long started;
@@ -43,11 +44,13 @@ public class LocomotionTrial {
         void advance() {
             var offset=offsets[row%offsets.length];
             if(a==null) {
+                if(closing!=null && !closing.idle()) return;
                 v.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
                 v.setDeltaMovement(Vec3.ZERO);
                 v.move(MoverType.SELF,new Vec3(0,-.01,0));
                 v.getInventory().clearContent();
                 a=Residents.enable(v);
+                h.assertTrue(a!=null,"reactivation after journal settlement");
                 before=v.position();
                 target=before.add(offset[0],0,offset[1]);
                 drop=new ItemEntity(h.getLevel(),target.x,target.y+.03,target.z,new ItemStack(Items.DIRT));
@@ -84,6 +87,7 @@ public class LocomotionTrial {
             h.assertTrue(max<=.140001,"speed");
             if(m.count()==1 && m.failures==0 && moving==travel && pos.distanceTo(target)<.15
                     && distance<=Math.hypot(offset[0],offset[1])+.001) direct++;
+            closing=a.journal;
             a.disable();
             if(drop.isAlive()) drop.discard();
             a=null;
