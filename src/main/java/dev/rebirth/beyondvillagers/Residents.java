@@ -197,7 +197,7 @@ public final class Residents {
             permitNeeded|=a.demand!=null && a.demand.waitingForPermit();
             // Recovery precedes execution. Leave room for a planned action
             // before the first attempt, even with no maintenance policy.
-            permitNeeded|=a.mind!=null && a.mind.plan!=null && a.mind.current==null;
+            permitNeeded|=a.mind!=null && a.mind.needsPermit();
             var here=a.body.position();
             boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
             if(relocated || a.body.isSleeping()!=a.sleeping) {

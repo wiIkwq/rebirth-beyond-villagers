@@ -29,6 +29,9 @@ final class Awakening {
     int workTicks,elapsedTicks,queueTicks,communicationTicks,actionTicks;
     long serverNs;
     boolean waitingForInput() { return pending!=null || conversation.waiting(); }
+    boolean needsPermit() {
+        return plan!=null && current==null && plan.steps().get(index).action().material();
+    }
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
     long planLatency,submittedAt;

@@ -10,6 +10,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.gametest.*;
 import static dev.rebirth.beyondvillagers.AwakeTests.*;
+import dev.rebirth.beyondvillagers.awake.Actions.*;
+import dev.rebirth.beyondvillagers.awake.Planning.*;
+import dev.rebirth.beyondvillagers.foundation.AgentView.Cell;
 
 @GameTestHolder(RebirthBeyondVillagers.ID)
 @PrefixGameTestTemplate(false)
@@ -378,6 +381,28 @@ public class AdmissionTests {
         });
     }
 
+    @GameTest(template="lab",batch="lastpermit")
+    public static void lastPermit(GameTestHelper h) throws Exception {
+        var a=start(h);
+        var goal=new Awakening(a,zone(a),LOG,1);
+        var cell=new Cell(0,0,0);
+        goal.plan=new Plan(Status.FOUND,List.of(new Step(Definition.MOVE_TO,cell,null),
+                new Step(Definition.PICKUP_ITEM,cell,LOG)),null,1,11,0,0,0,10,false,false);
+        var field=OperationGuard.class.getDeclaredField("capacity");
+        field.setAccessible(true);
+        var permits=(java.util.concurrent.Semaphore)field.get(null);
+        h.assertTrue(permits.tryAcquire(63),"fixture capacity");
+        try {
+            h.assertTrue(OperationGuard.recoveryBudget(21,goal.needsPermit())==1,"movement withheld permit");
+            goal.index++;
+            h.assertTrue(OperationGuard.recoveryBudget(21,goal.needsPermit())==0,"pickup lost permit");
+        } finally {
+            permits.release(63);
+            a.disable();
+        }
+        h.succeed();
+    }
+
     @GameTest(template="lab",batch="materialpressure",timeoutTicks=320)
     public static void materialPressure(GameTestHelper h) throws Exception {
         var a=start(h);
@@ -471,7 +496,7 @@ public class AdmissionTests {
         }
         // Repeat four periods. Keep all workers in the first cohort held
         // across the next phase. Do not wait on them from the server thread.
-        boolean[] reviewed={false};
+        boolean[] reviewed={false},servedUnderPressure={false};
         h.onEachTick(()->{
             long elapsed=WorldClock.of(neighbor.body.getServer()).tick().value()-first;
             if(elapsed<0) return;
@@ -496,6 +521,8 @@ public class AdmissionTests {
                 return;
             }
             if(elapsed==(slow?112:76)) {
+                servedUnderPressure[0]=cuts.stream().allMatch(c->c.refused>0 && !c.timeout && c.published==0);
+                System.out.println("FA2_PRESSURE adjacent="+adjacent+" served="+servedUnderPressure[0]);
                 for(var cut:cuts) { cut.hold=false; cut.resume.countDown(); }
                 cuts.get(0).deny=false;
             }
@@ -505,7 +532,7 @@ public class AdmissionTests {
             try {
                 var witness=owners.get(0);
                 var bag=witness.body.getInventory();
-                h.assertTrue((!slow || reviewed[0]) && unserved==0 && policy.generated==1
+                h.assertTrue(servedUnderPressure[0] && (!slow || reviewed[0]) && unserved==0 && policy.generated==1
                         && cuts.stream().skip(1).allMatch(c->c.published==0),"starved admission");
                 h.assertTrue(cuts.get(0).published==2 && !OperationGuard.isolated(witness.body)
                         && bag.countItem(Items.IRON_PICKAXE)==1 && bag.countItem(Items.FLINT)==2
