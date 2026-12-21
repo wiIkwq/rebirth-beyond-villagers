@@ -91,6 +91,10 @@ public class AdmissionTests {
     public static void changedOwner(GameTestHelper h) { release(h,"owner"); }
     @GameTest(template="lab")
     public static void releasedUnload(GameTestHelper h) { release(h,"unload"); }
+    @GameTest(template="lab")
+    public static void revokeInsideTransfer(GameTestHelper h) { release(h,"revoke"); }
+    @GameTest(template="lab")
+    public static void reselectAfterQuota(GameTestHelper h) { release(h,"reselect"); }
     static void release(GameTestHelper h,String mode) {
         var a=start(h);
         var v=a.body;
@@ -125,13 +129,18 @@ public class AdmissionTests {
                 "UNCERTAIN "+op+" "+hash+" "+digest+" OUTCOME_UNCERTAIN\n",proof,evidence),"setup");
         String before=read(file);
         var cut=new Cuts();
-        cut.deny=mode.equals("quota");
+        if(mode.equals("revoke")) bag.addListener(ignored->{
+            if(bag.countItem(Items.IRON_PICKAXE)==1) a.disable();
+        });
+        boolean moved=mode.equals("reselect");
+        cut.deny=mode.equals("quota") || moved;
         cut.fail=mode.equals("io");
         Cuts.paths.put(file,cut);
         long[] at={-1}, recovered={-1};
         h.onEachTick(()->{
             if(cut.deny && cut.denied>0) {
                 h.assertTrue(before.equals(read(file)) && bag.isEmpty() && original.equals(tag),"pre-release");
+                if(moved) bag.setItem(0,new ItemStack(Items.DIRT));
                 recovered[0]=h.getTick();
                 cut.deny=false;
             }
@@ -149,12 +158,35 @@ public class AdmissionTests {
             System.out.println("FA03 "+mode+" denied="+cut.denied+" writes="+cut.published+" pick="+bag.countItem(Items.IRON_PICKAXE)
                     +" recoveryTicks="+(recovered[0]<0?-1:at[0]-recovered[0]));
             h.assertTrue(delta.lines().filter(s->s.startsWith("4 RELEASE ")).count()==1,"RELEASE count");
-            if(mode.equals("quota")) {
+            if(mode.equals("revoke")) {
+                var rest=v.getPersistentData().getCompound(OperationGuard.ESCROW);
+                h.assertTrue(rest.getInt("schema")==3 && rest.getInt("sent")==1
+                        && rest.get("stack").equals(extra.get(0)) && bag.countItem(Items.FLINT)==0
+                        && original.get("stack").equals(bag.getItem(0).save(new CompoundTag()))
+                        && delta.contains("\nRELEASE_UNCERTAIN "),"transfer continued after disable");
+            } else if(mode.equals("quota") || moved) {
                 h.assertTrue(cut.denied==1 && delta.contains("\nRELEASED ") && !OperationGuard.isolated(v)
                         && bag.countItem(Items.IRON_PICKAXE)==1 && bag.countItem(Items.FLINT)==2
-                        && original.get("stack").equals(bag.getItem(0).save(new CompoundTag())),"one transfer");
+                        && original.get("stack").equals(bag.getItem(moved?1:0).save(new CompoundTag()))
+                        && (!moved || bag.getItem(0).is(Items.DIRT) && delta.contains("[1,2]")),"one transfer");
             } else h.assertTrue(OperationGuard.isolated(v) && bag.countItem(Items.IRON_PICKAXE)==0
                     && bag.countItem(Items.FLINT)==0 && !delta.contains("\nRELEASED "),"replay");
+            a.disable();
+            h.succeed();
+        });
+    }
+    @GameTest(template="lab",timeoutTicks=240)
+    public static void ambiguousClose(GameTestHelper h) {
+        var a=start(h);
+        var cut=new Cuts();
+        cut.failClose=true;
+        var file=path(a);
+        Cuts.paths.put(file,cut);
+        a.demand=new Demand(zone(a),LOG,1,1);
+        drop(h,a);
+        h.runAfterDelay(180,()->{
+            h.assertTrue(a.mind!=null && a.mind.count()==1 && !a.journal.idle()
+                    && read(file).lines().count()==2 && cut.published==2,"terminal uncertainty");
             a.disable();
             h.succeed();
         });
