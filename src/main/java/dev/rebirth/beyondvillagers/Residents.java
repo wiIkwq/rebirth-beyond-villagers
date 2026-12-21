@@ -151,6 +151,9 @@ public final class Residents {
     static TickBudget.Limits limits;
     static long lag,serial,lastStart,starved,cancelled;
     static int fastCursor,fastCount;
+    // One cursor per recovery phase. Slow denials must not keep the first
+    // group in front of the same competitors on every admission round.
+    private static final int[] recoveryCursor=new int[OperationGuard.RECOVERY_PERIOD];
     static final long[] overdue=new long[5];
     private boolean yielded;
     long lateChecks,worstDelay,admissions;
@@ -185,10 +188,19 @@ public final class Residents {
         criticalNs=structuralNs=mindNs=units=0;
         lag=backlog=served=fastCount=0;
         // Detect discontinuities before publication, including a queued result after teleport.
-        for(var a:all) if(eligible(a)) {
-            if(OperationGuard.isolated(a.body) || a.journal.delivering()) {
-                try { OperationGuard.reconcile(a,now); }
-                catch(RuntimeException failure) { a.fail(failure); continue; }
+        int phase=(int)(tick%recoveryCursor.length);
+        int begin=recoveryCursor[phase]%n;
+        for(int i=0;i<n;i++) {
+            int index=(begin+i)%n;
+            var a=all.get(index);
+            if(!eligible(a)) continue;
+            boolean inFlight=a.journal.delivering();
+            if(OperationGuard.isolated(a.body) || inFlight) {
+                try {
+                    OperationGuard.reconcile(a,now);
+                    if(!inFlight && a.journal.delivering())
+                        recoveryCursor[phase]=index+1;
+                } catch(RuntimeException failure) { a.fail(failure); continue; }
             }
             var here=a.body.position();
             boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
@@ -362,6 +374,7 @@ public final class Residents {
         rotateAt=studyCursor=units=0;
         criticalNs=structuralNs=mindNs=0;
         fastCursor=fastCount=0;
+        Arrays.fill(recoveryCursor,0);
         lag=starved=cancelled=lastStart=0;
         Arrays.fill(overdue,0);
         deniedQuota=deniedTime=deniedQueue=0;

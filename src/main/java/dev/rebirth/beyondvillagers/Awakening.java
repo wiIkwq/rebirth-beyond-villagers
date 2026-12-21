@@ -77,7 +77,8 @@ final class Awakening {
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(current!=null) {
             current.cancel();
-            if(feedback.isEmpty() || !feedback.peekLast().operation().equals(current.operation))
+            if((current.guard==null || !current.guard.deferred())
+                    && (feedback.isEmpty() || !feedback.peekLast().operation().equals(current.operation)))
                 recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
         }

@@ -101,6 +101,7 @@ final class OperationGuard {
         } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
+    static final int RECOVERY_PERIOD=20;
     static final String ESCROW=RebirthBeyondVillagers.ID+"_escrow";
     static boolean isolated(Villager v) { return v.getPersistentData().contains(ESCROW); }
 
@@ -351,7 +352,7 @@ final class OperationGuard {
             return;
         }
         if(!journal.mayRecover() || !isolated(v) || journal.open || !journal.tail.isDone()
-                || !journal.valid() || now.value()%20!=Math.floorMod(v.getId(),20) || !eligible(a)) return;
+                || !journal.valid() || now.value()%RECOVERY_PERIOD!=Math.floorMod(v.getId(),RECOVERY_PERIOD) || !eligible(a)) return;
         var tag=v.getPersistentData().getCompound(ESCROW);
         if(tag.getInt("schema")!=2) return;
         int[] destination=Custody.destination(v,tag);
@@ -359,7 +360,11 @@ final class OperationGuard {
         Snapshot before=snapshot(v);
         var request=new GuardFile.Transfer(UUID.randomUUID(),tag.getUUID("operation"),before.owner(),
                 tag.getString("digest"),before.inventory(),Arrays.toString(destination).replace(" ",""));
-        if(!capacity.tryAcquire()) return;
+        // Recovery runs before reviews. Leave one permit for other work on
+        // alternating rounds, even when all custody requests share a phase.
+        int permits=(now.value()/RECOVERY_PERIOD)%2==0?2:1;
+        if(!capacity.tryAcquire(permits)) return;
+        if(permits==2) capacity.release();
         var token=slots.acquire(a.id,Map.of(new Slot(a.id,0),now.value()),now,280);
         if(token.isEmpty()) { capacity.release(); return; }
         var path=file(v);
@@ -429,7 +434,8 @@ final class OperationGuard {
 
     boolean waiting() { return !written.isDone(); }
     boolean deferred() {
-        return written.getNow(null)==Publication.DEFERRED && journal.valid() && action.valid();
+        // A stale target cannot turn a proven refusal into an uncertain effect.
+        return written.getNow(null)==Publication.DEFERRED;
     }
     boolean ready(SimulationTick now) {
         return closed==null && !consumed && journal.valid()
