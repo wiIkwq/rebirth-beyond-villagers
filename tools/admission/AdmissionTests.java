@@ -339,7 +339,7 @@ public class AdmissionTests {
     @GameTest(template="lab",batch="longhold",timeoutTicks=360)
     public static void delayedReview(GameTestHelper h) {
         long now=WorldClock.of(h.getLevel().getServer()).tick().value();
-        h.runAfterDelay(4+Math.floorMod(8-now,40),()->contention(h,-2));
+        h.startSequence().thenExecuteAfter(4+Math.floorMod(8-now,40),()->contention(h,-2));
     }
     static boolean hasReview(Demand policy) {
         try {
@@ -361,7 +361,7 @@ public class AdmissionTests {
         var retryGate=new java.util.concurrent.CountDownLatch(1);
         for(int i=0;i<(slow?64:65);i++) {
             var v=net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
-            v.setId(1000000+20*i+(int)((first+(i==adjacent?1:0))%20));
+            v.setId(1000000+(adjacent+2)*2000+20*i+(int)((first+(i==adjacent?1:0))%20));
             var p=h.absolutePos(new net.minecraft.core.BlockPos(1+i%7,2,1+i/7)).above(20);
             h.getLevel().setBlockAndUpdate(p.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
             v.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
