@@ -35,13 +35,17 @@ public class AdmissionTests {
     public static void laterQuota(GameTestHelper h) { pickup(h,true,false); }
     @GameTest(template="lab",timeoutTicks=320)
     public static void ambiguousIntent(GameTestHelper h) { pickup(h,false,true); }
-    private static void pickup(GameTestHelper h,boolean later,boolean fail) {
+    @GameTest(template="lab",timeoutTicks=320)
+    public static void quotaTargetLost(GameTestHelper h) { pickup(h,false,false,true); }
+    private static void pickup(GameTestHelper h,boolean later,boolean fail) { pickup(h,later,fail,false); }
+    private static void pickup(GameTestHelper h,boolean later,boolean fail,boolean moveBorder) {
         var a=start(h);
         Path file=path(a);
         var cut=new Cuts();
         Cuts.paths.put(file,cut);
         cut.deny=!later && !fail;
         cut.fail=fail;
+        cut.moveBorder=moveBorder;
         var policy=a.demand=new Demand(zone(a),LOG,1,later?2:1);
         drop(h,a);
         String[] before={later?null:""};
@@ -65,6 +69,7 @@ public class AdmissionTests {
                     h.assertTrue(read(file).equals(before[0]) && m.count()==(later?1:0),"history or stock");
                     if(h.getTick()-denied[0]<8) return;
                     cut.deny=false;
+                    Cuts.outside.remove(file.getFileName().toString());
                     System.out.println("FA01 later="+later+" idle="+a.journal.idle()+" reason="+m.reason+" stock="+m.count());
                     h.assertTrue(a.journal.idle() && a.journal.started()==later && cut.denied==1
                             && !a.body.getPersistentData().getCompound(policy.key).getBoolean("blocked"),"quota latched");
@@ -95,8 +100,7 @@ public class AdmissionTests {
     public static void revokeInsideTransfer(GameTestHelper h) { release(h,"revoke"); }
     @GameTest(template="lab")
     public static void reselectAfterQuota(GameTestHelper h) { release(h,"reselect"); }
-    static void release(GameTestHelper h,String mode) {
-        var a=start(h);
+    static Cuts seed(GameTestHelper h,Residents a,String mode) {
         var v=a.body;
         var bag=v.getInventory();
         var op=UUID.randomUUID();
@@ -116,7 +120,6 @@ public class AdmissionTests {
         var evidence=tag.toString();
         var digest=GuardFile.hash(evidence);
         tag.putString("digest",digest);
-        var original=tag.copy();
         v.getPersistentData().put(OperationGuard.ESCROW,tag);
         new Awakening(a,zone(a),LOG,1).persist(op,"OUTCOME_UNCERTAIN");
         String owner=a.id.world()+"/"+v.getUUID()+"/"+v.level().dimension().location();
@@ -127,7 +130,6 @@ public class AdmissionTests {
         var cursor=new GuardFile.Cursor();
         h.assertTrue(cursor.append(file,true,intent,proof) && cursor.append(file,false,
                 "UNCERTAIN "+op+" "+hash+" "+digest+" OUTCOME_UNCERTAIN\n",proof,evidence),"setup");
-        String before=read(file);
         var cut=new Cuts();
         if(mode.equals("revoke")) bag.addListener(ignored->{
             if(bag.countItem(Items.IRON_PICKAXE)==1) a.disable();
@@ -136,6 +138,20 @@ public class AdmissionTests {
         cut.deny=mode.equals("quota") || moved;
         cut.fail=mode.equals("io");
         Cuts.paths.put(file,cut);
+        cut.pauseRelease=Set.of("bag","slot","owner","unload").contains(mode);
+        return cut;
+    }
+    static void release(GameTestHelper h,String mode) {
+        var a=start(h);
+        var cut=seed(h,a,mode);
+        var v=a.body;
+        var bag=v.getInventory();
+        var tag=v.getPersistentData().getCompound(OperationGuard.ESCROW);
+        var original=tag.copy();
+        var extra=original.getList("additional",Tag.TAG_COMPOUND);
+        var file=path(a);
+        var before=read(file);
+        boolean moved=mode.equals("reselect");
         long[] at={-1}, recovered={-1};
         h.onEachTick(()->{
             if(cut.deny && cut.denied>0) {
@@ -146,12 +162,12 @@ public class AdmissionTests {
             }
             if(at[0]<0 && cut.published>0) {
                 at[0]=h.getTick();
-                switch(mode) {
+                try { switch(mode) {
                     case "bag" -> bag.setItem(7,new ItemStack(Items.DIRT));
                     case "slot" -> bag.setItem(0,new ItemStack(Items.DIRT));
                     case "owner" -> tag.putUUID("agent",UUID.randomUUID());
                     case "unload" -> v.discard();
-                }
+                }} finally { cut.resume.countDown(); }
             }
             if(h.getTick()<85) return;
             var delta=read(file).substring(before.length());
@@ -170,7 +186,9 @@ public class AdmissionTests {
                         && original.get("stack").equals(bag.getItem(moved?1:0).save(new CompoundTag()))
                         && (!moved || bag.getItem(0).is(Items.DIRT) && delta.contains("[1,2]")),"one transfer");
             } else h.assertTrue(OperationGuard.isolated(v) && bag.countItem(Items.IRON_PICKAXE)==0
-                    && bag.countItem(Items.FLINT)==0 && !delta.contains("\nRELEASED "),"replay");
+                    && bag.countItem(Items.FLINT)==0 && !delta.contains("\nRELEASED ")
+                    && (mode.equals("unload") || mode.equals("io") ? delta.lines().count()==1 :
+                        delta.contains("\nRELEASE_UNCERTAIN ") && delta.lines().count()==2),"replay");
             a.disable();
             h.succeed();
         });
@@ -284,6 +302,61 @@ public class AdmissionTests {
             h.assertTrue(fresh!=null && fresh.mind==null && fresh.demand==null && policy.generated==1
                     && !Files.exists(path(a)) && !fresh.journal.started() && a.body.getInventory().isEmpty(),"late admission");
             fresh.disable();
+            h.succeed();
+        });
+    }
+    // All owners have the same admission phase. Delay each round until all
+    // submissions have been counted, then allow the worker-side denials.
+    @GameTest(template="lab",batch="fairrelease",timeoutTicks=360)
+    public static void fairRelease(GameTestHelper h) {
+        var owners=new ArrayList<Residents>();
+        var cuts=new ArrayList<Cuts>();
+        var neighbor=start(h);
+        var policy=neighbor.demand=new Demand(zone(neighbor),LOG,1,1);
+        long now=WorldClock.of(neighbor.body.getServer()).tick().value();
+        policy.next=now+6;
+        for(int i=0;i<65;i++) {
+            var v=net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
+            v.setId(1000000+20*i+(int)((now+6)%20));
+            var p=h.absolutePos(new net.minecraft.core.BlockPos(1+i%7,2,1+i/7)).above(20);
+            h.getLevel().setBlockAndUpdate(p.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            v.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
+            h.assertTrue(h.getLevel().addFreshEntity(v),"aligned owner");
+            var a=Residents.enable(v);
+            owners.add(a);
+            var cut=seed(h,a,"mass");
+            cut.deny=cut.hold=true;
+            cuts.add(cut);
+        }
+        int[] rounds={0};
+        boolean[] running={false};
+        h.onEachTick(()->{
+            long count=owners.stream().filter(a->a.journal.delivering()).count();
+            if(count>0 && !running[0]) {
+                running[0]=true;
+                rounds[0]++;
+                try {
+                    System.out.println("FA2_FAIR round="+rounds[0]+" admitted="+count+" generated="+policy.generated);
+                } finally {
+                    for(var cut:cuts) cut.resume.countDown();
+                }
+            }
+            if(count>0 || !running[0]) return;
+            running[0]=false;
+            if(rounds[0]<4) {
+                for(var cut:cuts) cut.resume=new java.util.concurrent.CountDownLatch(1);
+                return;
+            }
+            long unserved=cuts.stream().filter(c->c.denied==0).count();
+            System.out.println("FA2_FAIR unserved="+unserved+" generated="+policy.generated);
+            h.assertTrue(unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
+            for(var a:owners) {
+                h.assertTrue(a.body.getInventory().isEmpty() && OperationGuard.isolated(a.body),"pressure effect");
+                a.disable();
+                h.getLevel().setBlockAndUpdate(a.body.blockPosition().below(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                a.body.discard();
+            }
+            neighbor.disable();
             h.succeed();
         });
     }

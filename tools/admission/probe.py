@@ -20,6 +20,8 @@ def inject(name, anchor, replacement):
         raise ValueError(anchor)
     path.write_text(code.replace(anchor, replacement))
 
+border = "level.getWorldBorder().isWithinBounds(target)"
+inject("BodyAction.java", border, border+' && (target.equals(v.blockPosition()) || !Cuts.outside.contains(v.getUUID()+".pending"))')
 inject("JournalSpace.java", "disk.getUsableSpace()", "Cuts.space(path,disk.getUsableSpace())")
 anchor = "Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);"
 inject("GuardFile.java", anchor, anchor+" Cuts.after(path,line);")

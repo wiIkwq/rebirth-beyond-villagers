@@ -5,19 +5,26 @@ import java.util.concurrent.*;
 
 final class Cuts {
     static final ConcurrentMap<Path,Cuts> paths=new ConcurrentHashMap<>();
-    volatile boolean deny, fail, failClose, hold;
+    static final java.util.Set<String> outside=ConcurrentHashMap.newKeySet();
+    volatile boolean deny, fail, failClose, hold, pauseRelease, moveBorder;
     volatile int denied, published;
-    final CountDownLatch resume=new CountDownLatch(1);
+    volatile CountDownLatch resume=new CountDownLatch(1);
 
     static long space(Path path,long free) throws java.io.IOException {
         var cut=paths.get(path);
-        if(cut!=null && cut.deny) { cut.denied++; if(cut.hold) cut.await(); return 0; }
+        if(cut!=null && cut.deny) {
+            if(cut.moveBorder) outside.add(path.getFileName().toString());
+            cut.denied++;
+            if(cut.hold) cut.await();
+            return 0;
+        }
         return free;
     }
     static void after(Path path,String line) throws java.io.IOException {
         var cut=paths.get(path);
         if(cut==null) return;
         cut.published++;
+        if(cut.pauseRelease && line.startsWith("4 RELEASE ")) cut.await();
         if(cut.fail || cut.failClose && line.startsWith("CLOSED ")) throw new java.io.IOException("after SYNC");
         if(cut.hold && line.startsWith("CLOSED ")) cut.await();
     }
