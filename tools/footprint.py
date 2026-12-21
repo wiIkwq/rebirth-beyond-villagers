@@ -6,6 +6,8 @@ from lab import root, archive
 from engineering.execution import lease, process_group
 
 def profile(trial_id):
+    if not __debug__:
+        raise RuntimeError("footprint safety checks require assertions")
     assert (root/'.disposable').is_file() and not root.is_symlink()
     assert "server-ip=127.0.0.1" in (root/'server.properties').read_text().splitlines()
     archive("memory")

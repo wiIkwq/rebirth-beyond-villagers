@@ -109,24 +109,31 @@ def validate_forge_producer(record, expected_result):
         raise ValueError("Incomplete or unsuccessful managed Forge producer receipt")
 
 
+def forge_artifacts(log, jar, junit):
+    reports = sorted(junit.glob("TEST-*.xml"))
+    if not reports:
+        raise ValueError("Missing JUnit reports from this Forge trial")
+    return [log, jar, *reports]
+
+
 def forge_finish(args):
     check_forge_sources()
     record = verify_receipt(args.record, [])
     validate_forge_producer(record, "PENDING")
     if record["run_id"] != args.run_id:
         raise ValueError("Forge receipt belongs to another trial")
-    artifact_sha256 = artifacts([args.log, args.jar])
+    artifact_sha256 = artifacts(forge_artifacts(args.log, args.jar, args.junit))
     if artifact_sha256[args.log.name] != args.log_sha256:
         raise ValueError("Forge log changed during validation")
     record.update(result="PASS", artifact_sha256=artifact_sha256)
     emit(record)
 
 
-def verify_forge_receipt(path, log, jar):
+def verify_forge_receipt(path, log, jar, junit):
     from engineering.execution import forge_completion_path
 
     check_forge_sources()
-    record = verify_receipt(path, [log, jar])
+    record = verify_receipt(path, forge_artifacts(log, jar, junit))
     validate_forge_producer(record, "PASS")
     try:
         stamp = json.loads(forge_completion_path().read_text(encoding="utf-8"))
@@ -184,6 +191,7 @@ def main():
     finish.add_argument("log", type=Path)
     finish.add_argument("jar", type=Path)
     finish.add_argument("--log-sha256", required=True)
+    finish.add_argument("--junit", type=Path, required=True)
     args = parser.parse_args()
     handlers = {"capture": capture, "check": check, "forge-start": forge_start, "forge-finish": forge_finish}
     handlers[args.operation](args)

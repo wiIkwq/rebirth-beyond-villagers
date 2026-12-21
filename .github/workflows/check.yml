@@ -65,6 +65,8 @@ jobs:
             build/reports/tests/test/
             build/rdi-forge-check.json
             run/rdi-gametest/*/check.log
+            run/rdi-gametest/*/junit/TEST-*.xml
+            run/rdi-gametest/*/receipt.json
             run/rdi-gametest/*/logs/latest.log
       - name: Preserve verified mod
         if: success() && steps.scope.outputs.full == 'true' && github.event_name != 'pull_request' && github.event.repository.private

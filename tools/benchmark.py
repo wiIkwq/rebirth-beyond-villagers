@@ -215,7 +215,7 @@ def measure(args, trial_id):
             raise ValueError("Invalid Forge producer trial ID")
         log = Path("run/rdi-gametest") / trial / "check.log"
         jar, = Path("build/libs").glob("*.jar")
-        receipt = verify_forge_receipt(receipt_file, log, jar)
+        receipt = verify_forge_receipt(receipt_file, log, jar, log.parent / "junit")
         row=parse(log.read_text(),"gametest")
         row["producer_trial_id"] = receipt["run_id"]
         row.update(machine,world="GameTest isolated 9x9",paced=False)

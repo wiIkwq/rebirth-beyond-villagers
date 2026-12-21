@@ -30,7 +30,8 @@ class RdiProbes(unittest.TestCase):
         self.git(self.repo, "config", "user.name", "RDI fixture")
         self.git(self.repo, "config", "user.email", "rdi@example.invalid")
         (self.repo / "tools/engineering").mkdir(parents=True)
-        for entry in (WRAPPER, EVIDENCE, "tools/prepare.py", "tools/check", "tools/engineering/forge-check.sh"):
+        for entry in (WRAPPER, EVIDENCE, "tools/prepare.py", "tools/check", "tools/engineering/forge-check.sh",
+                      "tools/verify_results.py", "tools/required.txt"):
             shutil.copy2(ROOT / entry, self.repo / entry)
         for file in ("a.txt", "b.txt", "conflict.txt"):
             (self.repo / file).write_text("base\n", encoding="utf-8")
@@ -78,6 +79,11 @@ class RdiProbes(unittest.TestCase):
         (one / "unsaved.txt").write_text("keep")
         self.command(self.repo, *cleanup, success=False)
         (one / "unsaved.txt").rename(self.home / "saved-work")
+        self.command(self.repo, *cleanup)
+        self.git(one, "bisect", "start")
+        blocked = self.command(self.repo, *cleanup, success=False)
+        self.assertIn("BISECT_START", blocked.stderr)
+        self.git(one, "bisect", "reset")
         self.command(self.repo, *cleanup)
         self.assertTrue((self.home / "saved-world/fixture").is_file())
         self.git(self.repo, "worktree", "remove", str(one))
@@ -192,6 +198,25 @@ class RdiProbes(unittest.TestCase):
         self.assertEqual(len(logs), 1)
         self.assertEqual(logs[0].read_text().splitlines(), [str(n) for n in range(1,101)])
 
+    def test_forge_cannot_reuse_previous_junit(self):
+        for folder in ("src", "gradle"):
+            (self.repo / folder).mkdir()
+            (self.repo / folder / "fixture").touch()
+        for file in ("gradle.properties", "build.gradle", "settings.gradle"):
+            (self.repo / file).touch()
+        gradle = self.repo / "gradlew"
+        gradle.write_text("#!/usr/bin/env bash\necho BUILD SUCCESSFUL\necho GT_PASS,fixture\necho 'All 1 required tests passed'\n")
+        gradle.chmod(0o755)
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "skip-JUnit fixture")
+        previous = self.repo / "build/test-results/test"
+        previous.mkdir(parents=True)
+        (previous / "TEST-old.xml").write_text("preserve the prior result")
+        result = self.command(self.repo, "./tools/check", "-x", "test", success=False)
+        self.assertIn("incomplete test run", result.stderr)
+        retained, = (self.repo / "run/rdi-gametest").glob("*/prior-junit/TEST-old.xml")
+        self.assertEqual(retained.read_text(), "preserve the prior result")
+
     def test_hangup_stops_foreground_worker(self):
         ready, release, survived = (self.home / name for name in ("ready", "release", "survived"))
         body = ("import sys,time; from pathlib import Path\n"
@@ -258,6 +283,9 @@ class RdiProbes(unittest.TestCase):
         trial = "a" * 32
         log = self.repo / "run/rdi-gametest" / trial / "check.log"
         log.parent.mkdir(parents=True)
+        junit = log.parent / "junit"
+        junit.mkdir()
+        (junit / "TEST-fixture.xml").write_text("<testsuite/>")
         jar = build / "mod.jar"
         jar.write_text("fixture artifact", encoding="utf-8")
         log.write_text("fixture log", encoding="utf-8")
@@ -267,7 +295,7 @@ class RdiProbes(unittest.TestCase):
         original_log = log.read_bytes()
         log_digest = hashlib.sha256(original_log).hexdigest()
         finish = (PYTHON, EVIDENCE, "forge-finish", str(preflight), trial, str(log), str(jar),
-                  "--log-sha256", log_digest)
+                  "--log-sha256", log_digest, "--junit", str(junit))
         (self.repo / "src/fixture").write_text("edited while compiling")
         stale = self.command(self.repo, *finish, success=False)
         self.assertIn("Dependency set or content changed", stale.stderr)
@@ -289,17 +317,22 @@ class RdiProbes(unittest.TestCase):
         verify = ("import sys; from pathlib import Path; sys.path.insert(0, 'tools'); "
                   "from engineering.evidence import verify_forge_receipt; "
                   "verify_forge_receipt(*map(Path, sys.argv[1:]))")
-        denied = self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar), success=False)
+        denied = self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar), str(junit), success=False)
         self.assertIn("No completed managed Forge execution", denied.stderr)
         complete = ("import sys; sys.path.insert(0,'tools'); "
                     "from engineering.execution import record_forge_completion; "
                     "record_forge_completion({'id':sys.argv[1],'sha':sys.argv[2]})")
         sha = self.git(self.repo, "rev-parse", "HEAD").stdout.strip()
         self.command(self.repo, PYTHON, "-B", "-c", complete, trial, sha)
-        self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar))
+        self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar), str(junit))
+        (junit / "TEST-extra.xml").touch()
+        altered = self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log),
+                               str(jar), str(junit), success=False)
+        self.assertIn("Artifact changed, missing, or unrecorded", altered.stderr)
+        (junit / "TEST-extra.xml").unlink()
         # The staged Gradle fixture is non-executable, so the new run fails before changing inputs.
         self.command(self.repo, "./tools/check", "clean", success=False)
-        denied = self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar), success=False)
+        denied = self.command(self.repo, PYTHON, "-B", "-c", verify, str(receipt), str(log), str(jar), str(junit), success=False)
         self.assertIn("Forge receipt does not match the completed managed execution", denied.stderr)
 
     def test_hook_has_bounded_stable_input(self):

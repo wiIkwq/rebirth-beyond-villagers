@@ -177,7 +177,7 @@ def verify_removable(path, integrated):
             raise RuntimeError("Outstanding execution receipt")
         if git("status", "--porcelain", "--untracked-files=all", "--ignored", cwd=path):
             raise RuntimeError("Worktree contains staged, local, ignored or generated files")
-        for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "rebase-merge", "rebase-apply", "sequencer"):
+        for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_START", "rebase-merge", "rebase-apply", "sequencer"):
             metadata = Path(git("rev-parse", "--path-format=absolute", "--git-path", marker, cwd=path))
             if metadata.exists():
                 raise RuntimeError(f"Worktree operation in progress: {marker}")
