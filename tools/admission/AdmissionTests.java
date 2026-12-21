@@ -102,6 +102,47 @@ public class AdmissionTests {
     public static void revokeInsideTransfer(GameTestHelper h) { release(h,"revoke"); }
     @GameTest(template="lab")
     public static void reselectAfterQuota(GameTestHelper h) { release(h,"reselect"); }
+    @GameTest(template="lab",batch="receipt")
+    public static void uncertainReceipt(GameTestHelper h) {
+        var a=start(h);
+        var cut=seed(h,a,"receipt");
+        var bag=a.body.getInventory();
+        var source=a.body.getPersistentData().getCompound(OperationGuard.ESCROW).get("stack").copy();
+        h.runAfterDelay(95,()->{
+            var lines=read(path(a)).lines().toList();
+            h.assertTrue(cut.receipt.getNow(null)==GuardFile.Publication.UNKNOWN && !a.journal.idle()
+                    && lines.size()==4 && lines.get(0).startsWith("3 INTENT ") && lines.get(1).startsWith("UNCERTAIN ")
+                    && lines.get(2).startsWith("4 RELEASE ") && lines.get(3).startsWith("RELEASED ")
+                    && !OperationGuard.isolated(a.body) && source.equals(bag.getItem(0).save(new CompoundTag()))
+                    && bag.countItem(Items.IRON_PICKAXE)==1 && bag.countItem(Items.FLINT)==2,"receipt or replay");
+            a.disable();
+            h.succeed();
+        });
+    }
+    @GameTest(template="lab",batch="unreadable")
+    public static void incompatibleAfterBusy(GameTestHelper h) throws Exception {
+        var a=start(h);
+        var policy=a.demand=new Demand(zone(a),LOG,1,1);
+        var file=path(a);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file,"unsupported\n",StandardOpenOption.CREATE_NEW);
+        var field=OperationGuard.class.getDeclaredField("capacity");
+        field.setAccessible(true);
+        var permits=(java.util.concurrent.Semaphore)field.get(null);
+        int held=permits.drainPermits();
+        try {
+            policy.evaluate(a,WorldClock.of(a.body.getServer()).tick().value(),true);
+            h.assertTrue(policy.waitingForPermit(),"missing BUSY");
+        } finally { permits.release(held); }
+        var check=OperationGuard.review(a.body);
+        h.runAfterDelay(100,()->{
+            h.assertTrue(hasReview(policy) && check.isDone() && !check.join().clean() && a.mind==null
+                    && policy.generated==0 && a.demand==policy && read(file).equals("unsupported\n")
+                    && !a.body.getPersistentData().contains(policy.key),"incompatible history admitted");
+            a.disable();
+            h.succeed();
+        });
+    }
     static Cuts seed(GameTestHelper h,Residents a,String mode) {
         var v=a.body;
         var bag=v.getInventory();
@@ -129,10 +170,17 @@ public class AdmissionTests {
         String hash="a".repeat(64);
         String intent="3 INTENT "+owner+" goal "+op+" 1 dim/block 0 "+hash+" BREAK_BLOCK minecraft:dirt\n";
         var proof=new GuardFile.Snapshot(owner,"",hash);
+        var cut=new Cuts();
+        if(mode.equals("receipt")) {
+            cut.failReceipt=true;
+            Cuts.paths.put(file,cut);
+            cut.receipt=a.journal.seedReceipt(file,proof,intent.strip(),
+                    "UNCERTAIN "+op+" "+hash+" "+digest+" OUTCOME_UNCERTAIN",evidence);
+            return cut;
+        }
         var cursor=new GuardFile.Cursor();
         h.assertTrue(cursor.append(file,true,intent,proof) && cursor.append(file,false,
                 "UNCERTAIN "+op+" "+hash+" "+digest+" OUTCOME_UNCERTAIN\n",proof,evidence),"setup");
-        var cut=new Cuts();
         if(mode.equals("revoke")) bag.addListener(ignored->{
             if(bag.countItem(Items.IRON_PICKAXE)==1) a.disable();
         });

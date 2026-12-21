@@ -24,6 +24,12 @@ border = "level.getWorldBorder().isWithinBounds(target)"
 inject("BodyAction.java", border, border+' && (target.equals(v.blockPosition()) || !Cuts.outside.contains(v.getUUID()+".pending"))')
 snapshot = "+snapshot(action.body).inventory()"
 inject("OperationGuard.java", snapshot, "+Cuts.serialization(file)"+snapshot)
+inject("OperationGuard.java", "private Snapshot previous;", """private Snapshot previous;
+        CompletableFuture<Publication> seedReceipt(Path file, Snapshot proof, String intent, String terminal, String evidence) {
+            previous=proof;
+            publish(file,intent,null,false);
+            return publish(file,terminal,evidence,true);
+        }""")
 inject("JournalSpace.java", "disk.getUsableSpace()", "Cuts.space(path,disk.getUsableSpace())")
 anchor = "Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);"
 inject("GuardFile.java", anchor, anchor+" Cuts.after(path,line);")

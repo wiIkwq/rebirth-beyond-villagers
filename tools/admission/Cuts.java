@@ -9,6 +9,8 @@ final class Cuts {
     volatile boolean deny, fail, failClose, hold, pauseRelease, moveBorder, failSnapshot;
     volatile int denied, published;
     volatile CountDownLatch retryGate;
+    CompletableFuture<GuardFile.Publication> receipt;
+    boolean failReceipt;
     volatile CountDownLatch resume=new CountDownLatch(1);
 
     static String serialization(Path file) {
@@ -32,7 +34,8 @@ final class Cuts {
         if(cut==null) return;
         cut.published++;
         if(cut.pauseRelease && line.startsWith("4 RELEASE ")) cut.await();
-        if(cut.fail || cut.failClose && line.startsWith("CLOSED ")) throw new java.io.IOException("after SYNC");
+        if(cut.fail || cut.failClose && line.startsWith("CLOSED ")
+                || cut.failReceipt && line.startsWith("UNCERTAIN ")) throw new java.io.IOException("after SYNC");
         if(cut.hold && line.startsWith("CLOSED ")) cut.await();
     }
     private void await() throws java.io.IOException {
