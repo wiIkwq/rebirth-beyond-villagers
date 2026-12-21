@@ -1,5 +1,9 @@
 # Текущая задача
 
+## Foundation A.2 · [Final Stabilization](results/stabilization/protocol.md)
+
+P0 · [FS01–05](results/stabilization/task.json). Только ветка PR №2, без слияния, релиза и закрытия Foundation A.
+
 ## Foundation A.2 · [допуск и восстановление](results/admission/README.md)
 
 P9. Передача FA01–03 по [состоянию задач](results/admission/task.json) и [ревью](results/admission/review.md). Сверить Actions по head PR и дождаться решения автора. Ветка foundation/admission-recovery, без слияния, релиза и закрытия Foundation A.

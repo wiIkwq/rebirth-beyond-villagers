@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "tasks": [
+    {
+      "id": "FS",
+      "parent": null,
+      "level": "initiative",
+      "base_sha": "1cb763e3a0fcdbc211d15aa6b8cb3608cddb5933",
+      "role": "Coordinator",
+      "objective": "Final stabilization",
+      "scope": [
+        "Final stabilization"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "docs",
+        "tools"
+      ],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "FS-T01–20 and PR 2"
+      ],
+      "verification": [
+        "FS-T01–20 and PR 2"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "FS-T01–20 and PR 2"
+    },
+    {
+      "id": "FS01",
+      "parent": "FS",
+      "level": "task",
+      "base_sha": "1cb763e3a0fcdbc211d15aa6b8cb3608cddb5933",
+      "role": "Performance Engineer",
+      "objective": "Controlled active LIVE",
+      "scope": [
+        "Controlled active LIVE"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "tools/benchmark.py",
+        "tools/admission"
+      ],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "18 runs, alternating order, 60 s, paired tails and physical balance"
+      ],
+      "verification": [
+        "18 runs, alternating order, 60 s, paired tails and physical balance"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "18 runs, alternating order, 60 s, paired tails and physical balance"
+    },
+    {
+      "id": "FS02",
+      "parent": "FS",
+      "level": "task",
+      "base_sha": "1cb763e3a0fcdbc211d15aa6b8cb3608cddb5933",
+      "role": "Forge Specialist",
+      "objective": "Trace exactsupply at pickup",
+      "scope": [
+        "Trace exactsupply at pickup"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "tools/admission/exact"
+      ],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "150b436, 579d9e2 and candidate, controlled negatives, no weaker assertions"
+      ],
+      "verification": [
+        "150b436, 579d9e2 and candidate, controlled negatives, no weaker assertions"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "150b436, 579d9e2 and candidate, controlled negatives, no weaker assertions"
+    },
+    {
+      "id": "FS03",
+      "parent": "FS",
+      "level": "task",
+      "base_sha": "1cb763e3a0fcdbc211d15aa6b8cb3608cddb5933",
+      "role": "Persistence Specialist",
+      "objective": "Sustained competition",
+      "scope": [
+        "Sustained competition"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "tools/admission"
+      ],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "64/65, 600 s, measured service, release, quarantine, cancellation, balance"
+      ],
+      "verification": [
+        "64/65, 600 s, measured service, release, quarantine, cancellation, balance"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "64/65, 600 s, measured service, release, quarantine, cancellation, balance"
+    },
+    {
+      "id": "FS04",
+      "parent": "FS",
+      "level": "task",
+      "base_sha": "1cb763e3a0fcdbc211d15aa6b8cb3608cddb5933",
+      "role": "Code Reviewer",
+      "objective": "Independent cumulative review",
+      "scope": [
+        "Independent cumulative review"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [
+        "FS01",
+        "FS02",
+        "FS03"
+      ],
+      "acceptance": [
+        "150b436 to integrated SHA, denied write, risks with locations"
+      ],
+      "verification": [
+        "150b436 to integrated SHA, denied write, risks with locations"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "150b436 to integrated SHA, denied write, risks with locations"
+    },
+    {
+      "id": "FS05",
+      "parent": "FS",
+      "level": "task",
+      "base_sha": "1cb763e3a0fcdbc211d15aa6b8cb3608cddb5933",
+      "role": "Coordinator",
+      "objective": "Verification and PR handoff",
+      "scope": [
+        "Verification and PR handoff"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "docs"
+      ],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [
+        "FS01",
+        "FS02",
+        "FS03",
+        "FS04"
+      ],
+      "acceptance": [
+        "clean check, faults, RDI, external restart, benchmark, Actions"
+      ],
+      "verification": [
+        "clean check, faults, RDI, external restart, benchmark, Actions"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "clean check, faults, RDI, external restart, benchmark, Actions"
+    }
+  ]
+}
