@@ -33,6 +33,15 @@ final class GuardFile {
     }
     record Snapshot(String owner,String token,String inventory) {}
     record Review(boolean clean,String summary) {}
+    // Only DEFERRED proves a transient refusal before any publication.
+    enum Publication {
+        DEFERRED, REJECTED, CONFLICT, STALE, UNKNOWN, INTENT, RELEASE, COMPLETED, EFFECT_UNKNOWN;
+
+        boolean durable() {
+            return this==INTENT || this==RELEASE || this==COMPLETED || this==EFFECT_UNKNOWN;
+        }
+        boolean reusable() { return this==DEFERRED || this==COMPLETED; }
+    }
     private GuardFile() {}
 
     static MessageDigest digest() {
@@ -73,19 +82,24 @@ final class GuardFile {
         return digest+"."+hash(prefix+digest);
     }
 
-    static synchronized boolean transfer(Path file,Transfer request,String outcome) {
+    static boolean transfer(Path file,Transfer request,String outcome) {
+        return publishTransfer(file,request,outcome).durable();
+    }
+
+    static synchronized Publication publishTransfer(Path file,Transfer request,String outcome) {
         try {
             String history=read(file);
             verify(file,history,request.owner);
             if(outcome!=null) {
-                if(!history.endsWith(request.intent())) return false;
-                return write(file,false,outcome,null);
+                if(!history.endsWith(request.intent())) return Publication.CONFLICT;
+                if(!write(file,false,outcome,null)) return Publication.UNKNOWN;
+                return outcome.startsWith("RELEASED ")?Publication.COMPLETED:Publication.EFFECT_UNKNOWN;
             }
             if(!history.endsWith("\n") || size(history)>LIMIT-request.required()
-                    || !hash(read(evidence(file))).equals(request.digest)) return false;
+                    || !hash(read(evidence(file))).equals(request.digest)) return Publication.CONFLICT;
             int end=history.lastIndexOf('\n',history.length()-2)+1;
             String prefix=history.substring(0,end);
-            if(prefix.isEmpty() || prefix.contains("4 RELEASE ")) return false;
+            if(prefix.isEmpty() || prefix.contains("4 RELEASE ")) return Publication.CONFLICT;
             String[] intent=prefix.substring(prefix.lastIndexOf('\n',prefix.length()-2)+1).strip().split(" ");
             String[] last=history.substring(end).strip().split(" ");
             if(intent.length!=11 || !intent[0].equals("3") || !intent[1].equals("INTENT")
@@ -93,9 +107,10 @@ final class GuardFile {
                     || !intent[9].equals("BREAK_BLOCK") || last.length!=5 || !last[0].equals("UNCERTAIN")
                     || !last[1].equals(intent[4]) || !last[2].matches("[0-9a-f]{64}")
                     || !last[3].equals(receipt(prefix+last[2],request.digest))
-                    || !last[4].equals("OUTCOME_UNCERTAIN")) return false;
-            return JournalSpace.permits(file,request.required(),true) && write(file,false,request.intent(),null);
-        } catch(IOException | RuntimeException ex) { return false; }
+                    || !last[4].equals("OUTCOME_UNCERTAIN")) return Publication.CONFLICT;
+            if(!JournalSpace.permits(file,request.required(),true)) return Publication.DEFERRED;
+            return write(file,false,request.intent(),null)?Publication.RELEASE:Publication.UNKNOWN;
+        } catch(IOException | RuntimeException ex) { return Publication.UNKNOWN; }
     }
 
     private static Path part(Path path,long generation) {
@@ -173,7 +188,7 @@ final class GuardFile {
     // Publication and accounting share one short worker-side critical section.
     // A cursor belongs to one journal, never to a path or to a resumed plan.
     static final class Cursor {
-        private String fingerprint;
+        private volatile String fingerprint;
         private String pending;
         private final java.util.Set<UUID> issued=new java.util.HashSet<>();
         String fingerprint() { return fingerprint; }
@@ -183,29 +198,34 @@ final class GuardFile {
         }
 
         boolean append(Path path,boolean first,String line,Snapshot proof,String custody) {
+            return publishRecord(path,first,line,proof,custody).durable();
+        }
+
+        Publication publishRecord(Path path,boolean first,String line,Snapshot proof,String custody) {
             synchronized(GuardFile.class) {
                 try {
-                    if(first!=(fingerprint==null) || required(line)>LIMIT) return false;
+                    if(required(line)>LIMIT) return Publication.REJECTED;
+                    if(first!=(fingerprint==null)) return Publication.CONFLICT;
                     Files.createDirectories(path.getParent());
                     boolean intent=line.startsWith("3 INTENT ");
                     boolean terminal=line.startsWith("CLOSED ") || line.startsWith("UNCERTAIN ");
-                    if(terminal && (pending==null || !line.split(" ")[1].equals(pending))) return false;
-                    if(intent && pending!=null) return false;
+                    if(terminal && (pending==null || !line.split(" ")[1].equals(pending))) return Publication.CONFLICT;
+                    if(intent && pending!=null) return Publication.CONFLICT;
                     boolean resumed=first && proof!=null && !proof.token.isEmpty();
-                    if(resumed && !review(path,proof).clean) return false;
-                    if(first && !resumed && (ancestors(path)!=0 || !Files.notExists(path,LinkOption.NOFOLLOW_LINKS))) return false;
+                    if(resumed && !review(path,proof).clean) return Publication.CONFLICT;
+                    if(first && !resumed && (ancestors(path)!=0 || !Files.notExists(path,LinkOption.NOFOLLOW_LINKS))) return Publication.CONFLICT;
                     MessageDigest updated=first?digest():prefix(path,fingerprint);
                     boolean rotate=resumed || !first && Files.size(path)>LIMIT-required(line);
-                    if(rotate && !intent) return false;
+                    if(rotate && !intent) return Publication.CONFLICT;
                     String old=rotate || custody!=null?read(path):"";
-                    if(!first && !old.isEmpty() && !hash(old).equals(fingerprint)) return false;
-                    if(resumed && !(old.startsWith("3 INTENT ") || old.startsWith("4 LINK "))) return false;
+                    if(!first && !old.isEmpty() && !hash(old).equals(fingerprint)) return Publication.CONFLICT;
+                    if(resumed && !(old.startsWith("3 INTENT ") || old.startsWith("4 LINK "))) return Publication.CONFLICT;
 
                     if(line.startsWith("UNCERTAIN ")) {
                         String[] fields=line.strip().split(" ");
                         if(fields.length==5) {
-                            if(!fields[3].matches("[0-9a-f]{64}")) return false;
-                            if(custody==null || size(custody)>LIMIT || !hash(custody).equals(fields[3])) return false;
+                            if(!fields[3].matches("[0-9a-f]{64}")) return Publication.CONFLICT;
+                            if(custody==null || size(custody)>LIMIT || !hash(custody).equals(fields[3])) return Publication.CONFLICT;
                             // Evidence for audit after loss of the body, never an ItemStack source.
                             Files.writeString(evidence(path),custody,CREATE_NEW,SYNC);
                             syncDirectory(path);
@@ -214,25 +234,26 @@ final class GuardFile {
                         }
                     }
                     if(intent) {
-                        if(!Files.notExists(evidence(path),LinkOption.NOFOLLOW_LINKS)) return false;
+                        if(!Files.notExists(evidence(path),LinkOption.NOFOLLOW_LINKS)) return Publication.CONFLICT;
                         String[] fields=line.strip().split(" ");
-                        if(fields.length!=11 || proof==null || !fields[2].equals(proof.owner)) return false;
+                        if(fields.length!=11 || proof==null || !fields[2].equals(proof.owner)) return Publication.CONFLICT;
                         if(!JournalSpace.permits(path,required(line)+(rotate?size(old)+size(link(Long.MAX_VALUE,proof.owner,old)):0),false))
-                            return false;
+                            return Publication.DEFERRED;
                         var id=UUID.fromString(fields[4]);
-                        if(issued.contains(id)) return false;
+                        if(issued.contains(id)) return Publication.CONFLICT;
                         if(rotate) issued.clear();
                         issued.add(id);
                         pending=fields[4];
                     }
                     if(rotate) fingerprint=hash(publish(path,old,proof.owner,line));
                     else {
-                        if(!write(path,first,line,null)) return false;
+                        if(!write(path,first,line,null)) return Publication.UNKNOWN;
                         fingerprint=HexFormat.of().formatHex(updated.digest(line.getBytes(StandardCharsets.UTF_8)));
                     }
                     if(terminal) pending=null;
-                    return true;
-                } catch(IOException | RuntimeException | CloneNotSupportedException ex) { return false; }
+                    if(intent) return Publication.INTENT;
+                    return line.startsWith("UNCERTAIN ")?Publication.EFFECT_UNKNOWN:Publication.COMPLETED;
+                } catch(IOException | RuntimeException | CloneNotSupportedException ex) { return Publication.UNKNOWN; }
             }
         }
     }

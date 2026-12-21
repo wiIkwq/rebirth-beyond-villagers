@@ -37,7 +37,7 @@ final class JournalSpace {
         try(var files=Files.newDirectoryStream(directory)) {
             for(Path file:files) {
                 var info=Files.readAttributes(file,java.nio.file.attribute.BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
-                if(!info.isRegularFile()) return false;
+                if(!info.isRegularFile()) throw new IOException("unexpected journal entry");
                 String entry=file.getFileName().toString();
                 long cost=Math.addExact(info.size(),2*block); // allocation rounding and metadata
                 if(entry.endsWith(".pending")) {
