@@ -4,6 +4,8 @@
 
 P0 · [FS01–05](results/stabilization/task.json). Только ветка PR №2, без слияния, релиза и закрытия Foundation A.
 
+Checkpoint `4cf4607` · controlled FS01 выполнен 18 окнами и дал `INCONCLUSIVE`. FS02 остаётся `INCONCLUSIVE`, FS03 `PARTIAL`, FS04 `BLOCKED`, FS05 `PARTIAL`. Полный отчёт и матрица FS-T01–FS-T20 в [final](results/stabilization/final.md). Требуются отдельное независимое ревью и решение автора.
+
 ## Foundation A.2 · [допуск и восстановление](results/admission/README.md)
 
 P9. Передача FA01–03 по [состоянию задач](results/admission/task.json) и [ревью](results/admission/review.md). Сверить Actions по head PR и дождаться решения автора. Ветка foundation/admission-recovery, без слияния, релиза и закрытия Foundation A.
