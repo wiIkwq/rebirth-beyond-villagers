@@ -336,16 +336,32 @@ public class AdmissionTests {
     public static void nextFirst(GameTestHelper h) { contention(h,0); }
     @GameTest(template="lab",batch="nextlast",timeoutTicks=360)
     public static void nextLast(GameTestHelper h) { contention(h,64); }
+    @GameTest(template="lab",batch="longhold",timeoutTicks=360)
+    public static void delayedReview(GameTestHelper h) {
+        long now=WorldClock.of(h.getLevel().getServer()).tick().value();
+        h.runAfterDelay(4+Math.floorMod(8-now,40),()->contention(h,-2));
+    }
+    static boolean hasReview(Demand policy) {
+        try {
+            var f=Demand.class.getDeclaredField("review");
+            f.setAccessible(true);
+            return f.get(policy)!=null;
+        } catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
     static void contention(GameTestHelper h,int adjacent) {
         var owners=new ArrayList<Residents>();
         var cuts=new ArrayList<Cuts>();
         var neighbor=start(h);
         var policy=neighbor.demand=new Demand(zone(neighbor),LOG,1,1);
         long now=WorldClock.of(neighbor.body.getServer()).tick().value();
-        policy.next=now+6;
-        for(int i=0;i<65;i++) {
+        boolean slow=adjacent==-2;
+        long first=slow?now+Math.floorMod(20-now,40):now+6;
+        h.assertTrue(!slow || first-now>0 && first-now<20,"first phase");
+        policy.next=first;
+        var retryGate=new java.util.concurrent.CountDownLatch(1);
+        for(int i=0;i<(slow?64:65);i++) {
             var v=net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
-            v.setId(1000000+20*i+(int)((now+6+(i==adjacent?1:0))%20));
+            v.setId(1000000+20*i+(int)((first+(i==adjacent?1:0))%20));
             var p=h.absolutePos(new net.minecraft.core.BlockPos(1+i%7,2,1+i/7)).above(20);
             h.getLevel().setBlockAndUpdate(p.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
             v.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
@@ -354,14 +370,24 @@ public class AdmissionTests {
             owners.add(a);
             var cut=seed(h,a,"mass");
             cut.deny=cut.hold=true;
+            if(slow) cut.retryGate=retryGate;
             cuts.add(cut);
         }
         // Repeat four periods. Keep all workers in the first cohort held
         // across the next phase. Do not wait on them from the server thread.
+        boolean[] reviewed={false};
         h.onEachTick(()->{
-            long elapsed=WorldClock.of(neighbor.body.getServer()).tick().value()-now-6;
+            long elapsed=WorldClock.of(neighbor.body.getServer()).tick().value()-first;
             if(elapsed<0) return;
-            if(elapsed%20==3) {
+            if(slow) {
+                if(elapsed==22) for(var cut:cuts) cut.resume.countDown();
+                if(elapsed==43) {
+                    reviewed[0]=hasReview(policy);
+                    System.out.println("FA2_PERIOD review="+reviewed[0]+" retry="+policy.generated);
+                }
+                if(elapsed==63) retryGate.countDown();
+                if(elapsed<112) return;
+            } else if(elapsed%20==3) {
                 try {
                     long count=owners.stream().filter(a->a.journal.delivering()).count();
                     System.out.println("FA2_FAIR adjacent="+adjacent+" round="+(1+elapsed/20)+" admitted="+count+" generated="+policy.generated);
@@ -376,7 +402,7 @@ public class AdmissionTests {
             long unserved=cuts.stream().filter(c->c.denied==0).count();
             System.out.println("FA2_FAIR adjacent="+adjacent+" unserved="+unserved+" generated="+policy.generated);
             try {
-                h.assertTrue(unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
+                h.assertTrue((!slow || reviewed[0]) && unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
                 for(var a:owners)
                     h.assertTrue(a.body.getInventory().isEmpty() && OperationGuard.isolated(a.body),"pressure effect");
             } finally {

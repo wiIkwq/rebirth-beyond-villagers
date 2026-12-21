@@ -8,6 +8,7 @@ final class Cuts {
     static final java.util.Set<String> outside=ConcurrentHashMap.newKeySet();
     volatile boolean deny, fail, failClose, hold, pauseRelease, moveBorder, failSnapshot;
     volatile int denied, published;
+    volatile CountDownLatch retryGate;
     volatile CountDownLatch resume=new CountDownLatch(1);
 
     static String serialization(Path file) {
@@ -20,6 +21,7 @@ final class Cuts {
         if(cut!=null && cut.deny) {
             if(cut.moveBorder) outside.add(path.getFileName().toString());
             cut.denied++;
+            if(cut.denied>1 && cut.retryGate!=null) cut.resume=cut.retryGate;
             if(cut.hold) cut.await();
             return 0;
         }
