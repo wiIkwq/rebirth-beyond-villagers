@@ -1,5 +1,7 @@
 # 0.6.2-alpha · расхождения
 
+[RDI 0.1.1](engineering/evidence/reliability/README.md) сохранила отрицательные прогоны и воспроизвела окно отказа при активной записи CLOSED.
+
 ## RDI 0.1
 
 Нативный SessionStart обнаружен в обычном клоне как untrusted. Linked worktree не обнаружил RDI hook при том же CLI. Два повтора Forge в прежнем GameTest world дали разные отказы exactsupply. Managed GameTest теперь создаёт рабочий каталог по ID запуска. Неизменность игровых критериев проверяется по diff. [Матрица](engineering/ACCEPTANCE.md).

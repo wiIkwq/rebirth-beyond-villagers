@@ -638,6 +638,248 @@
         "Check GitHub Actions on the specific SHA"
       ],
       "blockers": []
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011",
+      "parent": "RDI-01",
+      "level": "milestone",
+      "objective": "Integration and Reliability",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index"
+      ],
+      "open_issues": [
+        "Foundation A stays open"
+      ],
+      "blockers": [
+        "Owner trust for native SessionStart"
+      ],
+      "next_step": "Read exact head CI on PR #1, apply owner hook validation, then request separate acceptance."
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011-P0-P2",
+      "parent": "RDI-011",
+      "level": "work-package",
+      "objective": "Evidence and resident lifecycle",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index"
+      ],
+      "open_issues": [
+        "Foundation A stays open"
+      ],
+      "blockers": [],
+      "next_step": "Use controlled CLOSED trace and preserve historical attribution limits."
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011-P3-P5",
+      "parent": "RDI-011",
+      "level": "work-package",
+      "objective": "Execution, permissions, and Hooks",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [
+        "RDI-011-P0-P2"
+      ],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index"
+      ],
+      "open_issues": [
+        "Foundation A stays open"
+      ],
+      "blockers": [
+        "Owner trust for native SessionStart"
+      ],
+      "next_step": "Owner reviews and trusts the handler in a clone carrying the definition."
+    },
+    {
+      "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
+      "scope": [
+        "RDI-A/B 0.1.1",
+        "GameTest contract investigation and isolated reproductions"
+      ],
+      "constraints": [
+        "RDI-C01–C05",
+        "No production game changes, release, merge or new phase",
+        "Owner hook trust remains manual"
+      ],
+      "resources": [
+        "Local disposable worktrees and existing GitHub Actions"
+      ],
+      "stop_conditions": [
+        "Authority conflict",
+        "Ambiguous effect",
+        "Unsafe execution ownership"
+      ],
+      "allowed_changes": [
+        "tools",
+        "docs",
+        ".github/workflows/check.yml",
+        "src/gametest"
+      ],
+      "id": "RDI-011-P6-P8",
+      "parent": "RDI-011",
+      "level": "verification",
+      "objective": "SOLO/TEAM, independent review, and validation",
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/evidence/reliability/README.md"
+      ],
+      "dependencies": [
+        "RDI-011-P3-P5"
+      ],
+      "acceptance": [
+        "Applicable T01–T16 with SHA-specific evidence"
+      ],
+      "verification": [
+        "Local checks, individual and full Forge where applicable, native CLI or Actions"
+      ],
+      "deliverables": [
+        "RDI 0.1.1 evidence and draft PR #1"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [
+        "Preserve the existing journal and game gates"
+      ],
+      "results": [
+        "See the reliability evidence index"
+      ],
+      "open_issues": [
+        "Foundation A stays open"
+      ],
+      "blockers": [
+        "Owner trust for native SessionStart"
+      ],
+      "next_step": "Read Actions on the PR's exact head and retain failed attempts."
     }
   ]
 }

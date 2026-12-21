@@ -1,5 +1,7 @@
 # 0.6.2-alpha · передача на независимое ревью
 
+[Передача RDI 0.1.1](engineering/evidence/reliability/README.md). Итоговый SHA и Actions привязаны к PR №1, отдельно потребуется проверка Hook.
+
 ## RDI 0.1
 
 [Передача инфраструктуры](engineering/README.md), [проверки](engineering/ACCEPTANCE.md) и [FA01–FA03](engineering/evidence/PILOT.md). CI сверяется по ветке и итоговому SHA PR. Автору остаётся нативная проверка доверия SessionStart и решение о приёмке.
