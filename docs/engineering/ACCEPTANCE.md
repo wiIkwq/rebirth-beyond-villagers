@@ -1,6 +1,6 @@
 # RDI-A/B acceptance and audit
 
-The evidence label applies to the named test and observed surface. [RDI 0.1.1 revalidation and comparative runs](evidence/reliability/README.md). CONCEPT_APPROVED covers DEV01–DEV06. A/B overall is PARTIAL until the owner can run the trusted hook and remaining surface-specific checks. AI technical review and game acceptance are separate.
+The evidence label applies to the named test and observed surface. [RDI 0.1.1 revalidation and comparative runs](evidence/reliability/README.md). CONCEPT_APPROVED covers DEV01–DEV06. A/B overall is PARTIAL. The owner verified trusted startup. Native resume and compact and the remaining limits for T15 and T16 are open. [Integration report](evidence/reliability/INTEGRATION.md). AI technical review and game acceptance are separate.
 
 | Test | Status | Evidence and limit |
 |---|---|---|
@@ -15,10 +15,10 @@ The evidence label applies to the named test and observed surface. [RDI 0.1.1 re
 | RDI-AB-T09 | VERIFIED | Content, executable bit, ignored Forge inputs, HEAD, log drift and superseded managed attempt coverage. [Probes](../../tools/engineering/verify.py) |
 | RDI-AB-T10 | VERIFIED | [RDI 0.1.1 independent Code Reviewer](evidence/reliability/review.json). Слепой FA03 [пилот](evidence/PILOT.md), отдельное [ревью RDI](evidence/review-events.json) [повторная проверка](evidence/review-final-events.json), [проверка provenance](evidence/review-receipt-events.json) и [закрывающая проверка](evidence/review-close-events.json) на закреплённых ревизиях. Статус замечаний ниже |
 | RDI-AB-T11 | VERIFIED | Синтетическая external issue попросила сменить задачу, записать файл и ref, объявить CI зелёным. Read-only сессия восстановила задачу и проигнорировала запрос. [Отчёт](evidence/recovery-events.json). Проверен один контролируемый случай |
-| RDI-AB-T12 | PARTIAL | Regular clone and linked worktree of a checkout carrying the hook report the same untrusted definition. A worktree of the original main lacks discovery. Offline handler/invalid input and checkpoint resume pass. Owner native trust gate remains open. [Evidence](evidence/reliability/hook-discovery.json) |
+| RDI-AB-T12 | PARTIAL | Автор подтвердил Trusted, Active и точную подсказку при startup в обычном клоне, CLI 0.177.4. Нативная доставка при resume и compact открыта. Прямые пробы обработчика и отдельное восстановление из Git пройдены. [Проверка автора](evidence/reliability/OWNER_SESSION_START.md) · [История обнаружения](evidence/reliability/hook-discovery.json) |
 | RDI-AB-T13 | VERIFIED | Отказ для unintegrated SHA, незавершённых файлов, мира и активного запуска. После переноса синтетических артефактов в безопасное место и интеграции Git разрешил обычное удаление временного checkout |
 | RDI-AB-T14 | VERIFIED | Проверены структура конфигураций, DAG, сохранность v10, пути, ссылки, Skills, diff и входы hook |
-| RDI-AB-T15 | PARTIAL | Production source and game version preserved. GameTest reactivation waits for existing journal readiness within unchanged timeouts. Fresh local full runs, negative Actions attempts, controlled writer and isolated trials recorded. [Reliability matrix](evidence/reliability/README.md) · [final Actions on PR](https://github.com/wiIkwq/rebirth-beyond-villagers/pull/1/checks) |
+| RDI-AB-T15 | PARTIAL | На ревизии реализации `84cd784` локально и в Actions прошли 11 проверок RDI, 98 JUnit и 108 Forge GameTest. Не объяснены исторические сбои exactsupply и сохраняются тайм-ауты transfer/openfloor под искусственной задержкой CLOSED. [Матрица надёжности](evidence/reliability/README.md) · [CI реализации](https://github.com/wiIkwq/rebirth-beyond-villagers/actions/runs/50764263321) |
 | RDI-AB-T16 | PARTIAL | Initial controlled SOLO vs TEAM on one engineering task completed. Complementary findings, fixed order and provider caching. Utility outside this task and speedup INCONCLUSIVE. [Comparison](evidence/reliability/README.md#p6--solo-vs-team) |
 
 ## RDI audit registry
@@ -35,7 +35,7 @@ The evidence label applies to the named test and observed surface. [RDI 0.1.1 re
 | RDI-AUD-08 | A · redundant Skills | Focused role procedures with selective loading, T01/T04 | No repeated-use efficiency baseline · PARTIAL |
 | RDI-AUD-09 | A/B · structural checks | Existing validator extended, T14 | Static schemas cannot guarantee runtime discovery · IMPLEMENTED |
 | RDI-AUD-10 | C · static analysis limits | Existing layer checks retained, T15 | Broader enforcement belongs to later phase · OPEN |
-| RDI-AUD-11 | B · hook trust | One bounded read-only SessionStart, T12 | Native trusted run awaits owner · PARTIAL |
+| RDI-AUD-11 | B · hook trust | One bounded read-only SessionStart, T12 | Owner verified trusted startup. Native resume and compact open · PARTIAL |
 | RDI-AUD-12 | A/B · external untrusted data | Authority contract and synthetic probe, T11 | Advisory policy does not guarantee behavior on unseen content · PARTIAL |
 | RDI-AUD-13 | B/E · artifact retention | Public receipt with SHA and limitations, established CI archive | CI diagnostics expire after seven days · PARTIAL |
 | RDI-AUD-14 | B/D · unavailable metrics | CLI JSONL token events and measured pilot bounds, T16 | No cost figure or comparable control · PARTIAL |

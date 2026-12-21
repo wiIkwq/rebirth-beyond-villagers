@@ -1,6 +1,6 @@
 # 0.6.2-alpha · расхождения
 
-[RDI 0.1.1](engineering/evidence/reliability/README.md) сохранила отрицательные прогоны и воспроизвела окно отказа при активной записи CLOSED.
+[RDI 0.1.1](engineering/evidence/reliability/README.md) сохранила отрицательные прогоны и воспроизвела окно отказа при активной записи CLOSED. После прежней проверки с состоянием untrusted автор подтвердил Trusted и доставку контекста на [startup](engineering/evidence/reliability/OWNER_SESSION_START.md).
 
 ## RDI 0.1
 

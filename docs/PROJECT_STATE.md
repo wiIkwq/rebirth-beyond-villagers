@@ -1,10 +1,8 @@
 # Состояние проекта
 
-[RDI 0.1.1](engineering/evidence/reliability/README.md) проверяется отдельно от кандидата 0.6.2-alpha.
+## Инфраструктура · RDI 0.1.1
 
-## Инфраструктура · RDI 0.1
-
-[Инженерный контур](engineering/README.md) передаётся отдельной веткой. Статус RDI-A/B PARTIAL до ручной проверки доверия Hooks и приёмки. Игровой кандидат указан ниже.
+[Готовность к интеграции](engineering/evidence/reliability/INTEGRATION.md) и [матрица приёмки](engineering/ACCEPTANCE.md). Ревизия реализации прошла полный CI. Автор подтвердил доверие к SessionStart и доставку на startup в обычном клоне. RDI-A/B остаётся PARTIAL по T12, T15 и T16. Интеграция ждёт отдельного решения автора. Игровой кандидат 0.6.2-alpha и Foundation A ведутся отдельно.
 
 ## 0.6.2-alpha · Physical Integrity Update
 

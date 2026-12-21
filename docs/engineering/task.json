@@ -473,7 +473,7 @@
         "RDI-P6"
       ],
       "status": "PARTIAL",
-      "next_step": "Review and approve the exact hook through /hooks, then start or resume a session.",
+      "next_step": "Keep the owner's trusted startup evidence and record native resume and compact separately.",
       "base_sha": "ff2e0e206bef2d3cd698dfca12909936bc9c0550",
       "scope": [
         "DEV01–DEV06",
@@ -517,10 +517,11 @@
       "results": [
         "evidence/hook-discovery.json",
         "Hook handler probes",
-        "Synthetic trust and sandbox probes"
+        "Synthetic trust and sandbox probes",
+        "docs/engineering/evidence/reliability/OWNER_SESSION_START.md"
       ],
       "open_issues": [
-        "Owner must review and authorize SessionStart in a regular clone"
+        "Native SessionStart context delivery on resume and compact remains unverified"
       ],
       "blockers": []
     },
@@ -689,15 +690,20 @@
         "Preserve the existing journal and game gates"
       ],
       "results": [
-        "See the reliability evidence index"
+        "See the reliability evidence index",
+        "docs/engineering/evidence/reliability/INTEGRATION.md",
+        "docs/engineering/evidence/reliability/OWNER_SESSION_START.md"
       ],
       "open_issues": [
-        "Foundation A stays open"
+        "Foundation A stays open",
+        "Native SessionStart context delivery on resume and compact remains unverified",
+        "Retain prior GameTest failures and artificial CLOSED-delay limits",
+        "SOLO vs TEAM repeatability and speedup remain inconclusive"
       ],
       "blockers": [
-        "Owner trust for native SessionStart"
+        "Separate owner authorization before integration"
       ],
-      "next_step": "Read exact head CI on PR #1, apply owner hook validation, then request separate acceptance."
+      "next_step": "Read CI for the current PR head and retain the open acceptance limits for the owner's integration decision."
     },
     {
       "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
@@ -809,15 +815,18 @@
         "Preserve the existing journal and game gates"
       ],
       "results": [
-        "See the reliability evidence index"
+        "See the reliability evidence index",
+        "docs/engineering/evidence/reliability/INTEGRATION.md",
+        "docs/engineering/evidence/reliability/OWNER_SESSION_START.md"
       ],
       "open_issues": [
-        "Foundation A stays open"
+        "Foundation A stays open",
+        "Native SessionStart context delivery on resume and compact remains unverified"
       ],
       "blockers": [
-        "Owner trust for native SessionStart"
+        "Separate owner authorization before integration"
       ],
-      "next_step": "Owner reviews and trusts the handler in a clone carrying the definition."
+      "next_step": "Read CI for the current PR head and retain the open acceptance limits for the owner's integration decision."
     },
     {
       "base_sha": "3586a67f09dcfdc12bd0f4bfcfa8cfab326885af",
@@ -871,15 +880,18 @@
         "Preserve the existing journal and game gates"
       ],
       "results": [
-        "See the reliability evidence index"
+        "See the reliability evidence index",
+        "docs/engineering/evidence/reliability/INTEGRATION.md"
       ],
       "open_issues": [
-        "Foundation A stays open"
+        "Foundation A stays open",
+        "Retain prior GameTest failures and artificial CLOSED-delay limits",
+        "SOLO vs TEAM repeatability and speedup remain inconclusive"
       ],
       "blockers": [
-        "Owner trust for native SessionStart"
+        "Separate owner authorization before integration"
       ],
-      "next_step": "Read Actions on the PR's exact head and retain failed attempts."
+      "next_step": "Read CI for the current PR head and retain the open acceptance limits for the owner's integration decision."
     }
   ]
 }
