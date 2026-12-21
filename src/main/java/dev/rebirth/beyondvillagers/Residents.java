@@ -151,9 +151,7 @@ public final class Residents {
     static TickBudget.Limits limits;
     static long lag,serial,lastStart,starved,cancelled;
     static int fastCursor,fastCount;
-    // One cursor per recovery phase. Slow denials must not keep the first
-    // group in front of the same competitors on every admission round.
-    private static final int[] recoveryCursor=new int[OperationGuard.RECOVERY_PERIOD];
+    private static int recoveryCursor;
     static final long[] overdue=new long[5];
     private boolean yielded;
     long lateChecks,worstDelay,admissions;
@@ -188,20 +186,15 @@ public final class Residents {
         criticalNs=structuralNs=mindNs=units=0;
         lag=backlog=served=fastCount=0;
         // Detect discontinuities before publication, including a queued result after teleport.
-        int phase=(int)(tick%recoveryCursor.length);
-        int begin=recoveryCursor[phase]%n;
-        for(int i=0;i<n;i++) {
-            int index=(begin+i)%n;
-            var a=all.get(index);
-            if(!eligible(a)) continue;
-            boolean inFlight=a.journal.delivering();
-            if(OperationGuard.isolated(a.body) || inFlight) {
-                try {
-                    OperationGuard.reconcile(a,now);
-                    if(!inFlight && a.journal.delivering())
-                        recoveryCursor[phase]=index+1;
-                } catch(RuntimeException failure) { a.fail(failure); continue; }
+        boolean custody=false;
+        // Release completed claims across all phases before considering any new one.
+        for(var a:all) if(eligible(a)) {
+            if(a.journal.delivering()) {
+                try { OperationGuard.drain(a,now); }
+                catch(RuntimeException failure) { a.fail(failure); continue; }
+                if(!eligible(a)) continue;
             }
+            custody|=OperationGuard.isolated(a.body);
             var here=a.body.position();
             boolean relocated=a.position!=null && here.distanceToSqr(a.position)>4;
             if(relocated || a.body.isSleeping()!=a.sleeping) {
@@ -218,6 +211,24 @@ public final class Residents {
             a.time.putLong("active",a.clock.active());
             a.time.putLong("last",tick);
             a.body.getPersistentData().put(TIME,a.time);
+        }
+        if(custody) {
+            // Freeze the round size so concurrent completions cannot skip an
+            // earlier waiter. Rotate only after a real submission.
+            int remaining=OperationGuard.recoveryBudget(tick);
+            int begin=recoveryCursor%n;
+            for(int i=0;i<n && remaining>0;i++) {
+                int index=(begin+i)%n;
+                var a=all.get(index);
+                if(!eligible(a) || !OperationGuard.isolated(a.body) || a.journal.delivering()) continue;
+                try {
+                    OperationGuard.considerRecovery(a,now);
+                    if(a.journal.delivering()) {
+                        remaining--;
+                        recoveryCursor=index+1;
+                    }
+                } catch(RuntimeException failure) { a.fail(failure); }
+            }
         }
         long criticalStart=System.nanoTime();
         rotate(all,tick);
@@ -374,7 +385,7 @@ public final class Residents {
         rotateAt=studyCursor=units=0;
         criticalNs=structuralNs=mindNs=0;
         fastCursor=fastCount=0;
-        Arrays.fill(recoveryCursor,0);
+        recoveryCursor=0;
         lag=starved=cancelled=lastStart=0;
         Arrays.fill(overdue,0);
         deniedQuota=deniedTime=deniedQueue=0;

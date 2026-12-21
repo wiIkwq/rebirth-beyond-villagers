@@ -76,8 +76,11 @@ final class Awakening {
         conversation.cancel();
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(current!=null) {
+            // A requested material primitive has not entered the executor.
+            // Its cancellation is not a trial, regardless of worker timing.
+            boolean executed=!current.step.action().material() || current.state!=State.REQUESTED;
             current.cancel();
-            if((current.guard==null || !current.guard.deferred())
+            if(executed
                     && (feedback.isEmpty() || !feedback.peekLast().operation().equals(current.operation)))
                 recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);

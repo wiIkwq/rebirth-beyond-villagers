@@ -197,6 +197,7 @@ final class OperationGuard {
         // null before the first request. Cancellation detaches the delivery,
         // never the publication verdict. RELEASE without a result stays locked.
         private CompletableFuture<Publication> recovery;
+        private long nextRecovery=-1;
         boolean delivering() { return delivery!=null; }
         private boolean mayRecover() {
             return recovery==null || recovery.getNow(null)==Publication.DEFERRED;
@@ -324,7 +325,7 @@ final class OperationGuard {
 
     // No background actor. Only a live, enabled resident may discharge its own
     // proven custody. No merges, drops, execution rights or partial reservation.
-    static void reconcile(Residents a,SimulationTick now) {
+    static void drain(Residents a,SimulationTick now) {
         Journal journal=a.journal;
         Villager v=a.body;
         if(journal.delivery!=null) {
@@ -351,8 +352,26 @@ final class OperationGuard {
             } finally { slots.release(delivery.token); }
             return;
         }
-        if(!journal.mayRecover() || !isolated(v) || journal.open || !journal.tail.isDone()
-                || !journal.valid() || now.value()%RECOVERY_PERIOD!=Math.floorMod(v.getId(),RECOVERY_PERIOD) || !eligible(a)) return;
+    }
+
+    // Keep one due time per journal, not a queue of old requests. An owner
+    // denied a permit stays due. Rebuild a request only on its actual turn.
+    static int recoveryBudget(long tick) {
+        int leave=(tick/RECOVERY_PERIOD)%2==0?1:0;
+        return Math.max(0,capacity.availablePermits()-leave);
+    }
+
+    static void considerRecovery(Residents a,SimulationTick now) {
+        Journal journal=a.journal;
+        Villager v=a.body;
+        if(journal.delivery!=null || !journal.mayRecover() || journal.open || !journal.tail.isDone()
+                || !journal.valid()) return;
+        long tick=now.value();
+        if(journal.nextRecovery<0)
+            journal.nextRecovery=tick+Math.floorMod(v.getId()-tick,RECOVERY_PERIOD);
+        if(tick<journal.nextRecovery) return;
+        journal.nextRecovery=tick+RECOVERY_PERIOD;
+        if(!eligible(a)) return;
         var tag=v.getPersistentData().getCompound(ESCROW);
         if(tag.getInt("schema")!=2) return;
         int[] destination=Custody.destination(v,tag);
@@ -360,11 +379,7 @@ final class OperationGuard {
         Snapshot before=snapshot(v);
         var request=new GuardFile.Transfer(UUID.randomUUID(),tag.getUUID("operation"),before.owner(),
                 tag.getString("digest"),before.inventory(),Arrays.toString(destination).replace(" ",""));
-        // Recovery runs before reviews. Leave one permit for other work on
-        // alternating rounds, even when all custody requests share a phase.
-        int permits=(now.value()/RECOVERY_PERIOD)%2==0?2:1;
-        if(!capacity.tryAcquire(permits)) return;
-        if(permits==2) capacity.release();
+        if(!capacity.tryAcquire()) return;
         var token=slots.acquire(a.id,Map.of(new Slot(a.id,0),now.value()),now,280);
         if(token.isEmpty()) { capacity.release(); return; }
         var path=file(v);
@@ -452,17 +467,26 @@ final class OperationGuard {
     CompletableFuture<Boolean> finish(boolean uncertain) {
         if(closed==null) {
             slots.release(lease);
-            String custody="",evidence=null;
-            if(!action.owner.id.id().equals(action.body.getUUID())) uncertain=true;
-            if(isolated(action.body)) {
-                uncertain=true;
-                var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
-                custody=" "+tag.getString("digest");
-                tag.remove("digest");
-                evidence=tag.toString();
+            CompletableFuture<Publication> terminal;
+            try {
+                String custody="",evidence=null;
+                if(!action.owner.id.id().equals(action.body.getUUID())) uncertain=true;
+                if(isolated(action.body)) {
+                    uncertain=true;
+                    var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
+                    custody=" "+tag.getString("digest");
+                    tag.remove("digest");
+                    evidence=tag.toString();
+                }
+                terminal=journal.publish(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
+                        +snapshot(action.body).inventory()+custody+" "+action.state,evidence,true);
+            } catch(RuntimeException failure) {
+                // Even serialization can throw. Preserve the pending intent,
+                // quarantine it and release capacity once its worker settles.
+                terminal=journal.tail=written.thenApply(result->
+                        result==Publication.DEFERRED?result:Publication.UNKNOWN);
+                com.mojang.logging.LogUtils.getLogger().warn("Terminal snapshot unavailable",failure);
             }
-            var terminal=journal.publish(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
-                    +snapshot(action.body).inventory()+custody+" "+action.state,evidence,true);
             journal.open=false;
             closed=terminal.thenApply(result->result==Publication.COMPLETED || result==Publication.EFFECT_UNKNOWN);
             terminal.whenComplete((result,error)->{
