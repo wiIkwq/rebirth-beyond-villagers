@@ -1435,5 +1435,66 @@
     "dependency_count": 218,
     "dependency_map_sha256": "ca90ed84700b8b769e6d7e172a1effa4eb5d26d8be45bed739843a5d39569a68",
     "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "check.log": "f215b1c86e24d7a558f245cbe4707134a38860cd427f326fa9af088e904b6cdc",
+      "check7.log": "a14abd8735ebd47389bcfb332538f0e8dfd9448bbc41ff1b91b894c5faee4aad",
+      "rdi-forge-check.json": "8ba6a7a0a510aa201cea0a681a5cfd55fa02f5e98b6479d786bf90e63f59125c",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "tools/check clean --offline",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "check7",
+    "head_sha": "849ce5fcc14724b5bc1613e0c26ff3873462edf5",
+    "limitations": "Test fixture changes only",
+    "location": "check7.log",
+    "result": "98 JUnit and 109 Forge",
+    "run_id": "207dfc6300974f5e83bf3626846779b7",
+    "schema": 1,
+    "task_id": "P9",
+    "worktree": "ci-fixture",
+    "dependency_count": 218,
+    "dependency_map_sha256": "55baf8fd76867421477f5e1edba1c56b45e4c3b433cc321b5af851f0096c0ed7",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "handoff-release.log": "c729453bb9f22825baea7debdb71a6a2cd77b4fcc548f6a512cb82cfad52dd7a"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 tools/lab.py release",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "handoff-release",
+    "head_sha": "dad10c245b7310ec94bfbae47dfa78c75dd119f5",
+    "limitations": "Disposable worlds, Forge",
+    "location": "handoff-release.log",
+    "result": "All four release cases passed",
+    "run_id": "f07aa6cee694427ea6dd6889883cd6e5",
+    "schema": 1,
+    "task_id": "P6",
+    "worktree": "handoff",
+    "dependency_count": 218,
+    "dependency_map_sha256": "81e500a17bc84bafe639144b3e80cd84dd0e8b05f2fface7129866a862ae1587",
+    "dirty_paths": 0
   }
 ]

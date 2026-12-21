@@ -656,14 +656,21 @@
         "docs/PROJECT_STATE.md",
         "docs/CURRENT_TASK.md",
         "docs/architecture/IMPLEMENTATION.md",
-        "docs/testing/SCENARIOS.md"
+        "docs/testing/SCENARIOS.md",
+        "docs/results/admission/ci.md",
+        "docs/results/admission/ci.txt",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ExperienceTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ObservationTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/QuantityTests.java"
       ],
       "decisions": [
         "1838aca",
-        "dad10c2"
+        "dad10c2",
+        "849ce5f"
       ],
       "results": [
-        "98 JUnit, 109 required Forge, 11 RDI checks. External Forge saved and stopped. Public integration tracked in draft PR."
+        "98 JUnit, 109 required Forge, 11 RDI checks. External Forge saved and stopped. Public integration tracked in draft PR.",
+        "Both first SHA Actions runs failed twice. Test setup corrected, same production JAR, 98+109 passed locally on 849ce5f. See ci.md and draft PR 2."
       ],
       "open_issues": [
         "Remote verdict is bound to the full PR head outside this snapshot."

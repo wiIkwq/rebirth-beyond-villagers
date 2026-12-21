@@ -1,0 +1,77 @@
+actions-50889558148-attempt1.log
+GT_PASS,individualmemory
+EL,16,6,OFF,COMPLETED,verified stock,46,1,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,5006990,5496,15,9,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,16,1,1,1,0
+EL,24,10,OFF,COMPLETED,verified stock,47,2,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,2577898,3841,15,9,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,24,2,2,0,0
+[20:18:30] [Server thread/ERROR] [minecraft/LogTestReporter]: transfer failed! unsafe outcome verified stock
+GT_PASS,onefoureight
+OL_OWN,E,1,29,3
+OL_OWN,E,2,30,6
+GT_PASS,comparesources
+GT_PASS,openfloor
+GT_PASS,retryafterbusy
+BALANCE,exact-1,108,1,0,0
+BALANCE,exact-4,415,4,0,0
+BALANCE,exact-8,796,8,0,0
+GT_PASS,exactsupply
+[20:19:02] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+actions-50889558148-attempt2.log
+GT_PASS,individualmemory
+EL,16,6,OFF,COMPLETED,verified stock,46,2,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,2359112,7106,15,9,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,16,2,2,0,0
+[20:22:56] [Server thread/ERROR] [minecraft/LogTestReporter]: transfer failed! unsafe outcome verified stock
+GT_PASS,onefoureight
+OL_OWN,E,1,29,3
+OL_OWN,E,2,30,6
+GT_PASS,comparesources
+GT_PASS,openfloor
+GT_PASS,retryafterbusy
+BALANCE,exact-1,117,1,0,0
+BALANCE,exact-4,421,4,0,0
+BALANCE,exact-8,831,8,0,0
+GT_PASS,exactsupply
+[20:23:26] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+actions-50889587948-attempt1.log
+GT_PASS,individualmemory
+EL,16,6,OFF,COMPLETED,verified stock,46,1,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,2180731,7952,15,9,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,16,1,1,1,0
+GT_PASS,onefoureight
+EL,24,10,OFF,COMPLETED,verified stock,38,1,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,1893483,4287,14,8,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,24,1,1,1,0
+GT_PASS,transfer
+OL_OWN,E,1,29,3
+OL_OWN,E,2,30,6
+GT_PASS,comparesources
+GT_PASS,openfloor
+GT_PASS,retryafterbusy
+BALANCE,exact-1,115,1,0,0
+QUANTITY,exact-step,212,ACTIVE,PICKUP_ITEM FAILED,1,2,1,0,28,12,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,234,ACTIVE,PICKUP_ITEM FAILED,1,3,2,0,40,19,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,255,ACTIVE,PICKUP_ITEM FAILED,1,4,3,0,52,24,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,276,ACTIVE,PICKUP_ITEM FAILED,1,5,4,0,64,31,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,297,SUSPENDED,PICKUP_ITEM FAILED,1,6,5,0,76,36,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,319,SUSPENDED,PICKUP_ITEM FAILED,1,7,6,1,88,43,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,341,SUSPENDED,PICKUP_ITEM FAILED,1,8,7,2,100,48,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+QUANTITY,exact-step,363,SUSPENDED,PICKUP_ITEM FAILED,1,9,8,3,112,55,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+SCENE 364 at=1, 0, 1 drops=[1, 0, 2 x1 visible=true] avoid=[] sources=[Source[cell=Cell[x=200, y=-33, z=144], form=Ref[kind=ITEM, key=minecraft:oak_log]], Source[cell=Cell[x=200, y=-32, z=144], form=Ref[kind=BLOCK, key=minecraft:oak_log]], Source[cell=Cell[x=200, y=-31, z=144], form=Ref[kind=BLOCK, key=minecraft:oak_log]]]
+QUANTITY,exact-stop,364,SUSPENDED,BUDGET_FAILURES,1,9,8,3,112,55,3,PICKUP_ITEM FAILED +0 NO_EVIDENCE
+[20:18:59] [Server thread/ERROR] [minecraft/LogTestReporter]: exactsupply failed! sequence [Agent 4076d111-1095-41b8-aaa2-89ca7d8ad554 SUSPENDED, Сумка [0 minecraft:oak_log ×1], EL OFF шаг по ровному, рука пуста · n=0/0 10→10t OFF , Последний план · OFF · отрезок 10t, Operator minecraft:oak_log 1/4 SUSPENDED, BUDGET_FAILURES  Попытки 9/32   Сбои 8 (пауза 5, предел 8), Лимит исчерпан. Автоповтора нет., Область 6 от 199, -33, 142  Время 233/1600 т, PICKUP_ITEM FAILED REJECTED +0 NO_EVIDENCE, План 9 · job 2259 · PARTIAL · minecraft:oak_log · FKB 1 · OFF, GOAP 112 RAP 55 / 4608   10035 µs (RAP 238) FKB 1]
+[20:19:00] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+actions-50889587948-attempt2.log
+GT_PASS,individualmemory
+EL,16,6,OFF,COMPLETED,verified stock,56,1,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,4732229,8372,15,13,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:16:16:16:0:1:false|PICKUP_ITEM:COMPLETED:OK:1:1:1:3:1:false
+EL_BALANCE,16,1,1,1,0
+GT_PASS,onefoureight
+EL,24,10,OFF,COMPLETED,verified stock,46,1,BLOCK,18,17,BLOCK,18,ITEM,16,false,12,836,2080719,6208,15,9,0,LOOK_AT:COMPLETED:OK:2:2:1:0:1:false|BREAK_BLOCK:COMPLETED:OK:15:15:15:1:1:false|MOVE_TO:COMPLETED:OK:10:10:8:0:1:true|PICKUP_ITEM:COMPLETED:OK:1:1:1:1:1:false
+EL_BALANCE,24,1,1,1,0
+GT_PASS,transfer
+OL_OWN,E,1,29,3
+[20:23:08] [Server thread/ERROR] [minecraft/LogTestReporter]: comparesources failed! Cannot read field "experience" because "this.a" is null
+GT_PASS,openfloor
+GT_PASS,retryafterbusy
+BALANCE,exact-1,109,1,0,0
+BALANCE,exact-4,432,4,0,0
+BALANCE,exact-8,880,8,0,0
+GT_PASS,exactsupply
+[20:23:25] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(

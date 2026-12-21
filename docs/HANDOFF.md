@@ -2,7 +2,7 @@
 
 ## Foundation A.2 · допуск и восстановление
 
-База 150b436, игровой код и стенд dad10c2. [Сборка и реестр FA01–03](results/admission/README.md), [ревью](results/admission/review.md), [управляемые прогоны](results/admission/receipts.json). Открывать черновой PR из foundation/admission-recovery в main. Сверять head_sha Actions с PR. Проверить игровые переходы на копии мира, сохранить полные world/data и журналы. Требуются отдельная авторская приёмка и решение об интеграции.
+[Первые четыре неудачи Actions и изменения стенда на 849ce5f](results/admission/ci.md). База 150b436, игровой код и стенд dad10c2. [Сборка и реестр FA01–03](results/admission/README.md), [ревью](results/admission/review.md), [управляемые прогоны](results/admission/receipts.json). [Черновой PR №2](https://github.com/wiIkwq/rebirth-beyond-villagers/pull/2) из foundation/admission-recovery в main. Сверять head_sha Actions с PR. Проверить игровые переходы на копии мира, сохранить полные world/data и журналы. Требуются отдельная авторская приёмка и решение об интеграции.
 
 ## RDI 0.1.1
 
