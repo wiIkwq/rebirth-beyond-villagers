@@ -337,7 +337,7 @@ final class OperationGuard {
                     if(journal.valid() && slots.consume(delivery.token,delivery.token.revisions(),now)
                             && eligible(a) && delivery.before.equals(snapshot(v))
                             && delivery.request.digest().equals(v.getPersistentData().getCompound(ESCROW).getString("digest")))
-                        confirmed=Custody.deliver(v,delivery.slots);
+                        confirmed=Custody.deliver(a,delivery.slots);
                 } finally {
                     try {
                         String result=delivery.request.result(confirmed,snapshot(v).inventory());
@@ -366,12 +366,19 @@ final class OperationGuard {
         journal.delivery=new Delivery(path,request,destination,token.get(),before,journal.transfer(path,request,null));
     }
 
+    // Also checked between SimpleContainer callbacks, when the authoritative
+    // remainder already uses schema 3 and cannot pass a fresh admission check.
+    static boolean liveOwner(Residents a) {
+        var v=a.body;
+        return a.journal.valid() && a.id.id().equals(v.getUUID()) && Residents.active.get(v.getUUID())==a
+                && v.isAlive() && v.isAddedToWorld() && !v.isRemoved()
+                && !v.isTrading() && !v.isSleeping() && !v.isPassenger();
+    }
     private static boolean eligible(Residents a) {
         var v=a.body;
         var tag=v.getPersistentData().getCompound(ESCROW);
         var goal=v.getPersistentData().getCompound(GoalCheckpoint.KEY);
-        return a.id.id().equals(v.getUUID()) && Residents.active.get(v.getUUID())==a && v.isAlive() && v.isAddedToWorld()
-                && !v.isRemoved() && !v.isTrading() && !v.isSleeping() && !v.isPassenger()
+        return liveOwner(a)
                 && tag.getInt("schema")==2 && validCustody(v,a.id.world())
                 && goal.hasUUID("operation") && goal.getUUID("operation").equals(tag.getUUID("operation"))
                 && goal.getString("outcome").equals("OUTCOME_UNCERTAIN")
@@ -402,7 +409,8 @@ final class OperationGuard {
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
-        if(!action.owner.id.id().equals(action.body.getUUID()) || isolated(action.body) || session==null || !action.owner.journal.valid() || action.owner.journal.open || !action.valid()) return null;
+        if(!liveOwner(action.owner) || isolated(action.body) || action.owner.journal.open
+                || !action.valid()) return null;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
@@ -439,7 +447,8 @@ final class OperationGuard {
         if(closed==null) {
             slots.release(lease);
             String custody="",evidence=null;
-            if(!action.owner.id.id().equals(action.body.getUUID()) || isolated(action.body)) {
+            if(!action.owner.id.id().equals(action.body.getUUID())) uncertain=true;
+            if(isolated(action.body)) {
                 uncertain=true;
                 var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
                 custody=" "+tag.getString("digest");
