@@ -1,0 +1,594 @@
+{
+  "schema": 1,
+  "tasks": [
+    {
+      "id": "FA2",
+      "parent": null,
+      "level": "initiative",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Admission and recovery reliability",
+      "scope": [
+        "Admission and recovery reliability"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Admission and recovery reliability",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Admission and recovery reliability"
+    },
+    {
+      "id": "P0",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Baseline and controlled reproduction",
+      "scope": [
+        "Baseline and controlled reproduction"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Baseline and controlled reproduction",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Baseline and controlled reproduction"
+    },
+    {
+      "id": "P1",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Typed publication outcomes",
+      "scope": [
+        "Typed publication outcomes"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P0"
+      ],
+      "acceptance": [
+        "Typed publication outcomes",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Typed publication outcomes"
+    },
+    {
+      "id": "P2",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Recover quota denial without replay",
+      "scope": [
+        "Recover quota denial without replay"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P1"
+      ],
+      "acceptance": [
+        "Recover quota denial without replay",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Recover quota denial without replay"
+    },
+    {
+      "id": "P3",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Retry review BUSY for the same Demand",
+      "scope": [
+        "Retry review BUSY for the same Demand"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P2",
+        "FA2-review-busy"
+      ],
+      "acceptance": [
+        "Retry review BUSY for the same Demand",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Retry review BUSY for the same Demand"
+    },
+    {
+      "id": "P4",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Escrow admission and one transfer",
+      "scope": [
+        "Escrow admission and one transfer"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P3"
+      ],
+      "acceptance": [
+        "Escrow admission and one transfer",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Escrow admission and one transfer"
+    },
+    {
+      "id": "P5",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Lifecycle and diagnostic gate",
+      "scope": [
+        "Lifecycle and diagnostic gate"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P4"
+      ],
+      "acceptance": [
+        "Lifecycle and diagnostic gate",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Lifecycle and diagnostic gate"
+    },
+    {
+      "id": "P6",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Crash and cancellation matrix",
+      "scope": [
+        "Crash and cancellation matrix"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P5"
+      ],
+      "acceptance": [
+        "Crash and cancellation matrix",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Crash and cancellation matrix"
+    },
+    {
+      "id": "P7",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Compare serial LIVE profiles",
+      "scope": [
+        "Compare serial LIVE profiles"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P6"
+      ],
+      "acceptance": [
+        "Compare serial LIVE profiles",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Compare serial LIVE profiles"
+    },
+    {
+      "id": "P8",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Independent read-only review",
+      "scope": [
+        "Independent read-only review"
+      ],
+      "role": "code-reviewer",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P7"
+      ],
+      "acceptance": [
+        "Independent read-only review",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Pinned read-only diff"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Independent read-only review"
+    },
+    {
+      "id": "P9",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Integration and draft PR",
+      "scope": [
+        "Integration and draft PR"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "P8"
+      ],
+      "acceptance": [
+        "Integration and draft PR",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Integration and draft PR"
+    },
+    {
+      "id": "FA2-review-busy",
+      "parent": "FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "FA02 Forge busy regression",
+      "scope": [
+        "FA02 Forge busy regression"
+      ],
+      "role": "forge-specialist",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java"
+      ],
+      "constraints": [
+        "RDI-C01\u201305, INV-01\u201312, no version, format or policy changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "FA02 Forge busy regression",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "SPECIFIED",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "FA02 Forge busy regression"
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 # Текущая задача
 
+## Foundation A.2 · [допуск и восстановление](results/admission/README.md)
+
+P0. Проверить FA01–03 в изолированных мирах. Ветка foundation/admission-recovery, без слияния, релиза и закрытия Foundation A.
+
+## История RDI
+
 RDI 0.1.1 — [готовность к интеграции](engineering/evidence/reliability/INTEGRATION.md). Автор подтвердил Trusted и доставку контекста на startup. Сверить CI на head чернового PR №1 и дождаться отдельного решения автора. T12, T15 и T16 остаются PARTIAL.
 
 ## RDI 0.1 · отдельная инженерная задача
