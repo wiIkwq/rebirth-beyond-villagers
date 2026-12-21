@@ -185,7 +185,7 @@ public final class Residents {
         lag=backlog=served=fastCount=0;
         // Detect discontinuities before publication, including a queued result after teleport.
         for(var a:all) if(eligible(a)) {
-            if(OperationGuard.isolated(a.body) || a.journal.recoveryStarted) {
+            if(OperationGuard.isolated(a.body) || a.journal.delivering()) {
                 try { OperationGuard.reconcile(a,now); }
                 catch(RuntimeException failure) { a.fail(failure); continue; }
             }

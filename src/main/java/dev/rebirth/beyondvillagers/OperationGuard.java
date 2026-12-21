@@ -172,22 +172,32 @@ final class OperationGuard {
         boolean valid() { return current() && dependenciesValid; }
         volatile long intentNs,finishNs,admissionNs,intents,results;
         private boolean open;
-        boolean recoveryStarted;
+        // null before the first request. Cancellation detaches the delivery,
+        // never the publication verdict. RELEASE without a result stays locked.
+        private CompletableFuture<Publication> recovery;
+        boolean delivering() { return delivery!=null; }
+        private boolean mayRecover() {
+            return recovery==null || recovery.getNow(null)==Publication.DEFERRED;
+        }
         private Delivery delivery;
-        private CompletableFuture<Boolean> transfer(Path file,GuardFile.Transfer request,String result) {
-            var write=CompletableFuture.supplyAsync(()->{
-                io.readLock().lock();
-                try {
-                    if(!writing.add(file)) return false;
+        private CompletableFuture<Publication> transfer(Path file,GuardFile.Transfer request,String result) {
+            try {
+                recovery=CompletableFuture.supplyAsync(()->{
+                    io.readLock().lock();
                     try {
-                        synchronized(GuardFile.class) {
-                            return valid() && GuardFile.transfer(file,request,result);
-                        }
-                    } finally { writing.remove(file); }
-                } finally { io.readLock().unlock(); }
-            },net.minecraft.Util.ioPool()).exceptionally(error->false);
-            tail=write.thenApply(ok->Publication.EFFECT_UNKNOWN); // never promote the original operation
-            return write;
+                        if(!writing.add(file)) return Publication.CONFLICT;
+                        try {
+                            synchronized(GuardFile.class) {
+                                return valid()?GuardFile.publishTransfer(file,request,result):Publication.STALE;
+                            }
+                        } finally { writing.remove(file); }
+                    } finally { io.readLock().unlock(); }
+                },net.minecraft.Util.ioPool()).exceptionally(error->Publication.UNKNOWN);
+            } catch(RejectedExecutionException stopped) {
+                recovery=CompletableFuture.completedFuture(Publication.STALE);
+            }
+            tail=recovery.thenApply(ok->Publication.EFFECT_UNKNOWN); // never promote the original operation
+            return recovery;
         }
         private Publication write(Path path,String line,Snapshot proof,String evidence) {
             io.readLock().lock();
@@ -265,12 +275,14 @@ final class OperationGuard {
         }
     }
     private static final class Delivery {
+        final Path path;
         final GuardFile.Transfer request;
         final int[] slots;
         final Token token;
         final Snapshot before;
-        final CompletableFuture<Boolean> written;
-        Delivery(GuardFile.Transfer request,int[] slots,Token token,Snapshot before,CompletableFuture<Boolean> written) {
+        final CompletableFuture<Publication> written;
+        Delivery(Path path,GuardFile.Transfer request,int[] slots,Token token,Snapshot before,CompletableFuture<Publication> written) {
+            this.path=path;
             this.request=request;
             this.slots=slots;
             this.token=token;
@@ -298,7 +310,7 @@ final class OperationGuard {
             if(!delivery.written.isDone()) return;
             journal.delivery=null;
             try {
-                if(!delivery.written.getNow(false)) { capacity.release(); return; }
+                if(delivery.written.getNow(null)!=Publication.RELEASE) { capacity.release(); return; }
                 boolean confirmed=false;
                 try {
                     if(journal.valid() && slots.consume(delivery.token,delivery.token.revisions(),now)
@@ -306,13 +318,18 @@ final class OperationGuard {
                             && delivery.request.digest().equals(v.getPersistentData().getCompound(ESCROW).getString("digest")))
                         confirmed=Custody.deliver(v,delivery.slots);
                 } finally {
-                    String result=delivery.request.result(confirmed,snapshot(v).inventory());
-                    journal.transfer(file(v),delivery.request,result).whenComplete((ok,error)->capacity.release());
+                    try {
+                        String result=delivery.request.result(confirmed,snapshot(v).inventory());
+                        journal.transfer(delivery.path,delivery.request,result).whenComplete((ok,error)->capacity.release());
+                    } catch(RuntimeException failure) {
+                        capacity.release();
+                        throw failure;
+                    }
                 }
             } finally { slots.release(delivery.token); }
             return;
         }
-        if(journal.recoveryStarted || !isolated(v) || journal.open || !journal.tail.isDone()
+        if(!journal.mayRecover() || !isolated(v) || journal.open || !journal.tail.isDone()
                 || !journal.valid() || now.value()%20!=Math.floorMod(v.getId(),20) || !eligible(a)) return;
         var tag=v.getPersistentData().getCompound(ESCROW);
         if(tag.getInt("schema")!=2) return;
@@ -324,15 +341,15 @@ final class OperationGuard {
         if(!capacity.tryAcquire()) return;
         var token=slots.acquire(a.id,Map.of(new Slot(a.id,0),now.value()),now,280);
         if(token.isEmpty()) { capacity.release(); return; }
-        journal.recoveryStarted=true;
-        journal.delivery=new Delivery(request,destination,token.get(),before,journal.transfer(file(v),request,null));
+        var path=file(v);
+        journal.delivery=new Delivery(path,request,destination,token.get(),before,journal.transfer(path,request,null));
     }
 
     private static boolean eligible(Residents a) {
         var v=a.body;
         var tag=v.getPersistentData().getCompound(ESCROW);
         var goal=v.getPersistentData().getCompound(GoalCheckpoint.KEY);
-        return Residents.active.get(v.getUUID())==a && v.isAlive() && v.isAddedToWorld()
+        return a.id.id().equals(v.getUUID()) && Residents.active.get(v.getUUID())==a && v.isAlive() && v.isAddedToWorld()
                 && !v.isRemoved() && !v.isTrading() && !v.isSleeping() && !v.isPassenger()
                 && tag.getInt("schema")==2 && validCustody(v,a.id.world())
                 && goal.hasUUID("operation") && goal.getUUID("operation").equals(tag.getUUID("operation"))
