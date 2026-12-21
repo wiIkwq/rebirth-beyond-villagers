@@ -326,6 +326,12 @@ final class Awakening {
             }
             if(current.guard!=null) {
                 if(current.guard.waiting()) { current.guardWait++; return false; }
+                if(current.guard.deferred()) {
+                    // Discard the action and its plan. Keep the same goal and hard budgets.
+                    stop(Phase.ACTIVE,"resource busy");
+                    next=t+Demand.PERIOD;
+                    return false;
+                }
                 if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
             }
             var running=current;

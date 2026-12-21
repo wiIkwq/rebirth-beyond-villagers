@@ -12,6 +12,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.server.MinecraftServer;
 import dev.rebirth.beyondvillagers.GuardFile.Snapshot;
+import dev.rebirth.beyondvillagers.GuardFile.Publication;
 
 /** One outstanding file per agent. No interpretation of an old file can grant a retry. */
 final class OperationGuard {
@@ -159,7 +160,7 @@ final class OperationGuard {
     }
 
     static final class Journal {
-        private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
+        private CompletableFuture<Publication> tail=CompletableFuture.completedFuture(Publication.COMPLETED);
         private final Object generation=session;
         private final boolean dependenciesValid;
         private volatile boolean retired;
@@ -170,7 +171,7 @@ final class OperationGuard {
         boolean current() { return !retired && generation!=null && generation==session; }
         boolean valid() { return current() && dependenciesValid; }
         volatile long intentNs,finishNs,admissionNs,intents,results;
-        private boolean started,open;
+        private boolean open;
         boolean recoveryStarted;
         private Delivery delivery;
         private CompletableFuture<Boolean> transfer(Path file,GuardFile.Transfer request,String result) {
@@ -185,38 +186,44 @@ final class OperationGuard {
                     } finally { writing.remove(file); }
                 } finally { io.readLock().unlock(); }
             },net.minecraft.Util.ioPool()).exceptionally(error->false);
-            tail=write.thenApply(ok->false); // never promote the original operation
+            tail=write.thenApply(ok->Publication.EFFECT_UNKNOWN); // never promote the original operation
             return write;
         }
-        private boolean write(Path path,boolean first,String line,Snapshot proof,String evidence) {
+        private Publication write(Path path,String line,Snapshot proof,String evidence) {
             io.readLock().lock();
             try {
-                if(!writing.add(path)) return false;
+                if(!writing.add(path)) return Publication.CONFLICT;
                 try {
                     synchronized(GuardFile.class) {
-                        if(first && historyExpected && (proof==null || proof.token().isEmpty())) return false;
-                        return valid() && cursor.append(path,first,line,proof,evidence);
+                        if(!valid()) return Publication.STALE;
+                        boolean first=!started();
+                        if(first && historyExpected && (proof==null || proof.token().isEmpty()))
+                            return Publication.CONFLICT;
+                        return cursor.publishRecord(path,first,line,proof,evidence);
                     }
                 } finally { writing.remove(path); }
             }
             finally { io.readLock().unlock(); }
         }
-        boolean started() { return started; }
-        boolean idle() { return valid() && !open && tail.getNow(false); }
+        boolean started() { return cursor.fingerprint()!=null; }
+        boolean idle() { return valid() && !open && tail.getNow(Publication.UNKNOWN).reusable(); }
         private final GuardFile.Cursor cursor=new GuardFile.Cursor();
         private Path path;
         private Snapshot previous;
-        CompletableFuture<Boolean> append(Path path,String record) { return append(path,record,null); }
-        CompletableFuture<Boolean> append(Path path,String record,String evidence) {
-            boolean first=!started;
-            started=true;
+        CompletableFuture<Boolean> append(Path path,String record) {
+            return publish(path,record,null,false).thenApply(Publication::durable);
+        }
+        private CompletableFuture<Publication> publish(Path path,String record,String evidence,boolean terminal) {
             String line=record+"\n";
             var proof=previous;
             long submitted=System.nanoTime();
-            tail=tail.thenApplyAsync(ok->{
-                if(!ok) return false;
+            tail=tail.thenApplyAsync(prior->{
+                // Cancellation can enqueue a close before the INTENT worker returns.
+                // Propagate its refusal unchanged, without publishing a phantom pair.
+                if(terminal && prior!=Publication.INTENT) return prior;
+                if(!terminal && !prior.reusable()) return prior;
                 long start=System.nanoTime();
-                boolean success=write(path,first,line,proof,evidence);
+                var success=write(path,line,proof,evidence);
                 long done=System.nanoTime();
                 if(line.startsWith("3 INTENT ")) {
                     intentNs+=done-start;
@@ -227,7 +234,7 @@ final class OperationGuard {
                     results++;
                 }
                 return success;
-            },net.minecraft.Util.ioPool()).exceptionally(error->false);
+            },net.minecraft.Util.ioPool()).exceptionally(error->Publication.UNKNOWN);
             return tail;
         }
     }
@@ -240,7 +247,7 @@ final class OperationGuard {
             CompletableFuture.allOf(entries.values().stream().map(j->j.tail)
                     .toArray(CompletableFuture[]::new)).get(5,TimeUnit.SECONDS);
             entries.forEach((v,j)->{
-                if(!j.valid() || isolated(v) || j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
+                if(!j.idle() || !j.started() || isolated(v) || j.path==null || !v.isAlive()
                         || !v.isAddedToWorld() || v.getServer()!=server || !j.path.equals(file(v))
                         || !j.previous.owner().equals(snapshot(v).owner())) return;
                 seal(v);
@@ -341,7 +348,7 @@ final class OperationGuard {
     private final Snapshot initial;
     private boolean consumed;
     private final BodyAction action;
-    private final CompletableFuture<Boolean> written;
+    private final CompletableFuture<Publication> written;
     private CompletableFuture<Boolean> closed;
 
     private OperationGuard(Journal journal,Path file,Token lease,BodyAction action,String text,Snapshot initial) {
@@ -353,7 +360,7 @@ final class OperationGuard {
         this.operation=action.operation;
         journal.open=true;
         journal.path=file;
-        written=journal.append(file,text);
+        written=journal.publish(file,text,null,false);
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
@@ -368,16 +375,19 @@ final class OperationGuard {
         var token=slots.acquire(owner,keys,now,280);
         if(token.isEmpty()) { capacity.release(); return null; }
         var journal=action.owner.journal;
-        if(!journal.started) journal.previous=before;
+        if(!journal.started()) journal.previous=before;
         String text="3 INTENT "+before.owner()+" "+goal+" "+action.operation+" "+revision+" "+name
                 +" "+action.target.asLong()+" "+before.inventory()+" "+action.step.action()+" "+action.step.object().key();
         return new OperationGuard(journal,file(action.body),token.get(),action,text,before);
     }
 
     boolean waiting() { return !written.isDone(); }
+    boolean deferred() {
+        return written.getNow(null)==Publication.DEFERRED && journal.valid() && action.valid();
+    }
     boolean ready(SimulationTick now) {
         return closed==null && !consumed && journal.valid()
-                && written.getNow(false) && slots.current(lease,lease.revisions(),now);
+                && written.getNow(null)==Publication.INTENT && slots.current(lease,lease.revisions(),now);
     }
     boolean admit(BodyAction step,SimulationTick now) {
         return action==step && ready(now) && initial.equals(snapshot(action.body));
@@ -398,14 +408,14 @@ final class OperationGuard {
                 tag.remove("digest");
                 evidence=tag.toString();
             }
-            closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
-                    +snapshot(action.body).inventory()+custody+" "+action.state,evidence);
+            var terminal=journal.publish(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
+                    +snapshot(action.body).inventory()+custody+" "+action.state,evidence,true);
             journal.open=false;
-            if(uncertain) journal.tail=closed.thenApply(ok->false);
-            closed.whenComplete((ok,error)->{
+            closed=terminal.thenApply(result->result==Publication.COMPLETED || result==Publication.EFFECT_UNKNOWN);
+            terminal.whenComplete((result,error)->{
                 capacity.release();
-                if(!Boolean.TRUE.equals(ok)) com.mojang.logging.LogUtils.getLogger()
-                        .warn("Journal unavailable or pre-existing. Reconciliation required.");
+                if(error!=null || !result.durable() && result!=Publication.DEFERRED) com.mojang.logging.LogUtils.getLogger()
+                    .warn("Journal unavailable or pre-existing. Reconciliation required.");
             });
         }
         return closed;
