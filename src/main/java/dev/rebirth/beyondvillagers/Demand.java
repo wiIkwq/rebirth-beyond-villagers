@@ -39,6 +39,12 @@ final class Demand {
         if(review==null) review=OperationGuard.review(a.body);
         if(review.isCompletedExceptionally()) return false;
         var result=review.getNow(null);
+        // A completed refusal owns no worker. Only the next scheduled evaluation
+        // may submit again. Every other negative verdict remains latched.
+        if(result!=null && result.summary().equals("BUSY")) {
+            review=null;
+            return false;
+        }
         return result!=null && (result.clean() || result.summary().equals("NO_JOURNAL"));
     }
     void stopped(Awakening goal,String why) {
@@ -64,7 +70,8 @@ final class Demand {
     }
     // True charges a near-field capture to the same structural budget as planning.
     boolean evaluate(Residents a,long tick,boolean admit) {
-        if(tick<next) return false;
+        if(tick<next || a.demand!=this || Residents.active.get(a.id.id())!=a
+                || !a.id.id().equals(a.body.getUUID()) || !a.body.isAddedToWorld()) return false;
         next=tick+PERIOD;
         var v=a.body;
         if(!area.permits(v,v.blockPosition())) {
