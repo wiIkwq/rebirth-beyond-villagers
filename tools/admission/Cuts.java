@@ -9,9 +9,9 @@ final class Cuts {
     volatile int denied, published;
     final CountDownLatch resume=new CountDownLatch(1);
 
-    static long space(Path path,long free) {
+    static long space(Path path,long free) throws java.io.IOException {
         var cut=paths.get(path);
-        if(cut!=null && cut.deny) { cut.denied++; return 0; }
+        if(cut!=null && cut.deny) { cut.denied++; if(cut.hold) cut.await(); return 0; }
         return free;
     }
     static void after(Path path,String line) throws java.io.IOException {
@@ -19,10 +19,11 @@ final class Cuts {
         if(cut==null) return;
         cut.published++;
         if(cut.fail) throw new java.io.IOException("after SYNC");
-        if(cut.hold && line.startsWith("CLOSED ")) {
-            try {
-                if(!cut.resume.await(5,TimeUnit.SECONDS)) throw new java.io.IOException("late release");
-            } catch(InterruptedException e) { throw new java.io.IOException(e); }
-        }
+        if(cut.hold && line.startsWith("CLOSED ")) cut.await();
+    }
+    private void await() throws java.io.IOException {
+        try {
+            if(!resume.await(5,TimeUnit.SECONDS)) throw new java.io.IOException("late release");
+        } catch(InterruptedException e) { throw new java.io.IOException(e); }
     }
 }

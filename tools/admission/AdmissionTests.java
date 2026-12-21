@@ -128,10 +128,11 @@ public class AdmissionTests {
         cut.deny=mode.equals("quota");
         cut.fail=mode.equals("io");
         Cuts.paths.put(file,cut);
-        long[] at={-1};
+        long[] at={-1}, recovered={-1};
         h.onEachTick(()->{
             if(cut.deny && cut.denied>0) {
                 h.assertTrue(before.equals(read(file)) && bag.isEmpty() && original.equals(tag),"pre-release");
+                recovered[0]=h.getTick();
                 cut.deny=false;
             }
             if(at[0]<0 && cut.published>0) {
@@ -145,7 +146,8 @@ public class AdmissionTests {
             }
             if(h.getTick()<85) return;
             var delta=read(file).substring(before.length());
-            System.out.println("FA03 "+mode+" denied="+cut.denied+" writes="+cut.published+" pick="+bag.countItem(Items.IRON_PICKAXE));
+            System.out.println("FA03 "+mode+" denied="+cut.denied+" writes="+cut.published+" pick="+bag.countItem(Items.IRON_PICKAXE)
+                    +" recoveryTicks="+(recovered[0]<0?-1:at[0]-recovered[0]));
             h.assertTrue(delta.lines().filter(s->s.startsWith("4 RELEASE ")).count()==1,"RELEASE count");
             if(mode.equals("quota")) {
                 h.assertTrue(cut.denied==1 && delta.contains("\nRELEASED ") && !OperationGuard.isolated(v)
@@ -154,6 +156,102 @@ public class AdmissionTests {
             } else h.assertTrue(OperationGuard.isolated(v) && bag.countItem(Items.IRON_PICKAXE)==0
                     && bag.countItem(Items.FLINT)==0 && !delta.contains("\nRELEASED "),"replay");
             a.disable();
+            h.succeed();
+        });
+    }
+    static void resources(GameTestHelper h) {
+        try {
+            var capacity=OperationGuard.class.getDeclaredField("capacity");
+            capacity.setAccessible(true);
+            var slots=OperationGuard.class.getDeclaredField("slots");
+            slots.setAccessible(true);
+            var held=slots.getType().getDeclaredField("held");
+            held.setAccessible(true);
+            h.assertTrue(((java.util.concurrent.Semaphore)capacity.get(null)).availablePermits()==64
+                    && ((Map<?,?>)held.get(slots.get(null))).isEmpty(),"permit or reservation leak");
+        } catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    @GameTest(template="lab",batch="samebody",timeoutTicks=260)
+    public static void busySameBody(GameTestHelper h) { lifetime(h,false); }
+    @GameTest(template="lab",batch="newbody",timeoutTicks=260)
+    public static void busyReplacement(GameTestHelper h) { lifetime(h,true); }
+    static void lifetime(GameTestHelper h,boolean replace) {
+        var a=start(h);
+        var file=path(a);
+        var cut=new Cuts();
+        cut.hold=true;
+        Cuts.paths.put(file,cut);
+        drop(h,a);
+        a.mind=new Awakening(a,zone(a),LOG,1);
+        var other=resident(h,h.absolutePos(new net.minecraft.core.BlockPos(7,2,7)));
+        var old=other.demand=new Demand(zone(other),LOG,1,1);
+        old.next=Long.MAX_VALUE;
+        var bodies=new net.minecraft.world.entity.npc.Villager[]{a.body};
+        var review=new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<GuardFile.Review>>();
+        h.onEachTick(()->{
+            if(cut.published<2) return;
+            var v=bodies[0];
+            if(review.get()==null) {
+                try {
+                    a.disable();
+                    if(replace) {
+                        var image=v.saveWithoutId(new CompoundTag());
+                        v.discard();
+                        v=net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
+                        v.load(image);
+                        h.assertTrue(v.getUUID().equals(a.id.id()) && h.getLevel().addFreshEntity(v),"replacement");
+                        bodies[0]=v;
+                    }
+                    h.assertTrue(!OperationGuard.available(v) && Residents.enable(v)==null,"writing gate");
+                    // Contend for the global monitor. No server thread waits for the held worker.
+                    old.next=0;
+                    old.evaluate(other,WorldClock.of(v.getServer()).tick().value(),true);
+                    review.set(OperationGuard.review(other.body));
+                    h.assertTrue(!review.get().isDone() && other.mind==null,"contended review");
+                    other.body.discard();
+                } finally { cut.resume.countDown(); }
+                return;
+            }
+            if(!OperationGuard.available(v) || !review.get().isDone()) return;
+            var fresh=Residents.enable(v);
+            h.assertTrue(fresh!=null && fresh!=a && fresh.mind==null && old.generated==0
+                    && (fresh.journal!=a.journal)==replace && !review.get().join().clean()
+                    && review.get().join().summary().equals("STALE_OWNER"),"generation");
+            a.disable();
+            h.assertTrue(Residents.active.get(v.getUUID())==fresh && v.getInventory().countItem(Items.OAK_LOG)==1
+                    && read(file).lines().count()==2 && cut.published==2,"late close");
+            System.out.println("FA2_LIFE replacement="+replace+" writing=refused newSession=true late=STALE_OWNER stock=1 records=2");
+            fresh.disable();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab",batch="cancelquota",timeoutTicks=240)
+    public static void cancelBeforePublication(GameTestHelper h) {
+        var a=start(h);
+        var cut=new Cuts();
+        cut.deny=true;
+        cut.hold=true;
+        Cuts.paths.put(path(a),cut);
+        drop(h,a);
+        var policy=a.demand=new Demand(zone(a),LOG,1,1);
+        h.onEachTick(()->{
+            if(cut.denied==0) return;
+            if(cut.resume.getCount()>0) {
+                try {
+                    h.assertTrue(a.mind.current.guard.waiting(),"reservation window");
+                    a.disable();
+                    h.assertTrue(Residents.enable(a.body)==null,"pending close");
+                } finally { cut.resume.countDown(); }
+                return;
+            }
+            if(!a.journal.idle()) return;
+            resources(h);
+            var fresh=Residents.enable(a.body);
+            h.assertTrue(fresh!=null && fresh.mind==null && fresh.demand==null && policy.generated==1
+                    && !Files.exists(path(a)) && !fresh.journal.started() && a.body.getInventory().isEmpty(),"late admission");
+            fresh.disable();
             h.succeed();
         });
     }
