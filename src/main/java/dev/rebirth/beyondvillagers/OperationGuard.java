@@ -24,7 +24,23 @@ final class OperationGuard {
     // Lifetime of a body can be shorter than a world session. A worker already
     // inside publication retains the path until completion. Re-entry never waits.
     private static final Set<Path> writing=ConcurrentHashMap.newKeySet();
-    static boolean available(Villager body) { return !writing.contains(file(body)); }
+    enum Gate { READY, QUEUED, WRITING, RETIRED, QUARANTINED }
+    static Gate gate(Villager body) {
+        if(session==null) return Gate.RETIRED;
+        if(writing.contains(file(body))) return Gate.WRITING;
+        var prior=journals.get(body);
+        if(prior==null) return Gate.READY;
+        if(!prior.current()) return Gate.RETIRED;
+        if(prior.open || !prior.tail.isDone()) return Gate.QUEUED;
+        return prior.idle()?Gate.READY:Gate.QUARANTINED;
+    }
+    static boolean available(Villager body) {
+        // Inspection and custody reconciliation remain possible in quarantine.
+        return switch(gate(body)) {
+            case READY, QUARANTINED -> true;
+            case QUEUED, WRITING, RETIRED -> false;
+        };
+    }
     static Journal journal(Villager body) {
         return journals.computeIfAbsent(body,k->new Journal(dependenciesMatch(k),k.getPersistentData().getCompound(GoalCheckpoint.KEY).hasUUID("operation")));
     }
@@ -149,14 +165,19 @@ final class OperationGuard {
         if(!journal.dependenciesValid)
             return CompletableFuture.completedFuture(new GuardFile.Review(false,"DEPENDENCY_MISMATCH"));
         if(!capacity.tryAcquire()) return CompletableFuture.completedFuture(new GuardFile.Review(false,"BUSY"));
-        return CompletableFuture.supplyAsync(()->{
-            try {
-                var report=GuardFile.review(path,now);
-                if(journal.historyExpected && report.summary().equals("NO_JOURNAL"))
-                    return new GuardFile.Review(false,"MISSING_HISTORY");
-                return journal.current()?report:new GuardFile.Review(false,"STALE_OWNER");
-            } finally { capacity.release(); }
-        },net.minecraft.Util.ioPool());
+        try {
+            return CompletableFuture.supplyAsync(()->{
+                try {
+                    var report=GuardFile.review(path,now);
+                    if(journal.historyExpected && report.summary().equals("NO_JOURNAL"))
+                        return new GuardFile.Review(false,"MISSING_HISTORY");
+                    return journal.current()?report:new GuardFile.Review(false,"STALE_OWNER");
+                } finally { capacity.release(); }
+            },net.minecraft.Util.ioPool());
+        } catch(RejectedExecutionException stopped) {
+            capacity.release();
+            return CompletableFuture.completedFuture(new GuardFile.Review(false,"STALE_OWNER"));
+        }
     }
 
     static final class Journal {
@@ -231,7 +252,7 @@ final class OperationGuard {
                 // Cancellation can enqueue a close before the INTENT worker returns.
                 // Propagate its refusal unchanged, without publishing a phantom pair.
                 if(terminal && prior!=Publication.INTENT) return prior;
-                if(!terminal && !prior.reusable()) return prior;
+                if(!terminal && !prior.reusable()) return Publication.CONFLICT;
                 long start=System.nanoTime();
                 var success=write(path,line,proof,evidence);
                 long done=System.nanoTime();
@@ -381,7 +402,7 @@ final class OperationGuard {
     }
 
     static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
-        if(isolated(action.body) || session==null || !action.owner.journal.valid() || action.owner.journal.open || !action.valid()) return null;
+        if(!action.owner.id.id().equals(action.body.getUUID()) || isolated(action.body) || session==null || !action.owner.journal.valid() || action.owner.journal.open || !action.valid()) return null;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
@@ -418,7 +439,7 @@ final class OperationGuard {
         if(closed==null) {
             slots.release(lease);
             String custody="",evidence=null;
-            if(isolated(action.body)) {
+            if(!action.owner.id.id().equals(action.body.getUUID()) || isolated(action.body)) {
                 uncertain=true;
                 var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
                 custody=" "+tag.getString("digest");

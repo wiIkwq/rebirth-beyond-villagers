@@ -121,6 +121,7 @@ public final class Residents {
     }
 
     void disable() {
+        if(active.get(id.id())!=this) return;
         OperationGuard.cancelDelivery(journal);
         cancel();
         release(body);
