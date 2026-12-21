@@ -37,7 +37,9 @@ public class QuantityTests {
             var center=area.center();
             var drops=area.level().getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(center).inflate(7))
                     .stream().filter(it->it.getItem().is(Items.OAK_LOG)).map(it->it.blockPosition().subtract(center).toShortString()
-                            +" x"+it.getItem().getCount()+" visible="+scan.bindings().containsValue(it)).toList();
+                            +" x"+it.getItem().getCount()+" visible="+scan.bindings().containsValue(it)
+                            +" inReach="+m.owner.body.getBoundingBox().inflate(1,.5,1).intersects(it.getBoundingBox())
+                            +" lineOfSight="+m.owner.body.hasLineOfSight(it)+" tagged="+it.getItem().hasTag()).toList();
             System.out.println("SCENE "+h.getTick()+" at="+m.owner.body.blockPosition().subtract(center).toShortString()
                     +" drops="+drops+" avoid="+m.avoid+" sources="+scan.scene().sources());
         }

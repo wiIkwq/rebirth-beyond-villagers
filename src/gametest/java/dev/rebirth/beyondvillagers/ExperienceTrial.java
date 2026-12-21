@@ -64,6 +64,9 @@ public class ExperienceTrial {
             var point=Vec3.atBottomCenterOf(origin.relative(dir,row<4?3:2));
             var drop=new ItemEntity(h.getLevel(),point.x,point.y+.03,point.z,new ItemStack(Items.DIRT));
             drop.setDeltaMovement(Vec3.ZERO);
+            // Keep the two alternative sources distinct. In 1.20.1 this
+            // fixture age excludes merging without disabling playerTouch.
+            if(pair>=4) drop.setUnlimitedLifetime();
             h.getLevel().addFreshEntity(drop);
             if(pair>=4) {
                 block=origin.relative(pair<8?dir.getClockWise():dir.getCounterClockWise());

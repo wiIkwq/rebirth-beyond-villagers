@@ -122,10 +122,14 @@ public class ObservationTrial {
                         h.assertTrue(age<200,"own practice "+a.mind.reason);
                         return;
                     }
+                    // Completion can precede CLOSED. Keep the original actor
+                    // and inventory intact until the worker has settled.
+                    if(!settled(a.body)) return;
                     System.out.println("OL_OWN,"+label()+","+own+","+age+","+a.experience.state().total());
                     a.disable();
                     center(a.body);
                     a=Residents.enable(a.body);
+                    h.assertTrue(a!=null,"practice reactivation after settlement");
                     a.experience.mode=Mode.ON;
                     a.experience.observation(Mode.FROZEN);
                 }
@@ -150,6 +154,12 @@ public class ObservationTrial {
             saved[group]=a.body.getPersistentData().copy();
             park();
             if(++group==5) measured=true;
+        }
+        boolean settled(Villager v) {
+            var gate=OperationGuard.gate(v);
+            if(gate==OperationGuard.Gate.WRITING || gate==OperationGuard.Gate.QUEUED) return false;
+            h.assertTrue(gate==OperationGuard.Gate.READY,"unexpected journal gate "+gate);
+            return true;
         }
         // Park the same entity outside the optical and work areas between trials.
         // Replacing a live journal owner would require a clean server checkpoint.
@@ -178,8 +188,10 @@ public class ObservationTrial {
             if(a==null) {
                 group=(row+task)%5;
                 var v=actors[group];
+                if(!settled(v)) return;
                 center(v);
                 a=Residents.enable(v);
+                h.assertTrue(a!=null,"measurement reactivation after settlement");
                 a.experience.mode=Mode.FROZEN;
                 a.experience.observation(Mode.FROZEN);
                 h.assertTrue(a.experience.error().isEmpty() && a.experience.observationError().isEmpty(),"incompatible");
