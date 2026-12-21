@@ -40,13 +40,15 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "SPECIFIED",
+      "status": "PARTIAL",
       "changed_files": [],
       "decisions": [],
-      "results": [],
+      "results": [
+        "P0 checkpoint, 18 controlled windows, local Forge verification; acceptance remains open"
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "FS-T01–20 and PR 2"
+      "next_step": "Author and architect decision, then complete blocked directions"
     },
     {
       "id": "FS01",
@@ -87,13 +89,17 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
+      "status": "INCONCLUSIVE",
+      "changed_files": [
+        "tools/admission/controlled.py"
+      ],
       "decisions": [],
-      "results": [],
+      "results": [
+        "18/18 PASS physical windows. Median p95 deltas +5.86% at 100, +37.50% at 250, -7.47% at 500. INCONCLUSIVE"
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "18 runs, alternating order, 60 s, paired tails and physical balance"
+      "next_step": "Preserve evidence and investigate in a separately authorized continuation"
     },
     {
       "id": "FS02",
@@ -133,13 +139,15 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "SPECIFIED",
+      "status": "INCONCLUSIVE",
       "changed_files": [],
       "decisions": [],
-      "results": [],
+      "results": [
+        "Historical exactsupply NO_EVIDENCE preserved. No new independent reproduction or causal fix completed. INCONCLUSIVE"
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "150b436, 579d9e2 and candidate, controlled negatives, no weaker assertions"
+      "next_step": "Preserve evidence and investigate in a separately authorized continuation"
     },
     {
       "id": "FS03",
@@ -179,13 +187,15 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "SPECIFIED",
+      "status": "PARTIAL",
       "changed_files": [],
       "decisions": [],
-      "results": [],
+      "results": [
+        "Existing 27 admission scenarios and 64/65 bounded controls remain available. No new 600-second sustained run. PARTIAL"
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "64/65, 600 s, measured service, release, quarantine, cancellation, balance"
+      "next_step": "Preserve evidence and investigate in a separately authorized continuation"
     },
     {
       "id": "FS04",
@@ -227,13 +237,15 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "SPECIFIED",
+      "status": "BLOCKED",
       "changed_files": [],
       "decisions": [],
-      "results": [],
+      "results": [
+        "No independent read-only cumulative reviewer report was completed on 00d048c. BLOCKED"
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "150b436 to integrated SHA, denied write, risks with locations"
+      "next_step": "Author and architect decision, then complete blocked directions"
     },
     {
       "id": "FS05",
@@ -278,13 +290,15 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "SPECIFIED",
+      "status": "PARTIAL",
       "changed_files": [],
       "decisions": [],
-      "results": [],
+      "results": [
+        "Local check on 00d048c passed 98 JUnit/109 Forge and jar audit. Actions current on 1cb763e only. Handoff PARTIAL"
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "clean check, faults, RDI, external restart, benchmark, Actions"
+      "next_step": "Author and architect decision, then complete blocked directions"
     }
   ]
 }
