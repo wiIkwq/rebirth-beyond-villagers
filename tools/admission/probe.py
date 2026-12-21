@@ -22,6 +22,8 @@ def inject(name, anchor, replacement):
 
 border = "level.getWorldBorder().isWithinBounds(target)"
 inject("BodyAction.java", border, border+' && (target.equals(v.blockPosition()) || !Cuts.outside.contains(v.getUUID()+".pending"))')
+snapshot = "+snapshot(action.body).inventory()"
+inject("OperationGuard.java", snapshot, "+Cuts.serialization(file)"+snapshot)
 inject("JournalSpace.java", "disk.getUsableSpace()", "Cuts.space(path,disk.getUsableSpace())")
 anchor = "Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);"
 inject("GuardFile.java", anchor, anchor+" Cuts.after(path,line);")

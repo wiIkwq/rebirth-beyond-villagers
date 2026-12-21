@@ -295,7 +295,10 @@ public class AdmissionTests {
             if(cut.resume.getCount()>0) {
                 try {
                     h.assertTrue(a.mind.current.guard.waiting(),"reservation window");
+                    var m=a.mind;
+                    var operation=m.current.operation;
                     a.disable();
+                    h.assertTrue(m.feedback.stream().noneMatch(f->f.operation().equals(operation)),"pre-admission feedback");
                     h.assertTrue(Residents.enable(a.body)==null,"pending close");
                 } finally { cut.resume.countDown(); }
                 return;
@@ -309,10 +312,31 @@ public class AdmissionTests {
             h.succeed();
         });
     }
-    // All owners have the same admission phase. Delay each round until all
-    // submissions have been counted, then allow the worker-side denials.
+    @GameTest(template="lab",batch="terminalerror",timeoutTicks=220)
+    public static void terminalSerialization(GameTestHelper h) {
+        var a=start(h);
+        var file=path(a);
+        var cut=new Cuts();
+        cut.failSnapshot=true;
+        Cuts.paths.put(file,cut);
+        drop(h,a);
+        a.demand=new Demand(zone(a),LOG,1,1);
+        h.runAfterDelay(160,()->{
+            resources(h);
+            h.assertTrue(!a.journal.idle() && cut.published==1 && read(file).lines().count()==1
+                    && a.body.getInventory().countItem(Items.OAK_LOG)==1,"serialization quarantine");
+            a.disable();
+            h.succeed();
+        });
+    }
+
     @GameTest(template="lab",batch="fairrelease",timeoutTicks=360)
-    public static void fairRelease(GameTestHelper h) {
+    public static void fairRelease(GameTestHelper h) { contention(h,-1); }
+    @GameTest(template="lab",batch="nextfirst",timeoutTicks=360)
+    public static void nextFirst(GameTestHelper h) { contention(h,0); }
+    @GameTest(template="lab",batch="nextlast",timeoutTicks=360)
+    public static void nextLast(GameTestHelper h) { contention(h,64); }
+    static void contention(GameTestHelper h,int adjacent) {
         var owners=new ArrayList<Residents>();
         var cuts=new ArrayList<Cuts>();
         var neighbor=start(h);
@@ -321,7 +345,7 @@ public class AdmissionTests {
         policy.next=now+6;
         for(int i=0;i<65;i++) {
             var v=net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
-            v.setId(1000000+20*i+(int)((now+6)%20));
+            v.setId(1000000+20*i+(int)((now+6+(i==adjacent?1:0))%20));
             var p=h.absolutePos(new net.minecraft.core.BlockPos(1+i%7,2,1+i/7)).above(20);
             h.getLevel().setBlockAndUpdate(p.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
             v.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
@@ -332,27 +356,25 @@ public class AdmissionTests {
             cut.deny=cut.hold=true;
             cuts.add(cut);
         }
-        int[] rounds={0};
-        boolean[] running={false};
+        // Repeat four periods. Keep all workers in the first cohort held
+        // across the next phase. Do not wait on them from the server thread.
         h.onEachTick(()->{
-            long count=owners.stream().filter(a->a.journal.delivering()).count();
-            if(count>0 && !running[0]) {
-                running[0]=true;
-                rounds[0]++;
+            long elapsed=WorldClock.of(neighbor.body.getServer()).tick().value()-now-6;
+            if(elapsed<0) return;
+            if(elapsed%20==3) {
                 try {
-                    System.out.println("FA2_FAIR round="+rounds[0]+" admitted="+count+" generated="+policy.generated);
+                    long count=owners.stream().filter(a->a.journal.delivering()).count();
+                    System.out.println("FA2_FAIR adjacent="+adjacent+" round="+(1+elapsed/20)+" admitted="+count+" generated="+policy.generated);
                 } finally {
                     for(var cut:cuts) cut.resume.countDown();
                 }
             }
-            if(count>0 || !running[0]) return;
-            running[0]=false;
-            if(rounds[0]<4) {
-                for(var cut:cuts) cut.resume=new java.util.concurrent.CountDownLatch(1);
+            if(elapsed<76) {
+                if(elapsed%20==16) for(var cut:cuts) cut.resume=new java.util.concurrent.CountDownLatch(1);
                 return;
             }
             long unserved=cuts.stream().filter(c->c.denied==0).count();
-            System.out.println("FA2_FAIR unserved="+unserved+" generated="+policy.generated);
+            System.out.println("FA2_FAIR adjacent="+adjacent+" unserved="+unserved+" generated="+policy.generated);
             try {
                 h.assertTrue(unserved==0 && policy.generated==1 && cuts.stream().allMatch(c->c.published==0),"starved admission");
                 for(var a:owners)

@@ -6,10 +6,15 @@ import java.util.concurrent.*;
 final class Cuts {
     static final ConcurrentMap<Path,Cuts> paths=new ConcurrentHashMap<>();
     static final java.util.Set<String> outside=ConcurrentHashMap.newKeySet();
-    volatile boolean deny, fail, failClose, hold, pauseRelease, moveBorder;
+    volatile boolean deny, fail, failClose, hold, pauseRelease, moveBorder, failSnapshot;
     volatile int denied, published;
     volatile CountDownLatch resume=new CountDownLatch(1);
 
+    static String serialization(Path file) {
+        var cut=paths.get(file);
+        if(cut!=null && cut.failSnapshot) throw new IllegalStateException("terminal serialization");
+        return "";
+    }
     static long space(Path path,long free) throws java.io.IOException {
         var cut=paths.get(path);
         if(cut!=null && cut.deny) {
