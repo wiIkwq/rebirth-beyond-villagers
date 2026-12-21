@@ -1,0 +1,160 @@
+package dev.rebirth.beyondvillagers;
+
+import java.nio.file.*;
+import java.util.*;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.nbt.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.gametest.*;
+import static dev.rebirth.beyondvillagers.AwakeTests.*;
+
+@GameTestHolder(RebirthBeyondVillagers.ID)
+@PrefixGameTestTemplate(false)
+public class AdmissionTests {
+    static Path path(Residents a) {
+        return a.body.getServer().getWorldPath(LevelResource.ROOT).resolve("data")
+                .resolve(RebirthBeyondVillagers.ID).resolve(a.body.getUUID()+".pending");
+    }
+    static String read(Path path) {
+        try { return Files.notExists(path)?"":Files.readString(path); }
+        catch(Exception e) { throw new IllegalStateException(e); }
+    }
+    static void drop(GameTestHelper h,Residents a) {
+        var p=a.body.blockPosition().south();
+        var it=new ItemEntity(h.getLevel(),p.getX()+.5,p.getY()+.1,p.getZ()+.5,new ItemStack(Items.OAK_LOG));
+        it.setDeltaMovement(0,0,0);
+        it.setNoPickUpDelay();
+        h.getLevel().addFreshEntity(it);
+    }
+    @GameTest(template="lab",timeoutTicks=320)
+    public static void firstQuota(GameTestHelper h) { pickup(h,false,false); }
+    @GameTest(template="lab",timeoutTicks=320)
+    public static void laterQuota(GameTestHelper h) { pickup(h,true,false); }
+    @GameTest(template="lab",timeoutTicks=320)
+    public static void ambiguousIntent(GameTestHelper h) { pickup(h,false,true); }
+    private static void pickup(GameTestHelper h,boolean later,boolean fail) {
+        var a=start(h);
+        Path file=path(a);
+        var cut=new Cuts();
+        Cuts.paths.put(file,cut);
+        cut.deny=!later && !fail;
+        cut.fail=fail;
+        var policy=a.demand=new Demand(zone(a),LOG,1,later?2:1);
+        drop(h,a);
+        String[] before={later?null:""};
+        long[] denied={-1};
+        h.onEachTick(()->{
+            var m=a.mind;
+            if(m==null) return;
+            if(fail) {
+                if(h.getTick()<100) return;
+                h.assertTrue(m.count()==0 && !a.journal.idle() && cut.published==1
+                        && read(file).startsWith("3 INTENT ") && !read(file).contains("CLOSED "),"ambiguous");
+            } else {
+                if(later && before[0]==null && m.count()==1 && a.journal.idle()) {
+                    before[0]=read(file);
+                    cut.deny=true;
+                    drop(h,a);
+                }
+                if(cut.denied==0) return;
+                if(denied[0]<0) denied[0]=h.getTick();
+                if(cut.deny) {
+                    h.assertTrue(read(file).equals(before[0]) && m.count()==(later?1:0),"history or stock");
+                    if(h.getTick()-denied[0]<8) return;
+                    cut.deny=false;
+                    System.out.println("FA01 later="+later+" idle="+a.journal.idle()+" reason="+m.reason+" stock="+m.count());
+                    h.assertTrue(a.journal.idle() && a.journal.started()==later && cut.denied==1
+                            && !a.body.getPersistentData().getCompound(policy.key).getBoolean("blocked"),"quota latched");
+                }
+                if(m.phase!=Awakening.Phase.COMPLETED || !a.journal.idle()) return;
+                var delta=read(file).substring(before[0].length());
+                h.assertTrue(policy.generated==1 && m.count()==policy.target && delta.lines().count()==2
+                        && delta.startsWith("3 INTENT ") && delta.contains("\nCLOSED "),"balance "+delta);
+            }
+            a.disable();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="lab")
+    public static void releaseQuota(GameTestHelper h) { release(h,"quota"); }
+    @GameTest(template="lab")
+    public static void ambiguousRelease(GameTestHelper h) { release(h,"io"); }
+    @GameTest(template="lab")
+    public static void changedSlot(GameTestHelper h) { release(h,"slot"); }
+    @GameTest(template="lab")
+    public static void changedBag(GameTestHelper h) { release(h,"bag"); }
+    @GameTest(template="lab")
+    public static void changedOwner(GameTestHelper h) { release(h,"owner"); }
+    @GameTest(template="lab")
+    public static void releasedUnload(GameTestHelper h) { release(h,"unload"); }
+    static void release(GameTestHelper h,String mode) {
+        var a=start(h);
+        var v=a.body;
+        var bag=v.getInventory();
+        var op=UUID.randomUUID();
+        var pick=new ItemStack(Items.IRON_PICKAXE);
+        pick.setDamageValue(11);
+        pick.enchant(Enchantments.UNBREAKING,2);
+        pick.getOrCreateTag().putString("fixture","original");
+        var tag=new CompoundTag();
+        tag.putInt("schema",2);
+        tag.putUUID("world",a.id.world());
+        tag.putUUID("agent",v.getUUID());
+        tag.putUUID("operation",op);
+        tag.put("stack",pick.save(new CompoundTag()));
+        var extra=new ListTag();
+        extra.add(new ItemStack(Items.FLINT,2).save(new CompoundTag()));
+        tag.put("additional",extra);
+        var evidence=tag.toString();
+        var digest=GuardFile.hash(evidence);
+        tag.putString("digest",digest);
+        var original=tag.copy();
+        v.getPersistentData().put(OperationGuard.ESCROW,tag);
+        new Awakening(a,zone(a),LOG,1).persist(op,"OUTCOME_UNCERTAIN");
+        String owner=a.id.world()+"/"+v.getUUID()+"/"+v.level().dimension().location();
+        var file=path(a);
+        String hash="a".repeat(64);
+        String intent="3 INTENT "+owner+" goal "+op+" 1 dim/block 0 "+hash+" BREAK_BLOCK minecraft:dirt\n";
+        var proof=new GuardFile.Snapshot(owner,"",hash);
+        var cursor=new GuardFile.Cursor();
+        h.assertTrue(cursor.append(file,true,intent,proof) && cursor.append(file,false,
+                "UNCERTAIN "+op+" "+hash+" "+digest+" OUTCOME_UNCERTAIN\n",proof,evidence),"setup");
+        String before=read(file);
+        var cut=new Cuts();
+        cut.deny=mode.equals("quota");
+        cut.fail=mode.equals("io");
+        Cuts.paths.put(file,cut);
+        long[] at={-1};
+        h.onEachTick(()->{
+            if(cut.deny && cut.denied>0) {
+                h.assertTrue(before.equals(read(file)) && bag.isEmpty() && original.equals(tag),"pre-release");
+                cut.deny=false;
+            }
+            if(at[0]<0 && cut.published>0) {
+                at[0]=h.getTick();
+                switch(mode) {
+                    case "bag" -> bag.setItem(7,new ItemStack(Items.DIRT));
+                    case "slot" -> bag.setItem(0,new ItemStack(Items.DIRT));
+                    case "owner" -> tag.putUUID("agent",UUID.randomUUID());
+                    case "unload" -> v.discard();
+                }
+            }
+            if(h.getTick()<85) return;
+            var delta=read(file).substring(before.length());
+            System.out.println("FA03 "+mode+" denied="+cut.denied+" writes="+cut.published+" pick="+bag.countItem(Items.IRON_PICKAXE));
+            h.assertTrue(delta.lines().filter(s->s.startsWith("4 RELEASE ")).count()==1,"RELEASE count");
+            if(mode.equals("quota")) {
+                h.assertTrue(cut.denied==1 && delta.contains("\nRELEASED ") && !OperationGuard.isolated(v)
+                        && bag.countItem(Items.IRON_PICKAXE)==1 && bag.countItem(Items.FLINT)==2
+                        && original.get("stack").equals(bag.getItem(0).save(new CompoundTag())),"one transfer");
+            } else h.assertTrue(OperationGuard.isolated(v) && bag.countItem(Items.IRON_PICKAXE)==0
+                    && bag.countItem(Items.FLINT)==0 && !delta.contains("\nRELEASED "),"replay");
+            a.disable();
+            h.succeed();
+        });
+    }
+}

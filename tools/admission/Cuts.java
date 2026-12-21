@@ -1,0 +1,28 @@
+package dev.rebirth.beyondvillagers;
+
+import java.nio.file.Path;
+import java.util.concurrent.*;
+
+final class Cuts {
+    static final ConcurrentMap<Path,Cuts> paths=new ConcurrentHashMap<>();
+    volatile boolean deny, fail, hold;
+    volatile int denied, published;
+    final CountDownLatch resume=new CountDownLatch(1);
+
+    static long space(Path path,long free) {
+        var cut=paths.get(path);
+        if(cut!=null && cut.deny) { cut.denied++; return 0; }
+        return free;
+    }
+    static void after(Path path,String line) throws java.io.IOException {
+        var cut=paths.get(path);
+        if(cut==null) return;
+        cut.published++;
+        if(cut.fail) throw new java.io.IOException("after SYNC");
+        if(cut.hold && line.startsWith("CLOSED ")) {
+            try {
+                if(!cut.resume.await(5,TimeUnit.SECONDS)) throw new java.io.IOException("late release");
+            } catch(InterruptedException e) { throw new java.io.IOException(e); }
+        }
+    }
+}
