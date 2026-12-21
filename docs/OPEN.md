@@ -1,5 +1,9 @@
 # 0.6.2-alpha · открытые вопросы
 
+## Foundation A.2 · Admission & Recovery Reliability
+
+[Проверенные границы](results/admission/README.md). Сохраняются открытые причины исторических сбоев exactsupply и onefoureight, ограниченная выборка LIVE и рост p95 на 5.45 мс при 500 жителях, неопределённость сторонних обработчиков и аварий накопителя. Без удаления поколений, наследования, согласования регионов и закрытия Foundation A. RDI T12, T15 и T16 остаются PARTIAL.
+
 [RDI 0.1.1](engineering/evidence/reliability/INTEGRATION.md). Открыты нативные resume и compact (T12), причина исторических сбоев exactsupply и границы работы под задержкой CLOSED (T15), повторяемость SOLO/TEAM и оценка ускорения (T16).
 
 ## RDI 0.1

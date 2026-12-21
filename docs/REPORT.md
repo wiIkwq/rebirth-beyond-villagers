@@ -1,5 +1,11 @@
 # 0.6.2-alpha · измерения
 
+## Foundation A.2
+
+[Семь серий LIVE](results/admission/live.csv) и [ограничения сравнения](results/admission/README.md). При 500 жителях на dad10c2 получены 20.07 TPS и p95 15.71 мс против 10.26 на базе. Баланс нулевой в каждом из 21 окна. [Факты ревью и затраты RDI](results/admission/review.md).
+
+## История RDI 0.1.1
+
 В [RDI 0.1.1](engineering/evidence/reliability/README.md) записаны контролируемый CLOSED, локальная и облачная матрицы и 68,7/81,4 с в первом сравнении SOLO/TEAM.
 
 ## RDI 0.1

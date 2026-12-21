@@ -774,6 +774,202 @@ GT_PASS,cancelbeforepublication
 [21:00:15] [Server thread/INFO] [minecraft/GameTestServer]: All 24 required tests passed :)
 BUILD SUCCESSFUL in 29s
 
+paused
+RDI_RUN aff6105c125c414b88dde27a56f98624 9bbb771a0b6eee4b82fed5153c9d0d575f3dbfec prepare
+RDI_RUN cbd72a0a59b44cb4bc36cc2b3f018048 9bbb771a0b6eee4b82fed5153c9d0d575f3dbfec admission
+FA2_LIFE replacement=true writing=refused newSession=true late=STALE_OWNER stock=1 records=2
+GT_PASS,busyreplacement
+GT_PASS,incompatibleafterbusy
+FA01 border=false later=false idle=true reason=resource busy stock=0
+FA01 border=true later=false idle=true reason=resource busy stock=0
+FA01 border=false later=true idle=true reason=resource busy stock=1
+GT_PASS,firstquota
+GT_PASS,laterquota
+FA03 reselect denied=1 writes=2 pick=1 recoveryTicks=20
+GT_PASS,reselectafterquota
+FA03 quota denied=1 writes=2 pick=1 recoveryTicks=20
+GT_PASS,releasequota
+FA03 bag denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedbag
+FA03 revoke denied=0 writes=2 pick=1 recoveryTicks=-1
+GT_PASS,revokeinsidetransfer
+FA03 unload denied=0 writes=1 pick=0 recoveryTicks=-1
+GT_PASS,releasedunload
+FA03 io denied=0 writes=1 pick=0 recoveryTicks=-1
+GT_PASS,ambiguousrelease
+FA03 slot denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedslot
+FA03 owner denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedowner
+GT_PASS,ambiguousintent
+GT_PASS,quotatargetlost
+GT_PASS,ambiguousclose
+[21:04:17] [Server thread/ERROR] [minecraft/LogTestReporter]: pausedafterrelease failed! paused delivery retained
+FA2_FAIR adjacent=-1 round=1 admitted=64 generated=0
+FA2_FAIR adjacent=-1 round=2 admitted=63 generated=0
+FA2_FAIR adjacent=-1 round=3 admitted=63 generated=1
+FA2_FAIR adjacent=-1 round=4 admitted=63 generated=1
+FA2_FAIR adjacent=-1 unserved=0 generated=1
+GT_PASS,fairrelease
+FA2_LIFE replacement=false writing=refused newSession=true late=STALE_OWNER stock=1 records=2
+GT_PASS,busysamebody
+GT_PASS,cancelbeforepublication
+FA2_MATERIAL attempts=5 phase=SUSPENDED reason=resource busy
+[21:04:19] [Server thread/ERROR] [minecraft/LogTestReporter]: materialpressure failed! pickup suspended
+FA2_FAIR adjacent=0 round=1 admitted=63 generated=0
+FA2_FAIR adjacent=0 round=2 admitted=64 generated=1
+FA2_FAIR adjacent=0 round=3 admitted=40 generated=1
+FA2_FAIR adjacent=0 round=4 admitted=22 generated=1
+FA2_FAIR adjacent=0 unserved=0 generated=1
+GT_PASS,nextfirst
+GT_PASS,retryafterbusy
+FA2_FAIR adjacent=64 round=1 admitted=63 generated=0
+FA2_FAIR adjacent=64 round=2 admitted=64 generated=1
+FA2_FAIR adjacent=64 round=3 admitted=63 generated=1
+FA2_FAIR adjacent=64 round=4 admitted=54 generated=1
+FA2_FAIR adjacent=64 unserved=0 generated=1
+GT_PASS,nextlast
+GT_PASS,uncertainreceipt
+java.lang.IllegalStateException: terminal serialization
+GT_PASS,terminalserialization
+FA2_PERIOD review=true retry=0
+FA2_FAIR adjacent=-2 unserved=0 generated=1
+GT_PASS,delayedreview
+[21:04:24] [Server thread/INFO] [minecraft/GameTestServer]: 2 required tests failed :(
+
+resumed
+RDI_RUN 921d4243833d43818cbf2c6f09e9589d e255658d1c3faccc9ef0972a79bd71fa2eb5f949 prepare
+RDI_RUN 4317647a162f4e10be039e7245a65086 e255658d1c3faccc9ef0972a79bd71fa2eb5f949 admission
+FA2_LIFE replacement=true writing=refused newSession=true late=STALE_OWNER stock=1 records=2
+GT_PASS,busyreplacement
+GT_PASS,incompatibleafterbusy
+FA01 border=false later=false idle=true reason=resource busy stock=0
+FA01 border=true later=false idle=true reason=resource busy stock=0
+FA01 border=false later=true idle=true reason=resource busy stock=1
+GT_PASS,firstquota
+GT_PASS,laterquota
+FA03 reselect denied=1 writes=2 pick=1 recoveryTicks=20
+GT_PASS,reselectafterquota
+FA03 quota denied=1 writes=2 pick=1 recoveryTicks=20
+GT_PASS,releasequota
+FA03 bag denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedbag
+FA03 revoke denied=0 writes=2 pick=1 recoveryTicks=-1
+GT_PASS,revokeinsidetransfer
+FA03 unload denied=0 writes=1 pick=0 recoveryTicks=-1
+GT_PASS,releasedunload
+FA03 io denied=0 writes=1 pick=0 recoveryTicks=-1
+GT_PASS,ambiguousrelease
+FA03 slot denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedslot
+FA03 owner denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedowner
+GT_PASS,ambiguousintent
+GT_PASS,quotatargetlost
+GT_PASS,ambiguousclose
+GT_PASS,pausedafterrelease
+FA2_FAIR adjacent=-1 round=1 admitted=64 generated=0
+FA2_FAIR adjacent=-1 round=2 admitted=63 generated=0
+FA2_FAIR adjacent=-1 round=3 admitted=63 generated=1
+FA2_FAIR adjacent=-1 round=4 admitted=63 generated=1
+FA2_FAIR adjacent=-1 unserved=0 generated=1
+GT_PASS,fairrelease
+FA2_LIFE replacement=false writing=refused newSession=true late=STALE_OWNER stock=1 records=2
+GT_PASS,busysamebody
+GT_PASS,cancelbeforepublication
+FA2_MATERIAL attempts=7 phase=ACTIVE reason=resource busy
+GT_PASS,materialpressure
+FA2_FAIR adjacent=0 round=1 admitted=63 generated=0
+FA2_FAIR adjacent=0 round=2 admitted=64 generated=1
+FA2_FAIR adjacent=0 round=3 admitted=52 generated=1
+FA2_FAIR adjacent=0 round=4 admitted=36 generated=1
+FA2_FAIR adjacent=0 unserved=0 generated=1
+GT_PASS,nextfirst
+GT_PASS,retryafterbusy
+FA2_FAIR adjacent=64 round=1 admitted=63 generated=0
+FA2_FAIR adjacent=64 round=2 admitted=64 generated=1
+FA2_FAIR adjacent=64 round=3 admitted=63 generated=1
+FA2_FAIR adjacent=64 round=4 admitted=64 generated=1
+FA2_FAIR adjacent=64 unserved=0 generated=1
+GT_PASS,nextlast
+GT_PASS,uncertainreceipt
+java.lang.IllegalStateException: terminal serialization
+GT_PASS,terminalserialization
+FA2_PERIOD review=true retry=0
+FA2_FAIR adjacent=-2 unserved=0 generated=1
+GT_PASS,delayedreview
+[21:04:56] [Server thread/INFO] [minecraft/GameTestServer]: All 26 required tests passed :)
+BUILD SUCCESSFUL in 26s
+
+permit
+RDI_RUN d69624ac288d4e788e7c28123c34133c dad10c245b7310ec94bfbae47dfa78c75dd119f5 prepare
+RDI_RUN b55a70b6e86c449ca4e433b501c9a2b5 dad10c245b7310ec94bfbae47dfa78c75dd119f5 admission
+FA2_LIFE replacement=true writing=refused newSession=true late=STALE_OWNER stock=1 records=2
+GT_PASS,busyreplacement
+GT_PASS,incompatibleafterbusy
+FA01 border=false later=false idle=true reason=resource busy stock=0
+FA01 border=true later=false idle=true reason=resource busy stock=0
+FA01 border=false later=true idle=true reason=resource busy stock=1
+GT_PASS,firstquota
+GT_PASS,laterquota
+FA03 reselect denied=1 writes=2 pick=1 recoveryTicks=20
+GT_PASS,reselectafterquota
+FA03 quota denied=1 writes=2 pick=1 recoveryTicks=20
+GT_PASS,releasequota
+FA03 bag denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedbag
+FA03 revoke denied=0 writes=2 pick=1 recoveryTicks=-1
+GT_PASS,revokeinsidetransfer
+FA03 unload denied=0 writes=1 pick=0 recoveryTicks=-1
+GT_PASS,releasedunload
+FA03 io denied=0 writes=1 pick=0 recoveryTicks=-1
+GT_PASS,ambiguousrelease
+FA03 slot denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedslot
+FA03 owner denied=0 writes=2 pick=0 recoveryTicks=-1
+GT_PASS,changedowner
+GT_PASS,ambiguousintent
+GT_PASS,quotatargetlost
+GT_PASS,ambiguousclose
+GT_PASS,pausedafterrelease
+FA2_FAIR adjacent=-1 round=1 admitted=64 generated=0
+FA2_FAIR adjacent=-1 round=2 admitted=63 generated=0
+FA2_FAIR adjacent=-1 round=3 admitted=63 generated=1
+FA2_FAIR adjacent=-1 round=4 admitted=63 generated=1
+FA2_PRESSURE adjacent=-1 served=true
+FA2_FAIR adjacent=-1 unserved=0 generated=1
+GT_PASS,fairrelease
+FA2_LIFE replacement=false writing=refused newSession=true late=STALE_OWNER stock=1 records=2
+GT_PASS,busysamebody
+GT_PASS,cancelbeforepublication
+FA2_MATERIAL attempts=7 phase=ACTIVE reason=resource busy
+GT_PASS,materialpressure
+GT_PASS,lastpermit
+FA2_FAIR adjacent=0 round=1 admitted=63 generated=0
+FA2_FAIR adjacent=0 round=2 admitted=64 generated=1
+FA2_FAIR adjacent=0 round=3 admitted=48 generated=1
+FA2_FAIR adjacent=0 round=4 admitted=33 generated=1
+FA2_PRESSURE adjacent=0 served=true
+FA2_FAIR adjacent=0 unserved=0 generated=1
+GT_PASS,nextfirst
+GT_PASS,retryafterbusy
+FA2_FAIR adjacent=64 round=1 admitted=63 generated=0
+FA2_FAIR adjacent=64 round=2 admitted=64 generated=1
+FA2_FAIR adjacent=64 round=3 admitted=58 generated=1
+FA2_FAIR adjacent=64 round=4 admitted=64 generated=1
+FA2_PRESSURE adjacent=64 served=true
+FA2_FAIR adjacent=64 unserved=0 generated=1
+GT_PASS,nextlast
+GT_PASS,uncertainreceipt
+java.lang.IllegalStateException: terminal serialization
+GT_PASS,terminalserialization
+FA2_PERIOD review=true retry=0
+FA2_PRESSURE adjacent=-2 served=true
+FA2_FAIR adjacent=-2 unserved=0 generated=1
+GT_PASS,delayedreview
+[21:11:51] [Server thread/INFO] [minecraft/GameTestServer]: All 27 required tests passed :)
+BUILD SUCCESSFUL in 39s
+
 publication
 RDI_RUN 256a6467d265498488c93fd599143848 133210387ce52c68ee46a4b90a83100967e855d7 publication
 GuardFile SHA-256 7028fcabf92671d4f652a4b93f58ebb0ca5a87b2743ce26fb763a3664728117b
@@ -872,6 +1068,37 @@ RDI_RUN 79d7bdca32b1428d9ed4757ea94d4433 1838aca94266d70c6f29c1cb94f223b3de29ce3
 BUILD SUCCESSFUL in 1m 2s
 98 JUnit passed, 109 Forge successes
 9ae3c2ba6ff1dea900a7882af367c150ef9c506e0f29b97ba8bfba82f2f4ded6  rebirth_beyond_villagers-0.6.2-alpha.jar
+
+check5
+RDI_RUN 4de2b418ea2347b782e8478e83aba12c e255658d1c3faccc9ef0972a79bd71fa2eb5f949 forge-check
+[21:05:47] [Server thread/INFO] [minecraft/GameTestServer]: All 109 required tests passed :)
+BUILD SUCCESSFUL in 48s
+98 JUnit passed, 109 Forge successes
+8eb0afcaaf6b7e98dec1ccc6c57b812c1131869e34ff6b5d33da2102c5bf1b02  rebirth_beyond_villagers-0.6.2-alpha.jar
+
+check6
+RDI_RUN 284edc036df24a05a71f4d39c6cbc401 dad10c245b7310ec94bfbae47dfa78c75dd119f5 forge-check
+[21:13:04] [Server thread/INFO] [minecraft/GameTestServer]: All 109 required tests passed :)
+BUILD SUCCESSFUL in 1m 11s
+98 JUnit passed, 109 Forge successes
+14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6  rebirth_beyond_villagers-0.6.2-alpha.jar
+
+verified-release
+RDI_RUN b9ac75295b254f088e08faadf79cb829 e255658d1c3faccc9ef0972a79bd71fa2eb5f949 lab
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_EXTRA [{Count:2b,id:"minecraft:flint"}]
+LAB_ESCROW 96ad3d87-d81c-4705-a1c5-ae8659ceccf0 {Count:1b,id:"minecraft:iron_pickaxe",tag:{Damage:11,Enchantments:[{id:"minecraft:unbreaking",lvl:2s}],fixture:"original"}}
+LAB_RESULT loan stopped
+LAB_RESULT release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify=false
+LAB_RESULT release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify=true
+LAB_RELEASE releaseReturn prior 584 after 1009
+LAB_RESULT partial pick=1 flint=2 isolated
+LAB_RELEASE releaseThrow prior 584 after 1018
+LAB_RESULT death no release
+LAB_RELEASE releaseDeath prior 584 after 584
+LAB_FAULT_READY releaseCrash 46438
+LAB_RESULT no replay after crash
+LAB_RELEASE releaseCrash prior 584 after 898
 
 delivery-release
 RDI_RUN 61cd7df6e5a14917bbb180a5e8407c53 1838aca94266d70c6f29c1cb94f223b3de29ce37 lab
@@ -993,4 +1220,32 @@ GT_PASS,retryafterbusy
 BALANCE,exact-1,113,1,0,0
 BALANCE,exact-4,416,4,0,0
 BALANCE,exact-8,801,8,0,0
+GT_PASS,exactsupply
+
+verified historic controls
+GT_PASS,individualmemory
+BALANCE,A-1,175,1,6,1
+BALANCE,A-4,371,4,4,0
+BALANCE,A-8,766,8,0,0
+GT_PASS,onefoureight
+GT_PASS,transfer
+GT_PASS,openfloor
+GT_PASS,retryafterbusy
+BALANCE,exact-1,117,1,0,0
+BALANCE,exact-4,407,4,0,0
+BALANCE,exact-8,795,8,0,0
+GT_PASS,exactsupply
+
+handoff historic controls
+GT_PASS,individualmemory
+BALANCE,A-1,116,1,7,0
+BALANCE,A-4,377,4,4,0
+BALANCE,A-8,753,8,0,0
+GT_PASS,onefoureight
+GT_PASS,transfer
+GT_PASS,openfloor
+GT_PASS,retryafterbusy
+BALANCE,exact-1,101,1,0,0
+BALANCE,exact-4,413,4,0,0
+BALANCE,exact-8,818,8,0,0
 GT_PASS,exactsupply

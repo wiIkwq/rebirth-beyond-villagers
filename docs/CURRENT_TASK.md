@@ -2,7 +2,7 @@
 
 ## Foundation A.2 · [допуск и восстановление](results/admission/README.md)
 
-P0. Проверить FA01–03 в изолированных мирах. Ветка foundation/admission-recovery, без слияния, релиза и закрытия Foundation A.
+P9. Передача FA01–03 по [состоянию задач](results/admission/task.json) и [ревью](results/admission/review.md). Сверить Actions по head PR и дождаться решения автора. Ветка foundation/admission-recovery, без слияния, релиза и закрытия Foundation A.
 
 ## История RDI
 

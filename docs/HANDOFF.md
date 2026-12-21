@@ -1,5 +1,9 @@
 # 0.6.2-alpha · передача на независимое ревью
 
+## Foundation A.2 · допуск и восстановление
+
+База 150b436, игровой код и стенд dad10c2. [Сборка и реестр FA01–03](results/admission/README.md), [ревью](results/admission/review.md), [управляемые прогоны](results/admission/receipts.json). Открывать черновой PR из foundation/admission-recovery в main. Сверять head_sha Actions с PR. Проверить игровые переходы на копии мира, сохранить полные world/data и журналы. Требуются отдельная авторская приёмка и решение об интеграции.
+
 ## RDI 0.1.1
 
 [Итоговый отчёт](engineering/evidence/reliability/INTEGRATION.md) и [черновой PR №1](https://github.com/wiIkwq/rebirth-beyond-villagers/pull/1). Автор подтвердил Trusted и точный контекст при startup. Нативные resume и compact, отрицательные наблюдения GameTest и пределы SOLO/TEAM остаются в [матрице](engineering/ACCEPTANCE.md). CI сверяется с текущим head. Решение об интеграции остаётся за автором.

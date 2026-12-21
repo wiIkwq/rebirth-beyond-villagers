@@ -42,12 +42,24 @@
         "authority conflict, unknown effect, occupied fixture"
       ],
       "status": "PARTIAL",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "changed_files": [
+        "docs/results/admission/README.md",
+        "docs/results/admission/task.json"
+      ],
+      "decisions": [
+        "6819663",
+        "1838aca",
+        "e255658",
+        "dad10c2"
+      ],
+      "results": [
+        "FA01–03 reproduced and corrected. Local integrated check, serial LIVE and pinned review recorded."
+      ],
+      "open_issues": [
+        "Foundation A remains open. Author acceptance and merge are separate."
+      ],
       "blockers": [],
-      "next_step": "Verify revocation in setItem, then review, benchmarks and delivery."
+      "next_step": "Check the draft PR head and its Actions runs. Await author decision."
     },
     {
       "id": "RDI-FA2-P0",
@@ -105,7 +117,7 @@
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P1",
@@ -162,7 +174,7 @@
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P2",
@@ -212,14 +224,18 @@
         "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java"
       ],
       "decisions": [
-        "a275b60"
+        "a275b60",
+        "0ba2f96",
+        "d946c8b",
+        "e255658"
       ],
       "results": [
-        "firstQuota and laterQuota, ambiguousIntent, cancelBeforePublication passed on 7960920."
+        "First and subsequent quota refusals, target loss, cancellation and post-sync faults covered at 1838aca.",
+        "Permit pressure released after 150 ticks. One pickup on the same goal."
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P3",
@@ -266,17 +282,22 @@
       ],
       "status": "VERIFIED",
       "changed_files": [
-        "src/main/java/dev/rebirth/beyondvillagers/Demand.java"
+        "src/main/java/dev/rebirth/beyondvillagers/Demand.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java",
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java"
       ],
       "decisions": [
-        "5832132"
+        "5832132",
+        "0ba2f96",
+        "d946c8b",
+        "6819663"
       ],
       "results": [
-        "retryAfterBusy passed for two owners, cancellation and missing history."
+        "BUSY cadence, multiple owners, cancellation, stale review, missing history, delayed review and adjacent pressure passed."
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P4",
@@ -320,20 +341,23 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "changed_files": [
         "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java",
-        "src/main/java/dev/rebirth/beyondvillagers/Residents.java"
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Custody.java"
       ],
       "decisions": [
-        "7549f3f"
+        "7549f3f",
+        "529c265",
+        "d946c8b"
       ],
       "results": [
-        "releaseQuota, changed owner, slots, inventory, unload and post-sync failure passed. Verify reentrant revocation."
+        "One transfer after quota refusal. Revocation, change of destination, post-SYNC failure, partial delivery, death, halt and restart tested."
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P5",
@@ -384,14 +408,18 @@
         "src/main/java/dev/rebirth/beyondvillagers/Residents.java"
       ],
       "decisions": [
-        "60e8a75"
+        "60e8a75",
+        "e255658"
       ],
       "results": [
-        "Same and replacement body tested while CLOSED held. Historical quantity causes unresolved."
+        "Same and replacement body tested while CLOSED held. Historical quantity causes unresolved.",
+        "Non-ticking loaded owner detaches delivery and cannot replay RELEASE."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "Historical timing and quantity failures lack complete causal evidence."
+      ],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P6",
@@ -435,20 +463,29 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "changed_files": [
         "tools/admission/AdmissionTests.java",
-        "tools/admission/Cuts.java"
+        "tools/admission/Cuts.java",
+        "docs/results/admission/trials.txt",
+        "tools/admission/probe.py",
+        "src/gametest/java/dev/rebirth/beyondvillagers/GuardTrial.java"
       ],
       "decisions": [
-        "7960920"
+        "7960920",
+        "1332103",
+        "1838aca",
+        "cb72048",
+        "9bbb771",
+        "e255658",
+        "dad10c2"
       ],
       "results": [
-        "13 isolated tests passed. Seven segment cuts and release crash/replay passed. Additional callback tests pending."
+        "27/27 isolated tests. Seven publication cuts, guarded process halts and release crash/replay tested. Scope and intermediate revisions in receipts.json."
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Integrated verification and independent review"
+      "next_step": "Keep the regression controls in the admission protocol."
     },
     {
       "id": "RDI-FA2-P7",
@@ -492,13 +529,22 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "status": "PARTIAL",
+      "changed_files": [
+        "docs/results/admission/live.csv"
+      ],
+      "decisions": [
+        "1838aca",
+        "dad10c2"
+      ],
+      "results": [
+        "21 serial short observations. Zero balance errors, p95 on 500 delta +5.45 ms from baseline to final checkout."
+      ],
+      "open_issues": [
+        "No long-run fairness, isolated retry CPU cost or statistical regression verdict."
+      ],
       "blockers": [],
-      "next_step": "Compare serial LIVE profiles"
+      "next_step": "Replicate long runs under controlled load before drawing performance conclusions."
     },
     {
       "id": "RDI-FA2-P8",
@@ -538,13 +584,24 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
+      "status": "VERIFIED",
       "changed_files": [],
-      "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "decisions": [
+        "7960920",
+        "0ba2f96",
+        "d946c8b",
+        "1838aca",
+        "e255658",
+        "dad10c2"
+      ],
+      "results": [
+        "Pinned read-only reviews. Findings, fixes and outstanding boundaries in review.md."
+      ],
+      "open_issues": [
+        "Static sign-off covers the final increment only. No long-run fairness proof."
+      ],
       "blockers": [],
-      "next_step": "Independent read-only review"
+      "next_step": "Review remaining limits with the author."
     },
     {
       "id": "RDI-FA2-P9",
@@ -588,13 +645,31 @@
       "stop_conditions": [
         "authority conflict, unknown effect, occupied fixture"
       ],
-      "status": "SPECIFIED",
-      "changed_files": [],
-      "decisions": [],
-      "results": [],
-      "open_issues": [],
+      "status": "PARTIAL",
+      "changed_files": [
+        "docs/results/admission/review.md",
+        "docs/results/admission/receipts.json",
+        "docs/HANDOFF.md",
+        "docs/REPORT.md",
+        "docs/LOG.md",
+        "docs/OPEN.md",
+        "docs/PROJECT_STATE.md",
+        "docs/CURRENT_TASK.md",
+        "docs/architecture/IMPLEMENTATION.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "decisions": [
+        "1838aca",
+        "dad10c2"
+      ],
+      "results": [
+        "98 JUnit, 109 required Forge, 11 RDI checks. External Forge saved and stopped. Public integration tracked in draft PR."
+      ],
+      "open_issues": [
+        "Remote verdict is bound to the full PR head outside this snapshot."
+      ],
       "blockers": [],
-      "next_step": "Integration and draft PR"
+      "next_step": "Verify Actions on the submitted head. Keep PR unmerged."
     },
     {
       "id": "RDI-FA2-REVIEW-BUSY",

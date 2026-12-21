@@ -707,6 +707,93 @@
   },
   {
     "artifact_sha256": {
+      "paused.log": "48f6ce97a2dacea62745b431c86d656ec2e9a1f1cf1232a6b28037d680279037"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 ../../../tools/admission/probe.py",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "paused",
+    "head_sha": "9bbb771a0b6eee4b82fed5153c9d0d575f3dbfec",
+    "limitations": "Disposable instrumentation only",
+    "location": "paused.log",
+    "result": "2/26 failed: pickup suspended and paused delivery retained",
+    "run_id": "cbd72a0a59b44cb4bc36cc2b3f018048",
+    "schema": 1,
+    "task_id": "P8",
+    "worktree": "fa2-test-paused",
+    "dependency_count": 220,
+    "dependency_map_sha256": "5551f0c7aca4fd2c3ccdd477bebfefb6961023132b1971aae4211870d2831a31",
+    "dirty_paths": 32
+  },
+  {
+    "artifact_sha256": {
+      "resumed.log": "535185f1e43d0e865b300bd3a2fc7f4a9f3c1c066a649c271575ebb20c9fbe58"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 ../../../tools/admission/probe.py",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "resumed",
+    "head_sha": "e255658d1c3faccc9ef0972a79bd71fa2eb5f949",
+    "limitations": "Disposable instrumentation only",
+    "location": "resumed.log",
+    "result": "26/26 passed, including permit exhaustion and non-ticking owner",
+    "run_id": "4317647a162f4e10be039e7245a65086",
+    "schema": 1,
+    "task_id": "P8",
+    "worktree": "fa2-test-resumed",
+    "dependency_count": 220,
+    "dependency_map_sha256": "c93e3c2c3d7951873518a1a2f69ccd3030ef63b95bd89301375da24a430f234e",
+    "dirty_paths": 32
+  },
+  {
+    "artifact_sha256": {
+      "permit.log": "df79d3bce921b9bc2a67e1468ff1f73e92e4e4314ad26666d0fa6aefda8cbdd6"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 ../../../tools/admission/probe.py",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "permit",
+    "head_sha": "dad10c245b7310ec94bfbae47dfa78c75dd119f5",
+    "limitations": "Disposable instrumentation only",
+    "location": "permit.log",
+    "result": "27/27 passed, including material versus movement and pre-release pressure",
+    "run_id": "b55a70b6e86c449ca4e433b501c9a2b5",
+    "schema": 1,
+    "task_id": "P8",
+    "worktree": "fa2-test-permit",
+    "dependency_count": 220,
+    "dependency_map_sha256": "3bb08db1994d5f8e6184ef6c58f705bb22043d54bd9837571cd6f41dd8f9fb3e",
+    "dirty_paths": 32
+  },
+  {
+    "artifact_sha256": {
       "final-live.log": "6f64aef699a87febf740b71fc0246db6eac1f4bf49a66cac1bd10b35e88ca686",
       "measurements.json": "c13dea69be2005a443b3027668b713e846fcd4efea5d64278180a7ec1341d853",
       "rebirth_beyond_villagers-0.6.2-alpha.jar": "5f015de776d2e4ddb1a02fbd3b95bb24ddd656cdcb62991dafb30efba5ed82a3"
@@ -896,6 +983,132 @@
   },
   {
     "artifact_sha256": {
+      "measurements.json": "d5c86f7b66284fbe0d9349dbdff88f1d56fcafabaff476344619141754f7195d",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "8eb0afcaaf6b7e98dec1ccc6c57b812c1131869e34ff6b5d33da2102c5bf1b02",
+      "verified-live.log": "3b24654016c43c8595689e1557ef7c9fb352b79fc84acd249320483c8b2ff44a"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 tools/benchmark.py short --modes active --sizes 100 250 500 --out ../verified-live",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "verified-live",
+    "head_sha": "e255658d1c3faccc9ef0972a79bd71fa2eb5f949",
+    "limitations": "Single 10s trial per size",
+    "location": "verified-live.log",
+    "result": "3/3 balance=0",
+    "run_id": "9160e51551aa41b1ab9275d3cb6f82e3",
+    "schema": 1,
+    "task_id": "P7",
+    "worktree": "verified",
+    "dependency_count": 218,
+    "dependency_map_sha256": "fd4f8ead54fc3e87fc89665192bdfedd83a883b01f2dbc8824a3a2fca62ed303",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "check.log": "7bfbc2140fb595ae000b99cccd31971bfc65e4841b9078b3a895d30678459143",
+      "check5.log": "e5ab0f52a8402a72816f336b0a6e039e88e9fa9e2e86c1a7d88fc7fdf9ca1078",
+      "rdi-forge-check.json": "4cfd6919177ee9daa87c8db91a56df17fd77719db4507b8a34ed577c7fd91de5",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "8eb0afcaaf6b7e98dec1ccc6c57b812c1131869e34ff6b5d33da2102c5bf1b02"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "tools/check clean --offline",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "check5",
+    "head_sha": "e255658d1c3faccc9ef0972a79bd71fa2eb5f949",
+    "limitations": "See full local Forge receipt",
+    "location": "check5.log",
+    "result": "98 JUnit and 109 Forge",
+    "run_id": "4de2b418ea2347b782e8478e83aba12c",
+    "schema": 1,
+    "task_id": "P9",
+    "worktree": "verified",
+    "dependency_count": 218,
+    "dependency_map_sha256": "fd4f8ead54fc3e87fc89665192bdfedd83a883b01f2dbc8824a3a2fca62ed303",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "handoff-live.log": "aabcf1940b5f85a59bbca5f313f2bc7c8d7c42dde868aa5e9ad2e5936562f03b",
+      "measurements.json": "b60165bed2b329a4c3cdea933637c03555423038ff4b53844867504d38c405b4",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 tools/benchmark.py short --modes active --sizes 100 250 500 --out ../handoff-live",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "handoff-live",
+    "head_sha": "dad10c245b7310ec94bfbae47dfa78c75dd119f5",
+    "limitations": "Single 10s trial per size",
+    "location": "handoff-live.log",
+    "result": "3/3 balance=0",
+    "run_id": "29048c8d5de54c7ba3bffcfaa7f0ec52",
+    "schema": 1,
+    "task_id": "P7",
+    "worktree": "handoff",
+    "dependency_count": 218,
+    "dependency_map_sha256": "81e500a17bc84bafe639144b3e80cd84dd0e8b05f2fface7129866a862ae1587",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "check.log": "284d3b78685891ca7171870c22caa3f76efdb52e92e9477df6c38a4e9cddc787",
+      "check6.log": "5e22248b2e5aa3caca298be9a0c49700d2d677f4e0b041787f4838e1fd83b77b",
+      "rdi-forge-check.json": "baef9f2d06e523d288bea972b5cb88e1d878e9a0a6d8b75d878d52661228b375",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "tools/check clean --offline",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "check6",
+    "head_sha": "dad10c245b7310ec94bfbae47dfa78c75dd119f5",
+    "limitations": "See full local Forge receipt",
+    "location": "check6.log",
+    "result": "98 JUnit and 109 Forge",
+    "run_id": "284edc036df24a05a71f4d39c6cbc401",
+    "schema": 1,
+    "task_id": "P9",
+    "worktree": "handoff",
+    "dependency_count": 218,
+    "dependency_map_sha256": "81e500a17bc84bafe639144b3e80cd84dd0e8b05f2fface7129866a862ae1587",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
       "final-release.log": "a35e267b8a95bbac5f8574fbe3404de22a4351df035677bf083541ae79590c3c"
     },
     "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
@@ -979,6 +1192,35 @@
     "worktree": "delivery1",
     "dependency_count": 218,
     "dependency_map_sha256": "ca90ed84700b8b769e6d7e172a1effa4eb5d26d8be45bed739843a5d39569a68",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "verified-release.log": "f19735dfa0a4d72454ba3ab1d20b1ca2093a8bd9dc4658c200b9d8c1a9476978"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 tools/lab.py release",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "verified-release",
+    "head_sha": "e255658d1c3faccc9ef0972a79bd71fa2eb5f949",
+    "limitations": "Disposable worlds, Forge",
+    "location": "verified-release.log",
+    "result": "All four release cases passed",
+    "run_id": "b9ac75295b254f088e08faadf79cb829",
+    "schema": 1,
+    "task_id": "P6",
+    "worktree": "verified",
+    "dependency_count": 218,
+    "dependency_map_sha256": "fd4f8ead54fc3e87fc89665192bdfedd83a883b01f2dbc8824a3a2fca62ed303",
     "dirty_paths": 0
   },
   {
@@ -1072,6 +1314,68 @@
     "worktree": "delivery1",
     "dependency_count": 218,
     "dependency_map_sha256": "ca90ed84700b8b769e6d7e172a1effa4eb5d26d8be45bed739843a5d39569a68",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "production-8487af162fce4742a37b5069b01426a9.log": "58785a821801d3f338913be1564240ff5ca552e4ddc1d2037cbe94546d16a8c8",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "8eb0afcaaf6b7e98dec1ccc6c57b812c1131869e34ff6b5d33da2102c5bf1b02",
+      "verified-prod.log": "ae473571dbc5e3f1e96be56a1a55bcae6602e9ac11c14a4127dfbafbc9071da7"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 tools/server.py forge production",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "verified-prod",
+    "head_sha": "e255658d1c3faccc9ef0972a79bd71fa2eb5f949",
+    "limitations": "External Forge 47.4.28, startup only",
+    "location": "verified-prod.log",
+    "result": "Startup, save and stop",
+    "run_id": "8487af162fce4742a37b5069b01426a9",
+    "schema": 1,
+    "task_id": "P9",
+    "worktree": "verified",
+    "dependency_count": 218,
+    "dependency_map_sha256": "fd4f8ead54fc3e87fc89665192bdfedd83a883b01f2dbc8824a3a2fca62ed303",
+    "dirty_paths": 0
+  },
+  {
+    "artifact_sha256": {
+      "handoff-prod.log": "308c463739721bff94ec139f2baca328c900c928ab658dc5674a16bd22a1608e",
+      "production-ec76f98a7540480580eb450fce79503a.log": "4463beeb97ed9a06d30cd64322a6e3f7cc115897e7b9d114475f09d4d41eeeed",
+      "rebirth_beyond_villagers-0.6.2-alpha.jar": "14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6"
+    },
+    "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+    "command": "python3 tools/server.py forge production",
+    "dependency_roots": [
+      "src",
+      "tools",
+      "build.gradle",
+      "gradle.properties",
+      "settings.gradle",
+      "gradle",
+      "gradlew"
+    ],
+    "environment": "macOS arm64 M4, Temurin 17.0.17, Forge 47.4.28",
+    "evidence_id": "handoff-prod",
+    "head_sha": "dad10c245b7310ec94bfbae47dfa78c75dd119f5",
+    "limitations": "External Forge 47.4.28, startup only",
+    "location": "handoff-prod.log",
+    "result": "Startup, save and stop",
+    "run_id": "ec76f98a7540480580eb450fce79503a",
+    "schema": 1,
+    "task_id": "P9",
+    "worktree": "handoff",
+    "dependency_count": 218,
+    "dependency_map_sha256": "81e500a17bc84bafe639144b3e80cd84dd0e8b05f2fface7129866a862ae1587",
     "dirty_paths": 0
   },
   {
