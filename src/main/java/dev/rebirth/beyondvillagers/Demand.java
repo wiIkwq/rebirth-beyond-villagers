@@ -18,6 +18,8 @@ final class Demand {
     private String candidate;
     private long sampleAt;
     private CompletableFuture<GuardFile.Review> review;
+    private boolean waitingForPermit;
+    boolean waitingForPermit() { return waitingForPermit; }
 
     Demand(BodyAction.Area area,Ref item,int low,int target) {
         item.require(Kind.ITEM);
@@ -43,6 +45,7 @@ final class Demand {
         // may submit again. Every other negative verdict remains latched.
         if(result!=null && result.summary().equals("BUSY")) {
             review=null;
+            waitingForPermit=true;
             return false;
         }
         return result!=null && (result.clean() || result.summary().equals("NO_JOURNAL"));
@@ -72,6 +75,7 @@ final class Demand {
     boolean evaluate(Residents a,long tick,boolean admit) {
         if(tick<next || a.demand!=this || Residents.active.get(a.id.id())!=a
                 || !a.id.id().equals(a.body.getUUID()) || !a.body.isAddedToWorld()) return false;
+        waitingForPermit=false;
         next=tick+PERIOD;
         var v=a.body;
         if(!area.permits(v,v.blockPosition())) {

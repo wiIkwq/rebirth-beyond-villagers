@@ -354,13 +354,14 @@ final class OperationGuard {
         }
     }
 
-    // Keep one due time per journal, not a queue of old requests. An owner
-    // denied a permit stays due. Rebuild a request only on its actual turn.
-    static int recoveryBudget(long tick) {
-        int leave=(tick/RECOVERY_PERIOD)%2==0?1:0;
+    static int recoveryBudget(long tick,boolean reviewWaiting) {
+        // BUSY lasts until the actual next evaluation. Do not lend the last
+        // permit back to recovery just because the scheduling phase changed.
+        int leave=(reviewWaiting || (tick/RECOVERY_PERIOD)%2==0)?1:0;
         return Math.max(0,capacity.availablePermits()-leave);
     }
 
+    // Keep one due time per journal. Rebuild a request only on its actual turn.
     static void considerRecovery(Residents a,SimulationTick now) {
         Journal journal=a.journal;
         Villager v=a.body;
