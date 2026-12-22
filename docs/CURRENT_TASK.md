@@ -1,5 +1,17 @@
 # Текущая задача
 
+## Foundation A.2 · [Final Stabilization](results/stabilization/protocol.md)
+
+P0 · [FS01–05](results/stabilization/task.json). Только ветка PR №2, без слияния, релиза и закрытия Foundation A.
+
+[Итоги FS01–05 и матрица](results/stabilization/final.md). REWORK_REQUIRED. Разобрать [зависимости после сессии без INTENT](results/stabilization/review.md) и [достижимость предмета под навесом](results/stabilization/investigation.md). Нужны архитектурная оценка и решение автора. Новые механики и форматы не согласованы.
+
+## Foundation A.2 · [допуск и восстановление](results/admission/README.md)
+
+P9. Передача FA01–03 по [состоянию задач](results/admission/task.json) и [ревью](results/admission/review.md). Сверить Actions по head PR и дождаться решения автора. Ветка foundation/admission-recovery, без слияния, релиза и закрытия Foundation A.
+
+## История RDI
+
 RDI 0.1.1 — [готовность к интеграции](engineering/evidence/reliability/INTEGRATION.md). Автор подтвердил Trusted и доставку контекста на startup. Сверить CI на head чернового PR №1 и дождаться отдельного решения автора. T12, T15 и T16 остаются PARTIAL.
 
 ## RDI 0.1 · отдельная инженерная задача

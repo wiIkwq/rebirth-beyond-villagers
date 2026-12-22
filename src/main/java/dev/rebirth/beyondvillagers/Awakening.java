@@ -29,6 +29,9 @@ final class Awakening {
     int workTicks,elapsedTicks,queueTicks,communicationTicks,actionTicks;
     long serverNs;
     boolean waitingForInput() { return pending!=null || conversation.waiting(); }
+    boolean needsPermit() {
+        return plan!=null && current==null && plan.steps().get(index).action().material();
+    }
     int attempts,failures,stock,index,nodes,paths;
     record Attempt(UUID goal,int number,long revision,long job,long generation) {}
     long planLatency,submittedAt;
@@ -76,8 +79,12 @@ final class Awakening {
         conversation.cancel();
         if(pending!=null) Residents.jobs.cancel(owner.id);
         if(current!=null) {
+            // A requested material primitive has not entered the executor.
+            // Its cancellation is not a trial, regardless of worker timing.
+            boolean executed=!current.step.action().material() || current.state!=State.REQUESTED;
             current.cancel();
-            if(feedback.isEmpty() || !feedback.peekLast().operation().equals(current.operation))
+            if(executed
+                    && (feedback.isEmpty() || !feedback.peekLast().operation().equals(current.operation)))
                 recordFeedback(current.state,WorldClock.of(owner.body.getServer()).tick().value());
             if(current.guard!=null) current.guard.finish(current.state==State.OUTCOME_UNCERTAIN);
         }
@@ -98,6 +105,12 @@ final class Awakening {
     private void retry(String why,long tick) {
         stop(++failures>=5?Phase.SUSPENDED:Phase.ACTIVE,why);
         next=tick+5;
+    }
+    private void defer(long tick) {
+        // No intent, no effect and no evidence of a change in the scene.
+        // Replan under the original goal's attempt and time limits.
+        stop(Phase.ACTIVE,"resource busy");
+        next=tick+Demand.PERIOD;
     }
     int count() {
         var bag=owner.body.getInventory();
@@ -320,12 +333,18 @@ final class Awakening {
                 forecast=step.action()==Definition.MOVE_TO && step.leg().ordinary()?plan.walkTicks():baseline;
                 current=new BodyAction(owner,area,step,sight.bindings().get(plan.source()));
                 if(step.action().material()) {
-                    current.guard=OperationGuard.begin(current,now,rules,goalId);
+                    var admission=OperationGuard.begin(current,now,rules,goalId);
+                    if(admission.busy()) { defer(t); return false; }
+                    current.guard=admission.guard();
                     if(current.guard==null) { retry("resource busy",t); return false; }
                 }
             }
             if(current.guard!=null) {
                 if(current.guard.waiting()) { current.guardWait++; return false; }
+                if(current.guard.deferred()) {
+                    defer(t);
+                    return false;
+                }
                 if(!current.guard.ready(now)) { stop(Phase.SUSPENDED,"NEEDS_RECONCILIATION"); return false; }
             }
             var running=current;

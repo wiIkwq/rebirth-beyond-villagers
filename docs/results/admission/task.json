@@ -1,0 +1,732 @@
+{
+  "schema": 1,
+  "tasks": [
+    {
+      "id": "RDI-FA2",
+      "parent": null,
+      "level": "initiative",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Admission and recovery reliability",
+      "scope": [
+        "Admission and recovery reliability"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Admission and recovery reliability",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [
+        "docs/results/admission/README.md",
+        "docs/results/admission/task.json"
+      ],
+      "decisions": [
+        "6819663",
+        "1838aca",
+        "e255658",
+        "dad10c2"
+      ],
+      "results": [
+        "FA01–03 reproduced and corrected. Local integrated check, serial LIVE and pinned review recorded."
+      ],
+      "open_issues": [
+        "Foundation A remains open. Author acceptance and merge are separate."
+      ],
+      "blockers": [],
+      "next_step": "Check the draft PR head and its Actions runs. Await author decision."
+    },
+    {
+      "id": "RDI-FA2-P0",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Baseline and controlled reproduction",
+      "scope": [
+        "Baseline and controlled reproduction"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "Baseline and controlled reproduction",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java",
+        "tools/admission/AdmissionTests.java",
+        "tools/admission/Cuts.java",
+        "tools/admission/probe.py",
+        "tools/required.txt"
+      ],
+      "decisions": [
+        "38f2da2"
+      ],
+      "results": [
+        "Baseline controls 98/108. Instrumented baseline failed firstQuota, laterQuota, retryAfterBusy and releaseQuota."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P1",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Typed publication outcomes",
+      "scope": [
+        "Typed publication outcomes"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P0"
+      ],
+      "acceptance": [
+        "Typed publication outcomes",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/GuardFile.java",
+        "src/main/java/dev/rebirth/beyondvillagers/JournalSpace.java"
+      ],
+      "decisions": [
+        "e2bc6d9"
+      ],
+      "results": [
+        "Only quota denial emits DEFERRED. Filesystem uncertainty latches UNKNOWN."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P2",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Recover quota denial without replay",
+      "scope": [
+        "Recover quota denial without replay"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P1"
+      ],
+      "acceptance": [
+        "Recover quota denial without replay",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/Awakening.java",
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java"
+      ],
+      "decisions": [
+        "a275b60",
+        "0ba2f96",
+        "d946c8b",
+        "e255658"
+      ],
+      "results": [
+        "First and subsequent quota refusals, target loss, cancellation and post-sync faults covered at 1838aca.",
+        "Permit pressure released after 150 ticks. One pickup on the same goal."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P3",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Retry review BUSY for the same Demand",
+      "scope": [
+        "Retry review BUSY for the same Demand"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P2",
+        "RDI-FA2-REVIEW-BUSY"
+      ],
+      "acceptance": [
+        "Retry review BUSY for the same Demand",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/Demand.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java",
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java"
+      ],
+      "decisions": [
+        "5832132",
+        "0ba2f96",
+        "d946c8b",
+        "6819663"
+      ],
+      "results": [
+        "BUSY cadence, multiple owners, cancellation, stale review, missing history, delayed review and adjacent pressure passed."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P4",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Escrow admission and one transfer",
+      "scope": [
+        "Escrow admission and one transfer"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P3"
+      ],
+      "acceptance": [
+        "Escrow admission and one transfer",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Custody.java"
+      ],
+      "decisions": [
+        "7549f3f",
+        "529c265",
+        "d946c8b"
+      ],
+      "results": [
+        "One transfer after quota refusal. Revocation, change of destination, post-SYNC failure, partial delivery, death, halt and restart tested."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P5",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Lifecycle and diagnostic gate",
+      "scope": [
+        "Lifecycle and diagnostic gate"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P4"
+      ],
+      "acceptance": [
+        "Lifecycle and diagnostic gate",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [
+        "src/main/java/dev/rebirth/beyondvillagers/Observer.java",
+        "src/main/java/dev/rebirth/beyondvillagers/OperationGuard.java",
+        "src/main/java/dev/rebirth/beyondvillagers/Residents.java"
+      ],
+      "decisions": [
+        "60e8a75",
+        "e255658"
+      ],
+      "results": [
+        "Same and replacement body tested while CLOSED held. Historical quantity causes unresolved.",
+        "Non-ticking loaded owner detaches delivery and cannot replay RELEASE."
+      ],
+      "open_issues": [
+        "Historical timing and quantity failures lack complete causal evidence."
+      ],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P6",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Crash and cancellation matrix",
+      "scope": [
+        "Crash and cancellation matrix"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P5"
+      ],
+      "acceptance": [
+        "Crash and cancellation matrix",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "tools/admission/AdmissionTests.java",
+        "tools/admission/Cuts.java",
+        "docs/results/admission/trials.txt",
+        "tools/admission/probe.py",
+        "src/gametest/java/dev/rebirth/beyondvillagers/GuardTrial.java"
+      ],
+      "decisions": [
+        "7960920",
+        "1332103",
+        "1838aca",
+        "cb72048",
+        "9bbb771",
+        "e255658",
+        "dad10c2"
+      ],
+      "results": [
+        "27/27 isolated tests. Seven publication cuts, guarded process halts and release crash/replay tested. Scope and intermediate revisions in receipts.json."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Keep the regression controls in the admission protocol."
+    },
+    {
+      "id": "RDI-FA2-P7",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Compare serial LIVE profiles",
+      "scope": [
+        "Compare serial LIVE profiles"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P6"
+      ],
+      "acceptance": [
+        "Compare serial LIVE profiles",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [
+        "docs/results/admission/live.csv"
+      ],
+      "decisions": [
+        "1838aca",
+        "dad10c2"
+      ],
+      "results": [
+        "21 serial short observations. Zero balance errors, p95 on 500 delta +5.45 ms from baseline to final checkout."
+      ],
+      "open_issues": [
+        "No long-run fairness, isolated retry CPU cost or statistical regression verdict."
+      ],
+      "blockers": [],
+      "next_step": "Replicate long runs under controlled load before drawing performance conclusions."
+    },
+    {
+      "id": "RDI-FA2-P8",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Independent read-only review",
+      "scope": [
+        "Independent read-only review"
+      ],
+      "role": "code-reviewer",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P7"
+      ],
+      "acceptance": [
+        "Independent read-only review",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Pinned read-only diff"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [],
+      "decisions": [
+        "7960920",
+        "0ba2f96",
+        "d946c8b",
+        "1838aca",
+        "e255658",
+        "dad10c2"
+      ],
+      "results": [
+        "Pinned read-only reviews. Findings, fixes and outstanding boundaries in review.md."
+      ],
+      "open_issues": [
+        "Static sign-off covers the final increment only. No long-run fairness proof."
+      ],
+      "blockers": [],
+      "next_step": "Review remaining limits with the author."
+    },
+    {
+      "id": "RDI-FA2-P9",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "Integration and draft PR",
+      "scope": [
+        "Integration and draft PR"
+      ],
+      "role": "Coordinator",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src",
+        "tools",
+        "docs"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [
+        "RDI-FA2-P8"
+      ],
+      "acceptance": [
+        "Integration and draft PR",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [
+        "docs/results/admission/review.md",
+        "docs/results/admission/receipts.json",
+        "docs/HANDOFF.md",
+        "docs/REPORT.md",
+        "docs/LOG.md",
+        "docs/OPEN.md",
+        "docs/PROJECT_STATE.md",
+        "docs/CURRENT_TASK.md",
+        "docs/architecture/IMPLEMENTATION.md",
+        "docs/testing/SCENARIOS.md",
+        "docs/results/admission/ci.md",
+        "docs/results/admission/ci.txt",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ExperienceTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ObservationTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/QuantityTests.java"
+      ],
+      "decisions": [
+        "1838aca",
+        "dad10c2",
+        "849ce5f"
+      ],
+      "results": [
+        "98 JUnit, 109 required Forge, 11 RDI checks. External Forge saved and stopped. Public integration tracked in draft PR.",
+        "Both first SHA Actions runs failed twice. Test setup corrected, same production JAR, 98+109 passed locally on 849ce5f. See ci.md and draft PR 2."
+      ],
+      "open_issues": [
+        "Remote verdict is bound to the full PR head outside this snapshot."
+      ],
+      "blockers": [],
+      "next_step": "Verify Actions on the submitted head. Keep PR unmerged."
+    },
+    {
+      "id": "RDI-FA2-REVIEW-BUSY",
+      "parent": "RDI-FA2",
+      "level": "task",
+      "base_sha": "150b43629d87ff53afcc9ba37f26f4cd58861b59",
+      "objective": "FA02 Forge busy regression",
+      "scope": [
+        "FA02 Forge busy regression"
+      ],
+      "role": "forge-specialist",
+      "context": [
+        "AGENTS.md",
+        "docs/results/admission/README.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java"
+      ],
+      "constraints": [
+        "RDI-C01–05, INV-01–12, no version, format or policy changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "FA02 Forge busy regression",
+        "preserve custody and quarantine"
+      ],
+      "verification": [
+        "Managed Forge and applicable controls in SCENARIOS"
+      ],
+      "resources": [
+        "dedicated worktree"
+      ],
+      "deliverables": [
+        "handoff with evidence"
+      ],
+      "stop_conditions": [
+        "authority conflict, unknown effect, occupied fixture"
+      ],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/ReviewBusyTests.java"
+      ],
+      "decisions": [],
+      "results": [
+        "Forge specialist supplied retryAfterBusy. Integrated strict 20-tick cadence, failed on base and passed on 7960920."
+      ],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Retain in required inventory"
+    }
+  ]
+}

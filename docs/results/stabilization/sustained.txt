@@ -1,0 +1,85 @@
+RDI_RUN 05f1b8b143914c75a0a45cff68397031 bde611ffa8935ce4922eb3a9ccac4c8e651e9ce3 prepare
+RDI_RUN 3425013db2e04a5c979ee049298b8eae bde611ffa8935ce4922eb3a9ccac4c8e651e9ce3 sustained
+FS03_CANCEL freshSession=true detached=true tick=20
+FS03_PICKUP uuid=0a986f1e-3eb6-4893-a035-72d6b0bc64bf round=1 reviewToGoalTicks=59 goalToStockTicks=64 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=442dff5b-3f81-45c5-94f0-50e3b9866d8f round=2 reviewToGoalTicks=22 goalToStockTicks=61 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=43433cba-34a0-4947-9033-c8c589f0d276 round=3 reviewToGoalTicks=22 goalToStockTicks=66 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=55a63931-5a0d-412a-80f5-2079255aaf54 round=4 reviewToGoalTicks=22 goalToStockTicks=64 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_REMOVE tick=39440 second=200
+FS03_PICKUP uuid=8ac336c5-b9be-4105-bdb8-66c445cc2b28 round=5 reviewToGoalTicks=22 goalToStockTicks=64 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=c033e97e-6e61-42d6-be44-c6401b1ede44 round=6 reviewToGoalTicks=22 goalToStockTicks=62 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=9eb6dde9-44ee-4fe4-b660-ffa6ff1e7253 round=7 reviewToGoalTicks=22 goalToStockTicks=61 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_RETURN tick=81300 second=400
+FS03_PICKUP uuid=4143a988-ce21-4a37-8331-967207a0ac3e round=8 reviewToGoalTicks=22 goalToStockTicks=62 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=211807dc-3087-4d44-8293-d86a7493e7cd round=9 reviewToGoalTicks=22 goalToStockTicks=61 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_PICKUP uuid=dbdf28a6-55d9-42c3-8a21-f1ab1305932e round=10 reviewToGoalTicks=22 goalToStockTicks=68 readyTicks=3 refused=2 attempts=3 writes=2 stock=1 loose=0
+FS03_LIFT durationNs=600004593875 tick=123823 peakDeliveries=64 delivering=12
+FS03_OWNER uuid=4d460420-c01c-485b-95c2-7dd9c431bd25 deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=39 maxOverdueTicks=10 maxWorkerNs=122625125 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=acee75be-6ded-4874-9465-e52b9fb65308 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=40 maxOverdueTicks=10 maxWorkerNs=136308084 writes=1 last=UNKNOWN picks=0 flint=0
+FS03_OWNER uuid=8cbd0bbb-febb-4277-b4b1-2113f24d4005 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=38 maxOverdueTicks=10 maxWorkerNs=134702459 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=ac97b239-e338-4261-9528-f9a037cd39aa deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=40 maxOverdueTicks=9 maxWorkerNs=133501916 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=266c7f9f-17ec-4c07-b686-f0232b24295f deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=32 maxOverdueTicks=10 maxWorkerNs=132442708 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=e98c06a0-5fec-4549-a75f-c23b74069f3d deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=32 maxOverdueTicks=9 maxWorkerNs=131093250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=37bf8585-3f14-4db8-a3ff-6ea12ab54f9e deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=32 maxOverdueTicks=9 maxWorkerNs=129737250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=97c81bf4-6ba4-495e-87aa-747d8beda56d deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=40 maxOverdueTicks=13 maxWorkerNs=128691959 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=f9c1b7a1-c412-45bb-a23b-a5d9d13e3b07 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=35 maxOverdueTicks=13 maxWorkerNs=126843750 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=07c54b3b-7ac8-4c12-a66d-c29adabeeb4d deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=33 maxOverdueTicks=12 maxWorkerNs=125410708 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=91cf43cd-55c1-4d27-b5e4-8cdb1028ab33 deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=33 maxOverdueTicks=12 maxWorkerNs=123620584 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=8a3342a0-72fd-477a-ac23-9b731fbb7a13 deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=12 maxWorkerNs=122540250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=b4c97f45-053d-4b35-a4a4-d72e376f5cb5 deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=12 maxWorkerNs=120654917 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=a2b62299-1d1b-4ee1-b91d-16bb4b656897 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=41 maxOverdueTicks=11 maxWorkerNs=119545000 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=8d0e2e3b-c297-43a0-a8eb-623b3b4e91a6 deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=11 maxWorkerNs=118470083 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=ecebcaee-cc08-4e9b-a7d1-65611f19a9bd deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=35 maxOverdueTicks=10 maxWorkerNs=117357167 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=07520300-d578-4559-9ca3-20c2bdf2ae3a deferred65_64_65=[1972, 2092, 2126] totalDeferred=6190 maxGapTicks=35 maxOverdueTicks=10 maxWorkerNs=116057750 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=c9a38d9f-da50-4a7d-a9ed-b5f85c7b54e5 deferred65_64_65=[1972, 2092, 2126] totalDeferred=6190 maxGapTicks=35 maxOverdueTicks=10 maxWorkerNs=114641541 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=7ab58610-7e60-4935-9b04-0abf0c97c178 deferred65_64_65=[1972, 2092, 2126] totalDeferred=6190 maxGapTicks=35 maxOverdueTicks=9 maxWorkerNs=98686333 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=16e80343-5224-4127-abae-f3f88c7c20ad deferred65_64_65=[1972, 2092, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=9 maxWorkerNs=94922833 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=ccf89574-f693-44c7-9c3b-12fd146a6b7b deferred65_64_65=[1972, 2092, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=9 maxWorkerNs=109227250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=cc2cd66a-23ab-434d-969c-a3bdc129fa36 deferred65_64_65=[1972, 2091, 2127] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=15 maxWorkerNs=108189375 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=affdc2d6-b829-410b-a39c-9d27126f61b5 deferred65_64_65=[1972, 2091, 2127] totalDeferred=6190 maxGapTicks=38 maxOverdueTicks=15 maxWorkerNs=107180125 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=2dcbd367-b128-49e3-a210-618f5d9a7d2e deferred65_64_65=[1972, 2091, 2127] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=14 maxWorkerNs=105930917 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=672e2c4a-f6c2-4b8f-81b4-09c3375511f5 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=55 maxOverdueTicks=18 maxWorkerNs=153152666 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=7ab7b7d2-734c-47e4-941e-8acb538b2b6f deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=55 maxOverdueTicks=18 maxWorkerNs=152181708 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=6e145e7a-a180-419b-b833-6b8344d41b57 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=55 maxOverdueTicks=18 maxWorkerNs=150848250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=e90acba4-13cb-4606-a787-4da4bee536fc deferred65_64_65=[1971, 2091, 2127] totalDeferred=6189 maxGapTicks=54 maxOverdueTicks=16 maxWorkerNs=150051083 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=9ab4125a-2e5f-492b-bb3c-d6bd649a4d15 deferred65_64_65=[1971, 2091, 2127] totalDeferred=6189 maxGapTicks=53 maxOverdueTicks=21 maxWorkerNs=149170417 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=028c1bb7-7ddc-4920-b52f-dbaea6b9c18c deferred65_64_65=[1971, 2091, 2127] totalDeferred=6189 maxGapTicks=54 maxOverdueTicks=20 maxWorkerNs=148394000 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=1d2c1bc9-c5f2-4281-8e7c-678ed589f979 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=55 maxOverdueTicks=20 maxWorkerNs=147539791 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=55f3ead8-e3a1-49dc-8fd7-0be2c06cf059 deferred65_64_65=[1971, 2091, 2126] totalDeferred=6188 maxGapTicks=52 maxOverdueTicks=30 maxWorkerNs=146701041 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=546ffada-6ff0-4797-99bb-975da8b291c0 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=52 maxOverdueTicks=24 maxWorkerNs=145871375 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=9e624ba1-2656-4acc-b433-ee70c9f08883 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=53 maxOverdueTicks=24 maxWorkerNs=145022083 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=838b573c-ae37-4960-b622-b8f8df7340f3 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=16 maxWorkerNs=144218166 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=fba9783a-6781-4fb2-94fc-70b6dce7c7ac deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=15 maxWorkerNs=143416167 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=ae6b05ae-3b1b-4a86-a558-7c28ef7823c5 deferred65_64_65=[1971, 2092, 2125] totalDeferred=6189 maxGapTicks=53 maxOverdueTicks=24 maxWorkerNs=159817750 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=bf3cc3cb-2155-47fc-ac3d-43dbd6da2dc8 deferred65_64_65=[1971, 2091, 2126] totalDeferred=6188 maxGapTicks=53 maxOverdueTicks=23 maxWorkerNs=158993208 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=b0cd0890-3a3d-4121-9734-58423d65f70b deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=15 maxWorkerNs=158195083 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=fe9540ae-bca3-482f-996e-3305e4926a0b deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=15 maxWorkerNs=157323375 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=818ddf75-8c37-4d42-b42c-aa062b4bb8c0 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=14 maxWorkerNs=156217833 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=888287e3-14c2-4a43-b5e1-bede83decdde deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=13 maxWorkerNs=155334000 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=678e532c-e552-438c-ba44-dd2bbafddb47 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=13 maxWorkerNs=154471875 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=87102e64-ef4a-41b2-9cb2-2452b3f2a5da deferred65_64_65=[1971, 2091, 2126] totalDeferred=6188 maxGapTicks=54 maxOverdueTicks=22 maxWorkerNs=152580500 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=06b68202-ec8f-467b-9e34-bc3bc916159a deferred65_64_65=[1971, 2091, 2126] totalDeferred=6188 maxGapTicks=54 maxOverdueTicks=22 maxWorkerNs=153312625 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=2fa95916-f947-41eb-9f9f-1923daaa554b deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=38 maxOverdueTicks=12 maxWorkerNs=151348666 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=3eeecb43-e982-4b9a-aff0-cb6d15677250 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=11 maxWorkerNs=150525709 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=824038dd-4a55-4e7f-bac1-454f27dc5737 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=11 maxWorkerNs=149545125 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=ee81d80e-b827-4a99-a586-94e686e5cb03 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=10 maxWorkerNs=148566458 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=bd8512fa-a567-40a1-888f-f4c76922e159 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=36 maxOverdueTicks=10 maxWorkerNs=147671417 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=cb030dad-8d48-4352-82e3-9ca6a4f5c6bc deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=59 maxOverdueTicks=20 maxWorkerNs=146594875 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=233867c3-873f-4624-9b1c-994adc936d88 deferred65_64_65=[1971, 2089, 2126] totalDeferred=6187 maxGapTicks=51 maxOverdueTicks=31 maxWorkerNs=151033625 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=ef60119c-adfc-42c1-ad00-f93fc8d0b778 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=34 maxOverdueTicks=5 maxWorkerNs=143571250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=1d5f0e20-e714-4dc8-b460-51fcda85c22e deferred65_64_65=[1972, 2089, 2126] totalDeferred=6187 maxGapTicks=53 maxOverdueTicks=33 maxWorkerNs=142308958 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=a47745e4-aa4f-4cf9-851e-613138d0d485 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=48 maxOverdueTicks=28 maxWorkerNs=141182125 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=6d77bf77-39c0-41ec-832d-cc6ef4628d68 deferred65_64_65=[1971, 2093, 2125] totalDeferred=6190 maxGapTicks=41 maxOverdueTicks=8 maxWorkerNs=140142125 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=4e2e91fc-6748-4563-aff7-1ef22acaea4c deferred65_64_65=[1971, 2093, 2125] totalDeferred=6190 maxGapTicks=41 maxOverdueTicks=8 maxWorkerNs=138812125 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=34a18ab2-33b1-4fba-b0c4-fad62f58e2fa deferred65_64_65=[1971, 2090, 2126] totalDeferred=6187 maxGapTicks=53 maxOverdueTicks=33 maxWorkerNs=137947417 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=f870209e-572f-437b-8f0f-301b1b83726c deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=37 maxOverdueTicks=5 maxWorkerNs=137017209 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=fe3adaa9-7124-4305-aa4b-5b915f050e57 deferred65_64_65=[1971, 2093, 2126] totalDeferred=6190 maxGapTicks=34 maxOverdueTicks=9 maxWorkerNs=135676584 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=a926262d-404f-419e-91ee-5efde3b37070 deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=39 maxOverdueTicks=19 maxWorkerNs=134526459 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=37ab8f29-bdca-4449-bc58-48d172fe8814 deferred65_64_65=[1971, 2092, 2127] totalDeferred=6190 maxGapTicks=38 maxOverdueTicks=16 maxWorkerNs=132865791 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=8d52c91f-ce28-43c2-875b-8e0344cf1e8b deferred65_64_65=[1971, 2092, 2126] totalDeferred=6189 maxGapTicks=39 maxOverdueTicks=19 maxWorkerNs=131732250 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=9e2d1bba-a821-4671-82f2-209e38b80311 deferred65_64_65=[1971, 2089, 2127] totalDeferred=6187 maxGapTicks=51 maxOverdueTicks=32 maxWorkerNs=149716166 writes=2 last=COMPLETED picks=1 flint=2
+FS03_OWNER uuid=d8922f0b-33be-4b63-b307-af955be94848 deferred65_64_65=[1971, 0, 2126] totalDeferred=4097 maxGapTicks=32 maxOverdueTicks=2 maxWorkerNs=124949958 writes=2 last=COMPLETED picks=1 flint=2
+FS03_DONE drainTicks=100 pending=0 permits=64 reservations=0 returned=64 isolated=1
+GT_PASS,sustained
+[10:13:12] [Server thread/INFO] [minecraft/GameTestServer]: All 1 required tests passed :)
+BUILD SUCCESSFUL in 10m 28s

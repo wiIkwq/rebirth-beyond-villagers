@@ -46,6 +46,10 @@ final class GuardTrial {
         if(a.mind.phase==Awakening.Phase.SUSPENDED) throw new IllegalStateException("stopped "+Observer.diagnostics(a));
         if(a.mind.phase==Awakening.Phase.COMPLETED) {
             Lab.require(a.mind.count()==(restart?2:1),"stock after");
+            var gate=OperationGuard.gate(a.body);
+            if(gate==OperationGuard.Gate.WRITING || gate==OperationGuard.Gate.QUEUED) return;
+            Lab.require(gate==OperationGuard.Gate.READY && a.journal.idle()
+                    && OperationGuard.journal(a.body)==a.journal && a.journal.started(),"terminal journal");
             Lab.finish(l,"normal restart="+restart+" stock="+a.mind.count());
         }
     }
@@ -72,7 +76,7 @@ final class GuardTrial {
             return;
         }
         if(Lab.mode.equals("guardEmpty")) { halt(); return; }
-        if(closed!=null) {
+        if(closed!=null && !check) {
             if(!closed.isDone()) return;
             Lab.require(closed.getNow(false),"close");
             if(!Lab.mode.equals("guardClosed")) l.getServer().saveEverything(true,true,true);
@@ -90,7 +94,7 @@ final class GuardTrial {
             var area=AwakeTests.zone(a);
             var step=new Step(Definition.BREAK_BLOCK,VoxelSensor.cell(block),new Ref(Kind.BLOCK,"minecraft:dirt"));
             op=new BodyAction(a,area,step,null);
-            op.guard=OperationGuard.begin(op,now,1,java.util.UUID.randomUUID());
+            op.guard=OperationGuard.begin(op,now,1,java.util.UUID.randomUUID()).guard();
             Lab.require(op.guard!=null,"guard");
             return;
         }
@@ -99,8 +103,13 @@ final class GuardTrial {
             int stock=a.body.getInventory().countItem(Items.DIRT);
             int drops=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(base).inflate(4))
                     .stream().filter(e->e.getItem().is(Items.DIRT)).mapToInt(e->e.getItem().getCount()).sum();
-            Lab.require(op.guard.ready(now)==fresh && a.mind==null,"replay");
-            op.guard.finish(!fresh);
+            if(closed==null) {
+                Lab.require(op.guard.ready(now)==fresh && a.mind==null,"replay");
+                closed=op.guard.finish(!fresh);
+            }
+            if(!closed.isDone()) return;
+            Lab.require(closed.join()==fresh && a.journal.idle()==fresh,"recovery close verdict");
+            System.out.println("LAB_TERMINAL confirmed="+fresh);
             Lab.finish(l,(fresh?"NO_PRIOR_INTENT":"NEEDS_RECONCILIATION retry=false")
                     +" block="+l.getBlockState(block)+" drops="+drops+" stock="+stock);
             return;

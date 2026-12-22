@@ -1,0 +1,20 @@
+50901708643-1 157123594345 18f8d0eecb0d3c965c412e9c192a5acdab3f93ac cancelled cancelled 19b6b92b5f2dbae19c17b0e3153dd4f4e8af02c73c62ae643d3665f19585767f
+  RDI_RUN 49c4f9911b244268950f7d2b1405c98d 18f8d0eecb0d3c965c412e9c192a5acdab3f93ac forge-check
+50901717518-1 157123626663 18f8d0eecb0d3c965c412e9c192a5acdab3f93ac failure failure 006d07bc50cf388668903cbc0fdf17b972ff6fc4be57da8f0f4cc40c4ce23cda
+  RDI_RUN 9c9293727a544e66bfdf307c27a966ee 35db7dd379a10b233ed2872987e7d1dd85cf61f5 forge-check
+  [21:23:03] [Server thread/INFO] [minecraft/GameTestServer]:    - revoke
+50901717518-2 157127495876 18f8d0eecb0d3c965c412e9c192a5acdab3f93ac cancelled cancelled bc4e94b2f679509e1dd9e5e036e42a268382e3b9eb32f61709098c404af5ae79
+  RDI_RUN 463a6bfc13eb4d56b504b3bfd635ee73 35db7dd379a10b233ed2872987e7d1dd85cf61f5 forge-check
+50902799001-1 157127297751 cba2779f37d89e42a41b98a5e0ac9f7d7fafda2d success skipped 60b2b67960d8ecc21c8e1fe06b9c574ce096559a5bbdf48cdb79f467f3af1a9c
+50902805153-1 157127321292 cba2779f37d89e42a41b98a5e0ac9f7d7fafda2d cancelled skipped 9da23d2b86cf207741b8a3b1ea510ae835fa00aa4ee11f953755c5df9ee8422e
+50902951584-1 157127819063 fd4671cf4e3cfcca1652a2e520f4b71a9b222884 success skipped ad4138002e5e38250cfb96844a532bf6545b559216de27c615215a81826fbcd4
+50902960035-1 157128041491 fd4671cf4e3cfcca1652a2e520f4b71a9b222884 success success cb970dea63256d807c5cdb6224e1a9b9a2fa9474eb108a61572d5aaa25c92463
+  RDI_RUN 15601cd188f44e7e82fe98744fde8b88 0500b889262f9b71f242ba22fbf93827677d084c forge-check
+  [21:29:11] [Server thread/INFO] [minecraft/GameTestServer]: All 109 required tests passed :)
+  98 JUnit passed, 109 Forge successes
+  14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6  rebirth_beyond_villagers-0.6.2-alpha.jar
+Artifact checks-50901717518/build/check.log sha256 3be9bfc8324138d2a1b8093ddf74c61f55a485a16e3ad0709f75f98a1daa928c
+[21:22:31] [Server thread/ERROR] [minecraft/LogTestReporter]: revoke failed! inactive restore
+[21:23:03] [Server thread/INFO] [minecraft/GameTestServer]: ========= 109 GAME TESTS COMPLETE ======================
+[21:23:03] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+[21:23:03] [Server thread/INFO] [minecraft/GameTestServer]:    - revoke

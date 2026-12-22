@@ -31,7 +31,7 @@ public class ObservationTrial {
     static final class Series {
         final GameTestHelper h;
         final BlockPos origin;
-        final Villager[] actors=new Villager[5];
+        final Residents[] actors=new Residents[5];
         final CompoundTag[] saved=new CompoundTag[5];
         Residents a,demo;
         BodyAction move;
@@ -122,10 +122,14 @@ public class ObservationTrial {
                         h.assertTrue(age<200,"own practice "+a.mind.reason);
                         return;
                     }
+                    // Completion can precede CLOSED. Keep the original actor
+                    // and inventory intact until the worker has settled.
+                    if(!settled(h,a)) return;
                     System.out.println("OL_OWN,"+label()+","+own+","+age+","+a.experience.state().total());
                     a.disable();
                     center(a.body);
                     a=Residents.enable(a.body);
+                    h.assertTrue(a!=null,"practice reactivation after settlement");
                     a.experience.mode=Mode.ON;
                     a.experience.observation(Mode.FROZEN);
                 }
@@ -146,7 +150,6 @@ public class ObservationTrial {
                 h.assertTrue(el.observationEstimate(WorldClock.of(h.getLevel().getServer()).tick().value()).basis()==Basis.OBSERVED,
                         "no supported observation "+label());
             h.assertTrue(group<3 || el.state().total()>=4,"missing own practice");
-            actors[group]=a.body;
             saved[group]=a.body.getPersistentData().copy();
             park();
             if(++group==5) measured=true;
@@ -154,6 +157,7 @@ public class ObservationTrial {
         // Park the same entity outside the optical and work areas between trials.
         // Replacing a live journal owner would require a clean server checkpoint.
         void park() {
+            actors[group]=a;
             var v=a.body;
             a.disable();
             v.setNoAi(true);
@@ -174,12 +178,22 @@ public class ObservationTrial {
         }
         void tick() {
             if(!measured) { teach(); return; }
+            if(row==60) {
+                for(var v:actors) if(!settled(h,v)) return;
+                for(var v:actors) v.body.discard();
+                isolatedFloor(h,false);
+                h.assertTrue(switches>0,"no change under ablation");
+                h.succeed();
+                return;
+            }
             int task=row/5;
             if(a==null) {
                 group=(row+task)%5;
-                var v=actors[group];
+                var v=actors[group].body;
+                if(!settled(h,actors[group])) return;
                 center(v);
                 a=Residents.enable(v);
+                h.assertTrue(a!=null,"measurement reactivation after settlement");
                 a.experience.mode=Mode.FROZEN;
                 a.experience.observation(Mode.FROZEN);
                 h.assertTrue(a.experience.error().isEmpty() && a.experience.observationError().isEmpty(),"incompatible");
@@ -229,12 +243,7 @@ public class ObservationTrial {
             if(block!=null) h.getLevel().removeBlock(block,false);
             for(var it:h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(5)))
                 if(it.getItem().is(Items.DIRT)) it.discard();
-            if(++row==60) {
-                for(var v:actors) v.discard();
-                isolatedFloor(h,false);
-                h.assertTrue(switches>0,"no change under ablation");
-                h.succeed();
-            }
+            row++;
         }
         String source(Plan p) { return p==null || p.source()==null?"-":p.source().form().kind().name(); }
     }

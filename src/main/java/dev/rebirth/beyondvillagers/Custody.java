@@ -21,7 +21,8 @@ final class Custody {
         return n==count?result:null;
     }
 
-    static boolean deliver(Villager v,int[] slots) {
+    static boolean deliver(Residents owner,int[] slots) {
+        var v=owner.body;
         CompoundTag data=v.getPersistentData();
         CompoundTag source=data.getCompound(OperationGuard.ESCROW);
         if(!Arrays.equals(destination(v,source),slots)) return false;
@@ -46,7 +47,7 @@ final class Custody {
         remainder.remove("digest");
         remainder.putInt("schema",3); // interrupted delivery, no further admission
         for(int i=0;i<slots.length;i++) {
-            if(!v.isAlive() || !v.isAddedToWorld() || !bag.getItem(slots[i]).isEmpty()
+            if(!OperationGuard.liveOwner(owner) || !bag.getItem(slots[i]).isEmpty()
                     || data.get(OperationGuard.ESCROW)!=source) return false;
             CompoundTag next=remainder.copy();
             if(i+1<slots.length) {
@@ -63,7 +64,7 @@ final class Custody {
         for(int i=0;i<slots.length;i++)
             if(bag.getItem(slots[i])!=stacks.get(i)
                     || !records.get(i).equals(stacks.get(i).save(new CompoundTag()))) return false;
-        if(data.get(OperationGuard.ESCROW)!=source || !v.isAlive() || !v.isAddedToWorld()) return false;
+        if(data.get(OperationGuard.ESCROW)!=source || !OperationGuard.liveOwner(owner)) return false;
         data.remove(OperationGuard.ESCROW);
         return true;
     }

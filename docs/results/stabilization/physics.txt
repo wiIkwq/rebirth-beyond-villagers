@@ -1,0 +1,75 @@
+RDI_RUN 1be71354b6734faaa5abc2158bbc2f92 356d1e2cfe1d42480d1478ee5dee58445b64d17a publication
+GuardFile SHA-256 7028fcabf92671d4f652a4b93f58ebb0ca5a87b2743ce26fb763a3664728117b
+before_archive halt=73 prior=identical old=true new=false CHECKPOINT_MISMATCH
+archive_written halt=73 prior=identical old=false new=false UNREADABLE
+next_written halt=73 prior=identical old=false new=false UNREADABLE
+before_move halt=73 prior=identical old=false new=false UNREADABLE
+after_move halt=73 prior=identical old=false new=false OPEN daa8fd30-ed60-43c7-a98d-cc9e0750217a BREAK_BLOCK minecraft:dirt @0,0,0 inventory_before=match after=unknown SAVE_UNPROVEN
+before_seal halt=73 prior=identical old=false new=false CLOSED 1a6ee0cd-818f-4ad6-8eba-2d8bb67030dc BREAK_BLOCK minecraft:dirt @0,0,0 inventory_before=match after=match SAVE_UNPROVEN
+after_seal halt=73 prior=identical old=false new=true CLEAN_MATCH
+full old=false new=true CLEAN_MATCH
+partial old=false new=false UNREADABLE
+14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6  run/forge/mods/rebirth_beyond_villagers-0.6.2-alpha.jar
+RDI_RUN 7b351eb257084e58b23e749697f9b5c4 356d1e2cfe1d42480d1478ee5dee58445b64d17a server
+RDI_RUN 480fc6e23a624b54861c70662f55528c 356d1e2cfe1d42480d1478ee5dee58445b64d17a server
+[16:19:38] [Server thread/INFO] [minecraft/MinecraftServer]: marker has 625 [fs05]
+14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6  run/forge/mods/rebirth_beyond_villagers-0.6.2-alpha.jar
+RDI_RUN b1c15b825fc5487fb0992ae16f035653 356d1e2cfe1d42480d1478ee5dee58445b64d17a lab
+LAB_LOAN restart=false dirt=448 cobble=64 main=1 apple off=1 stick wear=0 drops=0 BREAK_BLOCK OUTCOME_UNCERTAIN journal=UNCERTAIN
+LAB_RESULT loan stopped
+LAB_RESULT release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify=false
+LAB_RESULT release pick=1 wear=11 enchant=2 flint=2 origin=UNCERTAIN verify=true
+LAB_RELEASE releaseReturn prior 584 after 1009
+LAB_RESULT partial pick=1 flint=2 isolated
+LAB_RELEASE releaseThrow prior 584 after 1018
+LAB_RESULT death no release
+LAB_RELEASE releaseDeath prior 584 after 584
+LAB_FAULT_READY releaseCrash 80218
+LAB_RESULT no replay after crash
+LAB_RELEASE releaseCrash prior 584 after 898
+initial-7b351eb257084e58b23e749697f9b5c4.log
+[16:19:27] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.007s)! For help, type "help"
+[16:19:27] [Server thread/INFO] [de.re.be.RebirthBeyondVillagers/]: rebirth_beyond_villagers started on logical server
+[16:19:29] [Server thread/INFO] [minecraft/MinecraftServer]: Set [fs05] for marker to 625
+[16:19:30] [Server thread/INFO] [minecraft/MinecraftServer]: Saved the game
+[16:19:30] [Server thread/INFO] [de.re.be.RebirthBeyondVillagers/]: rebirth_beyond_villagers stopped
+restart-480fc6e23a624b54861c70662f55528c.log
+[16:19:37] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.411s)! For help, type "help"
+[16:19:37] [Server thread/INFO] [de.re.be.RebirthBeyondVillagers/]: rebirth_beyond_villagers started on logical server
+[16:19:38] [Server thread/INFO] [minecraft/MinecraftServer]: marker has 625 [fs05]
+[16:19:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saved the game
+[16:19:40] [Server thread/INFO] [de.re.be.RebirthBeyondVillagers/]: rebirth_beyond_villagers stopped
+RDI_RUN a0327bf216b24349830d3dbcc2e5bc2d 64979f4c8ee741351d6620419acafce8de9a84c2 lab
+LAB_FAULT_READY guardBefore 81385
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_TERMINAL confirmed=false
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardAfter 81640
+LAB_REVIEW OPEN OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=unknown SAVE_UNPROVEN
+LAB_TERMINAL confirmed=false
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_FAULT_READY guardClosed 81807
+LAB_REVIEW CLOSED OP BREAK_BLOCK minecraft:dirt @1608,-60,1609 inventory_before=match after=match SAVE_UNPROVEN
+LAB_TERMINAL confirmed=false
+LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 stock=0
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_SEAL b0dcc533-4799-4e5e-949b-26583893c88d.pending final f59167fc828f4efb4387156f187a49b5a837a5c5a37b2df8dc542addac0661a9
+RDI_RUN 79065f7c5ce24aa3b5f16ba275e3d5b1 150b43629d87ff53afcc9ba37f26f4cd58861b59 prepare
+RDI_RUN fef2e89a018a454aa9c055b5154685cc 150b43629d87ff53afcc9ba37f26f4cd58861b59 three-sessions
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT owner=d999fc5c-a64d-4912-ace5-0525a5adc728 stock=1 last=false review=CLEAN_MATCH refused=false valid=true
+LAB_RESULT owner=d999fc5c-a64d-4912-ace5-0525a5adc728 stock=1 last=true review=DEPENDENCY_MISMATCH refused=false valid=false
+FS04_RESTART mismatch reproduced baseline
+RDI_RUN 56f03ca4994d4efea49a69bb289d16b9 944f3e58595cb67b89222bafab8b07304486e333 prepare
+RDI_RUN a594c9462d10487d854cdffa0b9ca0d9 944f3e58595cb67b89222bafab8b07304486e333 three-sessions
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT owner=3e6ed79d-73df-48b2-9c3e-56cad9810dd5 stock=1 last=false review=CLEAN_MATCH refused=true valid=true
+LAB_RESULT owner=3e6ed79d-73df-48b2-9c3e-56cad9810dd5 stock=1 last=true review=DEPENDENCY_MISMATCH refused=false valid=false
+FS04_RESTART mismatch reproduced candidate
+RDI_RUN edc0024f69934729b9ab8ce8eddb0be0 944f3e58595cb67b89222bafab8b07304486e333 prepare
+RDI_RUN 08009c8fe0574c84a90378d540b0ebd9 944f3e58595cb67b89222bafab8b07304486e333 three-sessions
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT owner=598fb0ca-669f-499d-bef6-e716f2efc892 stock=2 last=true review=CLEAN_MATCH refused=false valid=true
+FS04_READBACK unchanged=true

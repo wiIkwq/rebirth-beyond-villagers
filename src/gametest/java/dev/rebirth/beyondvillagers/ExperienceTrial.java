@@ -32,8 +32,7 @@ public class ExperienceTrial {
         final GameTestHelper h;
         final BlockPos origin;
         final Villager v;
-        Residents a;
-        OperationGuard.Journal closing;
+        Residents a,previousOwner;
         BlockPos block;
         Memory frozen;
         int row,pair,reversals;
@@ -48,7 +47,13 @@ public class ExperienceTrial {
         }
         void begin() {
             // Reactivation requires the previous terminal journal write to settle.
-            if(closing!=null && !closing.idle()) return;
+            if(row>0 && !AwakeTests.settled(h,previousOwner)) return;
+            if(row==28) {
+                h.assertTrue(frozen.total()>=4,"no support");
+                h.assertTrue(reversals>0,"no causal decision change");
+                h.succeed();
+                return;
+            }
             pair=row<4?-1:(row-4)/2;
             var mode=row<4?Mode.ON:(row+pair)%2==0?Mode.OFF:Mode.FROZEN;
             var dir=Direction.from2DDataValue(pair<0?0:pair%4);
@@ -64,6 +69,9 @@ public class ExperienceTrial {
             var point=Vec3.atBottomCenterOf(origin.relative(dir,row<4?3:2));
             var drop=new ItemEntity(h.getLevel(),point.x,point.y+.03,point.z,new ItemStack(Items.DIRT));
             drop.setDeltaMovement(Vec3.ZERO);
+            // Keep the two alternative sources distinct. In 1.20.1 this
+            // fixture age excludes merging without disabling playerTouch.
+            if(pair>=4) drop.setUnlimitedLifetime();
             h.getLevel().addFreshEntity(drop);
             if(pair>=4) {
                 block=origin.relative(pair<8?dir.getClockWise():dir.getCounterClockWise());
@@ -115,17 +123,13 @@ public class ExperienceTrial {
                     h.assertTrue(Objects.equals(first.source(),expected.source()) && first.cost()==expected.cost(),"replay");
                 }
             }
-            closing=a.journal;
+            previousOwner=a;
             a.disable();
             if(block!=null) h.getLevel().removeBlock(block,false);
             for(var item:h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(4)))
                 if(item.getItem().is(Items.DIRT)) item.discard();
             a=null;
-            if(++row==28) {
-                h.assertTrue(frozen.total()>=4,"no support");
-                h.assertTrue(reversals>0,"no causal decision change");
-                h.succeed();
-            }
+            row++;
         }
     }
 }

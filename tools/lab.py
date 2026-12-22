@@ -175,7 +175,16 @@ def main(ident):
         if mode=="guardNormal":
             archive(mode)
             assert "restart=false stock=1" in run(mode,mode)
+            journal,=(root/"world/data/rebirth_beyond_villagers").glob("*.pending")
+            initial=journal.read_bytes()
+            assert initial.splitlines()[-1].startswith(b"SEALED ")
             assert "restart=true stock=2" in run("guardRestart","guardRestart")
+            final=journal.read_bytes()
+            prefix,seal=final.rsplit(b"SEALED ",1)
+            import hashlib
+            assert final!=initial and len(seal.splitlines())==1
+            assert seal.split()[-1].decode()==hashlib.sha256(prefix).hexdigest()
+            print("LAB_SEAL",journal.name,"final",hashlib.sha256(final).hexdigest(),flush=True)
             continue
         assert mode in {"before","after","saved","unload","load","vision","rpe","motion","soak","windows","maintenance",*schedules,"optics","mixed","awake","reliability","guardBefore","guardAfter","guardSaved","guardPublished",'guardUncertain','guardEmpty', 'guardClosed', 'guardClosedSaved', 'guardSplitBlock', 'guardSplitDrop', 'guardSplitOwner'}
         archive(mode)

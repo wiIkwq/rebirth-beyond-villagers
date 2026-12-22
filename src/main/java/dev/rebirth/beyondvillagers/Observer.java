@@ -130,7 +130,7 @@ public final class Observer {
         if(s.peer!=null || !allowed(p,target) || p.distanceToSqr(target)>144 || !p.hasLineOfSight(target))
             return message(p,"Нужен свободный видимый житель в пределах 12 блоков.",0);
         var other=Residents.enable((Villager)target);
-        if(other==null) return message(p,"Житель недоступен.",0);
+        if(other==null) return message(p,unavailable((Villager)target),0);
         other.experience.mode=Experience.Mode.FROZEN;
         other.experience.communication=Experience.Mode.ON;
         s.peer=other;
@@ -221,15 +221,25 @@ public final class Observer {
         return p!=null && p.hasPermissions(2) && p.isAlive() && v instanceof Villager && v.isAlive()
                 && !v.isRemoved() && p.level()==v.level() && p.distanceToSqr(v)<=32*32;
     }
+    private static String unavailable(Villager v) {
+        return switch(OperationGuard.gate(v)) {
+            case WRITING, QUEUED -> "Журнал ещё записывается. Повторите включение позже.";
+            case RETIRED -> "Сессия журнала завершена.";
+            case QUARANTINED -> "История требует сверки.";
+            case READY -> "Житель занят, спит или уже под контролем.";
+        };
+    }
     static int open(ServerPlayer p,Entity target) {
         if(!allowed(p,target) || p.distanceToSqr(target)>12*12 || !p.hasLineOfSight(target))
             return message(p,"Наведите прицел на жителя в пределах 12 блоков.",0);
         var last=sessions.get(p.getUUID());
         if(last!=null && last.resident.body==target) return control(p,"show");
         var a=Residents.enable((Villager)target);
-        if(a==null) return message(p,"Житель занят, спит или уже под контролем.",0);
+        if(a==null) return message(p,unavailable((Villager)target),0);
         if(last!=null) close(p);
         sessions.put(p.getUUID(),new Session(a));
+        if(OperationGuard.gate(a.body)==OperationGuard.Gate.QUARANTINED)
+            return message(p,"Житель подключён. История требует сверки. Используйте /rebirth reconcile.",1);
         return message(p,"Rebirth включён. Меню слоёв — в управлении.",1);
     }
     private static int message(ServerPlayer p,String text,int code) {

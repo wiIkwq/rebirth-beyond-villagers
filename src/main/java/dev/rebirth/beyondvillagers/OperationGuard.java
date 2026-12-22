@@ -12,6 +12,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.server.MinecraftServer;
 import dev.rebirth.beyondvillagers.GuardFile.Snapshot;
+import dev.rebirth.beyondvillagers.GuardFile.Publication;
 
 /** One outstanding file per agent. No interpretation of an old file can grant a retry. */
 final class OperationGuard {
@@ -23,7 +24,23 @@ final class OperationGuard {
     // Lifetime of a body can be shorter than a world session. A worker already
     // inside publication retains the path until completion. Re-entry never waits.
     private static final Set<Path> writing=ConcurrentHashMap.newKeySet();
-    static boolean available(Villager body) { return !writing.contains(file(body)); }
+    enum Gate { READY, QUEUED, WRITING, RETIRED, QUARANTINED }
+    static Gate gate(Villager body) {
+        if(session==null) return Gate.RETIRED;
+        if(writing.contains(file(body))) return Gate.WRITING;
+        var prior=journals.get(body);
+        if(prior==null) return Gate.READY;
+        if(!prior.current()) return Gate.RETIRED;
+        if(prior.open || !prior.tail.isDone()) return Gate.QUEUED;
+        return prior.idle()?Gate.READY:Gate.QUARANTINED;
+    }
+    static boolean available(Villager body) {
+        // Inspection and custody reconciliation remain possible in quarantine.
+        return switch(gate(body)) {
+            case READY, QUARANTINED -> true;
+            case QUEUED, WRITING, RETIRED -> false;
+        };
+    }
     static Journal journal(Villager body) {
         return journals.computeIfAbsent(body,k->new Journal(dependenciesMatch(k),k.getPersistentData().getCompound(GoalCheckpoint.KEY).hasUUID("operation")));
     }
@@ -84,6 +101,7 @@ final class OperationGuard {
         } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
+    static final int RECOVERY_PERIOD=20;
     static final String ESCROW=RebirthBeyondVillagers.ID+"_escrow";
     static boolean isolated(Villager v) { return v.getPersistentData().contains(ESCROW); }
 
@@ -148,18 +166,23 @@ final class OperationGuard {
         if(!journal.dependenciesValid)
             return CompletableFuture.completedFuture(new GuardFile.Review(false,"DEPENDENCY_MISMATCH"));
         if(!capacity.tryAcquire()) return CompletableFuture.completedFuture(new GuardFile.Review(false,"BUSY"));
-        return CompletableFuture.supplyAsync(()->{
-            try {
-                var report=GuardFile.review(path,now);
-                if(journal.historyExpected && report.summary().equals("NO_JOURNAL"))
-                    return new GuardFile.Review(false,"MISSING_HISTORY");
-                return journal.current()?report:new GuardFile.Review(false,"STALE_OWNER");
-            } finally { capacity.release(); }
-        },net.minecraft.Util.ioPool());
+        try {
+            return CompletableFuture.supplyAsync(()->{
+                try {
+                    var report=GuardFile.review(path,now);
+                    if(journal.historyExpected && report.summary().equals("NO_JOURNAL"))
+                        return new GuardFile.Review(false,"MISSING_HISTORY");
+                    return journal.current()?report:new GuardFile.Review(false,"STALE_OWNER");
+                } finally { capacity.release(); }
+            },net.minecraft.Util.ioPool());
+        } catch(RejectedExecutionException stopped) {
+            capacity.release();
+            return CompletableFuture.completedFuture(new GuardFile.Review(false,"STALE_OWNER"));
+        }
     }
 
     static final class Journal {
-        private CompletableFuture<Boolean> tail=CompletableFuture.completedFuture(true);
+        private CompletableFuture<Publication> tail=CompletableFuture.completedFuture(Publication.COMPLETED);
         private final Object generation=session;
         private final boolean dependenciesValid;
         private volatile boolean retired;
@@ -170,53 +193,70 @@ final class OperationGuard {
         boolean current() { return !retired && generation!=null && generation==session; }
         boolean valid() { return current() && dependenciesValid; }
         volatile long intentNs,finishNs,admissionNs,intents,results;
-        private boolean started,open;
-        boolean recoveryStarted;
-        private Delivery delivery;
-        private CompletableFuture<Boolean> transfer(Path file,GuardFile.Transfer request,String result) {
-            var write=CompletableFuture.supplyAsync(()->{
-                io.readLock().lock();
-                try {
-                    if(!writing.add(file)) return false;
-                    try {
-                        synchronized(GuardFile.class) {
-                            return valid() && GuardFile.transfer(file,request,result);
-                        }
-                    } finally { writing.remove(file); }
-                } finally { io.readLock().unlock(); }
-            },net.minecraft.Util.ioPool()).exceptionally(error->false);
-            tail=write.thenApply(ok->false); // never promote the original operation
-            return write;
+        private boolean open;
+        // null before the first request. Cancellation detaches the delivery,
+        // never the publication verdict. RELEASE without a result stays locked.
+        private CompletableFuture<Publication> recovery;
+        private long nextRecovery=-1;
+        boolean delivering() { return delivery!=null; }
+        private boolean mayRecover() {
+            return recovery==null || recovery.getNow(null)==Publication.DEFERRED;
         }
-        private boolean write(Path path,boolean first,String line,Snapshot proof,String evidence) {
+        private Delivery delivery;
+        private CompletableFuture<Publication> transfer(Path file,GuardFile.Transfer request,String result) {
+            try {
+                recovery=CompletableFuture.supplyAsync(()->{
+                    io.readLock().lock();
+                    try {
+                        if(!writing.add(file)) return Publication.CONFLICT;
+                        try {
+                            synchronized(GuardFile.class) {
+                                return valid()?GuardFile.publishTransfer(file,request,result):Publication.STALE;
+                            }
+                        } finally { writing.remove(file); }
+                    } finally { io.readLock().unlock(); }
+                },net.minecraft.Util.ioPool()).exceptionally(error->Publication.UNKNOWN);
+            } catch(RejectedExecutionException stopped) {
+                recovery=CompletableFuture.completedFuture(Publication.STALE);
+            }
+            tail=recovery.thenApply(ok->Publication.EFFECT_UNKNOWN); // never promote the original operation
+            return recovery;
+        }
+        private Publication write(Path path,String line,Snapshot proof,String evidence) {
             io.readLock().lock();
             try {
-                if(!writing.add(path)) return false;
+                if(!writing.add(path)) return Publication.CONFLICT;
                 try {
                     synchronized(GuardFile.class) {
-                        if(first && historyExpected && (proof==null || proof.token().isEmpty())) return false;
-                        return valid() && cursor.append(path,first,line,proof,evidence);
+                        if(!valid()) return Publication.STALE;
+                        boolean first=!started();
+                        if(first && historyExpected && (proof==null || proof.token().isEmpty()))
+                            return Publication.CONFLICT;
+                        return cursor.publishRecord(path,first,line,proof,evidence);
                     }
                 } finally { writing.remove(path); }
             }
             finally { io.readLock().unlock(); }
         }
-        boolean started() { return started; }
-        boolean idle() { return valid() && !open && tail.getNow(false); }
+        boolean started() { return cursor.fingerprint()!=null; }
+        boolean idle() { return valid() && !open && tail.getNow(Publication.UNKNOWN).reusable(); }
         private final GuardFile.Cursor cursor=new GuardFile.Cursor();
         private Path path;
         private Snapshot previous;
-        CompletableFuture<Boolean> append(Path path,String record) { return append(path,record,null); }
-        CompletableFuture<Boolean> append(Path path,String record,String evidence) {
-            boolean first=!started;
-            started=true;
+        CompletableFuture<Boolean> append(Path path,String record) {
+            return publish(path,record,null,false).thenApply(Publication::durable);
+        }
+        private CompletableFuture<Publication> publish(Path path,String record,String evidence,boolean terminal) {
             String line=record+"\n";
             var proof=previous;
             long submitted=System.nanoTime();
-            tail=tail.thenApplyAsync(ok->{
-                if(!ok) return false;
+            tail=tail.thenApplyAsync(prior->{
+                // Cancellation can enqueue a close before the INTENT worker returns.
+                // Propagate its refusal unchanged, without publishing a phantom pair.
+                if(terminal && prior!=Publication.INTENT) return prior;
+                if(!terminal && !prior.reusable()) return Publication.CONFLICT;
                 long start=System.nanoTime();
-                boolean success=write(path,first,line,proof,evidence);
+                var success=write(path,line,proof,evidence);
                 long done=System.nanoTime();
                 if(line.startsWith("3 INTENT ")) {
                     intentNs+=done-start;
@@ -227,7 +267,7 @@ final class OperationGuard {
                     results++;
                 }
                 return success;
-            },net.minecraft.Util.ioPool()).exceptionally(error->false);
+            },net.minecraft.Util.ioPool()).exceptionally(error->Publication.UNKNOWN);
             return tail;
         }
     }
@@ -240,7 +280,7 @@ final class OperationGuard {
             CompletableFuture.allOf(entries.values().stream().map(j->j.tail)
                     .toArray(CompletableFuture[]::new)).get(5,TimeUnit.SECONDS);
             entries.forEach((v,j)->{
-                if(!j.valid() || isolated(v) || j.path==null || j.open || !j.tail.getNow(false) || !v.isAlive()
+                if(!j.idle() || !j.started() || isolated(v) || j.path==null || !v.isAlive()
                         || !v.isAddedToWorld() || v.getServer()!=server || !j.path.equals(file(v))
                         || !j.previous.owner().equals(snapshot(v).owner())) return;
                 seal(v);
@@ -258,12 +298,14 @@ final class OperationGuard {
         }
     }
     private static final class Delivery {
+        final Path path;
         final GuardFile.Transfer request;
         final int[] slots;
         final Token token;
         final Snapshot before;
-        final CompletableFuture<Boolean> written;
-        Delivery(GuardFile.Transfer request,int[] slots,Token token,Snapshot before,CompletableFuture<Boolean> written) {
+        final CompletableFuture<Publication> written;
+        Delivery(Path path,GuardFile.Transfer request,int[] slots,Token token,Snapshot before,CompletableFuture<Publication> written) {
+            this.path=path;
             this.request=request;
             this.slots=slots;
             this.token=token;
@@ -283,7 +325,7 @@ final class OperationGuard {
 
     // No background actor. Only a live, enabled resident may discharge its own
     // proven custody. No merges, drops, execution rights or partial reservation.
-    static void reconcile(Residents a,SimulationTick now) {
+    static void drain(Residents a,SimulationTick now) {
         Journal journal=a.journal;
         Villager v=a.body;
         if(journal.delivery!=null) {
@@ -291,22 +333,46 @@ final class OperationGuard {
             if(!delivery.written.isDone()) return;
             journal.delivery=null;
             try {
-                if(!delivery.written.getNow(false)) { capacity.release(); return; }
+                if(delivery.written.getNow(null)!=Publication.RELEASE) { capacity.release(); return; }
                 boolean confirmed=false;
                 try {
                     if(journal.valid() && slots.consume(delivery.token,delivery.token.revisions(),now)
                             && eligible(a) && delivery.before.equals(snapshot(v))
                             && delivery.request.digest().equals(v.getPersistentData().getCompound(ESCROW).getString("digest")))
-                        confirmed=Custody.deliver(v,delivery.slots);
+                        confirmed=Custody.deliver(a,delivery.slots);
                 } finally {
-                    String result=delivery.request.result(confirmed,snapshot(v).inventory());
-                    journal.transfer(file(v),delivery.request,result).whenComplete((ok,error)->capacity.release());
+                    try {
+                        String result=delivery.request.result(confirmed,snapshot(v).inventory());
+                        journal.transfer(delivery.path,delivery.request,result).whenComplete((ok,error)->capacity.release());
+                    } catch(RuntimeException failure) {
+                        capacity.release();
+                        throw failure;
+                    }
                 }
             } finally { slots.release(delivery.token); }
             return;
         }
-        if(journal.recoveryStarted || !isolated(v) || journal.open || !journal.tail.isDone()
-                || !journal.valid() || now.value()%20!=Math.floorMod(v.getId(),20) || !eligible(a)) return;
+    }
+
+    static int recoveryBudget(long tick,boolean permitNeeded) {
+        // BUSY lasts until the actual next evaluation. Do not lend the last
+        // permit back to recovery just because the scheduling phase changed.
+        int leave=(permitNeeded || (tick/RECOVERY_PERIOD)%2==0)?1:0;
+        return Math.max(0,capacity.availablePermits()-leave);
+    }
+
+    // Keep one due time per journal. Rebuild a request only on its actual turn.
+    static void considerRecovery(Residents a,SimulationTick now) {
+        Journal journal=a.journal;
+        Villager v=a.body;
+        if(journal.delivery!=null || !journal.mayRecover() || journal.open || !journal.tail.isDone()
+                || !journal.valid()) return;
+        long tick=now.value();
+        if(journal.nextRecovery<0)
+            journal.nextRecovery=tick+Math.floorMod(v.getId()-tick,RECOVERY_PERIOD);
+        if(tick<journal.nextRecovery) return;
+        journal.nextRecovery=tick+RECOVERY_PERIOD;
+        if(!eligible(a)) return;
         var tag=v.getPersistentData().getCompound(ESCROW);
         if(tag.getInt("schema")!=2) return;
         int[] destination=Custody.destination(v,tag);
@@ -317,16 +383,23 @@ final class OperationGuard {
         if(!capacity.tryAcquire()) return;
         var token=slots.acquire(a.id,Map.of(new Slot(a.id,0),now.value()),now,280);
         if(token.isEmpty()) { capacity.release(); return; }
-        journal.recoveryStarted=true;
-        journal.delivery=new Delivery(request,destination,token.get(),before,journal.transfer(file(v),request,null));
+        var path=file(v);
+        journal.delivery=new Delivery(path,request,destination,token.get(),before,journal.transfer(path,request,null));
     }
 
+    // Also checked between SimpleContainer callbacks, when the authoritative
+    // remainder already uses schema 3 and cannot pass a fresh admission check.
+    static boolean liveOwner(Residents a) {
+        var v=a.body;
+        return a.journal.valid() && a.id.id().equals(v.getUUID()) && Residents.active.get(v.getUUID())==a
+                && v.isAlive() && v.isAddedToWorld() && !v.isRemoved()
+                && !v.isTrading() && !v.isSleeping() && !v.isPassenger();
+    }
     private static boolean eligible(Residents a) {
         var v=a.body;
         var tag=v.getPersistentData().getCompound(ESCROW);
         var goal=v.getPersistentData().getCompound(GoalCheckpoint.KEY);
-        return Residents.active.get(v.getUUID())==a && v.isAlive() && v.isAddedToWorld()
-                && !v.isRemoved() && !v.isTrading() && !v.isSleeping() && !v.isPassenger()
+        return liveOwner(a)
                 && tag.getInt("schema")==2 && validCustody(v,a.id.world())
                 && goal.hasUUID("operation") && goal.getUUID("operation").equals(tag.getUUID("operation"))
                 && goal.getString("outcome").equals("OUTCOME_UNCERTAIN")
@@ -341,7 +414,7 @@ final class OperationGuard {
     private final Snapshot initial;
     private boolean consumed;
     private final BodyAction action;
-    private final CompletableFuture<Boolean> written;
+    private final CompletableFuture<Publication> written;
     private CompletableFuture<Boolean> closed;
 
     private OperationGuard(Journal journal,Path file,Token lease,BodyAction action,String text,Snapshot initial) {
@@ -353,31 +426,40 @@ final class OperationGuard {
         this.operation=action.operation;
         journal.open=true;
         journal.path=file;
-        written=journal.append(file,text);
+        written=journal.publish(file,text,null,false);
     }
 
-    static OperationGuard begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
-        if(isolated(action.body) || session==null || !action.owner.journal.valid() || action.owner.journal.open || !action.valid()) return null;
+    record Admission(OperationGuard guard,boolean busy) {
+        static final Admission INVALID=new Admission(null,false);
+        static final Admission BUSY=new Admission(null,true);
+    }
+    static Admission begin(BodyAction action,SimulationTick now,long revision,UUID goal) {
+        if(!liveOwner(action.owner) || isolated(action.body) || action.owner.journal.open
+                || !action.valid()) return Admission.INVALID;
         var owner=action.owner.id;
         var level=action.area.level();
         String name=level.dimension().location()+"/"+(action.loose==null?action.target.asLong():action.loose.getUUID());
         var key=new AgentId(owner.world(),UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)));
         var keys=Map.of(new Slot(owner,0),revision,new Slot(key,1),revision);
         var before=snapshot(action.body);
-        if(!capacity.tryAcquire()) return null;
+        if(!capacity.tryAcquire()) return Admission.BUSY;
         var token=slots.acquire(owner,keys,now,280);
-        if(token.isEmpty()) { capacity.release(); return null; }
+        if(token.isEmpty()) { capacity.release(); return Admission.BUSY; }
         var journal=action.owner.journal;
-        if(!journal.started) journal.previous=before;
+        if(!journal.started()) journal.previous=before;
         String text="3 INTENT "+before.owner()+" "+goal+" "+action.operation+" "+revision+" "+name
                 +" "+action.target.asLong()+" "+before.inventory()+" "+action.step.action()+" "+action.step.object().key();
-        return new OperationGuard(journal,file(action.body),token.get(),action,text,before);
+        return new Admission(new OperationGuard(journal,file(action.body),token.get(),action,text,before),false);
     }
 
     boolean waiting() { return !written.isDone(); }
+    boolean deferred() {
+        // A stale target cannot turn a proven refusal into an uncertain effect.
+        return written.getNow(null)==Publication.DEFERRED;
+    }
     boolean ready(SimulationTick now) {
         return closed==null && !consumed && journal.valid()
-                && written.getNow(false) && slots.current(lease,lease.revisions(),now);
+                && written.getNow(null)==Publication.INTENT && slots.current(lease,lease.revisions(),now);
     }
     boolean admit(BodyAction step,SimulationTick now) {
         return action==step && ready(now) && initial.equals(snapshot(action.body));
@@ -390,22 +472,32 @@ final class OperationGuard {
     CompletableFuture<Boolean> finish(boolean uncertain) {
         if(closed==null) {
             slots.release(lease);
-            String custody="",evidence=null;
-            if(isolated(action.body)) {
-                uncertain=true;
-                var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
-                custody=" "+tag.getString("digest");
-                tag.remove("digest");
-                evidence=tag.toString();
+            CompletableFuture<Publication> terminal;
+            try {
+                String custody="",evidence=null;
+                if(!action.owner.id.id().equals(action.body.getUUID())) uncertain=true;
+                if(isolated(action.body)) {
+                    uncertain=true;
+                    var tag=action.body.getPersistentData().getCompound(ESCROW).copy();
+                    custody=" "+tag.getString("digest");
+                    tag.remove("digest");
+                    evidence=tag.toString();
+                }
+                terminal=journal.publish(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
+                        +snapshot(action.body).inventory()+custody+" "+action.state,evidence,true);
+            } catch(RuntimeException failure) {
+                // Even serialization can throw. Preserve the pending intent,
+                // quarantine it and release capacity once its worker settles.
+                terminal=journal.tail=written.thenApply(result->
+                        result==Publication.DEFERRED?result:Publication.UNKNOWN);
+                com.mojang.logging.LogUtils.getLogger().warn("Terminal snapshot unavailable",failure);
             }
-            closed=journal.append(file,(uncertain?"UNCERTAIN ":"CLOSED ")+operation+" "
-                    +snapshot(action.body).inventory()+custody+" "+action.state,evidence);
             journal.open=false;
-            if(uncertain) journal.tail=closed.thenApply(ok->false);
-            closed.whenComplete((ok,error)->{
+            closed=terminal.thenApply(result->result==Publication.COMPLETED || result==Publication.EFFECT_UNKNOWN);
+            terminal.whenComplete((result,error)->{
                 capacity.release();
-                if(!Boolean.TRUE.equals(ok)) com.mojang.logging.LogUtils.getLogger()
-                        .warn("Journal unavailable or pre-existing. Reconciliation required.");
+                if(error!=null || !result.durable() && result!=Publication.DEFERRED) com.mojang.logging.LogUtils.getLogger()
+                    .warn("Journal unavailable or pre-existing. Reconciliation required.");
             });
         }
         return closed;
