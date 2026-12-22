@@ -4,8 +4,11 @@ import subprocess
 import argparse
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--sustained', action='store_true', help='run only the 600-second FS03 scenario')
-sustained = parser.parse_args().sustained
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument('--lifecycle', action='store_true', help='rejected executor and delayed revoke close')
+mode.add_argument('--sustained', action='store_true', help='run only the 600-second FS03 scenario')
+opts = parser.parse_args()
+sustained, lifecycle = opts.sustained, opts.lifecycle
 
 here = Path(__file__).resolve().parent
 root = Path.cwd()
@@ -48,21 +51,78 @@ if sustained:
     verdict = "valid()?GuardFile.publishTransfer(file,request,result):Publication.STALE"
     inject("OperationGuard.java", verdict, "Cuts.verdict(file,"+verdict+")")
 for path in tests.glob("*.java"):
-    if not sustained and path.name == "ReviewBusyTests.java":
+    if not sustained and not lifecycle and path.name == "ReviewBusyTests.java":
         continue
     code = path.read_text()
     if "@GameTest(" in code:
         path.write_text(code.replace("@GameTest(", "// @GameTest("))
 (main/"Cuts.java").write_bytes((here/"Cuts.java").read_bytes())
 admission = (here/"AdmissionTests.java").read_text()
-if sustained:
+if sustained or lifecycle:
     admission = admission.replace("@GameTest(", "// @GameTest(")
+if lifecycle:
+    import re
+    awake = tests/"AwakeTests.java"
+    code, n = re.subn(r'// (@GameTest\([^\n]+\)\s+public static void revoke\(GameTestHelper h\) \{\s+var a=start\(h\);)', r'\1' + """
+        var cut=new Cuts();
+        cut.hold=true;
+        Cuts.paths.put(AdmissionTests.path(a),cut);
+        boolean[] delayed={false};""", awake.read_text())
+    if n != 1:
+        raise ValueError("revoke")
+    start = code.index("public static void revoke")
+    end = code.index("// @GameTest(", start)
+    case = code[start:end]
+    if case.count("a.disable();") != 1:
+        raise ValueError("disable")
+    case = case.replace("a.disable();", """a.disable();
+                if(!delayed[0]) {
+                    delayed[0]=true;
+                    var state=OperationGuard.gate(v);
+                    System.out.println("FS02_REVOKE gate="+state+" tick="+h.getTick());
+                    h.assertTrue(state==OperationGuard.Gate.WRITING || state==OperationGuard.Gate.QUEUED,"delay absent");
+                    h.runAfterDelay(3,cut.resume::countDown);
+                }""").replace("var again=Residents.enable(v);", """var again=Residents.enable(v);
+                System.out.println("FS02_RESTORE tick="+h.getTick()+" active="+(again!=null)+" timeout="+cut.timeout);
+                h.assertTrue(!cut.timeout,"late worker");""")
+    awake.write_text(code[:start]+case+code[end:])
+    pool = "},net.minecraft.Util.ioPool()).exceptionally(error->Publication.UNKNOWN);\n            return tail;"
+    inject("OperationGuard.java", pool, pool.replace("net.minecraft.Util.ioPool()", "Cuts.executor(path)"))
+    cuts = main/"Cuts.java"
+    cuts.write_text(cuts.read_text().replace("final class Cuts {", """final class Cuts {
+    static Path reject;
+    static int rejected;
+    static Executor executor(Path file) {
+        if(!file.equals(reject)) return net.minecraft.Util.ioPool();
+        return task->{ rejected++; throw new RejectedExecutionException("controlled"); };
+    }"""))
+    admission = admission.replace("public class AdmissionTests {", """public class AdmissionTests {
+    @GameTest(template="lab",batch="rejection",timeoutTicks=200)
+    public static void rejectedSubmission(GameTestHelper h) {
+        var a=start(h);
+        Cuts.reject=path(a);
+        drop(h,a);
+        a.mind=new Awakening(a,zone(a),LOG,1);
+        h.runAfterDelay(160,()->{
+            resources(h);
+            System.out.println("FS04_REJECT count="+Cuts.rejected+" gate="+OperationGuard.gate(a.body)
+                    +" free=64 reservations=0 stock="+a.mind.count()+" reason="+a.mind.reason);
+            h.assertTrue(Cuts.rejected==1 && OperationGuard.gate(a.body)==OperationGuard.Gate.QUARANTINED
+                    && Files.notExists(path(a)) && a.mind.count()==0
+                    && h.getLevel().getEntitiesOfClass(ItemEntity.class,a.body.getBoundingBox().inflate(4))
+                        .stream().mapToInt(i->i.getItem().is(Items.OAK_LOG)?i.getItem().getCount():0).sum()==1,
+                    "rejection handling");
+            a.disable();
+            h.succeed();
+        });
+    }""")
+elif sustained:
     (tests/"Sustained.java").write_bytes((here/"Sustained.java").read_bytes())
 else:
     review = "ReviewBusyTests.java"
     (tests/review).write_bytes((here.parents[1]/"src/gametest"/package/review).read_bytes())
 (tests/"AdmissionTests.java").write_text(admission)
 subprocess.run(["python3", "tools/prepare.py"], check=True)
-subprocess.run(["python3", "tools/engineering/execution.py", "run", "--label", "sustained" if sustained else "admission",
+subprocess.run(["python3", "tools/engineering/execution.py", "run", "--label", "sustained" if sustained else "lifecycle" if lifecycle else "admission",
                 "--", "./gradlew", "--offline", "--no-daemon", "--console", "plain",
                 "gametestClasses", "runGameTestServer"], check=True)
