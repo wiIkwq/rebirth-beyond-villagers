@@ -15,6 +15,26 @@ final class Cuts {
     boolean failReceipt;
     volatile CountDownLatch resume=new CountDownLatch(1);
 
+    // FS03 only. One submission per owner, verdicts serialized by GuardFile.
+    long maxOverdueTicks, submittedAt;
+    volatile long maxWorkerNs;
+    volatile int deferred;
+    volatile GuardFile.Publication last;
+    static void submitted(Path path,long overdue) {
+        var cut=paths.get(path);
+        cut.maxOverdueTicks=Math.max(cut.maxOverdueTicks,overdue);
+        cut.submittedAt=System.nanoTime();
+    }
+    static GuardFile.Publication verdict(Path path,GuardFile.Publication result) {
+        var cut=paths.get(path);
+        if(result==GuardFile.Publication.DEFERRED || result==GuardFile.Publication.RELEASE
+                || result==GuardFile.Publication.UNKNOWN && cut.fail)
+            cut.maxWorkerNs=Math.max(cut.maxWorkerNs,System.nanoTime()-cut.submittedAt);
+        if(result==GuardFile.Publication.DEFERRED) cut.deferred++;
+        cut.last=result;
+        return result;
+    }
+
     static String serialization(Path file) {
         var cut=paths.get(file);
         if(cut!=null && cut.failSnapshot) throw new IllegalStateException("terminal serialization");

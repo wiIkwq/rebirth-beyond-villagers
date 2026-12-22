@@ -1,6 +1,11 @@
 """Instrument only a fresh detached disposable checkout. Keep the checkout and its log."""
 from pathlib import Path
 import subprocess
+import argparse
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--sustained', action='store_true', help='run only the 600-second FS03 scenario')
+sustained = parser.parse_args().sustained
 
 here = Path(__file__).resolve().parent
 root = Path.cwd()
@@ -34,16 +39,30 @@ inject("JournalSpace.java", "disk.getUsableSpace()", "Cuts.space(path,disk.getUs
 inject("Residents.java", "return a.ticking &&", "return a.ticking && !Cuts.paused.contains(a.body.getUUID()) &&")
 anchor = "Files.writeString(path,line,first?CREATE_NEW:APPEND,SYNC,LinkOption.NOFOLLOW_LINKS);"
 inject("GuardFile.java", anchor, anchor+" Cuts.after(path,line);")
+if sustained:
+    # Observe the original due time and the actual worker verdict without changing eligibility.
+    inject("OperationGuard.java", "journal.nextRecovery=tick+RECOVERY_PERIOD;",
+           "long due=journal.nextRecovery; journal.nextRecovery=tick+RECOVERY_PERIOD;")
+    inject("OperationGuard.java", "journal.delivery=new Delivery(",
+           "Cuts.submitted(path,tick-due); journal.delivery=new Delivery(")
+    verdict = "valid()?GuardFile.publishTransfer(file,request,result):Publication.STALE"
+    inject("OperationGuard.java", verdict, "Cuts.verdict(file,"+verdict+")")
 for path in tests.glob("*.java"):
-    if path.name == "ReviewBusyTests.java":
+    if not sustained and path.name == "ReviewBusyTests.java":
         continue
     code = path.read_text()
     if "@GameTest(" in code:
         path.write_text(code.replace("@GameTest(", "// @GameTest("))
-for src, dst in [(here/"Cuts.java", main), (here/"AdmissionTests.java", tests),
-                 (here.parents[1]/"src/gametest"/package/"ReviewBusyTests.java", tests)]:
-    (dst/src.name).write_bytes(src.read_bytes())
+(main/"Cuts.java").write_bytes((here/"Cuts.java").read_bytes())
+admission = (here/"AdmissionTests.java").read_text()
+if sustained:
+    admission = admission.replace("@GameTest(", "// @GameTest(")
+    (tests/"Sustained.java").write_bytes((here/"Sustained.java").read_bytes())
+else:
+    review = "ReviewBusyTests.java"
+    (tests/review).write_bytes((here.parents[1]/"src/gametest"/package/review).read_bytes())
+(tests/"AdmissionTests.java").write_text(admission)
 subprocess.run(["python3", "tools/prepare.py"], check=True)
-subprocess.run(["python3", "tools/engineering/execution.py", "run", "--label", "admission",
+subprocess.run(["python3", "tools/engineering/execution.py", "run", "--label", "sustained" if sustained else "admission",
                 "--", "./gradlew", "--offline", "--no-daemon", "--console", "plain",
                 "gametestClasses", "runGameTestServer"], check=True)
