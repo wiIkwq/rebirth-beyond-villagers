@@ -124,7 +124,7 @@ public class ObservationTrial {
                     }
                     // Completion can precede CLOSED. Keep the original actor
                     // and inventory intact until the worker has settled.
-                    if(!settled(a.body)) return;
+                    if(!settled(h,a.body)) return;
                     System.out.println("OL_OWN,"+label()+","+own+","+age+","+a.experience.state().total());
                     a.disable();
                     center(a.body);
@@ -155,12 +155,6 @@ public class ObservationTrial {
             park();
             if(++group==5) measured=true;
         }
-        boolean settled(Villager v) {
-            var gate=OperationGuard.gate(v);
-            if(gate==OperationGuard.Gate.WRITING || gate==OperationGuard.Gate.QUEUED) return false;
-            h.assertTrue(gate==OperationGuard.Gate.READY,"unexpected journal gate "+gate);
-            return true;
-        }
         // Park the same entity outside the optical and work areas between trials.
         // Replacing a live journal owner would require a clean server checkpoint.
         void park() {
@@ -184,11 +178,19 @@ public class ObservationTrial {
         }
         void tick() {
             if(!measured) { teach(); return; }
+            if(row==60) {
+                for(var v:actors) if(!settled(h,v)) return;
+                for(var v:actors) v.discard();
+                isolatedFloor(h,false);
+                h.assertTrue(switches>0,"no change under ablation");
+                h.succeed();
+                return;
+            }
             int task=row/5;
             if(a==null) {
                 group=(row+task)%5;
                 var v=actors[group];
-                if(!settled(v)) return;
+                if(!settled(h,v)) return;
                 center(v);
                 a=Residents.enable(v);
                 h.assertTrue(a!=null,"measurement reactivation after settlement");
@@ -241,12 +243,7 @@ public class ObservationTrial {
             if(block!=null) h.getLevel().removeBlock(block,false);
             for(var it:h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(5)))
                 if(it.getItem().is(Items.DIRT)) it.discard();
-            if(++row==60) {
-                for(var v:actors) v.discard();
-                isolatedFloor(h,false);
-                h.assertTrue(switches>0,"no change under ablation");
-                h.succeed();
-            }
+            row++;
         }
         String source(Plan p) { return p==null || p.source()==null?"-":p.source().form().kind().name(); }
     }

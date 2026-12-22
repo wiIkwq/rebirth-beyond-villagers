@@ -83,6 +83,7 @@ public class QuantityTests {
                 h.fail("sequence "+Observer.diagnostics(a));
             }
             if(m.phase!=COMPLETED) return;
+            if(stage[0]==targets.length-1 && !AwakeTests.settled(h,a.body)) return;
             int target=targets[stage[0]];
             trace(name+target,h,m);
             int blocks=0;

@@ -40,6 +40,14 @@ public class AwakeTests {
         });
     }
     static final Ref LOG=new Ref(Kind.ITEM,"minecraft:oak_log");
+    // A completed action can still have an outstanding terminal write.
+    // The existing GameTest deadline bounds the wait. Fail on a negative verdict.
+    static boolean settled(GameTestHelper h,net.minecraft.world.entity.npc.Villager v) {
+        var gate=OperationGuard.gate(v);
+        if(gate==OperationGuard.Gate.WRITING || gate==OperationGuard.Gate.QUEUED) return false;
+        h.assertTrue(gate==OperationGuard.Gate.READY,"unexpected journal gate "+gate);
+        return true;
+    }
     static Residents start(GameTestHelper h) {
         return resident(h,h.absolutePos(new BlockPos(4,2,2)));
     }
@@ -191,6 +199,8 @@ public class AwakeTests {
                 h.assertTrue(!allow[0] && !h.getLevel().isEmptyBlock(p) && m.count()==0,"permission");
                 var v=a.body;
                 a.disable();
+                h.assertTrue(!v.isNoAi() && !Residents.active.containsKey(v.getUUID()),"inactive owner");
+                if(!settled(h,v)) return;
                 var again=Residents.enable(v);
                 h.assertTrue(again!=null && again.mind==null && !v.isNoAi(),"inactive restore");
                 again.disable();
