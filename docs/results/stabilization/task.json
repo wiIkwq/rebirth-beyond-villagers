@@ -95,11 +95,11 @@
       ],
       "decisions": [],
       "results": [
-        "18 windows. Pairwise analysis required"
+        "18 original windows, 4 ABBA JFR, signal on 250, INCONCLUSIVE"
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Managed paired profiles, journal verification"
+      "next_step": "Verify SEALED and post-SYNC negative"
     },
     {
       "id": "FS02",
@@ -140,7 +140,11 @@
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
       "status": "PARTIAL",
-      "changed_files": [],
+      "changed_files": [
+        "tools/admission/exact/probe.py",
+        "tools/admission/exact/PickupControls.java",
+        "tools/admission/exact/PickupTrace.java"
+      ],
       "decisions": [],
       "results": [
         "Historical NO_EVIDENCE unresolved"
@@ -188,14 +192,18 @@
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
       "status": "PARTIAL",
-      "changed_files": [],
+      "changed_files": [
+        "tools/admission/probe.py",
+        "tools/admission/Sustained.java",
+        "tools/admission/Cuts.java"
+      ],
       "decisions": [],
       "results": [
-        "Existing bounded controls only"
+        "Started 3425013db2e04a5c979ee049298b8eae at bde611f"
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Run sustained admission fixture"
+      "next_step": "Inspect long.log before any retry"
     },
     {
       "id": "FS04",
@@ -239,11 +247,11 @@
         "Review fd4671c immediately and recheck integrated changes."
       ],
       "results": [
-        "Preliminary static findings F04-01 through 03 require verification"
+        "Independent read-only review 150b436..fd4671c complete, five P2"
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Independent review now and after changes"
+      "next_step": "Recheck substantive corrections"
     },
     {
       "id": "FS05",
@@ -297,6 +305,55 @@
       "open_issues": [],
       "blockers": [],
       "next_step": "Check integrated inputs, full CI steps and artifacts"
+    },
+    {
+      "id": "FS-R",
+      "parent": null,
+      "level": "initiative",
+      "base_sha": "c95691244351748f4fbd107237bc7db8f05fe9e2",
+      "role": "Coordinator",
+      "objective": "Separate test correction under Final Stabilization after FS04-03 and FS04-04",
+      "scope": [
+        "Wait for actual terminal status on final trial and revoke without relaxing limits"
+      ],
+      "context": [
+        "AGENTS.md",
+        "docs/engineering/CONTRACTS.md",
+        "docs/results/stabilization/protocol.md",
+        "docs/testing/SCENARIOS.md"
+      ],
+      "allowed_changes": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/AwakeTests.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ObservationTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ExperienceTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/QuantityTests.java"
+      ],
+      "constraints": [
+        "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "No success with pending or quarantined last close. Keep targets, attempts, deadlines, surplus and permission assertions."
+      ],
+      "verification": [
+        "Compare delayed close before and after, negative publication, full Forge and independent review"
+      ],
+      "resources": [
+        "dedicated worktree, coordinator serializes managed runs"
+      ],
+      "deliverables": [
+        "bound evidence and handoff"
+      ],
+      "stop_conditions": [
+        "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
+      ],
+      "status": "PARTIAL",
+      "changed_files": [],
+      "decisions": [],
+      "results": [],
+      "open_issues": [],
+      "blockers": [],
+      "next_step": "Apply targeted GameTest changes. No src/main edits."
     }
   ]
 }
