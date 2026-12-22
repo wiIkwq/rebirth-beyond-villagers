@@ -1,0 +1,12 @@
+RDI_RUN 4a45478a690d4d49b2c5ca97d46734a8 64979f4c8ee741351d6620419acafce8de9a84c2 prepare
+RDI_RUN 6ca94702bef54dc6b708213b4d5d3dfc 64979f4c8ee741351d6620419acafce8de9a84c2 forge-check
+[16:23:44] [Server thread/INFO] [minecraft/GameTestServer]: All 109 required tests passed :)
+BUILD SUCCESSFUL in 54s
+98 JUnit passed, 109 Forge successes
+domain dependency graph OK (3 edges)
+14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6  rebirth_beyond_villagers-0.6.2-alpha.jar
+RDI_RUN 171dfeacf24a461ab1c9b0d88a2d9923 64979f4c8ee741351d6620419acafce8de9a84c2 benchmark-ci
+14acc838b965b9528449804c7f63caa943d6b951ae1dea09c3e5b99885b407c6  build/libs/rebirth_beyond_villagers-0.6.2-alpha.jar
+v10 unchanged; 39 plan entries; 1315 local links; 10 skills; 10 custom agents
+Ran 11 tests in 6.795s
+OK

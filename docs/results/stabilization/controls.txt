@@ -109,3 +109,17 @@ GT_PASS,delayedreview
 [16:18:21] [Server thread/INFO] [minecraft/GameTestServer]: All 2 required tests passed :)
 BUILD SUCCESSFUL in 19s
 verified_pair REJECT Expected one sealed pair in 231ec9a3-5823-442f-b8b2-68c77c58fc97.pending a054aa1bbaa41a1ea4e4a35c7da089181d2b0f04925baab485e675d1f55153b1
+RDI_RUN 8494cc9abb624178b5047f1a24379f9e 64979f4c8ee741351d6620419acafce8de9a84c2 prepare
+RDI_RUN 1ac6c234cb1e44879929f7e906982971 64979f4c8ee741351d6620419acafce8de9a84c2 lifecycle
+FS02_REVOKE gate=WRITING tick=14
+FS02_RESTORE tick=18 active=true timeout=false
+GT_PASS,revoke
+FS04_UNKNOWN file=7fd8e55c-3233-49d1-adc9-50205699cd59.pending stock=1 writes=2 rejected=true
+GT_PASS,lastcloseunknown
+FS04_RETIRED rejected=true stale=true permits=64
+GT_PASS,retiredclose
+FS04_REJECT count=1 gate=QUARANTINED free=64 reservations=0 stock=0 reason=NEEDS_RECONCILIATION
+GT_PASS,rejectedsubmission
+[16:22:21] [Server thread/INFO] [minecraft/GameTestServer]: All 4 required tests passed :)
+BUILD SUCCESSFUL in 22s
+block=4096 used=294149695 free=4741586944 group=287960576 minimum=4857848816

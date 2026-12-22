@@ -1,6 +1,6 @@
 # FS03 · Конкуренция и возврат Escrow
 
-На bde611ffa8935ce4922eb3a9ccac4c8e651e9ce3 в отдельной копии fa2-test-fs03a выполнен [план](protocol.md) через [probe.py](../../../tools/admission/probe.py) с --sustained. Доотладочная ревизия драйвера 4b286e4 совпадает по байтам с bde611f. [Журнал по UUID](sustained.txt) и [хеши](receipts.txt) относятся к одному запуску. Сценарий — [Sustained.java](../../../tools/admission/Sustained.java). Все проверки Forge прошли. Игра и её протокол с этого запуска не менялись.
+На bde611ffa8935ce4922eb3a9ccac4c8e651e9ce3 в отдельной копии fa2-test-fs03a выполнен [план](protocol.md) через [probe.py](../../../tools/admission/probe.py) с --sustained. Ревизия драйвера 4b286e4 совпадает по байтам с bde611f. [Журнал по UUID](sustained.txt) и [хеши](receipts.txt) относятся к одному запуску. Сценарий — [Sustained.java](../../../tools/admission/Sustained.java). Все проверки Forge прошли. Игра и её протокол с этого запуска не менялись.
 
 | Интервал | Владельцы Escrow | Получено DEFERRED | Диапазон на присутствующего |
 |---|---:|---:|---:|
