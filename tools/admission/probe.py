@@ -2,9 +2,11 @@
 from pathlib import Path
 import subprocess
 import argparse
+import re
 
 parser = argparse.ArgumentParser(description=__doc__)
 mode = parser.add_mutually_exclusive_group()
+mode.add_argument('--group', choices=('core', 'late'), help='split historical suite across fresh worlds for disk quota')
 mode.add_argument('--lifecycle', action='store_true', help='rejected executor and delayed revoke close')
 mode.add_argument('--sustained', action='store_true', help='run only the 600-second FS03 scenario')
 opts = parser.parse_args()
@@ -51,7 +53,7 @@ if sustained:
     verdict = "valid()?GuardFile.publishTransfer(file,request,result):Publication.STALE"
     inject("OperationGuard.java", verdict, "Cuts.verdict(file,"+verdict+")")
 for path in tests.glob("*.java"):
-    if not sustained and not lifecycle and path.name == "ReviewBusyTests.java":
+    if not sustained and not lifecycle and opts.group != "late" and path.name == "ReviewBusyTests.java":
         continue
     code = path.read_text()
     if "@GameTest(" in code:
@@ -61,7 +63,6 @@ admission = (here/"AdmissionTests.java").read_text()
 if sustained or lifecycle:
     admission = admission.replace("@GameTest(", "// @GameTest(")
 if lifecycle:
-    import re
     awake = tests/"AwakeTests.java"
     code, n = re.subn(r'// (@GameTest\([^\n]+\)\s+public static void revoke\(GameTestHelper h\) \{\s+var a=start\(h\);)', r'\1' + """
         var cut=new Cuts();
@@ -143,6 +144,13 @@ if lifecycle:
 elif sustained:
     (tests/"Sustained.java").write_bytes((here/"Sustained.java").read_bytes())
 else:
+    # A world accrues a recovery allowance for every owner. Never alter JournalSpace.
+    if opts.group:
+        late = {"nextLast", "delayedReview"}
+        admission = re.sub(r"@GameTest\([^\n]+\)(?=\s+public static void (\w+))",
+                           lambda m: m[0] if (m[1] in late) == (opts.group == "late") else "",
+                           admission)
+if not sustained and not lifecycle and opts.group != "late":
     review = "ReviewBusyTests.java"
     (tests/review).write_bytes((here.parents[1]/"src/gametest"/package/review).read_bytes())
 (tests/"AdmissionTests.java").write_text(admission)
