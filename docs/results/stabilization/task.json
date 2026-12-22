@@ -191,7 +191,7 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "changed_files": [
         "tools/admission/probe.py",
         "tools/admission/Sustained.java",
@@ -199,11 +199,11 @@
       ],
       "decisions": [],
       "results": [
-        "Started 3425013db2e04a5c979ee049298b8eae at bde611f"
+        "600.004593875 s, 400223 deferred, 64 returned, one UNKNOWN, 10 pickups, all permits free"
       ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Inspect long.log before any retry"
+      "next_step": "Keep finite workload limits in handoff"
     },
     {
       "id": "FS04",
@@ -326,7 +326,8 @@
         "src/gametest/java/dev/rebirth/beyondvillagers/AwakeTests.java",
         "src/gametest/java/dev/rebirth/beyondvillagers/ObservationTrial.java",
         "src/gametest/java/dev/rebirth/beyondvillagers/ExperienceTrial.java",
-        "src/gametest/java/dev/rebirth/beyondvillagers/QuantityTests.java"
+        "src/gametest/java/dev/rebirth/beyondvillagers/QuantityTests.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/GuardTrial.java"
       ],
       "constraints": [
         "R-01–17, INV-01–12, RDI-C01–05. No gameplay, format, budget, release or merge changes"
@@ -349,11 +350,15 @@
       ],
       "status": "PARTIAL",
       "changed_files": [],
-      "decisions": [],
-      "results": [],
+      "decisions": [
+        "356d1e2 follow-up review. Extend FS-R to GuardTrial verdicts and session probes before edits. Keep src/main outside scope."
+      ],
+      "results": [
+        "Delayed revoke reproduced on fd4671c, safe restoration on 0edf901. Recheck original owner and three-session risk."
+      ],
       "open_issues": [],
       "blockers": [],
-      "next_step": "Apply targeted GameTest changes. No src/main edits."
+      "next_step": "Tighten test journal identity and terminal assertions, then full verification."
     }
   ]
 }
