@@ -4,7 +4,7 @@
 
 P0 · [FS01–05](results/stabilization/task.json). Только ветка PR №2, без слияния, релиза и закрытия Foundation A.
 
-Checkpoint `4cf4607` · controlled FS01 выполнен 18 окнами и дал `INCONCLUSIVE`. FS02 остаётся `INCONCLUSIVE`, FS03 `PARTIAL`, FS04 `BLOCKED`, FS05 `PARTIAL`. Полный отчёт и матрица FS-T01–FS-T20 в [final](results/stabilization/final.md). Требуются отдельное независимое ревью и решение автора.
+[Итоги FS01–05 и матрица](results/stabilization/final.md). REWORK_REQUIRED. Разобрать [зависимости после сессии без INTENT](results/stabilization/review.md) и [достижимость предмета под навесом](results/stabilization/investigation.md). Нужны архитектурная оценка и решение автора. Новые механики и форматы не согласованы.
 
 ## Foundation A.2 · [допуск и восстановление](results/admission/README.md)
 

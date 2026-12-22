@@ -55,3 +55,21 @@ LAB_RESULT NEEDS_RECONCILIATION retry=false block=Block{minecraft:dirt} drops=0 
 LAB_RESULT normal restart=false stock=1
 LAB_RESULT normal restart=true stock=2
 LAB_SEAL b0dcc533-4799-4e5e-949b-26583893c88d.pending final f59167fc828f4efb4387156f187a49b5a837a5c5a37b2df8dc542addac0661a9
+RDI_RUN 79065f7c5ce24aa3b5f16ba275e3d5b1 150b43629d87ff53afcc9ba37f26f4cd58861b59 prepare
+RDI_RUN fef2e89a018a454aa9c055b5154685cc 150b43629d87ff53afcc9ba37f26f4cd58861b59 three-sessions
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT owner=d999fc5c-a64d-4912-ace5-0525a5adc728 stock=1 last=false review=CLEAN_MATCH refused=false valid=true
+LAB_RESULT owner=d999fc5c-a64d-4912-ace5-0525a5adc728 stock=1 last=true review=DEPENDENCY_MISMATCH refused=false valid=false
+FS04_RESTART mismatch reproduced baseline
+RDI_RUN 56f03ca4994d4efea49a69bb289d16b9 944f3e58595cb67b89222bafab8b07304486e333 prepare
+RDI_RUN a594c9462d10487d854cdffa0b9ca0d9 944f3e58595cb67b89222bafab8b07304486e333 three-sessions
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT owner=3e6ed79d-73df-48b2-9c3e-56cad9810dd5 stock=1 last=false review=CLEAN_MATCH refused=true valid=true
+LAB_RESULT owner=3e6ed79d-73df-48b2-9c3e-56cad9810dd5 stock=1 last=true review=DEPENDENCY_MISMATCH refused=false valid=false
+FS04_RESTART mismatch reproduced candidate
+RDI_RUN edc0024f69934729b9ab8ce8eddb0be0 944f3e58595cb67b89222bafab8b07304486e333 prepare
+RDI_RUN 08009c8fe0574c84a90378d540b0ebd9 944f3e58595cb67b89222bafab8b07304486e333 three-sessions
+LAB_RESULT normal restart=false stock=1
+LAB_RESULT normal restart=true stock=2
+LAB_RESULT owner=598fb0ca-669f-499d-bef6-e716f2efc892 stock=2 last=true review=CLEAN_MATCH refused=false valid=true
+FS04_READBACK unchanged=true

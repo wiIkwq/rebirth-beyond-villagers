@@ -1,5 +1,9 @@
 # 0.6.2-alpha · измерения
 
+## Foundation A.2 · Final Stabilization
+
+[Соседние пары](results/stabilization/performance.md) на 250 дали медиану роста p95 22,93% и 1,1774 мс. Пары JFR дали +1,30% и −9,91%. [600 секунд конкуренции](results/stabilization/recovery.md) дали 400223 временных отказа Escrow, 64 возврата, одну охраняемую неопределённость и все 64 свободных разрешения. [Проверки и JAR](results/stabilization/verification.md).
+
 ## Foundation A.2
 
 [Семь серий LIVE](results/admission/live.csv) и [ограничения сравнения](results/admission/README.md). При 500 жителях на dad10c2 получены 20.07 TPS и p95 15.71 мс против 10.26 на базе. Баланс нулевой в каждом из 21 окна. [Факты ревью и затраты RDI](results/admission/review.md).

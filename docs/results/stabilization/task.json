@@ -41,14 +41,47 @@
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
       "status": "PARTIAL",
-      "changed_files": [],
-      "decisions": [],
-      "results": [
-        "P0 and 18 windows preserved"
+      "changed_files": [
+        "docs/CURRENT_TASK.md",
+        "docs/HANDOFF.md",
+        "docs/LOG.md",
+        "docs/OPEN.md",
+        "docs/PROJECT_STATE.md",
+        "docs/REPORT.md",
+        "docs/results/stabilization/check.txt",
+        "docs/results/stabilization/ci.txt",
+        "docs/results/stabilization/confirmation.csv",
+        "docs/results/stabilization/controls.txt",
+        "docs/results/stabilization/final.md",
+        "docs/results/stabilization/investigation.md",
+        "docs/results/stabilization/performance.md",
+        "docs/results/stabilization/physics.txt",
+        "docs/results/stabilization/pickup.txt",
+        "docs/results/stabilization/protocol.md",
+        "docs/results/stabilization/receipts.txt",
+        "docs/results/stabilization/recovery.md",
+        "docs/results/stabilization/review.md",
+        "docs/results/stabilization/samples.csv",
+        "docs/results/stabilization/sustained.txt",
+        "docs/results/stabilization/task.json",
+        "docs/results/stabilization/telemetry.md",
+        "docs/results/stabilization/verification.md",
+        "docs/results/stabilization/windows.csv",
+        "tools/admission/restart.py",
+        "tools/lab.py"
       ],
-      "open_issues": [],
+      "decisions": [
+        "FS-R is a separately registered test-only assignment outside the original docs/tools contract.",
+        "Keep older negative and interrupted attempts. No automatic unquarantine."
+      ],
+      "results": [
+        "REWORK_REQUIRED. See final.md and PR 2 for the delivery SHA and full CI. No changes to src/main since fd4671c."
+      ],
+      "open_issues": [
+        "Third-session dependency mismatch and pre-existing corner pickup limitation. No performance clearance."
+      ],
       "blockers": [],
-      "next_step": "Continue from fd4671c under original scope"
+      "next_step": "Architecture and owner disposition. No merge or release."
     },
     {
       "id": "FS01",
@@ -91,15 +124,18 @@
       ],
       "status": "PARTIAL",
       "changed_files": [
-        "tools/admission/controlled.py"
+        "tools/admission/controlled.py",
+        "tools/admission/ProfileSamples.java"
       ],
       "decisions": [],
       "results": [
-        "18 original windows, 4 ABBA JFR, signal on 250, INCONCLUSIVE"
+        "18 windows and 4 JFR on 250, 610 sealed pairs plus 100 in separate AB and BA controls (+186.39%, -2.08%). Paired median +22.93%, +1.1774 ms. JFR +1.30%, -9.91%. See performance.md."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "INCONCLUSIVE. Shared host and profiler overhead. No causal attribution."
+      ],
       "blockers": [],
-      "next_step": "Verify SEALED and post-SYNC negative"
+      "next_step": "Retain thresholds and investigate phase-correlated ticks before optimizing."
     },
     {
       "id": "FS02",
@@ -141,17 +177,19 @@
       ],
       "status": "PARTIAL",
       "changed_files": [
-        "tools/admission/exact/probe.py",
         "tools/admission/exact/PickupControls.java",
-        "tools/admission/exact/PickupTrace.java"
+        "tools/admission/exact/PickupTrace.java",
+        "tools/admission/exact/probe.py"
       ],
       "decisions": [],
       "results": [
-        "Historical NO_EVIDENCE unresolved"
+        "Four exactSupply successes, four corner failures with 8 NO_EVIDENCE each. 50901717518 attempt 1 failed revoke, attempt 2 cancelled. 50902799001 and 50902951584 skipped gameplay. 50902960035 full."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "Historic exactSupply cause unknown. Corner also failed on baseline."
+      ],
       "blockers": [],
-      "next_step": "Compare three disposable revisions and recover CI attempts"
+      "next_step": "Scope corner separately. Preserve all original limits."
     },
     {
       "id": "FS03",
@@ -193,17 +231,19 @@
       ],
       "status": "VERIFIED",
       "changed_files": [
-        "tools/admission/probe.py",
+        "tools/admission/Cuts.java",
         "tools/admission/Sustained.java",
-        "tools/admission/Cuts.java"
+        "tools/admission/probe.py"
       ],
       "decisions": [],
       "results": [
-        "600.004593875 s, 400223 deferred, 64 returned, one UNKNOWN, 10 pickups, all permits free"
+        "600.004593875 s, 65/64/65, 400223 DEFERRED, 64 returned, one UNKNOWN, 10 pickups, all permits free."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "Finite experiment. No proof of general fairness or continuous saturation."
+      ],
       "blockers": [],
-      "next_step": "Keep finite workload limits in handoff"
+      "next_step": "Use recovery.md for the exact workload and limits."
     },
     {
       "id": "FS04",
@@ -241,17 +281,19 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "PARTIAL",
+      "status": "VERIFIED",
       "changed_files": [],
       "decisions": [
         "Review fd4671c immediately and recheck integrated changes."
       ],
       "results": [
-        "Independent read-only review 150b436..fd4671c complete, five P2"
+        "Independent review 150b436..fd4671c and subsequent substantive changes through 0edf901, 64979f4 and e9de876. Denials verified. Findings in review.md."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "P2 dependency mismatch reproduced. Other residual risks in review.md. No architectural approval inferred."
+      ],
       "blockers": [],
-      "next_step": "Recheck substantive corrections"
+      "next_step": "Refer remaining issues to architecture and author."
     },
     {
       "id": "FS05",
@@ -285,7 +327,9 @@
         "clean check, faults, RDI, external restart, benchmark, Actions"
       ],
       "verification": [
-        "clean check, faults, RDI, external restart, benchmark, Actions"
+        "clean check, faults, RDI, external restart, benchmark, Actions",
+        "Verify actual game steps and exact SHA on PR 2, not just job conclusion.",
+        "Verify actual game steps and exact SHA on PR 2, not just job conclusion."
       ],
       "resources": [
         "dedicated worktree, coordinator serializes managed runs"
@@ -297,14 +341,25 @@
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
       "status": "PARTIAL",
-      "changed_files": [],
+      "changed_files": [
+        "docs/results/stabilization/final.md",
+        "docs/results/stabilization/verification.md",
+        "docs/results/stabilization/receipts.txt",
+        "docs/results/stabilization/check.txt",
+        "docs/results/stabilization/physics.txt",
+        "docs/results/stabilization/controls.txt",
+        "docs/results/stabilization/ci.txt",
+        "docs/results/stabilization/telemetry.md"
+      ],
       "decisions": [],
       "results": [
-        "Local 00d048c passed. 50902799001 and 50902951584 do not establish gameplay. Verify attempt-specific logs."
+        "356d1e2 and 64979f4 clean checks. 98 JUnit, 109 mandatory GameTests, 11 RDI. 27 admission IDs in two worlds. 4 lifecycle. External restart marker 625. See PR 2 for last Actions steps."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "Two negative reproductions remain open. Final CI recorded externally by immutable SHA."
+      ],
       "blockers": [],
-      "next_step": "Check integrated inputs, full CI steps and artifacts"
+      "next_step": "Check latest PR evidence for the delivered SHA before acceptance."
     },
     {
       "id": "FS-R",
@@ -348,17 +403,25 @@
       "stop_conditions": [
         "unsafe effect, authority or host conflict, unavailable resources, unexplained safety tradeoff"
       ],
-      "status": "PARTIAL",
-      "changed_files": [],
+      "status": "VERIFIED",
+      "changed_files": [
+        "src/gametest/java/dev/rebirth/beyondvillagers/AwakeTests.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ExperienceTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/GuardTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/ObservationTrial.java",
+        "src/gametest/java/dev/rebirth/beyondvillagers/QuantityTests.java"
+      ],
       "decisions": [
         "356d1e2 follow-up review. Extend FS-R to GuardTrial verdicts and session probes before edits. Keep src/main outside scope."
       ],
       "results": [
-        "Delayed revoke reproduced on fd4671c, safe restoration on 0edf901. Recheck original owner and three-session risk."
+        "Test-only changes. Delayed revoke negative on fd4671c, restored on 0edf901 and 64979f4. Retired and UNKNOWN controls reject false success. Full mandatory gate passed."
       ],
-      "open_issues": [],
+      "open_issues": [
+        "No production correction or schema change."
+      ],
       "blockers": [],
-      "next_step": "Tighten test journal identity and terminal assertions, then full verification."
+      "next_step": "Keep the regression controls."
     }
   ]
 }
