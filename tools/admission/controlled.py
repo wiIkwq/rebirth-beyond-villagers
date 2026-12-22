@@ -45,16 +45,30 @@ def instrument():
     source.write_text(code)
 
 
+def verified_pair(file):
+    # OperationGuard.checkpoint emits SEALED only for a reusable idle journal.
+    # A post-SYNC error can leave complete-looking CLOSED bytes without that seal.
+    lines = file.read_bytes().decode("utf-8").splitlines(keepends=True)
+    if len(lines) != 3 or any(not line.endswith("\n") for line in lines):
+        raise ValueError("Expected one sealed pair in " + file.name)
+    intent, close, seal = (line.split() for line in lines)
+    if len(intent) != 11 or len(close) != 4 or len(seal) != 5:
+        raise ValueError("Malformed journal " + file.name)
+    operation = str(uuid.UUID(intent[4]))
+    prefix = hashlib.sha256("".join(lines[:2]).encode()).hexdigest()
+    if (intent[:2] != ["3", "INTENT"] or intent[2].split("/")[1:2] != [file.stem]
+            or close[:2] != ["CLOSED", operation] or close[-1] != "COMPLETED"
+            or seal[:2] != ["SEALED", intent[2]] or seal[3:] != [close[2], prefix]):
+        raise ValueError("Unexpected journal " + file.name)
+    return operation
+
+
 def journals(expected):
     pairs = {}
     for file in (benchmark.ROOT / "world/data/rebirth_beyond_villagers").glob("*.pending"):
-        lines = file.read_text().splitlines()
-        intent, close = (line.split() for line in lines[:2])
-        operation = str(uuid.UUID(intent[4]))
-        if (intent[:2] != ["3", "INTENT"] or intent[2].split("/")[1] != file.stem
-                or close[:2] != ["CLOSED", operation] or close[-1] != "COMPLETED"
-                or operation in pairs or any(not line.startswith("SEALED ") for line in lines[2:])):
-            raise ValueError("Unexpected journal " + file.name)
+        operation = verified_pair(file)
+        if operation in pairs:
+            raise ValueError("Duplicate operation " + operation)
         pairs[operation] = hashlib.sha256(file.read_bytes()).hexdigest()
     if len(pairs) != expected:
         raise ValueError("Journal count")

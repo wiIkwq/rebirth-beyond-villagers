@@ -83,6 +83,7 @@ if lifecycle:
                     h.assertTrue(state==OperationGuard.Gate.WRITING || state==OperationGuard.Gate.QUEUED,"delay absent");
                     h.runAfterDelay(3,cut.resume::countDown);
                 }""").replace("var again=Residents.enable(v);", """var again=Residents.enable(v);
+                cut.resume.countDown();
                 System.out.println("FS02_RESTORE tick="+h.getTick()+" active="+(again!=null)+" timeout="+cut.timeout);
                 h.assertTrue(!cut.timeout,"late worker");""")
     awake.write_text(code[:start]+case+code[end:])
@@ -93,7 +94,7 @@ if lifecycle:
     static Path reject;
     static int rejected;
     static Executor executor(Path file) {
-        if(!file.equals(reject)) return net.minecraft.Util.ioPool();
+        if(rejected>0 || !file.equals(reject)) return net.minecraft.Util.ioPool();
         return task->{ rejected++; throw new RejectedExecutionException("controlled"); };
     }"""))
     admission = admission.replace("public class AdmissionTests {", """public class AdmissionTests {
@@ -112,6 +113,29 @@ if lifecycle:
                     && h.getLevel().getEntitiesOfClass(ItemEntity.class,a.body.getBoundingBox().inflate(4))
                         .stream().mapToInt(i->i.getItem().is(Items.OAK_LOG)?i.getItem().getCount():0).sum()==1,
                     "rejection handling");
+            a.disable();
+            h.succeed();
+        });
+    }""")
+    if "static boolean settled(" in code:
+        admission = admission.replace("public class AdmissionTests {", """public class AdmissionTests {
+    @GameTest(template="lab",batch="postSync",timeoutTicks=220)
+    public static void lastCloseUnknown(GameTestHelper h) {
+        var a=start(h);
+        var cut=new Cuts();
+        cut.failClose=true;
+        Cuts.paths.put(path(a),cut);
+        drop(h,a);
+        a.mind=new Awakening(a,zone(a),LOG,1);
+        h.runAfterDelay(160,()->{
+            resources(h);
+            h.assertTrue(cut.published==2 && a.mind.count()==1 && read(path(a)).lines().count()==2
+                    && OperationGuard.gate(a.body)==OperationGuard.Gate.QUARANTINED,"post-SYNC fixture");
+            boolean refused=false;
+            try { AwakeTests.settled(h,a.body); }
+            catch(RuntimeException e) { refused=e.getMessage().contains("unexpected journal gate QUARANTINED"); }
+            h.assertTrue(refused,"false success");
+            System.out.println("FS04_UNKNOWN file="+path(a).getFileName()+" stock=1 writes=2 rejected=true");
             a.disable();
             h.succeed();
         });
