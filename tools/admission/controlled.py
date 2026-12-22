@@ -3,6 +3,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import subprocess
+import uuid
 from pathlib import Path
 import sys
 import time
@@ -12,16 +15,65 @@ import benchmark
 from engineering import evidence
 
 
+def instrument():
+    # A detached test source only. Never package the resulting checkout.
+    if (not (Path.cwd()/".git").is_file() or benchmark.command("git", "branch", "--show-current")
+            or not Path.cwd().name.startswith("jfr-")):
+        raise SystemExit("Use a disposable detached jfr-* checkout")
+    source = benchmark.BENCH_SOURCE.with_name("BenchTrial.java")
+    code = source.read_text()
+    for anchor, replacement in [
+        ("class BenchTrial {", """class BenchTrial {
+    static long warm;
+    static jdk.jfr.Recording recording;"""),
+        ("if(tick==1) {", """if(tick==1) {
+            warm=System.nanoTime();
+            try {
+                recording=new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"));
+            } catch(Exception failure) { throw new IllegalStateException(failure); }"""),
+        ("meter=new BenchMeter();", """recording.start();
+            System.out.println("FS_WARM "+(System.nanoTime()-warm));
+            meter=new BenchMeter();"""),
+        ('Lab.require(bodies.size()==n', """recording.stop();
+        try { recording.dump(java.nio.file.Path.of("game.jfr")); }
+        catch(Exception failure) { throw new IllegalStateException(failure); }
+        recording.close();
+        Lab.require(bodies.size()==n""")]:
+        if code.count(anchor) != 1:
+            raise ValueError(anchor)
+        code = code.replace(anchor, replacement)
+    source.write_text(code)
+
+
+def journals(expected):
+    pairs = {}
+    for file in (benchmark.ROOT / "world/data/rebirth_beyond_villagers").glob("*.pending"):
+        lines = file.read_text().splitlines()
+        intent, close = (line.split() for line in lines[:2])
+        operation = str(uuid.UUID(intent[4]))
+        if (intent[:2] != ["3", "INTENT"] or intent[2].split("/")[1] != file.stem
+                or close[:2] != ["CLOSED", operation] or close[-1] != "COMPLETED"
+                or operation in pairs or any(not line.startswith("SEALED ") for line in lines[2:])):
+            raise ValueError("Unexpected journal " + file.name)
+        pairs[operation] = hashlib.sha256(file.read_bytes()).hexdigest()
+    if len(pairs) != expected:
+        raise ValueError("Journal count")
+    return pairs
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("n", type=int, choices=(100, 250, 500))
     parser.add_argument("out", type=Path)
+    parser.add_argument("--jfr", action="store_true")
     args = parser.parse_args()
     if args.out.exists() or benchmark.command("git", "status", "--porcelain"):
         raise SystemExit("Need a fresh output directory and clean checkout")
     args.out.mkdir(parents=True)
     driver = Path(__file__).resolve()
     with benchmark.lease("controlled-active", exclusive=True) as run:
+        if args.jfr:
+            instrument()
         before = os.getloadavg()
         start = time.time()
         benchmark.LONG[args.n] = 60
@@ -29,7 +81,15 @@ def main():
                                              out=args.out), run["id"])
         data = args.out / "measurements.json"
         host = args.out / "host.json"
-        host.write_text(json.dumps(dict(start=start, end=time.time(), before=before,
+        pairs = args.out / "pairs.json"
+        pairs.write_text(json.dumps(journals(args.n // 10), sort_keys=True))
+        log = benchmark.ROOT / "console.log"
+        extra = {}
+        if args.jfr:
+            extra["warmup_ns"] = int(re.search(r"FS_WARM (\d+)", log.read_text())[1])
+            subprocess.run(["jfr", "summary", benchmark.ROOT / "game.jfr"], check=True,
+                           stdout=subprocess.DEVNULL)
+        host.write_text(json.dumps(dict(**extra, start=start, end=time.time(), before=before,
                                         after=os.getloadavg(), warmup_ticks=120,
                                         driver=hashlib.sha256(driver.read_bytes()).hexdigest())))
         row, = json.loads(data.read_text())
@@ -37,9 +97,11 @@ def main():
               and row["completed"] == row["goals"] == row["guardIntents"]
               == row["guardResults"] == row["stock"] == args.n // 10 and row["balance"] == 0)
         record = evidence.describe("150b436", evidence.FORGE_INPUTS)
-        artifacts = [data, host, benchmark.ROOT / "console.log", *Path("build/libs").glob("*.jar")]
+        artifacts = [data, host, pairs, log, *Path("build/libs").glob("*.jar")]
+        if args.jfr:
+            artifacts.append(benchmark.ROOT / "game.jfr")
         record.update(task_id="FS01", evidence_id=args.out.name, run_id=run["id"],
-                      command=f"python3 controlled.py {args.n} {args.out.name}",
+                      command=f"python3 controlled.py {args.n} {args.out.name}" + (" --jfr" if args.jfr else ""),
                       environment="BenchTrial active, Forge 47.4.28", location=data.name,
                       limitations="One window. External driver digest in host.json",
                       result="PASS" if ok else "FAIL", artifact_sha256=evidence.artifacts(artifacts))
