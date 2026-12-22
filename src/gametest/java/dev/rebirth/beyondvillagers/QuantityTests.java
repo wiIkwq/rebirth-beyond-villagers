@@ -83,7 +83,7 @@ public class QuantityTests {
                 h.fail("sequence "+Observer.diagnostics(a));
             }
             if(m.phase!=COMPLETED) return;
-            if(stage[0]==targets.length-1 && !AwakeTests.settled(h,a.body)) return;
+            if(stage[0]==targets.length-1 && !AwakeTests.settled(h,a)) return;
             int target=targets[stage[0]];
             trace(name+target,h,m);
             int blocks=0;
@@ -140,9 +140,14 @@ public class QuantityTests {
         h.getLevel().addFreshEntity(item);
         log(h,area.center().west());
         var m=a.mind=new Awakening(a,area,LOG,1);
+        boolean[] measured={false};
         h.onEachTick(()->{
             if(m.phase!=COMPLETED) return;
-            checkSurplus(h,m,1);
+            if(!measured[0]) {
+                checkSurplus(h,m,1);
+                measured[0]=true;
+            }
+            if(!settled(h,a)) return;
             var last=m.feedback.getLast();
             h.assertTrue(item.isRemoved() && m.count()==2 && last.step().action()==Definition.PICKUP_ITEM
                     && last.delta()==2 && h.getLevel().getBlockState(area.center().west()).is(Blocks.OAK_LOG),
@@ -338,6 +343,7 @@ public class QuantityTests {
                 h.assertTrue(visible && contact && !v.hasLineOfSight(item),"sample visible but direct ray blocked");
             }
             if(m.phase==COMPLETED || h.getTick()==300) {
+                if(m.phase==COMPLETED && !settled(h,a)) return;
                 trace("under-log",h,m);
                 h.assertTrue(m.count()==1 && m.phase==COMPLETED && item.isRemoved()
                         && h.getLevel().getBlockState(p.above()).is(Blocks.OAK_LOG)

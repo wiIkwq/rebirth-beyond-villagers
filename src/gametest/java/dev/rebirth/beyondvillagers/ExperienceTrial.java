@@ -32,7 +32,7 @@ public class ExperienceTrial {
         final GameTestHelper h;
         final BlockPos origin;
         final Villager v;
-        Residents a;
+        Residents a,previousOwner;
         BlockPos block;
         Memory frozen;
         int row,pair,reversals;
@@ -47,7 +47,7 @@ public class ExperienceTrial {
         }
         void begin() {
             // Reactivation requires the previous terminal journal write to settle.
-            if(row>0 && !AwakeTests.settled(h,v)) return;
+            if(row>0 && !AwakeTests.settled(h,previousOwner)) return;
             if(row==28) {
                 h.assertTrue(frozen.total()>=4,"no support");
                 h.assertTrue(reversals>0,"no causal decision change");
@@ -123,6 +123,7 @@ public class ExperienceTrial {
                     h.assertTrue(Objects.equals(first.source(),expected.source()) && first.cost()==expected.cost(),"replay");
                 }
             }
+            previousOwner=a;
             a.disable();
             if(block!=null) h.getLevel().removeBlock(block,false);
             for(var item:h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(4)))

@@ -93,8 +93,12 @@ if lifecycle:
     cuts = main/"Cuts.java"
     cuts.write_text(cuts.read_text().replace("final class Cuts {", """final class Cuts {
     static Path reject;
+    static Path postpone;
+    static volatile Runnable queued;
+    static int submissions;
     static int rejected;
     static Executor executor(Path file) {
+        if(file.equals(postpone) && ++submissions==2) return task->queued=task;
         if(rejected>0 || !file.equals(reject)) return net.minecraft.Util.ioPool();
         return task->{ rejected++; throw new RejectedExecutionException("controlled"); };
     }"""))
@@ -120,6 +124,31 @@ if lifecycle:
     }""")
     if "static boolean settled(" in code:
         admission = admission.replace("public class AdmissionTests {", """public class AdmissionTests {
+    @GameTest(template="lab",batch="retired",timeoutTicks=220)
+    public static void retiredClose(GameTestHelper h) {
+        var a=start(h);
+        Cuts.postpone=path(a);
+        drop(h,a);
+        a.mind=new Awakening(a,zone(a),LOG,1);
+        h.runAfterDelay(120,()->{
+            h.assertTrue(Cuts.queued!=null && a.mind.count()==1
+                    && OperationGuard.gate(a.body)==OperationGuard.Gate.QUEUED,"close not held");
+            try {
+                a.disable();
+                a.body.discard();
+                boolean refused=false;
+                try { AwakeTests.settled(h,a); }
+                catch(RuntimeException e) { refused=e.getMessage().contains("retired journal owner"); }
+                h.assertTrue(refused && !a.journal.current(),"owner lost");
+            } finally { net.minecraft.Util.ioPool().execute(Cuts.queued); }
+        });
+        h.runAfterDelay(170,()->{
+            resources(h);
+            h.assertTrue(!a.journal.idle() && read(path(a)).lines().count()==1,"stale close");
+            System.out.println("FS04_RETIRED rejected=true stale=true permits=64");
+            h.succeed();
+        });
+    }
     @GameTest(template="lab",batch="postSync",timeoutTicks=220)
     public static void lastCloseUnknown(GameTestHelper h) {
         var a=start(h);
@@ -133,7 +162,7 @@ if lifecycle:
             h.assertTrue(cut.published==2 && a.mind.count()==1 && read(path(a)).lines().count()==2
                     && OperationGuard.gate(a.body)==OperationGuard.Gate.QUARANTINED,"post-SYNC fixture");
             boolean refused=false;
-            try { AwakeTests.settled(h,a.body); }
+            try { AwakeTests.settled(h,a); }
             catch(RuntimeException e) { refused=e.getMessage().contains("unexpected journal gate QUARANTINED"); }
             h.assertTrue(refused,"false success");
             System.out.println("FS04_UNKNOWN file="+path(a).getFileName()+" stock=1 writes=2 rejected=true");
