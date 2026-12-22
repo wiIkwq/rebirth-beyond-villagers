@@ -8,6 +8,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = Path.cwd()
 REVISIONS = {
+    "944f3e58595cb67b89222bafab8b07304486e333",
     "150b43629d87ff53afcc9ba37f26f4cd58861b59",
     "579d9e2d89b5b7005812918d7a0714d76119ecf2",
     "fd4671cf4e3cfcca1652a2e520f4b71a9b222884",
@@ -41,6 +42,10 @@ def instrument():
             path.write_text(code.replace("@GameTestHolder(", "// @GameTestHolder("))
     for filename, folder in (("PickupTrace.java", main), ("PickupControls.java", tests)):
         (folder / filename).write_bytes((HERE / filename).read_bytes())
+    if "static boolean settled(" in (tests / "AwakeTests.java").read_text():
+        inject(tests / "PickupControls.java", '            System.out.println("FS02_END ',
+               '            if(m.phase==Awakening.Phase.COMPLETED && !settled(h,a)) return;\n'
+               '            System.out.println("FS02_END ')
     inject(tests / "QuantityTests.java", "if(staged) log(h,columns.get(2));", """
         if(staged) System.out.println("FS02_EXACT actor="+a.body.getUUID());
         if(staged) log(h,columns.get(2));""")
